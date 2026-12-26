@@ -100,11 +100,11 @@ function Transformacoes({ x, base, g }) {
             <p>{t.item ? <>Item: <Ref r={t.item} tipo="itens" /></> : null}{t.golpe ? <>{t.k === 'gmax' ? 'G-Max Move: ' : 'Precisa saber '}<Ref r={t.golpe} tipo="golpes" /></> : null}
               {t.hab && t.k !== 'gmax' ? <>{t.item || t.golpe ? <br /> : null}Habilidade: <Ref r={t.hab} tipo="habilidades" /></> : null}</p></div>
           {t.k === 'gmax' ? <p class="hint">Mesmos stats da forma normal. Como em todo Dynamax, os PS aumentam por 3 turnos.</p> : (
-            <dl class="dex-xs">{t.stats.map((v, i) => <div key={i}><dt>{ROTULO[i]}</dt><dd>{v}{v !== base[i] ? <small class={v > base[i] ? 'dex-mais10' : 'dex-menos10'}>{v > base[i] ? '+' : '−'}{Math.abs(v - base[i])}</small> : null}</dd></div>)}</dl>)}
+            <dl class="dex-xs">{t.stats.map((v, i) => <div key={i}><dt>{ROTULO[i]}</dt><dd>{v}{v !== base[i] ? <small class={v > base[i] ? 'dex-sobe' : 'dex-cai'}>{v > base[i] ? '+' : '−'}{Math.abs(v - base[i])}</small> : null}</dd></div>)}</dl>)}
           {t.novo ? <p class="hint"><span class="badge">provável</span> Mega nova. Tipos e stats são iguais nas duas fontes que usamos; a habilidade ainda não foi conferida em jogo.</p> : null}
         </div>
       ))}
-      {g === 9 && aqui.some(t => !t.novo) ? <p class="hint">Em Scarlet e Violet não há Mega Evolução. Os valores são os da geração 7.</p> : null}
+      {g === 9 && aqui.some(t => !t.novo) ? <p class="hint">Valores da geração 7. Nem todo jogo da geração 9 tem Mega Evolução.</p> : null}
     </section>
   );
 }
@@ -138,11 +138,11 @@ const pares = s => (s ? s.split(' ').map(x => { const [a, b] = x.split('.'); ret
 function Golpes({ golpes, dic, g }) {
   // Quem ficou de fora dos jogos da geração mostra a lista da última em que apareceu
   const de = Object.keys(golpes).map(Number).filter(x => x <= g).at(-1);
-  const l = useMemo(() => (de ? golpes[de].slice(1).map(pares) : null), [de]);
+  const l = useMemo(() => (de ? golpes[de].map(pares) : null), [de]);
   if (!l) return <p class="hint">Sem lista de golpes para esta forma.</p>;
   return (
     <>
-      <p class="hint">{de === g ? 'Golpes em' : `Sem lista na geração ${g}. Estes são os golpes em`} {golpes[de][0]}{de === g ? '' : `, da geração ${de}`}.</p>
+      <p class="hint">{de === g ? `Golpes da geração ${g}.` : `Sem lista na geração ${g}. Estes são os golpes da geração ${de}.`}</p>
       <ListaDeGolpes titulo="Por nível" linhas={l[0]} dic={dic} g={de} aberta coluna="Nv." />
       <ListaDeGolpes titulo="Por TM e HM" linhas={l[1]} dic={dic} g={de} coluna="TM" />
       <ListaDeGolpes titulo="Por tutor" linhas={l[2]} dic={dic} g={de} />
@@ -167,7 +167,6 @@ export default function Especie({ json }) {
   const formas = d.formas.filter(x => x[2] <= g);
   return (
     <article class="win mon pdx-detail">
-      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Este Pokémon" />
       <div class={`mon-hero t-${tipos[0]}`}>
         <div class="mon-head">
           <div class="portrait"><img data-sprite="1" src={brilhante ? `${SPRITE_BASE}/shiny/${d.sprite}.png` : spriteUrl(d.sprite)} width="96" height="96" alt={`${d.nome}${brilhante ? ' brilhante' : ''}`} decoding="async" crossorigin="anonymous" />
@@ -185,8 +184,9 @@ export default function Especie({ json }) {
             </ul>
           </div>
         </div>
-        {d.fora.includes(g) ? <p class="hint">Não aparece nos jogos da geração {g}. Os dados são os mais recentes que existem.</p> : null}
+        {d.fora.includes(g) ? <p class="hint">Não está disponível na geração {g}. Os dados são os mais recentes que existem.</p> : null}
       </div>
+      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Este Pokémon" />
       <Abas abas={ABAS.map(([k, nome]) => [k, nome, k === 'mudou' ? d.mudou.length || null : null])} atual={aba} mudar={mudar} />
       <Parte k="resumo" atual={aba}>
         <div class="pdx-sum">

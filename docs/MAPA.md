@@ -57,7 +57,7 @@ Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémo
 | Gerador das tabelas (`npm --prefix prototipo-dex run dados`) | `prototipo-dex/tools/gerar-dados.mjs` |
 | Montagem das páginas, listas e "O que mudou" | `prototipo-dex/src/dados/dex.js` |
 | Tradução dos efeitos e dos métodos de evolução | `prototipo-dex/src/dados/textos-pt.js`, `prototipo-dex/src/dados/evolucao.js` |
-| Gerações do seletor | `prototipo-dex/src/geracoes.js` |
+| Gerações dos filtros | `prototipo-dex/src/geracoes.js` |
 | Páginas e listas em JSON | `prototipo-dex/src/pages/` |
 | Partes interativas e geração escolhida | `prototipo-dex/src/ilhas/` |
 | Regra de segurança de `/dex/` | `prototipo-dex/csp.mjs` |

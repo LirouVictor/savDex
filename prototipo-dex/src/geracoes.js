@@ -1,16 +1,6 @@
 // As gerações do seletor e a leitura dos valores que mudam entre elas. Vai para o aparelho: sem tabelas aqui.
 
-export const GERACOES = [
-  { g: 9, jogos: 'Scarlet, Violet, Z-A' },
-  { g: 8, jogos: 'Sword, Shield, BD/SP' },
-  { g: 7, jogos: 'Sun, Moon, US/UM' },
-  { g: 6, jogos: 'X, Y, OR/AS' },
-  { g: 5, jogos: 'Black, White, B2/W2' },
-  { g: 4, jogos: 'D/P, Platinum, HG/SS' },
-  { g: 3, jogos: 'R/S, Emerald, FR/LG' },
-  { g: 2, jogos: 'Gold, Silver, Crystal' },
-  { g: 1, jogos: 'Red, Blue, Yellow' },
-];
+export const GERACOES = [9, 8, 7, 6, 5, 4, 3, 2, 1].map(g => ({ g }));
 export const ATUAL = 9;
 /** Habilidades e naturezas só existem daqui em diante. */
 export const COM_HABILIDADE = 3;

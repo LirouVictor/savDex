@@ -22,6 +22,16 @@ describe('Dex nacional', () => {
     }
   });
 
+  it('cada linha das listas diz em que geração surgiu: o filtro mostra só o que é dela', () => {
+    const de = (l, k, g) => l.filter(x => x[k] === g);
+    const novos = g => de(linhasPokemon(g).linhas, 8, g).map(l => l[5]);
+    expect([Math.min(...novos(3)), Math.max(...novos(3))]).toEqual([252, 386]);
+    expect(novos(7)).toContain(26); // Raichu de Alola
+    expect([2, 3, 4].map(g => de(linhasGolpes(g), 10, g).length)).toEqual([86, 103, 113]);
+    expect([4, 5].map(g => de(linhasHabilidades(g), 5, g).length)).toEqual([47, 41]);
+    expect(de(linhasItens(2), 6, 2).map(l => l[1])).toContain('Leftovers');
+  });
+
   it('golpes e habilidades: a contagem de cada geração confere', () => {
     const comuns = g => linhasGolpes(g).filter(l => !l[8]).length;
     expect([1, 2, 3, 4].map(comuns)).toEqual([165, 251, 354, 467]);
@@ -99,9 +109,8 @@ describe('Dex nacional', () => {
   it('golpes aprendidos são de um jogo da geração, com o número do TM dele', () => {
     const { golpes, dic } = paginaEspecie(especie('Garchomp'));
     const nome = (g, k, r) => golpes[g][k].split(' ').filter(x => x.startsWith(`${r}.`)).map(x => dic[parseInt(x.split('.')[1], 36)][1]);
-    expect(golpes[4][0]).toBe('HeartGold e SoulSilver');
-    expect(nome(4, 2, 'TM26')).toEqual(['Earthquake']);
-    expect(golpes[4][4]).not.toBe(''); // golpes de ovo vêm do Gible
+    expect(nome(4, 1, 'TM26')).toEqual(['Earthquake']);
+    expect(golpes[4][3]).not.toBe(''); // golpes de ovo vêm do Gible
     expect(aprende(especie('Garchomp'), 4).ovo).toEqual([]);
     expect(aprende(especie('Starly'), 8).vg).toBe(23); // fora de Sword/Shield: vale Brilliant Diamond
   });
@@ -138,8 +147,8 @@ describe('Dex nacional', () => {
     expect(paginaItem(item('Venusaurite'))).toMatchObject({ gs: [6, 7, 9] });
     expect(paginaItem(item('Venusaurite')).mega[0][1]).toBe('Venusaur');
     const tm = paginaItem(item('TM26')).tm;
-    expect(tm.find(x => x[0] === 1)[3]).toBe('Earthquake');
-    expect(tm.find(x => x[0] === 8)[3]).toBe('Scary Face');
+    expect(tm.find(x => x[0] === 1)[2]).toBe('Earthquake');
+    expect(tm.find(x => x[0] === 8)[2]).toBe('Scary Face');
     expect(paginaItem(item('Fire Stone')).evolui.map(([a, b]) => `${a[1]} ${b[1]}`)).toContain('Eevee Flareon');
     expect(linhasItens(1).map(l => l[1])).toContain('Potion');
     expect(linhasItens(1).map(l => l[1])).not.toContain('Leftovers');

@@ -3,43 +3,58 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { ATUAL, GERACOES } from '../geracoes.js';
 
-const CHAVE = 'dex-geracao';
-let geracao = null;
+// A geração dos valores nas páginas e a que filtra as listas. Só a escolha na lista muda as duas: ver o Charizard na
+// geração 1 não pode deixar a lista filtrada na volta.
+const CHAVE = 'dex-geracao', CHAVE_LISTA = 'dex-lista';
+let geracao = null, daLista = null;
 const ouvintes = new Set();
 const valida = g => GERACOES.some(x => x.g === g);
-const avisar = () => ouvintes.forEach(f => f(geracao));
+const avisar = () => ouvintes.forEach(f => f());
+const guardar = (k, g) => { try { if (g) localStorage.setItem(k, String(g)); else localStorage.removeItem(k); } catch { /* armazenamento indisponível */ } };
+const ler = k => { try { const g = Number(localStorage.getItem(k)); return valida(g) ? g : null; } catch { return null; } };
 
 let comecou = false;
 function comecar() {
   if (comecou) return;
   comecou = true;
   // O link pode trazer a geração (?geracao=3); sem ela, vale a última escolhida neste aparelho
-  let g = Number(new URLSearchParams(location.search).get('geracao'));
-  try {
-    if (valida(g)) localStorage.setItem(CHAVE, String(g)); // continua valendo nas próximas páginas
-    else g = Number(localStorage.getItem(CHAVE));
-  } catch { /* armazenamento indisponível */ }
-  if (valida(g)) geracao = g;
+  const g = Number(new URLSearchParams(location.search).get('geracao'));
+  if (valida(g)) { guardar(CHAVE, g); guardar(CHAVE_LISTA, g); }
+  geracao = ler(CHAVE) || (valida(g) ? g : null);
+  daLista = ler(CHAVE_LISTA) || (valida(g) ? g : null);
+}
+function useOuvir(valor) {
+  const [v, set] = useState(null);
+  useEffect(() => { comecar(); const f = () => set(valor()); f(); ouvintes.add(f); return () => { ouvintes.delete(f); }; }, []);
+  return v;
 }
 
 /**
- * A geração escolhida entre as que têm dados nesta página. O HTML gerado mostra sempre a mais recente, e a do aparelho
- * entra depois que a página fica pronta.
- * @param {number[]} [disponiveis] da mais nova para a mais velha
+ * A geração dos valores numa página, entre as que têm dados nela. O HTML gerado mostra sempre a mais recente, e a do
+ * aparelho entra depois que a página fica pronta.
+ * @param {number[]} disponiveis da mais nova para a mais velha
  * @returns {{ g: number, pedida: number|null }} `pedida` = a escolhida que não tem dados aqui
  */
-export function useGeracao(disponiveis = GERACOES.map(x => x.g)) {
-  const [escolhida, set] = useState(null);
-  useEffect(() => { comecar(); set(geracao); ouvintes.add(set); return () => { ouvintes.delete(set); }; }, []);
+export function useGeracao(disponiveis) {
+  const escolhida = useOuvir(() => geracao);
   const ok = escolhida != null && disponiveis.includes(escolhida);
   return { g: ok ? escolhida : disponiveis[0] ?? ATUAL, pedida: escolhida != null && !ok ? escolhida : null };
 }
-export function escolherGeracao(g) {
-  geracao = g;
-  try { localStorage.setItem(CHAVE, String(g)); } catch { /* armazenamento indisponível */ }
+/** A geração que filtra as listas. `so` = null é "Todas", com os valores da mais recente. */
+export function useGeracaoDaLista() {
+  const so = useOuvir(() => daLista);
+  return { g: so ?? ATUAL, so };
+}
+function limparEndereco() {
   const u = new URL(location.href);
   if (u.searchParams.has('geracao')) { u.searchParams.delete('geracao'); history.replaceState(history.state, '', u); }
-  avisar();
+}
+export function escolherGeracao(g) {
+  geracao = g; guardar(CHAVE, g); limparEndereco(); avisar();
+}
+/** @param {number|null} g null = todas */
+export function escolherGeracaoDaLista(g) {
+  daLista = g; guardar(CHAVE_LISTA, g); escolherGeracao(g);
 }
 
 /** Os dados da página chegam como texto: em listas grandes, o formato do Astro ocuparia o triplo. */

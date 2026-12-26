@@ -8,7 +8,6 @@ import GOL from '../nacional/golpes.json';
 import HAB from '../nacional/habilidades.json';
 import ITE from '../nacional/itens.json';
 import TIPOS from '../nacional/tipos.json';
-import FONTE from '../nacional/fonte.json';
 import golpesDoApp from '../../../src/data/moves.json';
 import golpesPt from '../../../src/data/move-text-pt.json';
 import habilidadesPt from '../../../src/data/ability-text-pt.json';
@@ -70,8 +69,9 @@ for (const e of ESPECIES) if (e.evo) filhos.set(e.evo.de, [...(filhos.get(e.evo.
 /** Mega e Primal existem nas gerações 6 e 7 e voltam na 9 (Legends: Z-A); Gigantamax, só na 8. */
 export const transformacaoEm = (x, g) => (x.k === 'gmax' ? g === 8 : g >= x.g && g !== 8 && !(x.k === 'primal' && g === 9));
 
+/** A lista da geração atual também é a de "Todas": nela, Gigantamax fica marcado mesmo sendo só da geração 8. */
 const marcas = (e, g) => (e.lend ? MARCA.lendario : 0) | ((filhos.get(e.i) || []).some(i => ESPECIES[i].g <= g) ? MARCA.evolui : 0)
-  | ((e.x || []).some(x => x.k !== 'gmax' && transformacaoEm(x, g)) ? MARCA.mega : 0) | ((e.x || []).some(x => x.k === 'gmax' && transformacaoEm(x, g)) ? MARCA.gmax : 0)
+  | ((e.x || []).some(x => x.k !== 'gmax' && transformacaoEm(x, g)) ? MARCA.mega : 0) | ((e.x || []).some(x => x.k === 'gmax' && (g === ATUAL || transformacaoEm(x, g))) ? MARCA.gmax : 0)
   | (e.fora?.includes(g) ? MARCA.fora : 0);
 
 export function linhasPokemon(g) {
@@ -130,7 +130,7 @@ function golpesDaEspecie(e) {
     const a = g >= e.g && aprende(e, g);
     if (!a) continue;
     const tms = a.tm.map(m => [TM.get(`${a.vg}|${m}`) || '', m]).sort((x, y) => x[0].localeCompare(y[0], 'en', { numeric: true }) || x[1] - y[1]);
-    por[g] = [FONTE.jogos[a.vg], a.nivel.map(([n, m]) => `${n}.${idx(m)}`).join(' '), tms.map(([r, m]) => `${r}.${idx(m)}`).join(' '),
+    por[g] = [a.nivel.map(([n, m]) => `${n}.${idx(m)}`).join(' '), tms.map(([r, m]) => `${r}.${idx(m)}`).join(' '),
       a.tutor.sort(alfabeto).map(idx).join(' '), deOvo(e, g).sort(alfabeto).map(idx).join(' ')];
   }
   return { dic, por };
@@ -205,7 +205,7 @@ const compacto = grupos => grupos.map(l => l.map(x => x.map(b36).join('.')).join
 
 export const linhasGolpes = g => GOLPES.filter(m => m.g <= g).map(m => {
   const [tipo, cat, poder, prec, pp] = na(m.v, g);
-  return [m.url, m.n, tipo, cat, m.k ? 0 : poder, prec, m.k ? 0 : pp, quantos(quemAprende[m.i][g]), m.k || '', m.fora?.includes(g) || m.so && g > 7 ? 1 : 0];
+  return [m.url, m.n, tipo, cat, m.k ? 0 : poder, prec, m.k ? 0 : pp, quantos(quemAprende[m.i][g]), m.k || '', m.fora?.includes(g) || m.so && g > 7 ? 1 : 0, m.g];
 });
 
 const NOME_VALOR = ['Tipo', 'Categoria', 'Poder', 'Precisão', 'PP', 'Prioridade'];
@@ -273,7 +273,7 @@ for (const e of ESPECIES) for (const g of GS) {
 }
 export const linhasHabilidades = g => HABILIDADES.filter(a => a.g <= g && g >= COM_HABILIDADE).map(a => {
   const t = na(textoHabilidade(a), g);
-  return [a.url, a.n, quantos(quemTem[a.i][g]), t ? t[0] : '', soMudancas(textoHabilidade(a)).length > 1 ? 1 : 0];
+  return [a.url, a.n, quantos(quemTem[a.i][g]), t ? t[0] : '', soMudancas(textoHabilidade(a)).length > 1 ? 1 : 0, a.g];
 });
 export function paginaHabilidade(a) {
   const t = textoHabilidade(a), mudou = [];
@@ -290,14 +290,14 @@ const golpeDoTm = (i, g) => { const g2 = i.tm && Object.keys(i.tm).map(Number).f
 
 export const linhasItens = g => ITENS.filter(i => i.gs[0] <= g).map(i => {
   const t = na(textoItem(i), g), m = golpeDoTm(i, g);
-  return [i.url, i.n, i.c, m ? `Ensina ${m.n}.` : t ? t[0] : '', i.id && !i.tm ? i.id : '', i.gs.includes(g) ? 0 : 1];
+  return [i.url, i.n, i.c, m ? `Ensina ${m.n}.` : t ? t[0] : '', i.id && !i.tm ? i.id : '', i.gs.includes(g) ? 0 : 1, i.gs[0]];
 });
 export function paginaItem(i) {
   const t = textoItem(i), mudou = [];
   for (let k = 1; k < t.length; k++) if (t[k][1][0] !== t[k - 1][1][0]) mudou.push([t[k][0], [['Efeito', t[k - 1][1][0], t[k][1][0]]]]);
   return {
     url: i.url, nome: i.n, sprite: i.id && !i.tm ? i.id : null, grupo: GRUPOS_ITEM[i.c], g: i.gs[0], gs: i.gs, novo: !!i.novo, t, mudou,
-    tm: Object.entries(i.tm || {}).map(([g, [vg, m]]) => [+g, FONTE.jogos[vg], GOLPES[m].url, GOLPES[m].n]),
+    tm: Object.entries(i.tm || {}).map(([g, [, m]]) => [+g, GOLPES[m].url, GOLPES[m].n]),
     evolui: (evoluiCom.get(chave(i.n)) || []).map(e => [etiqueta(ESPECIES[e.evo.de]), etiqueta(e), comoEvolui(e.evo), e.g]),
     mega: (i.mega || []).map(x => etiqueta(ESPECIES[x])),
     z: i.z && i.z[0] >= 0 ? { golpe: [GOLPES[i.z[0]].url, GOLPES[i.z[0]].n], base: i.z[1] != null ? [GOLPES[i.z[1]].url, GOLPES[i.z[1]].n] : null } : null,

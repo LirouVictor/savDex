@@ -11,7 +11,8 @@
 .dex-tabs a:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
 .dex-jogo { display: grid; grid-template-columns: auto minmax(0, 320px); justify-content: start; align-items: center; gap: 4px 10px; margin-bottom: 10px; }
 .dex-jogo label { font: .72rem var(--pixel); text-transform: uppercase; }
-.dex-jogo .hint { grid-column: 1 / -1; }
+.dex-jogo .hint, .dex-jogo .pdx-qchip { grid-column: 1 / -1; justify-self: start; }
+.mon > .dex-jogo { margin: 0; }
 .win-title h1 { font-size: 1.05rem; text-transform: uppercase; }
 .win-title h1::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--accent-2); margin-right: 8px; vertical-align: 2px; box-shadow: 4px 4px 0 var(--accent); }
 a.result, a.sp-chip, a.evo-node, a.pdx-chip { color: var(--ink); text-decoration: none; }
@@ -23,7 +24,10 @@ a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
 .dex-filtros[open] > summary::after { transform: rotate(180deg); }
 .dex-filtros[open] { display: grid; gap: 8px; }
 .dex-filtros select { margin-top: 6px; }
-.dex-mais { margin-top: 10px; width: calc(100% - 6px); }
+.dex-mais { display: grid; gap: 6px; margin-top: 10px; text-align: center; }
+.dex-mais .hint { margin: 0; }
+.dex-sep { grid-column: 1 / -1; }
+.dex-sep h2 { margin: 12px 10px 6px; font: .72rem var(--pixel); text-transform: uppercase; }
 .dex-item { min-height: 48px; grid-template-columns: 30px minmax(0, 1fr); padding: 5px 10px; align-items: center; }
 .dex-hab { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 10px; align-items: center; }
 .dex-hab .r-sub, .dex-item .r-sub { white-space: normal; }
@@ -31,7 +35,12 @@ a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
 .dsec > h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: .78rem var(--pixel); text-transform: uppercase; }
 .dsec > h2 .learn-count { margin-left: 0; }
 .dex-quem { margin-top: 16px; }
-.dex-main .mon-hero { padding-top: 14px; margin-top: 0; }
+/* A faixa colorida fica dentro da moldura: o recuo da janela (14px, 12px no celular) menos os 3px da borda clara */
+.dex-main .mon-hero { margin: -11px -11px 0; padding: 13px 13px 12px; }
+.dex-main .mon-hero h1 { margin: 0; }
+.dx-hero > h1 { grid-area: name; }
+.dx-hero > .hint { grid-column: 1; }
+@media (max-width: 420px) { .dex-main .mon-hero { margin: -9px -9px 0; padding: 11px 11px 12px; } }
 .mon-hero h1 { font-size: 1.2rem; }
 .lm-main a { color: inherit; text-underline-offset: 3px; text-decoration: underline dotted; }
 .dex-tm .lm:not(.lm-nolv) { grid-template-columns: 48px minmax(0, 1fr) 64px 18px 40px; }
@@ -53,7 +62,7 @@ a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
 @media (min-width: 760px) { .dex-tabs a > span > .dex-resto { position: static; width: auto; height: auto; clip-path: none; } .dex-curto { display: none; } }
 /* Etiqueta discreta ao lado do tipo: Mega, Gmax, fora da geração */
 .dex-m { font: .55rem var(--pixel); text-transform: uppercase; color: var(--muted); padding: 3px 4px; box-shadow: inset 0 0 0 1px var(--muted); white-space: nowrap; }
-.dex-ii { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+.dex-ii, .result .dex-ii { width: 30px; height: 30px; margin: 0; object-fit: contain; image-rendering: pixelated; }
 .dex-it { display: flex; align-items: center; gap: 8px; }
 /* Evolução: cada ramo empurra os filhos para a direita */
 .dex-evo { overflow-x: auto; padding: 8px; background: var(--win-2); box-shadow: inset 0 0 0 2px var(--hi); }
@@ -62,7 +71,8 @@ a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
 .dex-filhos { display: grid; gap: 6px; }
 .dex-ramo .evo-arrow { flex: none; }
 /* Mega, Primal e Gigantamax */
-.dex-x { display: grid; gap: 10px; }
+.dex-x { display: grid; gap: 10px; margin-top: 16px; }
+.dex-evo + .hint, .pdx-stats + .hint { margin-top: 6px; }
 .dex-xc { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 8px 12px; background: var(--win-2); box-shadow: inset 0 0 0 2px var(--hi); }
 .dex-xc h3 { margin: 0 0 4px; font: .8rem var(--pixel); }
 .dex-xc p { margin: 6px 0 0; font-size: .9rem; }
@@ -70,6 +80,8 @@ a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
 .dex-xs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 4px 0 0; text-align: center; }
 .dex-xs dt { font: .55rem var(--pixel); color: var(--muted); }
 .dex-xs dd { margin: 2px 0 0; font-weight: 700; }
+.dex-sobe { color: var(--accent); }
+.dex-cai { color: var(--accent-2); }
 .dex-xs small { display: block; font-size: .72rem; }
 @media (min-width: 900px) { .dex-x { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dex-x > h2, .dex-x > p { grid-column: 1 / -1; } }
 /* O que mudou */

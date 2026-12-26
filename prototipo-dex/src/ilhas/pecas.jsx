@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { iconUrl, spriteUrl, SPRITE_BASE, SILHOUETTE } from '../../../src/ui/sprites.js';
 import { GERACOES } from '../geracoes.js';
-import { useLista, escolherGeracao } from './estado.js';
+import { useLista, escolherGeracao, escolherGeracaoDaLista } from './estado.js';
 
 export const RAIZ = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const link = (tipo, url) => `${RAIZ}${tipo}/${url}/`;
@@ -23,15 +23,28 @@ export const IconeItem = ({ id }) => (id ? <img class="dex-ii" data-item="1" src
 /** [endereço, nome] vira link; sem endereço, só o nome. */
 export const Ref = ({ r, tipo }) => (r[0] ? <a href={link(tipo, r[0])}><b>{r[1]}</b></a> : <b>{r[1]}</b>);
 
-/** Escolha da geração, igual em todas as páginas. `gs` = as que têm dados nela. */
-export function EscolhaGeracao({ g, pedida, gs, oque = 'Isto' }) {
+/** Geração dos valores numa página. `gs` = as que têm dados nela. */
+export function EscolhaGeracao({ g, pedida, gs, oque }) {
   return (
     <div class="dex-jogo search-form">
-      <label for="geracao">Geração</label>
+      <label for="geracao">Ver como na</label>
       <select id="geracao" value={String(g)} onChange={e => escolherGeracao(Number(e.currentTarget.value))}>
-        {GERACOES.filter(x => !gs || gs.includes(x.g)).map(x => <option key={x.g} value={String(x.g)}>{`${x.g}: ${x.jogos}`}</option>)}
+        {gs.map(x => <option key={x} value={String(x)}>Geração {x}</option>)}
       </select>
       {pedida ? <p class="hint">{oque} não existe na geração {pedida}. Mostrando a {g}.</p> : null}
+    </div>
+  );
+}
+/** Filtro de geração das listas: só o que surgiu nela. `ant` inclui o que já existia, com os valores daquela geração. */
+export function FiltroGeracao({ so, ant, mudarAnt }) {
+  return (
+    <div class="dex-jogo search-form">
+      <label for="geracao">Mostrar</label>
+      <select id="geracao" value={String(so ?? '')} onChange={e => escolherGeracaoDaLista(Number(e.currentTarget.value) || null)}>
+        <option value="">Todas as gerações</option>
+        {[...GERACOES].reverse().map(x => <option key={x.g} value={String(x.g)}>Geração {x.g}</option>)}
+      </select>
+      {so > 1 && mudarAnt ? <Atalho ligado={ant} onClick={() => mudarAnt(ant ? '' : '1')}>Incluir gerações anteriores</Atalho> : null}
     </div>
   );
 }
@@ -60,8 +73,14 @@ export function Mudancas({ mudou, g, vazio }) {
 export function useAosPoucos(total, chave, passo = 60) {
   const [n, setN] = useState(passo);
   useEffect(() => setN(passo), [chave]);
-  return [Math.min(n, total), n < total ? () => setN(n + passo * 2) : null];
+  return [Math.min(n, total), () => setN(n + passo)];
 }
+/** O botão diz quantos entram no toque, e não quantos faltam. */
+export const MostrarMais = ({ n, total, mais, passo = 60 }) => (n < total ? (
+  <div class="dex-mais"><p class="hint" role="status">Mostrando {n} de {total}</p>
+    <button type="button" class="btn btn-ghost" onClick={mais}>Mostrar mais {Math.min(passo, total - n)}</button></div>) : null);
+/** Busca sem resultado numa geração: o que a pessoa quer pode ser de outra. */
+export const Nada = ({ texto, so }) => <p class="hint">{texto} {so ? <button type="button" class="btn btn-ghost btn-small" onClick={() => escolherGeracaoDaLista(null)}>Procurar em todas as gerações</button> : null}</p>;
 
 /** Filtros guardados no endereço: voltar da página de um Pokémon devolve a lista como estava. */
 export function useFiltros(vazio) {
