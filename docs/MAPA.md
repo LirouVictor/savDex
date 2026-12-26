@@ -7,6 +7,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Funcionalidade | Onde fica |
 |---|---|
 | Tela inicial, lista de jogos, textos fixos | `index.html` |
+| Busca da Dex na tela inicial | `src/inicio.js`, `nomesDeTudo` em `prototipo-dex/src/dados/dex.js` |
 | Escolher, arrastar, reabrir e "Atualizar" o save | `src/main.js` (`pickFile`, `refreshSave`) |
 | Receber o save pelo Compartilhar do Android | `public/manifest.webmanifest`, `src/sw-template.js`, `src/main.js` |
 | Identificar o jogo e recusar arquivo inválido | `src/parser/load.js` |
@@ -57,6 +58,7 @@ Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémo
 | Gerador das tabelas (`npm --prefix prototipo-dex run dados`) | `prototipo-dex/tools/gerar-dados.mjs` |
 | Montagem das páginas, listas e "O que mudou" | `prototipo-dex/src/dados/dex.js` |
 | Tradução dos efeitos e dos métodos de evolução | `prototipo-dex/src/dados/textos-pt.js`, `prototipo-dex/src/dados/evolucao.js` |
+| Descrições dos itens em português | `prototipo-dex/src/dados/itens-pt.js` |
 | Competitivo (estatísticas do Smogon por geração) | `prototipo-dex/src/dados/uso.js`, `prototipo-dex/src/ilhas/Uso.jsx` |
 | Versus (dois Pokémon lado a lado) | `prototipo-dex/src/ilhas/Versus.jsx`, `linhasVersus` em `prototipo-dex/src/dados/dex.js` |
 | Dano recebido em cada geração | `prototipo-dex/src/dados/dano.js` |

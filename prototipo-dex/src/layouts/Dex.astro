@@ -12,7 +12,7 @@ if (!logo) throw new Error('index.html não tem mais o símbolo #logo');
 const { titulo, descricao, aba, voltar } = Astro.props;
 const raiz = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const abas = [
-  ['', 'Pokémon', 'dex-ico'], ['golpes/', 'Golpes', 'bolt'], ['habilidades/', 'Habilidades', 'spark'], ['naturezas/', 'Naturezas', 'folha'], ['itens/', 'Itens', 'bolsa'],
+  ['', 'Pokémon', 'dex-ico'], ['golpes/', 'Golpes', 'bolt'], ['habilidades/', 'Habilidades', 'spark', 6], ['naturezas/', 'Naturezas', 'folha', 5], ['itens/', 'Itens', 'bolsa'],
 ];
 ---
 <!doctype html>
@@ -41,7 +41,7 @@ const abas = [
     <symbol id="moon" viewBox="0 0 16 16"><path fill="currentColor" d="M6 2h4v1H8v1H7v2H6v4h1v2h1v1h2v1H6v-1H4v-1H3v-2H2V6h1V4h1V3h2z"/></symbol>
   </svg>
   <header class="topbar">
-    <a class="brand dex-marca" href={raiz}><svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg><span class="brand-name">sav<b>Dex</b></span></a>
+    <a class="brand dex-marca" href={`${raiz}../`} aria-label="savDex, tela inicial"><svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg><span class="brand-name">sav<b>Dex</b></span></a>
     <div class="topbar-actions">
       <span class="dex-prot">Protótipo</span>
       <button class="btn btn-small btn-ghost btn-icon" id="tema" type="button" aria-label="Alternar tema claro ou escuro"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><use href="#moon"/></svg></button>
@@ -49,7 +49,7 @@ const abas = [
   </header>
   <main id="main" class="dex-main">
     <nav class="dex-head" aria-label="Dex"><div class="dex-tabs dex-tabs-5">
-      {abas.map(([url, nome, ico]) => <a href={raiz + url} aria-current={aba === url ? (voltar ? 'true' : 'page') : undefined}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg>{nome === 'Habilidades' ? <span>Habili<span class="dex-curto" aria-hidden="true">d.</span><span class="dex-resto">dades</span></span> : <span>{nome}</span>}</a>)}
+      {abas.map(([url, nome, ico, curto]) => <a href={raiz + url} aria-current={aba === url ? (voltar ? 'true' : 'page') : undefined}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg>{curto ? <span>{nome.slice(0, curto)}<span class="dex-curto" aria-hidden="true">.</span><span class="dex-resto">{nome.slice(curto)}</span></span> : <span>{nome}</span>}</a>)}
     </div></nav>
     <slot />
   </main>

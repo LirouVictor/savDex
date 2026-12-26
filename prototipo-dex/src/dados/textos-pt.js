@@ -430,6 +430,15 @@ const nv = n => (n === '1' ? '1 nível' : `${n} níveis`);
 const dec = s => s.replace('.', ',');
 const quem = s => s.replace(/^a /, '');
 
+/** Nome do stat para "EVs de…". */
+const EV = { HP: 'PS', Attack: 'Ataque', Defense: 'Defesa', 'Sp. Atk': 'At. Esp.', 'Sp. Def': 'Def. Esp.', 'Special Attack': 'At. Esp.', 'Special Defense': 'Def. Esp.', Speed: 'Velocidade', accuracy: 'precisão' };
+/** "Gen IV & III: Water Pulse" → " Gerações 4 e 3: Water Pulse." */
+const golpeAntigo = t => {
+  const [gs, golpe] = t.replace(/^Gen /, '').split(': ');
+  const ns = gs.split(' & ').map(r => ({ I: 1, II: 2, III: 3, IV: 4, V: 5 }[r]));
+  return ` ${ns.length > 1 ? `Gerações ${ns.slice(0, -1).join(', ')} e ${ns.at(-1)}` : `Geração ${ns[0]}`}: ${golpe}.`;
+};
+
 const MOLDES = [
   [/^Base move affects power\. (.+)$/, ([, resto]) => {
     const r = resto.replace(/\.$/, '');
@@ -495,6 +504,21 @@ const MOLDES = [
   [/^Evolves (.+) into (.+) when (used|traded)\.$/, ([, a, b, c]) => `Faz ${a} evoluir para ${b} ${c === 'used' ? 'quando usado' : 'em uma troca, segurando o item'}.`],
   [/^Evolves (.+) into (.+) when held and leveled up during the day\.$/, ([, a, b]) => `Faz ${a} evoluir para ${b} ao subir de nível de dia, segurando o item.`],
   [/^Evolves (.+) into (.+) when used during a full moon\.$/, ([, a, b]) => `Faz ${a} evoluir para ${b} quando usado na lua cheia.`],
+  [/^If held by a Pikachu, its Special Attack is doubled\.$/, () => 'Com Pikachu, dobra o At. Esp.'],
+  [/^If held by a Pikachu, its attacks have their power doubled\.$/, () => 'Com Pikachu, dobra o poder dos golpes.'],
+  [/^Material accidentally dropped by a Pokémon\. It can be used to make TMs\.$/, () => 'Material que um Pokémon deixa cair. Serve para fazer TMs.'],
+  [/^Lets a Trainer write a message and send it via Pokémon trade\.$/, () => 'Permite escrever uma mensagem e enviar em uma troca de Pokémon.'],
+  [/^On rare occasions, these shards form when a Tera Pokémon falls/, () => 'Fragmento que às vezes se forma quando um Pokémon Tera é derrotado e a joia dele se quebra.'],
+  [/^A (?:(?:big|huge) )?candy that is packed with energy\. When given to a Pokémon(?: at Lv\. (\d+) or higher)?, it will increase that Pokémon’s (.+?)(?: stat)?\.$/, ([, n, s]) => EV[s] && `Aumenta o stat ${EV[s]} do Pokémon.${n ? ` Só a partir do nível ${n}.` : ''}`],
+  [/^A mochi cake .+ It increases base points for a Pokémon’s (.+) stat\.$/, ([, s]) => EV[s] && `Aumenta os EVs de ${EV[s]}.`],
+  [/^Increases (.+) effort by 1\.$/, ([, s]) => EV[s] && `Aumenta em 1 os EVs de ${EV[s]}.`],
+  [/^Raises (.+) effort and happiness\.$/, ([, s]) => EV[s] && `Aumenta os EVs de ${EV[s]} e a felicidade.`],
+  [/^Raises (.+) by (one|two|three|six) stages? in battle\. (Raises happiness|Wonder Launcher only)\.$/, ([, s, n, f]) => EV[s] && `Sobe ${{ one: '1 nível', two: '2 níveis', three: '3 níveis', six: '6 níveis' }[n]} de ${EV[s]} na batalha. ${f === 'Raises happiness' ? 'Aumenta a felicidade' : 'Só no Wonder Launcher'}.`],
+  [/^For (\d+) steps, prevents wild encounters of level lower than your party’s lead Pokémon\.$/, ([, n]) => `Por ${n} passos, impede encontros selvagens de nível menor que o do primeiro Pokémon da equipe.`],
+  [/^Records the number of times the trainer has come in first in the Pokéathlon (.+)\.$/, ([, p]) => `Conta quantas vezes o treinador ficou em primeiro lugar na prova ${p} do Pokéathlon.`],
+  [/^Unlocks (?:the door to )?room (\d) (?:in|on) (?:the )?(.+)\.$/i, ([, n, l]) => `Destranca a sala ${n} ${l === 'Sea Mauville' ? 'em Sea Mauville' : `do ${l}`}.`],
+  [/^Teaches certain Pokemon the move (.+)\. One use\.$/, ([, g]) => `Ensina ${g} a um Pokémon compatível. Uso único.`],
+  [/^Teaches (?!a move)(.+) to a compatible Pokémon\.(?: \((Gen (?!.*HS:|.*DPP:).+)\))?$/, ([, g, antes]) => `Ensina ${g} a um Pokémon compatível.${antes ? antes.split(/\s(?=Gen )/).map(golpeAntigo).join('') : ''}`],
   [/^\(Gen 2\) (.+)$/, ([, r]) => emPortugues(r)],
 ];
 
@@ -502,6 +526,6 @@ const MOLDES = [
 export function emPortugues(en) {
   if (!en) return null;
   if (Object.hasOwn(FRASES, en)) return FRASES[en];
-  for (const [re, f] of MOLDES) { const m = re.exec(en); if (m) { const t = f(m); if (t) return t; } }
+  for (const [re, f] of MOLDES) { const m = re.exec(en); if (m) { const t = f(m); if (t) return t.replace(/\.\.(?=\s|$)/g, '.'); } }
   return null;
 }

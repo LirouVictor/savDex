@@ -13,6 +13,7 @@ import habilidadesPt from '../../../src/data/ability-text-pt.json';
 import { chave, endereco } from '../chave.js';
 import { ATUAL, COM_HABILIDADE, GERACOES, MARCA, na } from '../geracoes.js';
 import { emPortugues } from './textos-pt.js';
+import { itemEmPortugues } from './itens-pt.js';
 import { comoEvolui } from './evolucao.js';
 import { danoRecebido } from './dano.js';
 import { montarUso } from './uso.js';
@@ -43,13 +44,15 @@ const temIcone = id => (id > 0 && id <= 898) || (id > 10000 && id <= 10228);
 /** [endereço, nome, forma, sprite, tem ícone] */
 export const etiqueta = e => [e.url, e.n, e.f || null, e.sp, temIcone(e.sp) ? 1 : 0];
 export const nomes = () => ESPECIES.map(etiqueta);
+/** Tudo o que tem página, para a busca da tela inicial. */
+export const nomesDeTudo = () => ({ pokemon: nomes(), ...Object.fromEntries(Object.entries({ golpes: GOLPES, habilidades: HABILIDADES, itens: ITENS }).map(([k, l]) => [k, l.map(x => [x.url, x.n])])) });
 
 // ---------- Textos ----------
 
 /** Dá prioridade à tradução feita da frase da própria geração; a do app (Pokémon Quetzal) só vale para o efeito atual. */
-function textos(t, pt) {
+function textos(t, pt, outra) {
   return t.map(([g, en], i) => {
-    const nosso = emPortugues(en);
+    const nosso = emPortugues(en) || outra?.(en);
     if (nosso) return [g, [nosso, '']];
     if (i === t.length - 1 && pt) return [g, [pt, 'q']];
     return [g, [en, 'en']];
@@ -60,7 +63,7 @@ function textos(t, pt) {
 const idNoApp = new Map(golpesDoApp.moves.map((x, id) => [x && chave(x[0]), id]).filter(([k, id]) => k && id <= 847));
 const textoGolpe = m => textos(m.t, m.k ? null : golpesPt[idNoApp.get(chave(m.n))]);
 const textoHabilidade = a => textos(a.t, habilidadesPt[chave(a.n)]);
-const textoItem = i => textos(i.t, null);
+const textoItem = i => textos(i.t, null, en => itemEmPortugues(i.n, en));
 
 // ---------- Pokémon ----------
 

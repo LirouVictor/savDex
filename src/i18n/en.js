@@ -4,15 +4,26 @@
 
 export default {
   // index.html
+  'Pokémon, golpes, habilidades, naturezas e itens, da geração 1 à 9. Não precisa de save.': 'Pokémon, moves, abilities, natures and items, from generation 1 to 9. No save needed.',
+  'Buscar na Dex': 'Search the Dex',
+  'Ir': 'Go',
+  'Naturezas': 'Natures',
+  'Itens': 'Items',
+  'Partes da Dex': 'Dex sections',
+  'Tem um save?': 'Got a save?',
+  'Veja a equipe e o PC do seu jogo, monte times e exporte para planilha, Showdown ou JSON. O arquivo é lido no seu aparelho e não é enviado para lugar nenhum.':
+    'See your party and PC, build teams and export to a spreadsheet, Showdown or JSON. The file is read on your device and never uploaded anywhere.',
+  'Dex de todas as gerações': 'All-generations Dex',
+  // src/inicio.js
+  'Nada na Dex com esse nome.': 'Nothing in the Dex with that name.',
+  'Não consegui baixar a busca. Confira a conexão e toque em Ir de novo.': 'Could not download the search. Check your connection and tap Go again.',
+  'Procurando…': 'Searching…',
   'Pular para o conteúdo': 'Skip to content',
   'Trocar save': 'Change save',
-  'Abra seu save': 'Open your save',
   'Abrir arquivo .sav': 'Open .sav file',
   'No Android, procure na pasta de saves do emulador (My Boy!, Pizza Boy, RetroArch…). No computador, dá para arrastar o arquivo até aqui. Aceita .sav, o .dsv do DeSmuME e exports do GameShark (.sps) e do Action Replay DS (.duc).':
     'On Android, look in your emulator’s save folder (My Boy!, Pizza Boy, RetroArch…). On a computer, you can drag the file here. Accepts .sav files, DeSmuME .dsv files and GameShark (.sps) and Action Replay DS (.duc) exports.',
   'Ver um save de exemplo': 'See an example save',
-  'Veja equipe, PC e Pokédex do seu jogo e exporte para planilha, Showdown ou JSON. O arquivo é lido no seu aparelho e não é enviado para lugar nenhum.':
-    'See your party, PC and Pokédex and export to a spreadsheet, Showdown or JSON. The file is read on your device and never uploaded anywhere.',
   'O exemplo é um save do Quetzal com Pokémon fictícios. Uma cópia do último save aberto fica neste navegador para abrir sozinha na próxima visita.':
     'The example is a Quetzal save with made-up Pokémon. A copy of the last save you open is kept in this browser so it opens by itself on your next visit.',
   'Onde fica o save': 'Where to find the save',

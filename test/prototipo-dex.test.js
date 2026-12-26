@@ -1,9 +1,11 @@
 // Protótipo da Dex nacional (prototipo-dex/): os valores de cada geração e as páginas montadas com eles.
 import { describe, it, expect } from 'vitest';
-import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, linhasAprende, linhasGolpes, linhasVersus, posicaoDosStats, usoDe, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
+import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, linhasAprende, linhasGolpes, linhasVersus, nomesDeTudo, posicaoDosStats, usoDe, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
 import { danoRecebido, tiposEm } from '../prototipo-dex/src/dados/dano.js';
 import { CONDICOES } from '../prototipo-dex/src/dados/evolucao.js';
 import { MARCA, POS, na } from '../prototipo-dex/src/geracoes.js';
+import { NOMES } from '../prototipo-dex/src/dados/itens-pt.js';
+import { achar, enderecoDe } from '../src/inicio.js';
 import { chave, endereco } from '../prototipo-dex/src/chave.js';
 
 const especie = (n, f) => ESPECIES.find(e => e.n === n && (e.f || undefined) === f);
@@ -209,6 +211,33 @@ describe('Dex nacional', () => {
     expect(linhasItens(1).map(l => l[1])).toContain('Potion');
     expect(linhasItens(1).map(l => l[1])).not.toContain('Leftovers');
     expect(ITENS.filter(i => /VAR|\x02/.test(i.t[0]?.[1] || '')).length).toBe(0);
+  });
+
+  it('todo item com descrição tem o texto em português, e as descrições por nome são de itens que existem', () => {
+    const semTraducao = ITENS.filter(i => paginaItem(i).t.some(([, x]) => x && x[1] === 'en')).map(i => i.n);
+    expect(semTraducao).toEqual([]);
+    const nomes = new Set(ITENS.map(i => i.n));
+    expect(NOMES.filter(n => !nomes.has(n))).toEqual([]);
+    const texto = n => paginaItem(item(n)).t.at(-1)[1][0];
+    expect(paginaItem(item('Light Ball')).t.map(([, x]) => x[0])).toContain('Com Pikachu, dobra o poder dos golpes.');
+    expect(texto('Courage Candy L')).toBe('Aumenta o stat Def. Esp. do Pokémon. Só a partir do nível 30.');
+    expect(texto('Cucumber')).toBe('Ingrediente para sanduíches, de sabor azedo e amargo.');
+  });
+
+  it('busca da tela inicial: acha os quatro tipos, com o nome igual primeiro e link para página que existe', () => {
+    const indice = nomesDeTudo();
+    const busca = q => achar(indice, q).map(x => `${x.tipo} ${x.nome}${x.forma ? ` (${x.forma})` : ''}`);
+    expect(busca('char')[0]).toBe('pokemon Charmander');
+    expect(busca('CHARIZARD')[0]).toBe('pokemon Charizard');
+    expect(busca('earthquake')).toEqual(['golpes Earthquake']);
+    expect(busca('levitate')).toEqual(['habilidades Levitate']);
+    expect(busca('light ball')).toEqual(['itens Light Ball']);
+    expect(busca('flabebe')[0].normalize('NFC')).toBe('pokemon Flabébé'.normalize('NFC'));
+    expect(busca('psychic')[0]).toBe('golpes Psychic');
+    expect(busca('  ')).toEqual([]);
+    expect(busca('zzzz')).toEqual([]);
+    expect(achar(indice, 'a')).toHaveLength(8);
+    expect(enderecoDe(achar(indice, 'Thunderbolt')[0])).toBe('./dex/golpes/thunderbolt/');
   });
 
   it('método de evolução em português para toda condição', () => {
