@@ -11,6 +11,7 @@ import { SRC } from './moveset.js';
 import { pickSpread, compareSpread, evText } from './spread.js';
 import { STAT_LABEL } from '../export.js';
 import { makeResolver } from '../parser/describe.js';
+import { soulgoldSpecies } from '../parser/soulgold.js';
 import { teamThreats, variantOf } from './threats.js';
 import { idealSwaps } from './ideal.js';
 import { buildView } from '../ai/view.js';
@@ -827,6 +828,8 @@ function usageOf(index, m, T) {
 const resolvers = new WeakMap();
 function spriteOf(T, spec) {
   if (!spec) return null;
+  // SoulGold: o ID interno não é o da Dex Nacional; o sprite está na tabela da ROM
+  if (T.soulgold) return soulgoldSpecies(spec.id, T.soulgold, T).spriteId || null;
   if (!resolvers.has(T)) resolvers.set(T, makeResolver(T));
   return resolvers.get(T).species(spec.id).spriteId || null;
 }

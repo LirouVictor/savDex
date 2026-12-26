@@ -54,7 +54,7 @@ export function gameSpecies(T, game) {
     const D = T.unbound || T.soulgold;
     const only = T.soulgold ? new Set(D.johto) : null;
     D.species.forEach((row, id) => {
-      if (!row || (only && !only.has(id)) || SKIP_FORM.test(row[1] || '')) return;
+      if (!row || (only && !only.has(row[2])) || SKIP_FORM.test(row[1] || '')) return;
       const [name, form0, , , , t1, t2, a1, a2, ha, , , ...base] = row;
       // SoulGold: a forma regional às vezes só aparece no nome do Showdown (Goodra-Hisui)
       const sd = T.soulgold && D.showdown[id];
