@@ -53,7 +53,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 
 ## Dex nacional (protótipo, `/dex/`)
 
-Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémon, golpes, habilidades, naturezas e itens dos jogos oficiais, com seletor de geração (1 a 9). Não lê save nem usa os dados das hackroms; de `src/` reaproveita o estilo, os sprites, a conta de stats e as traduções.
+Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos oficiais, e times de torneio, com seletor de geração (1 a 9). Não lê save nem usa os dados das hackroms; de `src/` reaproveita o estilo, os sprites, a conta de stats e as traduções.
 
 | Funcionalidade | Onde fica |
 |---|---|
@@ -64,6 +64,10 @@ Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémo
 | Descrições dos itens em português | `prototipo-dex/src/dados/itens-pt.js` |
 | Competitivo (estatísticas do Smogon por geração) | `prototipo-dex/src/dados/uso.js`, `prototipo-dex/src/ilhas/Uso.jsx` |
 | Versus (dois Pokémon lado a lado) | `prototipo-dex/src/ilhas/Versus.jsx`, `linhasVersus` em `prototipo-dex/src/dados/dex.js` |
+| Tipos, um ou dois combinados | `prototipo-dex/src/ilhas/Tipos.jsx`, `prototipo-dex/src/dados/tipos-combinados.js` |
+| Times (Mundial e finais do Smogon) | `prototipo-dex/src/ilhas/Times.jsx`, `prototipo-dex/src/dados/times.js` |
+| Gerador dos times do Mundial (`npm --prefix prototipo-dex run mundiais`) | `prototipo-dex/tools/gerar-mundiais.mjs` |
+| Abas da Dex geral; no celular, as que não cabem ficam em "Mais" | `prototipo-dex/src/layouts/Dex.astro`, `prototipo-dex/src/pages/mais/` |
 | Dano recebido em cada geração | `prototipo-dex/src/dados/dano.js` |
 | Gerações dos filtros | `prototipo-dex/src/geracoes.js` |
 | Páginas e listas em JSON | `prototipo-dex/src/pages/` |

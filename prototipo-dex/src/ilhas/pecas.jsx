@@ -26,6 +26,8 @@ export const Ref = ({ r, tipo }) => (r[0] ? <a href={link(tipo, r[0])}><b>{r[1]}
 // Na geração 1, Sp. Atk e Sp. Def são um stat só: conta uma vez
 export const soma = (v, g) => v.reduce((a, b, i) => (g === 1 && i === 4 ? a : a + b), 0);
 
+export const vezes = x => ({ 0.5: '½×', 0.25: '¼×', 0.125: '⅛×' })[x] || `${String(x).replace('.', ',')}×`;
+
 /** Abre o versus; `de` = o endereço de quem já entra nele. */
 export const BotaoVersus = ({ de }) => <a class="btn btn-ghost dex-vs-bt" href={`${RAIZ}versus/${de ? `?a=${de}` : ''}`} aria-label={de ? 'Comparar com outro Pokémon' : 'Comparar dois Pokémon'} title="Comparar">VS</a>;
 

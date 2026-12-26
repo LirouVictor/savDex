@@ -33,9 +33,11 @@ As páginas do Smogon não declaram licença, e os sets são dos autores. Só en
 - Formato por jogo: `FORMATS` em `src/builder/smogon.js` (estatísticas) e em `src/builder/reference.js` (equipes).
 - `gen8nationaldex` (Unbound) fica fixo em 2022-10, o último mês completo da Gen 8; a tabela de naturezas e EVs é do mês atual.
 - Equipe de torneio só entra com prova: o replay da final mostra as 6 espécies e quem venceu. Quem não apareceu no jogo fica `hidden`, sem papéis inventados.
-- Victory Road é só Doubles, e o app é Singles; os pokepastes dos tópicos não dizem a colocação. Por isso não são usados.
+- Victory Road é só Doubles, e o montador é Singles: ele não usa esses times. Eles aparecem só na vitrine da Dex geral (abaixo). Os pokepastes dos tópicos não dizem a colocação e não são usados.
 
 ## Dex nacional (protótipo)
+
+`npm --prefix prototipo-dex run mundiais` baixa do Victory Road a fase final do Mundial (Masters) e refaz `prototipo-dex/src/nacional/mundiais.json`. Mundial novo: acrescente o ano e a cidade em `ANOS`. Só entram colocação, nome, país, campanha e as 6 espécies, com o link da fonte; golpes, itens e EVs ficam lá. Seniors e Juniors ficam de fora, porque são menores de idade.
 
 `npm --prefix prototipo-dex run dados` baixa as fontes e refaz `prototipo-dex/src/nacional/`. Precisa de `npm --prefix prototipo-dex ci` antes.
 

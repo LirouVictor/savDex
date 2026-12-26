@@ -4,7 +4,7 @@ import { spriteUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
 import { GERACOES, na } from '../geracoes.js';
 import { useDados, useGeracao, useVizinhos } from './estado.js';
 import Uso from './Uso.jsx';
-import { EscolhaGeracao, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, CATEGORIA } from './pecas.jsx';
+import { EscolhaGeracao, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, CATEGORIA, RAIZ, vezes } from './pecas.jsx';
 
 const ORDEM = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'], ROTULO = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 const tudo = v => Object.fromEntries(ORDEM.map(k => [k, v]));
@@ -35,7 +35,6 @@ function Stats({ stats, g, pos }) {
   );
 }
 
-const vezes = x => ({ 0.5: '½×', 0.25: '¼×', 0.125: '⅛×' })[x] || `${String(x).replace('.', ',')}×`;
 function Dano({ dano }) {
   const [hab, setHab] = useState('');
   const opcoes = Object.keys(dano), atual = opcoes.includes(hab) ? hab : '';
@@ -230,6 +229,7 @@ export default function Especie({ json }) {
           </div>
         </div>
         <Transformacoes x={d.x} base={stats} g={g} />
+        {d.times ? <section class="dsec"><h2>No competitivo</h2><p class="hint">Aparece em {d.times} {d.times === 1 ? 'time' : 'times'} do Mundial.</p><a class="btn btn-ghost btn-small dex-ver-times" href={`${RAIZ}times/?pokemon=${d.url}`}>Ver os times</a></section> : null}
         {formas.length ? <section class="dsec"><h2>Outras formas</h2><p class="dex-formas">{formas.map(([url, nome]) => <a key={url} class="pdx-chip" href={link('pokemon', url)}>{nome}</a>)}</p></section> : null}
       </Parte>
       <Parte k="golpes" atual={atual}><Golpes golpes={d.golpes} dic={d.dic} g={g} /></Parte>

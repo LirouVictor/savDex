@@ -57,6 +57,11 @@
   & :is(.sp-chip, .usage-mate, .cmp-head, .result:not(.pdx-row), .slot) { box-shadow: none; }
   & .evo-in { border-radius: 16px; overflow: hidden; }
   & .dex-mon { border-radius: 14px; }
+  & :is(.time, .dex-partes a, .time-escolhido) { border-radius: 18px; }
+  & .dex-tipos button { border-radius: 99px; font-size: .88rem; font-weight: 500; text-transform: none; }
+  & .dex-tipos button::first-letter { text-transform: uppercase; }
+  & :is(.time-pos, .time-seis a) { border-radius: 12px; }
+  & :is(.dex-partes b, .time-grupo h2) { font-weight: 600; text-transform: none; }
   & .evo-node { border-radius: 20px; }
   & :is(.evo-t b, .dia-t > b, .facts-grid dd :is(a, .tip-btn)) { font-weight: 600; }
   & :is(.evo-como, .dia-t > small, .dia-ver) { font-weight: 500; font-size: .82rem; }

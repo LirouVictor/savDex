@@ -428,6 +428,9 @@ export default {
   // IA: pedido enviado (prompt.js)
   'tipo desconhecido': 'unknown type',
   'Hab': 'Ability',
+  'Tipos': 'Types',
+  'Times': 'Teams',
+  'Mais': 'More',
   'Golpes': 'Moves',
   'Montar': 'Build',
   'Seus Pokémon aprendem': 'Your Pokémon learn',

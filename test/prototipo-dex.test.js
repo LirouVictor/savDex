@@ -2,6 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, linhasAprende, linhasGolpes, linhasVersus, nomesDeTudo, posicaoDosStats, usoDe, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
 import { danoRecebido, tiposEm } from '../prototipo-dex/src/dados/dano.js';
+import { atacando, defendendo } from '../prototipo-dex/src/dados/tipos-combinados.js';
+import { acharPokemon, mundiais, nomeDoTorneio, smogon, timesDe } from '../prototipo-dex/src/dados/times.js';
 import { CONDICOES } from '../prototipo-dex/src/dados/evolucao.js';
 import { MARCA, POS, na } from '../prototipo-dex/src/geracoes.js';
 import { NOMES } from '../prototipo-dex/src/dados/itens-pt.js';
@@ -26,6 +28,50 @@ describe('Pokémon do dia', () => {
     const dia = doDia(new Date(2026, 11, 26, 0, 1));
     expect(doDia(new Date(2026, 11, 26, 23, 59))).toBe(dia);
     expect(doDia(new Date(2026, 11, 27, 0, 1))).not.toBe(dia);
+  });
+});
+
+describe('Tipos combinados', () => {
+  const mapa = l => Object.fromEntries(l.map(([x, t]) => [x, [...t].sort()]));
+  it('defendendo: multiplica os dois tipos; atacando: vale o melhor deles', () => {
+    expect(mapa(defendendo(['fire', 'flying'], 9))).toEqual({ 4: ['rock'], 2: ['electric', 'water'], 0.5: ['fairy', 'fighting', 'fire', 'steel'], 0.25: ['bug', 'grass'], 0: ['ground'] });
+    expect(mapa(atacando(['fire', 'flying'], 9))).toEqual({ 2: ['bug', 'fighting', 'grass', 'ice', 'steel'], 0.5: ['rock'] });
+    expect(defendendo(['flying', 'fire'], 9).map(([x]) => x)).toEqual([4, 2, 0.5, 0.25, 0]);
+  });
+  it('usa a tabela da geração, só com os tipos que existiam', () => {
+    expect(mapa(atacando(['ghost'], 1))).toEqual({ 2: ['ghost'], 0: ['normal', 'psychic'] });
+    expect(mapa(atacando(['ghost'], 5))[0.5]).toEqual(['dark', 'steel']);
+    expect(mapa(atacando(['ghost'], 9))[0.5]).toEqual(['dark']);
+    expect(mapa(defendendo(['fire'], 5))[0.5]).not.toContain('fairy');
+  });
+});
+
+describe('Times', () => {
+  const paginas = new Set(ESPECIES.map(e => e.url));
+  it('todo time tem 6 Pokémon com página, colocação e quem jogou', () => {
+    for (const f of [mundiais(), smogon()]) {
+      const grupos = new Set(f.grupos.map(([k]) => k));
+      expect(f.times.length).toBeGreaterThan(50);
+      for (const x of f.times) {
+        expect(x.t.length, x.n).toBe(6);
+        expect(x.t.every(e => paginas.has(e[0]) && e[3] > 0), x.n).toBe(true);
+        expect(x.p > 0 && !!x.n && grupos.has(x.g), x.n).toBe(true);
+      }
+    }
+  });
+  it('Mundial: do mais novo para o mais antigo, com a mega na página do Pokémon', () => {
+    const { grupos, times } = mundiais();
+    expect(grupos.map(([k]) => k)).toEqual(['2026', '2025', '2024', '2023']);
+    for (const [k] of grupos) expect(times.filter(x => x.g === k).map(x => x.p)).toEqual(times.filter(x => x.g === k).map((_, i) => i + 1));
+    expect(times[0]).toMatchObject({ n: 'Takuma Yamazaki', d: 'Japão · 9 a 2 na fase suíça' });
+    expect(times[0].t[0].slice(0, 3)).toEqual(['dragonite', 'Dragonite', 'Mega']);
+    expect(timesDe('incineroar')).toBe(times.filter(x => x.t.some(e => e[0] === 'incineroar')).length);
+    expect(timesDe('caterpie')).toBe(0);
+  });
+  it('formas como as fontes escrevem, e nome curto do torneio', () => {
+    expect(['Urshifu Rapid', 'Urshifu Single', 'Indeedee Female', 'Landorus Incarnate', 'Charizard Mega Y'].map(n => acharPokemon(n)[0])).toEqual(['urshifu-rapid-strike', 'urshifu', 'indeedee-f', 'landorus', 'charizard']);
+    expect(acharPokemon('Agumon')).toBeUndefined();
+    expect(['Smogon Tour Season 38 (Week 7 [SV OU #1])', 'Smogon Tour Season 38 Playoffs', 'Smogon Grand Slam XV - Playoffs', 'The PU Open IX'].map(nomeDoTorneio)).toEqual(['Smogon Tour 38, semana 7', 'Smogon Tour 38, playoffs', 'Smogon Grand Slam XV, playoffs', 'The PU Open IX']);
   });
 });
 

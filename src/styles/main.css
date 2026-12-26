@@ -107,7 +107,7 @@
 .t-steel { --tc: #a3b3cc; } .t-fire { --tc: #f0985a; } .t-water { --tc: #74aeea; } .t-grass { --tc: #76c084; }
 .t-electric { --tc: #f2cd52; } .t-psychic { --tc: #f08aa6; } .t-ice { --tc: #86d3d8; } .t-dragon { --tc: #9a92e6; }
 .t-dark { --tc: #a08f84; } .t-fairy { --tc: #eca8d0; } .t-stellar { --tc: #74c0be; }
-.pdx-row, .ptile, .mon-hero, .sheet-bar, .topbar, .dia, .evo-node {
+.pdx-row, .ptile, .mon-hero, .sheet-bar, .topbar, .dia, .evo-node, .dex-tipos button {
   --card: color-mix(in srgb, var(--tc, var(--win-2)) var(--card-p), var(--card-bg));
   --soft: color-mix(in srgb, var(--tc, var(--win)) var(--soft-p), var(--card-bg));
 }
@@ -1430,7 +1430,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 }
 .sp-chip img { width: 40px; height: 34px; object-fit: contain; }
 .sp-chip b { display: block; font-size: .8rem; font-weight: 650; line-height: 1.2; overflow-wrap: break-word; }
-.sp-chip small { display: block; font-size: .7rem; color: var(--muted); line-height: 1.2; }
+.sp-chip small { display: block; font-size: .78rem; color: var(--muted); line-height: 1.2; }
 .sp-chip .sp-lv { font: .69rem var(--pixel); white-space: nowrap; }
 .sp-chip.own { box-shadow: inset 0 0 0 2px var(--accent); }
 .sp-own { color: var(--accent-t); }
@@ -1744,7 +1744,8 @@ body.dex-mode #out > .grp:not(#grp-dex), body.dex-mode #saved-note { display: no
 .pdx-qchip { box-shadow: none; clip-path: var(--degrau); }
 .search-form select.pdx-qchip { flex: none; width: auto; min-height: 44px; font: .69rem var(--pixel); background-color: var(--ctl); box-shadow: none; }
 :is(.search-form input, .search-form select, .box-nav select, #ai-key, .ai-input):focus-visible { outline-offset: -4px; } /* o recorte esconde o contorno de fora */
-:is(.dex-mon, .pdx-qchip):focus-visible { outline-offset: -5px; }
+.sp-chip { clip-path: var(--degrau-p); }
+:is(.dex-mon, .pdx-qchip, .sp-chip):focus-visible { outline-offset: -5px; }
 /* O recorte do cartão de dentro cobriria o contorno do link: o foco vai por cima dos dois */
 .evo-node:focus-visible { position: relative; outline: 0; }
 .evo-node:focus-visible::after { content: ''; position: absolute; inset: 5px; border: 3px solid var(--accent-t); border-radius: inherit; }
