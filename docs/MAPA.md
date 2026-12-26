@@ -47,6 +47,19 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Montar equipe | `src/builder/` ([MONTADOR.md](MONTADOR.md)) |
 | Com IA | `src/ai/` |
 
+## Dex em páginas (protótipo, `/dex/`)
+
+Projeto à parte, com dependências próprias (Astro e Preact), que reaproveita `src/`. Abre sem save.
+
+| Funcionalidade | Onde fica |
+|---|---|
+| Jogos do seletor e tabelas de cada um | `prototipo-dex/src/jogos.js`, `prototipo-dex/src/dados/jogos.js` |
+| Junção dos jogos numa página por nome | `prototipo-dex/src/dados/dex.js` |
+| Páginas e listas em JSON | `prototipo-dex/src/pages/` |
+| Partes interativas | `prototipo-dex/src/ilhas/` |
+| Jogo escolhido e save aberto | `prototipo-dex/src/ilhas/estado.js`, `prototipo-dex/src/ilhas/ler-save.js` |
+| Regra de segurança de `/dex/` | `prototipo-dex/csp.mjs` |
+
 ## Comum e publicação
 
 | Funcionalidade | Onde fica |

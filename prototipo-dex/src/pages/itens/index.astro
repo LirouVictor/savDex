@@ -1,0 +1,11 @@
+---
+import Dex from '../../layouts/Dex.astro';
+import { ListaItens } from '../../ilhas/Listas.jsx';
+import { JOGOS } from '../../dados/jogos.js';
+import { linhasItens, GRUPOS_ITEM } from '../../dados/dex.js';
+const j = JOGOS[0];
+const linhas = await linhasItens(j);
+---
+<Dex titulo="Itens" descricao="Itens de Quetzal, Unbound, SoulGold e dos jogos oficiais, e as evoluções que usam cada um." aba="itens/">
+  <ListaItens client:load inicio={{ jogo: j.id, linhas: linhas.slice(0, 40) }} total={linhas.length} grupos={GRUPOS_ITEM} />
+</Dex>

@@ -1,0 +1,12 @@
+---
+import Dex from '../layouts/Dex.astro';
+import ListaPokemon from '../ilhas/ListaPokemon.jsx';
+import { JOGOS } from '../dados/jogos.js';
+import { linhasPokemon } from '../dados/dex.js';
+const j = JOGOS[0];
+const { linhas, habs } = linhasPokemon(j);
+const inicio = { jogo: j.id, linhas: linhas.slice(0, 40), habs };
+---
+<Dex titulo="Pokédex" descricao="Pokédex de Quetzal, Unbound, SoulGold e dos jogos oficiais de Gen 3 a 5: tipos, stats, evoluções, golpes e onde encontrar. Não precisa de save." aba="">
+  <ListaPokemon client:load inicio={inicio} total={linhas.length} />
+</Dex>

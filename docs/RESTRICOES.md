@@ -26,7 +26,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **Seletor de arquivo sem `accept`**: no Android, filtrar por `.sav` deixa o arquivo cinza.
 - **Ícones de menu presos num commit** (`ICON_COMMIT` em `src/ui/sprites.js`): o PokeAPI apagou a pasta na versão atual. Não aponte para `master`.
 - **`background_color` do manifest** é igual ao fundo do ícone; outra cor mostra um quadrado na abertura do app instalado.
-- **As janelas do rodapé não podem virar `.html`**: o service worker responde a página inicial em toda navegação.
+- **As janelas do rodapé não podem virar `.html`**: o service worker responde a página inicial em toda navegação, menos em `/dex/`. Quem já visitou o site continua com o service worker antigo até ele se atualizar: a exceção de uma página nova precisa ir ao ar antes da página.
 - **O save de exemplo não mostra tudo**: "O que mudou" e "Equipes salvas" só aparecem com save aberto como arquivo. Para revisá-las, gere dois saves com `buildDemoSave` (`src/demo/demo.js`) e abra pelo `#file`.
 
 ## Compatibilidade

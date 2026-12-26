@@ -1,0 +1,10 @@
+---
+import Dex from '../../layouts/Dex.astro';
+import { Item } from '../../ilhas/Detalhes.jsx';
+import { ITENS, paginaItem } from '../../dados/dex.js';
+export const getStaticPaths = () => [...ITENS.values()].map(p => ({ params: { url: p.url }, props: { chave: p.chave } }));
+const dados = await paginaItem(ITENS.get(Astro.props.chave));
+---
+<Dex titulo={dados.nome} descricao={`${dados.nome}: em quais jogos existe e quais evoluções usam o item.`} aba="itens/" voltar>
+  <Item client:load dados={dados} />
+</Dex>

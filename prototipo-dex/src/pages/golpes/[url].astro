@@ -1,0 +1,10 @@
+---
+import Dex from '../../layouts/Dex.astro';
+import { Golpe } from '../../ilhas/Detalhes.jsx';
+import { GOLPES, paginaGolpe } from '../../dados/dex.js';
+export const getStaticPaths = () => [...GOLPES.values()].map(p => ({ params: { url: p.url }, props: { chave: p.chave } }));
+const dados = await paginaGolpe(GOLPES.get(Astro.props.chave));
+---
+<Dex titulo={dados.nome} descricao={`${dados.nome}: tipo, poder, precisão, efeito e quem aprende em cada jogo.`} aba="golpes/" voltar>
+  <Golpe client:load dados={dados} />
+</Dex>

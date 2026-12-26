@@ -1,0 +1,66 @@
+/* Só o que a Dex em páginas tem a mais que o app; o resto vem de src/styles/main.css */
+.dex-main { --dex-top: 68px; gap: 12px; padding-top: 12px; }
+.dex-marca { color: inherit; text-decoration: none; }
+.dex-prot { font: .6rem var(--pixel); text-transform: uppercase; padding: 4px 6px; box-shadow: inset 0 0 0 2px currentColor; }
+.dex-tabs.dex-tabs-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.dex-tabs a {
+  min-height: 50px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; color: var(--ink);
+  font: min(.56rem, 2.1vw) var(--pixel); text-transform: uppercase; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.dex-tabs a[aria-current] { background: var(--edge); color: var(--win); }
+.dex-tabs a:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
+.dex-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 12px; margin: var(--px); background: var(--win-2); box-shadow: inset 0 0 0 3px var(--hi); }
+.dex-save p { margin: 0; font-size: .88rem; flex: 1 1 260px; }
+.dex-save.aberto { flex-wrap: nowrap; padding: 4px 6px 4px 12px; }
+.dex-save.aberto p { flex: 1 1 auto; min-width: 0; }
+.dex-save-b { display: flex; flex-wrap: wrap; gap: 6px; }
+.dex-save .btn { font-size: .72rem; min-height: 40px; }
+.dex-save label { position: relative; }
+.dex-save label:focus-within { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+.dex-jogo { display: grid; grid-template-columns: auto minmax(0, 320px); justify-content: start; align-items: center; gap: 4px 10px; margin-bottom: 10px; }
+.dex-jogo label { font: .72rem var(--pixel); text-transform: uppercase; }
+.dex-jogo .hint { grid-column: 1 / -1; }
+.win-title h1 { font-size: 1.05rem; text-transform: uppercase; }
+.win-title h1::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--accent-2); margin-right: 8px; vertical-align: 2px; box-shadow: 4px 4px 0 var(--accent); }
+a.result, a.sp-chip, a.evo-node, a.pdx-chip { color: var(--ink); text-decoration: none; }
+a.evo-node b { text-decoration: underline dotted; text-underline-offset: 3px; }
+a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
+.dex-filtros > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; font: .72rem var(--pixel); text-transform: uppercase; cursor: pointer; }
+.dex-filtros > summary::-webkit-details-marker { display: none; }
+.dex-filtros > summary::after { content: ""; border: 6px solid transparent; border-top: 8px solid currentColor; border-bottom: 0; }
+.dex-filtros[open] > summary::after { transform: rotate(180deg); }
+.dex-filtros[open] { display: grid; gap: 8px; }
+.dex-filtros select { margin-top: 6px; }
+.dex-mais { margin-top: 10px; width: calc(100% - 6px); }
+.dex-item { min-height: 44px; grid-template-columns: minmax(0, 1fr) auto; padding: 5px 10px; align-items: center; }
+.dex-hab { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 10px; align-items: center; }
+.dex-hab .r-sub { white-space: normal; }
+/* Título das seções: h2 na página (no app, h3 dentro da janela) */
+.dsec > h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: .78rem var(--pixel); text-transform: uppercase; }
+.dsec > h2 .learn-count { margin-left: 0; }
+.dex-quem, .dex-meus { margin-top: 16px; }
+.dex-main .mon-hero { padding-top: 14px; margin-top: 0; }
+.mon-hero h1 { font-size: 1.2rem; }
+.lm-main a { color: inherit; text-underline-offset: 3px; text-decoration: underline dotted; }
+.dex-tm .lm:not(.lm-nolv) { grid-template-columns: 48px minmax(0, 1fr) 64px 18px 40px; }
+/* A evolução traz um bloco por jogo: aparece o do jogo escolhido */
+.evo-slot [data-evo-jogo] { display: none; }
+[data-jogo="quetzal"] [data-evo-jogo="quetzal"], [data-jogo="unbound"] [data-evo-jogo="unbound"], [data-jogo="soulgold"] [data-evo-jogo="soulgold"],
+[data-jogo="gen3"] [data-evo-jogo="gen3"], [data-jogo="gen4"] [data-evo-jogo="gen4"], [data-jogo="gen5"] [data-evo-jogo="gen5"] { display: block; }
+.evo-slot { min-width: 0; }
+.dex-formas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.dex-formas a { min-height: 40px; display: inline-flex; align-items: center; padding: 4px 10px; }
+.dex-evos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.dex-evos li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px 8px; }
+.dex-evos small { grid-column: 1 / -1; color: var(--muted); }
+.dex-nat-f { margin: 10px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.dex-nat-f legend { padding: 0; margin-bottom: 4px; font: .72rem var(--pixel); text-transform: uppercase; }
+.dex-nat-f .pdx-qchip { min-height: 40px; }
+.dex-nat { width: 100%; max-width: 560px; margin-top: 14px; border-collapse: collapse; }
+.dex-nat th, .dex-nat td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--hi); }
+.dex-nat thead th { font: .62rem var(--pixel); text-transform: uppercase; color: var(--muted); }
+.dex-mais10 { color: var(--plus); font-weight: 700; }
+.dex-menos10 { color: var(--minus); font-weight: 700; }
+@media (min-width: 760px) { .dex-evos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; } .dex-tabs a { font-size: .66rem; } }
+.dex-tabs a > span > .dex-resto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 760px) { .dex-tabs a > span > .dex-resto { position: static; width: auto; height: auto; clip-path: none; } .dex-curto { display: none; } }

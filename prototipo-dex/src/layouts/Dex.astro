@@ -1,0 +1,87 @@
+---
+import '@fontsource/silkscreen/latin-400.css';
+import '@fontsource/silkscreen/latin-700.css';
+import '../../../src/styles/main.css';
+import '../estilo.css';
+import BarraSave from '../ilhas/BarraSave.jsx';
+
+const { titulo, descricao, aba, voltar } = Astro.props;
+const raiz = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const abas = [
+  ['', 'Pokémon', 'dex-ico'], ['golpes/', 'Golpes', 'bolt'], ['habilidades/', 'Habilidades', 'spark'], ['naturezas/', 'Naturezas', 'folha'], ['itens/', 'Itens', 'bolsa'],
+];
+---
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{titulo} · savDex</title>
+  <meta name="description" content={descricao}>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2b3350">
+  <link rel="icon" href={`${raiz}../icons/icon.svg`} type="image/svg+xml">
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <script is:inline>try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="dex-ico" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M2 1h12v1h1v12h-1v1H2v-1H1V2h1zM3 3v6h10V3zM3 11v2h3v-2zM9 11v2h4v-2z"/></symbol>
+    <symbol id="bolt" viewBox="0 0 16 16"><path fill="currentColor" d="M7 1h6l-3 5h4l-8 9 2-6H4z"/></symbol>
+    <symbol id="spark" viewBox="0 0 16 16"><path fill="currentColor" d="M7 1h2v4h1v1h1v1h4v2h-4v1h-1v1H9v4H7v-4H6v-1H5V9H1V7h4V6h1V5h1z"/></symbol>
+    <symbol id="folha" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M7 1h8v7h-1v2h-1v1h-1v1H6v1H5v1H4v1H1v-2h1v-1h1v-1h1V6h1V4h1V3h1zM11 4v1h-1v1H9v1H8v1H7v1H6v1h1V9h1V8h1V7h1V6h1V5h1V4z"/></symbol>
+    <symbol id="bolsa" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M5 1h6v3h2v2h1v8h-1v1H3v-1H2V6h1V4h2zM7 3v1h2V3zM5 8v2h6V8z"/></symbol>
+    <symbol id="moon" viewBox="0 0 16 16"><path fill="currentColor" d="M6 2h4v1H8v1H7v2H6v4h1v2h1v1h2v1H6v-1H4v-1H3v-2H2V6h1V4h1V3h2z"/></symbol>
+  </svg>
+  <header class="topbar">
+    <a class="brand dex-marca" href={raiz}><img src={`${raiz}../icons/icon.svg`} width="32" height="32" alt=""><span class="brand-name">sav<b>Dex</b></span></a>
+    <div class="topbar-actions">
+      <span class="dex-prot">Protótipo</span>
+      <button class="btn btn-small btn-ghost btn-icon" id="tema" type="button" aria-label="Alternar tema claro ou escuro"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><use href="#moon"/></svg></button>
+    </div>
+  </header>
+  <main id="main" class="dex-main">
+    <nav class="dex-head" aria-label="Dex"><div class="dex-tabs dex-tabs-5">
+      {abas.map(([url, nome, ico]) => <a href={raiz + url} aria-current={aba === url ? (voltar ? 'true' : 'page') : undefined}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg>{nome === 'Habilidades' ? <span>Habili<span class="dex-curto" aria-hidden="true">d.</span><span class="dex-resto">dades</span></span> : <span>{nome}</span>}</a>)}
+    </div></nav>
+    <BarraSave client:idle />
+    <slot />
+  </main>
+  <footer class="foot"><p>Protótipo da Dex aberta do savDex. Dados das ROMs e dos jogos oficiais, os mesmos do app. savDex é um projeto de fã, sem ligação com a Nintendo ou a The Pokémon Company.</p></footer>
+  <script>
+    import { installImageFallback, installIconFit } from '../../../src/ui/sprites.js';
+    installImageFallback();
+    installIconFit();
+    // Imagens que carregaram ou falharam antes deste script: a página já vem com elas no HTML
+    document.querySelectorAll('img[data-sprite]').forEach(img => {
+      if (img.complete && img.src.startsWith('http')) img.dispatchEvent(new Event(img.naturalWidth ? 'load' : 'error'));
+    });
+    document.getElementById('tema').addEventListener('click', () => {
+      const r = document.documentElement;
+      const escuro = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      r.dataset.theme = escuro ? 'light' : 'dark';
+      try { localStorage.setItem('theme', r.dataset.theme); } catch { /* armazenamento indisponível */ }
+    });
+    // Onde encontrar: abas das regiões e o lugar tocado no mapa (o mesmo de wireWild, sem baixar as tabelas dele)
+    document.addEventListener('click', e => {
+      const alvo = e.target as Element;
+      const aba = alvo.closest<HTMLElement>('.wild-tabs [data-region]');
+      if (aba) {
+        const sec = aba.closest('.wild');
+        sec.querySelectorAll('.wild-tabs [data-region]').forEach(b => b.setAttribute('aria-pressed', String(b === aba)));
+        sec.querySelectorAll<HTMLElement>('.wild-region').forEach(d => { d.hidden = d.dataset.region !== aba.dataset.region; });
+        return;
+      }
+      const lugar = alvo.closest<HTMLElement>('.wild-place');
+      if (!lugar) return;
+      const reg = lugar.closest('.wild-region');
+      const ligar = lugar.getAttribute('aria-pressed') !== 'true';
+      reg.querySelectorAll('.wild-place').forEach(x => x.setAttribute('aria-pressed', String(ligar && x === lugar)));
+      reg.querySelectorAll<HTMLElement>('.wild-pin').forEach(p => p.classList.toggle('on', ligar && p.dataset.pin === lugar.dataset.pin));
+      reg.classList.toggle('focus', ligar);
+      if (ligar) reg.querySelector('.wild-map').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
