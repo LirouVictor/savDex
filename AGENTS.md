@@ -58,7 +58,7 @@ Para ver o app com dados, toque em "Ver um save de exemplo" (`#demo`). No Playwr
 - **Merge só quando o autor pedir.** Não há release: o merge publica, e as Novidades fazem esse papel.
 - Commit em português, com o assunto dizendo o que mudou para quem usa e a área na frente quando ajuda: `Quetzal: aceita save com EVs mudados depois dos stats`.
 - O PR diz o que foi testado, como, e o que não foi (save real, Android real, ROM).
-- Mudança visível ganha um item em `NEWS` (`src/pages/content.js`, português e inglês) e a data em `src/pages/latest.js`.
+- Mudança visível ganha um item em `NEWS` (`src/pages/content.js`, português e inglês) e a data em `src/pages/latest.js`, sempre a data real da entrega.
 - Mudou o que o app guarda no aparelho ou envia para fora: atualize a Privacidade e `UPDATED`, em `src/pages/content.js`.
 - Layout novo: mostre uma imagem ao autor antes de programar. Ajuste pequeno vai direto no PR.
 

@@ -88,3 +88,9 @@ BUILDER_BENCH=1 BENCH_OUT=/tmp/antes.json npx vitest run test/builder-bench.test
 ```
 
 `BENCH_REFS=1` mede as referências, `BENCH_SEARCH=1` compara o feixe com a busca exaustiva, e `BENCH_COMP_W`, `BENCH_MECH_W`, `BENCH_STRAT_W` e `BENCH_FID_W` trocam os pesos sem editar o código.
+
+As medições que escolheram os pesos atuais estão no `CLAUDE.md` antigo, no git. Busque pelo nome do peso em vez de ler o texto inteiro (54 KB):
+
+```
+git show 9e52ea9:CLAUDE.md | sed -n '45,46p' | sed 's/\. /.\n/g' | grep -A8 COMP_W
+```

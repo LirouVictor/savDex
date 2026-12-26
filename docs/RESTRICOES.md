@@ -33,7 +33,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 
 - **Não renomeie** o banco `quetzal-save-viewer` (`src/ui/store.js`) nem o `format` do JSON exportado: quem já usa o app perderia o save guardado, o histórico e as equipes.
 - **Host novo** (API, imagem, script) precisa entrar na CSP de `public/_headers`. O servidor local não aplica a CSP, então o erro só aparece na prévia do Cloudflare.
-- **O aviso de Novidades só acende com data maior** que a última vista. Duas entregas no mesmo dia com a mesma data não avisam de novo.
+- **O aviso de Novidades só acende com data maior** que a última vista. Duas entregas no mesmo dia acendem uma vez só, e o autor aceita isso: não adiante a data para forçar o aviso. Datas até 2026-11-05 foram adiantadas assim e ficam como estão.
 
 ## Dados que faltam
 
