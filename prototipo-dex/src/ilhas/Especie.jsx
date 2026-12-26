@@ -3,11 +3,11 @@ import { calcStats } from '../../../src/parser/stats.js';
 import { spriteUrl, iconUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
 import { GERACOES, na } from '../geracoes.js';
 import { useDados, useGeracao } from './estado.js';
-import { EscolhaGeracao, Tipo, Abas, Parte, Mudancas, Ref, link, CATEGORIA } from './pecas.jsx';
+import Uso from './Uso.jsx';
+import { EscolhaGeracao, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, CATEGORIA } from './pecas.jsx';
 
 const ORDEM = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'], ROTULO = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 const tudo = v => Object.fromEntries(ORDEM.map(k => [k, v]));
-const bst = (stats, g) => stats.reduce((a, b, i) => (g === 1 && i === 4 ? a : a + b), 0);
 
 function Stats({ stats, g }) {
   const [nivel, setNivel] = useState(100);
@@ -151,7 +151,7 @@ function Golpes({ golpes, dic, g }) {
   );
 }
 
-const ABAS = [['resumo', 'Resumo'], ['golpes', 'Golpes'], ['mudou', 'O que mudou']];
+const ABAS = [['resumo', 'Resumo'], ['golpes', 'Golpes'], ['mudou', 'O que mudou'], ['uso', 'Competitivo']];
 const pct = n => String(Math.round(n * 10) / 10).replace('.', ',');
 
 export default function Especie({ json }) {
@@ -164,6 +164,8 @@ export default function Especie({ json }) {
   useEffect(() => { const h = location.hash.slice(1); if (ABAS.some(a => a[0] === h)) setAba(h); }, []);
   const mudar = k => { setAba(k); history.replaceState(history.state, '', k === 'resumo' ? location.pathname : `#${k}`); };
   const [tipos, stats, habs] = na(d.v, g), f = d.fem;
+  // Sem estatística de uso na geração, a aba não aparece
+  const uso = d.uso[g], abas = ABAS.filter(([k]) => k !== 'uso' || uso), atual = abas.some(([k]) => k === aba) ? aba : 'resumo';
   const formas = d.formas.filter(x => x[2] <= g);
   return (
     <article class="win mon pdx-detail">
@@ -179,16 +181,16 @@ export default function Especie({ json }) {
               <li class="pdx-chip">Surgiu na geração {d.g}</li>
               {g > 1 ? <li class="pdx-chip">{f === null ? 'Sem gênero' : f === 0 ? 'Só machos' : f === 100 ? 'Só fêmeas' : `♂ ${pct(100 - f)}% · ♀ ${pct(f)}%`}</li> : null}
               {d.lend ? <li class="pdx-chip">Lendário ou mítico</li> : null}
-              <li class="pdx-chip">BST {bst(stats, g)}</li>
+              <li class="pdx-chip">BST {soma(stats, g)}</li>
               {d.m ? <li class="pdx-chip">{pct(d.m)} m · {pct(d.kg)} kg</li> : null}
             </ul>
           </div>
         </div>
         {d.fora.includes(g) ? <p class="hint">Não está disponível na geração {g}. Os dados são os mais recentes que existem.</p> : null}
       </div>
-      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Este Pokémon" />
-      <Abas abas={ABAS.map(([k, nome]) => [k, nome, k === 'mudou' ? d.mudou.length || null : null])} atual={aba} mudar={mudar} />
-      <Parte k="resumo" atual={aba}>
+      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Este Pokémon"><BotaoVersus de={d.url} /></EscolhaGeracao>
+      <Abas abas={abas.map(([k, nome]) => [k, nome, k === 'mudou' ? d.mudou.length || null : null])} atual={atual} mudar={mudar} />
+      <Parte k="resumo" atual={atual}>
         <div class="pdx-sum">
           <div class="pdx-l">
             <section class="dsec"><h2>Habilidades</h2>
@@ -204,8 +206,9 @@ export default function Especie({ json }) {
         <Transformacoes x={d.x} base={stats} g={g} />
         {formas.length ? <section class="dsec"><h2>Outras formas</h2><p class="dex-formas">{formas.map(([url, nome]) => <a key={url} class="pdx-chip" href={link('pokemon', url)}>{nome}</a>)}</p></section> : null}
       </Parte>
-      <Parte k="golpes" atual={aba}><Golpes golpes={d.golpes} dic={d.dic} g={g} /></Parte>
-      <Parte k="mudou" atual={aba}><Mudancas mudou={d.mudou} g={g} vazio="Tipos, stats e habilidades são os mesmos desde que ele surgiu." /></Parte>
+      <Parte k="golpes" atual={atual}><Golpes golpes={d.golpes} dic={d.dic} g={g} /></Parte>
+      <Parte k="mudou" atual={atual}><Mudancas mudou={d.mudou} g={g} vazio="Tipos, stats e habilidades são os mesmos desde que ele surgiu." /></Parte>
+      {uso ? <Parte k="uso" atual={atual}><Uso usos={uso} /></Parte> : null}
     </article>
   );
 }

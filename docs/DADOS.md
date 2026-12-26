@@ -43,6 +43,7 @@ As páginas do Smogon não declaram licença, e os sets são dos autores. Só en
 - **PokeAPI** (CSV num commit fixo, no topo do gerador): sprites, golpes aprendidos em cada jogo, número dos TMs e itens fora de batalha.
 - O gerador para se as duas discordarem em tipos ou stats, ou se faltar alguma das 1025 espécies.
 - Golpes aprendidos vêm de um jogo por geração (`JOGOS`, no gerador); o seguinte da lista só vale para quem não está no primeiro.
+- O competitivo usa as tabelas de `src/data/smogon/`, que existem para as gerações 3, 4, 5, 8 e 9; nas outras a aba não aparece.
 - O site não cita os jogos, só as gerações (pedido do autor): dentro da mesma geração, o nível de um golpe pode ser outro em outro jogo.
 - Os métodos de evolução são só os dos jogos mais recentes: a fonte não guarda os antigos.
 

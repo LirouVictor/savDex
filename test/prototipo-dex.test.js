@@ -1,6 +1,7 @@
 // Protótipo da Dex nacional (prototipo-dex/): os valores de cada geração e as páginas montadas com eles.
 import { describe, it, expect } from 'vitest';
-import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, danoRecebido, linhasGolpes, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
+import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, linhasGolpes, linhasVersus, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
+import { danoRecebido, tiposEm } from '../prototipo-dex/src/dados/dano.js';
 import { CONDICOES } from '../prototipo-dex/src/dados/evolucao.js';
 import { MARCA, POS, na } from '../prototipo-dex/src/geracoes.js';
 import { chave, endereco } from '../prototipo-dex/src/chave.js';
@@ -68,9 +69,39 @@ describe('Dex nacional', () => {
     expect(vezes(danoRecebido(['steel'], null, 5), 'dark')).toBe(0.5);
     expect(vezes(danoRecebido(['steel'], null, 6), 'dark')).toBe(1);
     expect(danoRecebido(['dragon'], null, 5)[''].flatMap(x => x[1])).not.toContain('fairy');
-    const raio = [HABILIDADES.indexOf(habilidade('Lightning Rod'))];
+    const raio = ['Lightning Rod'];
     expect(danoRecebido(['ground'], raio, 4)).not.toHaveProperty('Lightning Rod');
     expect(danoRecebido(['water'], raio, 5)['Lightning Rod'].find(([x]) => x === 0)[1]).toEqual(['electric']);
+  });
+
+  it('versus: todos os Pokémon e megas, com os valores de cada geração', () => {
+    const v = linhasVersus(), um = k => v.find(l => l[0] === k);
+    expect(new Set(v.map(l => l[0])).size).toBe(v.length);
+    expect(v.filter(l => !l[0].includes('.')).length).toBe(ESPECIES.length);
+    expect(um('charizard.mega-x')).toMatchObject({ 0: 'charizard.mega-x', 1: 'Charizard', 2: 'Mega X' });
+    expect(um('charizard.mega-x')[5]).toEqual([6, 7, 9]);
+    expect(na(um('charizard.mega-x')[6], 6)).toEqual([['fire', 'dragon'], [78, 130, 111, 130, 85, 100], ['Tough Claws']]);
+    expect(na(um('clefable')[6], 5)[0]).toEqual(['normal']);
+    expect(v.every(l => l[5].every(g => na(l[6], g)))).toBe(true);
+    // A página do versus liga a habilidade pelo endereço do nome
+    expect(HABILIDADES.every(a => a.url === endereco(a.n))).toBe(true);
+    expect([1, 2, 6].map(g => tiposEm(g).length)).toEqual([15, 17, 18]);
+  });
+
+  it('competitivo: só nas gerações com estatística, com a mega na mesma página e tudo ligado', () => {
+    const { uso } = paginaEspecie(especie('Garchomp'));
+    expect(Object.keys(uso)).toEqual(['5', '8', '9']);
+    expect(uso[9][0]).toMatchObject({ nome: 'Garchomp', formato: 'Gen 9 National Dex' });
+    expect(uso[9][0].golpes.map(x => x[0][1])).toContain('Earthquake');
+    expect(paginaEspecie(especie('Charizard')).uso[9].map(u => u.nome)).toContain('Mega Y');
+    expect(paginaEspecie(especie('Arceus')).uso[9].map(u => u.nome)).toContain('Fairy');
+    expect(paginaEspecie(especie('Raichu', 'Alola')).uso[3]).toBeUndefined();
+    let n = 0;
+    for (const e of ESPECIES) for (const l of Object.values(paginaEspecie(e).uso)) for (const u of l) {
+      n++;
+      for (const [r, p] of [...u.golpes, ...u.itens, ...u.habs]) if (!r[0] || !(p > 0 && p <= 100)) throw new Error(`${e.n}: ${r}`);
+    }
+    expect(n).toBeGreaterThan(1000);
   });
 
   it('golpe muda de tipo, categoria e poder', () => {

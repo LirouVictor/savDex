@@ -7,15 +7,15 @@ import ESP from '../nacional/especies.json';
 import GOL from '../nacional/golpes.json';
 import HAB from '../nacional/habilidades.json';
 import ITE from '../nacional/itens.json';
-import TIPOS from '../nacional/tipos.json';
 import golpesDoApp from '../../../src/data/moves.json';
 import golpesPt from '../../../src/data/move-text-pt.json';
 import habilidadesPt from '../../../src/data/ability-text-pt.json';
-import { defenseWithAbility, abilityChangesDefense } from '../../../src/analysis.js';
 import { chave, endereco } from '../chave.js';
 import { ATUAL, COM_HABILIDADE, GERACOES, MARCA, na } from '../geracoes.js';
 import { emPortugues } from './textos-pt.js';
 import { comoEvolui } from './evolucao.js';
+import { danoRecebido } from './dano.js';
+import { montarUso } from './uso.js';
 
 const GS = GERACOES.map(x => x.g).sort((a, b) => a - b);
 const b36 = n => n.toString(36);
@@ -87,17 +87,7 @@ export function linhasPokemon(g) {
 const ROTULO_HAB = ['Habilidade 1', 'Habilidade 2', 'Oculta', 'Especial'];
 const habsDaPagina = hs => hs && hs.map((a, i) => (a >= 0 ? [HABILIDADES[a].url, HABILIDADES[a].n, ROTULO_HAB[i]] : null)).filter(Boolean);
 
-const TABELA = new Map(TIPOS.tabelas);
-// Antes da geração 5 estas duas só atraíam o golpe, sem dar imunidade
-const SO_ATRAIA = new Set(['Lightning Rod', 'Storm Drain']);
-export function danoRecebido(tipos, hs, g) {
-  const t = na([...TABELA], g);
-  const existe = TIPOS.tipos.map((_, i) => t[i].some(x => x != null));
-  const T = { types: TIPOS.tipos.map((n, i) => (existe[i] ? n : null)), chart: t };
-  const out = { '': defenseWithAbility(tipos, T, null) };
-  for (const a of new Set((hs || []).filter(a => a >= 0).map(a => HABILIDADES[a].n))) if (abilityChangesDefense(a) && !(g < 5 && SO_ATRAIA.has(a))) out[a] = defenseWithAbility(tipos, T, a);
-  return out;
-}
+const nomesHabs = hs => (hs || []).filter(a => a >= 0).map(a => HABILIDADES[a].n);
 
 /** Número do TM de cada golpe em cada jogo: "jogo|golpe" → "TM26". */
 const TM = new Map();
@@ -168,6 +158,21 @@ function linhaEvolutiva(e) {
   return no(raiz);
 }
 
+const usoDe = montarUso({ especies: ESPECIES, golpes: GOLPES, itens: ITENS, habilidades: HABILIDADES, etiqueta });
+
+/** Todos os Pokémon, com as megas, para o versus: [chave, nome, forma, sprite, ícone, gerações, versões]. */
+export function linhasVersus() {
+  const versoes = v => v.map(([g, [tipos, stats, hs]]) => [g, [tipos, stats, [...new Set(nomesHabs(hs))]]]);
+  return ESPECIES.flatMap(e => [
+    [e.url, ...etiqueta(e).slice(1), GS.filter(g => g >= e.g), versoes(e.v)],
+    // Gigantamax fica de fora: tem os stats da forma normal
+    ...(e.x || []).filter(x => x.k !== 'gmax').map(x => {
+      const gs = GS.filter(g => transformacaoEm(x, g));
+      return [`${e.url}.${endereco(x.n)}`, e.n, NOME_X[x.n], x.sp, 0, gs, versoes([[gs[0], x.v.at(-1)[1]]])];
+    }),
+  ]);
+}
+
 export function paginaEspecie(e) {
   const { dic, por } = golpesDaEspecie(e);
   return {
@@ -178,8 +183,8 @@ export function paginaEspecie(e) {
       return { k: x.k, nome: `${NOME_X[x.n]} ${e.n}`, sp: x.sp, gs: GS.filter(g => transformacaoEm(x, g)), novo: !!x.novo, tipos, stats, hab: habsDaPagina(hs)?.[0] || null,
         item: x.item ? ligacao(itemPorNome.get(chave(x.item)), x.item) : null, golpe: x.golpe ? ligacao(golpePorNome.get(chave(x.golpe)), x.golpe) : null };
     }),
-    dano: soMudancas(desde(g => { const [t, , hs] = na(e.v, g); return danoRecebido(t, hs, g); }, e.g)),
-    mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por,
+    dano: soMudancas(desde(g => { const [t, , hs] = na(e.v, g); return danoRecebido(t, nomesHabs(hs), g); }, e.g)),
+    mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por, uso: usoDe(e),
     formas: ESPECIES.filter(o => o !== e && o.num === e.num).map(o => [o.url, o.f ? `${o.n} (${o.f})` : o.n, o.g]),
   };
 }

@@ -9,7 +9,7 @@
 }
 .dex-tabs a[aria-current] { background: var(--accent); color: var(--accent-ink); }
 .dex-tabs a:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
-.dex-jogo { display: grid; grid-template-columns: auto minmax(0, 320px); justify-content: start; align-items: center; gap: 4px 10px; margin-bottom: 10px; }
+.dex-jogo { display: grid; grid-template-columns: auto minmax(0, 320px) auto; justify-content: start; align-items: center; gap: 4px 10px; margin-bottom: 10px; }
 .dex-jogo label { font: .72rem var(--pixel); text-transform: uppercase; }
 .dex-jogo .hint { grid-column: 1 / -1; }
 .mon > .dex-jogo { margin: 0; }
@@ -103,3 +103,17 @@ a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
 .dex-tms li.aqui { box-shadow: inset 0 0 0 2px var(--accent); }
 .dex-tms li > span, .dex-tms small { color: var(--muted); font-size: .84rem; }
 .dex-tms small { grid-column: 2; }
+/* Versus e competitivo */
+.dex-vs-bt { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; }
+.dex-vs-cab { display: grid; gap: 8px; justify-items: center; align-self: stretch; align-content: start; }
+a.cmp-head, a.usage-mate { text-decoration: none; }
+.dex-vs-cab .cmp-head { width: 100%; box-sizing: border-box; }
+.cmp-abs a { color: inherit; }
+.dex-vs-busca label { font: .72rem var(--pixel); text-transform: uppercase; }
+.dex-vs-busca .sp-chips { margin-top: 8px; }
+.dex-vs .cmp { display: grid; gap: 16px; }
+.usage .mu-abs { margin-bottom: 8px; }
+.usage > .hint { margin-top: 10px; }
+.usage-list a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+.usage-list a b { font-weight: 600; }
+@media (min-width: 760px) { .cmp-stats, .cmp-abs, .cmp-mu, .cmp-heads { max-width: 760px; } }

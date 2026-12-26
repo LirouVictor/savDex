@@ -1,12 +1,10 @@
 import { Fragment } from 'preact';
 import { useMemo } from 'preact/hooks';
 import { useGeracaoDaLista, useLista } from './estado.js';
-import { FiltroGeracao, Tipo, Icone, GradeTipos, Atalho, Falha, MostrarMais, Nada, useAosPoucos, useFiltros, semAcento, link } from './pecas.jsx';
+import { FiltroGeracao, Tipo, Icone, GradeTipos, Atalho, Falha, MostrarMais, Nada, useAosPoucos, useFiltros, semAcento, link, soma, BotaoVersus } from './pecas.jsx';
 import { MARCA } from '../geracoes.js';
 
 const STATS = [['0', 'HP'], ['1', 'Atk'], ['2', 'Def'], ['3', 'SpA'], ['4', 'SpD'], ['5', 'Spe']];
-// Na geração 1, Sp. Atk e Sp. Def são um stat só: conta uma vez
-const soma = (v, g) => v.reduce((a, b, i) => (g === 1 && i === 4 ? a : a + b), 0);
 // [filtro, nome, gerações em que aparece]
 const ATALHOS = [['lendario', 'Lendários'], ['evolui', 'Ainda evolui'], ['mega', 'Mega', [6, 7, 9]], ['gmax', 'Gigantamax', [8]], ['jogos', 'Disponível']];
 const VAZIO = { q: '', tipo: '', tipo2: '', so: '', ordem: 'dex' };
@@ -59,7 +57,7 @@ export default function ListaPokemon({ inicio, total }) {
   return (
     <section class="win" aria-labelledby="lista-h">
       <div class="win-title"><h1 id="lista-h">Pokédex</h1><small>{quantos} Pokémon e formas</small></div>
-      <FiltroGeracao so={so} />
+      <FiltroGeracao so={so}><BotaoVersus /></FiltroGeracao>
       <div class="search-form">
         <label class="sr" for="busca">Pokémon ou habilidade</label>
         <input id="busca" type="search" placeholder="Pokémon ou habilidade" autocomplete="off" enterkeyhint="search" value={f.q} onInput={e => mudar({ q: e.currentTarget.value })} />

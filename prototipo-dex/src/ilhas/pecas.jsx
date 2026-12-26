@@ -23,27 +23,33 @@ export const IconeItem = ({ id }) => (id ? <img class="dex-ii" data-item="1" src
 /** [endereço, nome] vira link; sem endereço, só o nome. */
 export const Ref = ({ r, tipo }) => (r[0] ? <a href={link(tipo, r[0])}><b>{r[1]}</b></a> : <b>{r[1]}</b>);
 
+// Na geração 1, Sp. Atk e Sp. Def são um stat só: conta uma vez
+export const soma = (v, g) => v.reduce((a, b, i) => (g === 1 && i === 4 ? a : a + b), 0);
+
+/** Abre o versus; `de` = o endereço de quem já entra nele. */
+export const BotaoVersus = ({ de }) => <a class="btn btn-ghost dex-vs-bt" href={`${RAIZ}versus/${de ? `?a=${de}` : ''}`} aria-label={de ? 'Comparar com outro Pokémon' : 'Comparar dois Pokémon'} title="Comparar">VS</a>;
+
 /** Geração dos valores numa página. `gs` = as que têm dados nela. */
-export function EscolhaGeracao({ g, pedida, gs, oque }) {
+export function EscolhaGeracao({ g, pedida, gs, oque, children }) {
   return (
     <div class="dex-jogo search-form">
       <label for="geracao">Ver como na</label>
       <select id="geracao" value={String(g)} onChange={e => escolherGeracao(Number(e.currentTarget.value))}>
         {gs.map(x => <option key={x} value={String(x)}>Geração {x}</option>)}
-      </select>
+      </select>{children}
       {pedida ? <p class="hint">{oque} não existe na geração {pedida}. Mostrando a {g}.</p> : null}
     </div>
   );
 }
 /** Filtro de geração das listas: só o que surgiu nela. */
-export function FiltroGeracao({ so }) {
+export function FiltroGeracao({ so, children }) {
   return (
     <div class="dex-jogo search-form">
       <label for="geracao">Mostrar</label>
       <select id="geracao" value={String(so ?? '')} onChange={e => escolherGeracaoDaLista(Number(e.currentTarget.value) || null)}>
         <option value="">Todas as gerações</option>
         {[...GERACOES].reverse().map(x => <option key={x.g} value={String(x.g)}>Geração {x.g}</option>)}
-      </select>
+      </select>{children}
     </div>
   );
 }
