@@ -112,7 +112,7 @@ Cada cor tem um sentido só:
 
 | Variável | Significa | Nunca |
 |---|---|---|
-| `accent` (mostarda) | Ligado, escolhido, link, botão principal | Aviso |
+| `accent` (mostarda) | Ligado, escolhido, link, botão principal (um por janela) | Aviso |
 | `ok` (verde) | Sucesso, HP, resistência, o que melhorou | Botão ou aba ligada |
 | `warn` (pêssego) | "Provável", a conferir, falta treinar | Erro |
 | `bad` (vermelho rosado) | Erro, fraqueza, apagar | Enfeite |
@@ -120,7 +120,7 @@ Cada cor tem um sentido só:
 | `gold` | Brilhante, dinheiro, IV máximo | Aviso |
 
 - Em texto, use a versão `-t`, que mantém contraste de 4,5 também sobre `win-2`.
-- As cores dos 18 tipos (`.t-*`) são dados do jogo, não decoração. Não as reaproveite em botões nem as "harmonize" com a paleta.
+- As cores dos 18 tipos (`.t-*`) são dados do jogo, não decoração. Não as reaproveite em botões nem as "harmonize" com a paleta. O fundo mantém contraste de 4,5 com a letra.
 - Cor nunca é o único sinal: junto vai um texto, um ícone ou um número.
 
 ## Typography
@@ -129,6 +129,8 @@ Cada cor tem um sentido só:
 - **Fonte do sistema**: todo texto corrido, como descrições, dicas e avisos. É legível e não precisa de download.
 - Não entra terceira fonte.
 - Títulos de janela em maiúsculas.
+- Letra de 11 px ou mais (`.69rem`). Só as abas encolhem, e apenas em telas de menos de 393 px.
+- Na linha de evolução o nome usa a fonte do sistema: três nomes na pixelada não cabem no celular.
 
 ## Layout
 
@@ -150,6 +152,7 @@ Cantos retos, "mordidos" pela borda em degrau. Só o ícone de categoria do golp
 
 - **Botão principal**: fundo mostarda e sombra interna embaixo; ao tocar, desce 2 px.
 - **Botão comum** (`.btn-ghost`): fundo `ctl`. Vira mostarda quando ligado (`aria-pressed` ou `aria-selected`).
+- **Card da equipe** (`.ptile`): a faixa com a cor do tipo começa no pé do sprite, e nome, nível, tipos e HP ficam dentro dela.
 - **Janela** (`.win`): fundo `win`, borda em degrau, título com o quadradinho laranja.
 - **Etiqueta** (`.chip`): fundo `win-2` e contorno de 2 px. O que não foi lido fica apagado, com "não lido".
 - **Diálogo** (`.sheet`): fixo na tela, com botão ✕ de 44 px.

@@ -26,6 +26,8 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **`background_color` do manifest** é igual ao fundo do ícone; outra cor mostra um quadrado na abertura do app instalado.
 - **As janelas do rodapé não podem virar `.html`**: o service worker responde a página inicial em toda navegação.
 - **O save de exemplo não mostra tudo**: "O que mudou" e "Equipes salvas" só aparecem com save aberto como arquivo. Para revisá-las, gere dois saves com `buildDemoSave` (`src/demo/demo.js`) e abra pelo `#file`.
+- **Fundo que acompanha conteúdo não usa porcentagem da altura.** A faixa do card da equipe era 34% do card: com a barra de HP ou letra maior o card crescia e o nome saía dela. Prenda ao elemento de cima, em px.
+- **Mudou tamanho de letra? Compare com a versão anterior** em 360, 393 e 1280 px, nos dois temas, com nome de 12 letras e Pokémon ferido: é onde o texto corta ou encosta no vizinho.
 
 ## Compatibilidade
 

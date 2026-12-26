@@ -17,3 +17,22 @@ describe('DESIGN.md', () => {
     expect(doc).toEqual(real);
   });
 });
+
+describe('Legibilidade no main.css', () => {
+  it('nenhuma letra em rem fica abaixo de 11 px', () => {
+    const small = [...css.matchAll(/font(?:-size)?:\s*[^;}]*?(?<![\d.])(\d*\.\d+)rem/g)].filter(m => Number(m[1]) * 16 < 11).map(m => m[0]);
+    expect(small).toEqual([]);
+  });
+
+  it('etiqueta de tipo tem contraste de 4,5 ou mais com a letra', () => {
+    const lum = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const types = [...css.matchAll(/^\.t-([\w-]+)\s*\{ --t: (#[0-9a-f]{6}); --tf: (#[0-9a-f]{3,6}); \}/gm)];
+    expect(types.length).toBe(18); // os 19 menos Dark, que troca de cor com o tema
+    const low = types.map(([, name, bg, ink]) => {
+      const [hi, lo] = [lum(bg), lum(ink.length === 4 ? ink.replace(/\w/g, c => c + c) : ink)].sort((a, b) => b - a);
+      return [name, (hi + 0.05) / (lo + 0.05)];
+    }).filter(([, r]) => r < 4.5);
+    expect(low).toEqual([]);
+  });
+});

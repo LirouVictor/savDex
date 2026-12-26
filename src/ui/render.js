@@ -165,7 +165,7 @@ export function exportWin() {
   return `<section class="win export" id="export-win" aria-labelledby="export-h">
     <div class="win-title"><h2 id="export-h">${t('Exportar')}</h2><small>${t('equipe + PC')}</small></div>
     <div class="export-btns">
-      <button class="btn btn-small" type="button" data-exp="csv">${t('Planilha')}<small>CSV</small></button>
+      <button class="btn btn-ghost btn-small" type="button" data-exp="csv">${t('Planilha')}<small>CSV</small></button>
       <button class="btn btn-ghost btn-small" type="button" data-exp="txt">Showdown<small>TXT</small></button>
       <button class="btn btn-ghost btn-small" type="button" data-exp="json">${t('Dados')}<small>JSON</small></button>
       <button class="btn btn-ghost btn-small" type="button" data-copy="party">${t('Copiar equipe (Showdown)')}</button>
@@ -196,7 +196,7 @@ export function monTile(m, attrs = '') {
   return `<button class="ptile${tc}" type="button" ${attrs} aria-label="${esc(label)}">
     <img data-sprite="1"${next} src="${esc(spriteSrc(sp, m.shiny))}" width="96" height="96" alt="" decoding="async" loading="lazy" crossorigin="anonymous">
     <span class="ptile-marks">${m.shiny ? '<span class="shiny" aria-hidden="true">★</span>' : ''}${genderIcon(m.gender)}</span>
-    <span class="ptile-name">${monShort(m)}</span>
+    <span class="ptile-name${(m.hasNickname ? m.nickname : sp.name).length > 10 ? ' ptile-long' : ''}">${monShort(m)}</span>
     ${m.level ? `<span class="ptile-lv">${t('Nv.')} ${m.level}</span>` : ''}
     ${sp.types.length ? `<span class="ptile-types" aria-hidden="true">${sp.types.map(ty => `<i class="t-${esc(ty)}" title="${esc(ty)}">${TYPE_ABBR[ty] || esc(ty.slice(0, 3))}</i>`).join('')}</span>` : ''}
     ${hpBar(m)}

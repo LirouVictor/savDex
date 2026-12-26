@@ -9,9 +9,15 @@ export const NEWS = [
     date: '2026-12-26',
     pt: [
       'Montar equipe no SoulGold: 80 espécies que existem no jogo (Kingambit, Gholdengo, Great Tusk, Annihilape…) apareciam como "não existe" nas equipes de referência e agora são reconhecidas.',
+      'Leitura melhor no celular: letras pequenas maiores, cores dos tipos com mais contraste e filtros rápidos mais altos.',
+      'Card da equipe: o nome fica sempre dentro da faixa colorida, também quando o Pokémon está ferido.',
+      'Pokédex: o botão "brilhante" fica embaixo do retrato, sem cobrir o Pokémon.',
     ],
     en: [
       'Team builder in SoulGold: 80 species that are in the game (Kingambit, Gholdengo, Great Tusk, Annihilape…) showed as "not in game" in the reference teams and are now recognized.',
+      'Easier to read on phones: larger small text, type colors with more contrast and taller quick filters.',
+      'Team card: the name always stays inside the colored band, also when the Pokémon is hurt.',
+      'Pokédex: the "shiny" button now sits below the portrait, without covering the Pokémon.',
     ],
   },
   {
