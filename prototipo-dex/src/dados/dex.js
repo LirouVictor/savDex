@@ -185,7 +185,7 @@ export function posicaoDosStats(e, g) {
   return [...s, somaStats(s, g)].map((v, i) => { const c = colunas.get(g)[i]; const n = c.findIndex(x => x >= v); return Math.round(100 * n / c.length); });
 }
 
-const usoDe = montarUso({ especies: ESPECIES, golpes: GOLPES, itens: ITENS, habilidades: HABILIDADES, etiqueta });
+export const usoDe = montarUso({ especies: ESPECIES, golpes: GOLPES, itens: ITENS, habilidades: HABILIDADES, etiqueta });
 
 /** Todos os Pokémon, com as megas, para o versus: [chave, nome, forma, sprite, ícone, gerações, versões]. */
 export function linhasVersus() {

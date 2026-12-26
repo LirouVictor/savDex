@@ -1,6 +1,6 @@
 // Protótipo da Dex nacional (prototipo-dex/): os valores de cada geração e as páginas montadas com eles.
 import { describe, it, expect } from 'vitest';
-import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, linhasAprende, linhasGolpes, linhasVersus, posicaoDosStats, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
+import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, linhasAprende, linhasGolpes, linhasVersus, posicaoDosStats, usoDe, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
 import { danoRecebido, tiposEm } from '../prototipo-dex/src/dados/dano.js';
 import { CONDICOES } from '../prototipo-dex/src/dados/evolucao.js';
 import { MARCA, POS, na } from '../prototipo-dex/src/geracoes.js';
@@ -122,7 +122,7 @@ describe('Dex nacional', () => {
     expect(paginaEspecie(especie('Arceus')).uso[9].map(u => u.nome)).toContain('Fairy');
     expect(paginaEspecie(especie('Raichu', 'Alola')).uso[3]).toBeUndefined();
     let n = 0;
-    for (const e of ESPECIES) for (const l of Object.values(paginaEspecie(e).uso)) for (const u of l) {
+    for (const e of ESPECIES) for (const l of Object.values(usoDe(e))) for (const u of l) {
       n++;
       for (const [r, p] of [...u.golpes, ...u.itens, ...u.habs]) if (!r[0] || !(p > 0 && p <= 100)) throw new Error(`${e.n}: ${r}`);
     }
