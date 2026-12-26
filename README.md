@@ -38,7 +38,7 @@ Aceita o `.sav` do emulador, o `.dsv` do DeSmuME e os exports do GameShark/Shark
 - **O que mudou**: ao abrir o save de novo, mostra quem chegou, evoluiu, subiu de nível ou aprendeu golpes.
 - **Equipes salvas** e **imagem da equipe** para compartilhar.
 - **Exportar**: planilha (CSV), texto do Pokémon Showdown ou JSON.
-- **Português e inglês** (botão EN/PT no topo).
+- **Português e inglês** (nas Configurações, a engrenagem do topo).
 
 <p align="center">
   <img src="docs/img/computador-save.png" width="49%" alt="Página do save no computador: treinador, equipe e PC">

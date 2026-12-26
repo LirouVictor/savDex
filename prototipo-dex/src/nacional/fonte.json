@@ -1,0 +1,26 @@
+{
+ "pokeapi": "acf7a9d3a061c6865648e8dc6ce970ae664962fc",
+ "jogos": {
+  "1": "Red e Blue",
+  "2": "Yellow",
+  "3": "Gold e Silver",
+  "4": "Crystal",
+  "5": "Ruby e Sapphire",
+  "6": "Emerald",
+  "7": "FireRed e LeafGreen",
+  "8": "Diamond e Pearl",
+  "9": "Platinum",
+  "10": "HeartGold e SoulSilver",
+  "11": "Black e White",
+  "14": "Black 2 e White 2",
+  "15": "X e Y",
+  "16": "Omega Ruby e Alpha Sapphire",
+  "17": "Sun e Moon",
+  "18": "Ultra Sun e Ultra Moon",
+  "20": "Sword e Shield",
+  "23": "Brilliant Diamond e Shining Pearl",
+  "24": "Legends: Arceus",
+  "25": "Scarlet e Violet",
+  "30": "Legends: Z-A"
+ }
+}

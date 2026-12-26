@@ -1,0 +1,81 @@
+---
+import '@fontsource/silkscreen/latin-400.css';
+import '@fontsource/silkscreen/latin-700.css';
+import '../../../src/styles/main.css';
+import '../estilo.css';
+import '../../../src/styles/redondo.css';
+import inicio from '../../../index.html?raw';
+
+// O logo é o mesmo símbolo do site, tirado da página inicial para não haver duas cópias
+const logo = inicio.match(/<symbol id="logo"[\s\S]*?<\/symbol>/)?.[0];
+if (!logo) throw new Error('index.html não tem mais o símbolo #logo');
+
+const { titulo, descricao, aba, voltar, tipo } = Astro.props;
+const raiz = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const abas = [
+  ['', 'Pokémon', 'dex-ico'], ['golpes/', 'Golpes', 'bolt'], ['habilidades/', 'Habilidades', 'spark', 6], ['naturezas/', 'Naturezas', 'folha', 5], ['itens/', 'Itens', 'bolsa'],
+];
+---
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{titulo} · savDex</title>
+  <meta name="description" content={descricao}>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#22345c" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1322" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href={`${raiz}../icons/icon.svg`} type="image/svg+xml">
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <script is:inline>try { const d = document.documentElement.dataset, t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') d.theme = t; if (localStorage.getItem('estilo') === 'redondo') d.estilo = 'redondo'; } catch {}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <Fragment set:html={logo} />
+    <symbol id="dex-ico" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M2 1h12v1h1v12h-1v1H2v-1H1V2h1zM3 3v6h10V3zM3 11v2h3v-2zM9 11v2h4v-2z"/></symbol>
+    <symbol id="bolt" viewBox="0 0 16 16"><path fill="currentColor" d="M7 1h6l-3 5h4l-8 9 2-6H4z"/></symbol>
+    <symbol id="spark" viewBox="0 0 16 16"><path fill="currentColor" d="M7 1h2v4h1v1h1v1h4v2h-4v1h-1v1H9v4H7v-4H6v-1H5V9H1V7h4V6h1V5h1z"/></symbol>
+    <symbol id="folha" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M7 1h8v7h-1v2h-1v1h-1v1H6v1H5v1H4v1H1v-2h1v-1h1v-1h1V6h1V4h1V3h1zM11 4v1h-1v1H9v1H8v1H7v1H6v1h1V9h1V8h1V7h1V6h1V5h1V4z"/></symbol>
+    <symbol id="bolsa" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M5 1h6v3h2v2h1v8h-1v1H3v-1H2V6h1V4h2zM7 3v1h2V3zM5 8v2h6V8z"/></symbol>
+    <symbol id="gear" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M6.62 2.26L6.94 0.07L9.06 0.07L9.38 2.26L11.08 2.97L12.85 1.64L14.36 3.15L13.03 4.92L13.74 6.62L15.93 6.94L15.93 9.06L13.74 9.38L13.03 11.08L14.36 12.85L12.85 14.36L11.08 13.03L9.38 13.74L9.06 15.93L6.94 15.93L6.62 13.74L4.92 13.03L3.15 14.36L1.64 12.85L2.97 11.08L2.26 9.38L0.07 9.06L0.07 6.94L2.26 6.62L2.97 4.92L1.64 3.15L3.15 1.64L4.92 2.97zM5.3 8.0a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0z"/></symbol>
+  </svg>
+  <header class={`topbar${tipo ? ` top-tipo t-${tipo}` : ''}`}>
+    <a class="brand dex-marca" href={`${raiz}../`} aria-label="savDex, tela inicial"><svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg><span class="brand-name">sav<b>Dex</b></span></a>
+    <nav class="troca" aria-label="Save ou Dex geral">
+      <a href={`${raiz}../#save`}>Save</a>
+      <span aria-current="page">Dex<span class="troca-extra"> geral</span></span>
+    </nav>
+    <div class="topbar-actions">
+      <button class="btn btn-small btn-ghost btn-icon" id="config" type="button" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#gear"/></svg></button>
+    </div>
+  </header>
+  <main id="main" class="dex-main">
+    <nav class="dex-head" aria-label="Partes da Dex"><div class="dex-tabs dex-tabs-5">
+      {abas.map(([url, nome, ico, curto]) => <a href={raiz + url} aria-current={aba === url ? (voltar ? 'true' : 'page') : undefined}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg>{curto ? <span>{nome.slice(0, curto)}<span class="dex-curto" aria-hidden="true">.</span><span class="dex-resto">{nome.slice(curto)}</span></span> : <span>{nome}</span>}</a>)}
+    </div></nav>
+    <slot />
+  </main>
+  <footer class="foot"><p>Protótipo da Dex nacional do savDex, separada dos saves e das hackroms. Dados do Pokémon Showdown e do PokeAPI. savDex é um projeto de fã, sem ligação com a Nintendo ou a The Pokémon Company.</p></footer>
+  <script>
+    import { installImageFallback, installIconFit } from '../../../src/ui/sprites.js';
+    import { ligarConfig } from '../../../src/ui/config.js';
+    // iPhone: a página ocupa a tela inteira e o CSS desconta as bordas (igual a src/main.js)
+    if (CSS.supports('-webkit-touch-callout', 'none')) document.querySelector<HTMLMetaElement>('meta[name="viewport"]').content += ', viewport-fit=cover';
+    installImageFallback();
+    installIconFit();
+    // Para o "Dex geral" do save voltar à página em que a pessoa estava (src/main.js)
+    addEventListener('pagehide', () => { try { sessionStorage.setItem('dex-ultima', location.pathname + location.search); } catch { /* sem armazenamento */ } });
+    // Imagens que carregaram ou falharam antes deste script: a página já vem com elas no HTML
+    document.querySelectorAll('img[data-sprite]').forEach(img => {
+      if (img.complete && img.src.startsWith('http')) img.dispatchEvent(new Event(img.naturalWidth ? 'load' : 'error'));
+    });
+    // Item sem imagem no PokeAPI: fica só o nome
+    const some = (img: HTMLImageElement) => { img.style.visibility = 'hidden'; };
+    document.addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.dataset.item) some(e.target); }, true);
+    document.querySelectorAll<HTMLImageElement>('img[data-item]').forEach(img => { if (img.complete && !img.naturalWidth && img.currentSrc) some(img); });
+    ligarConfig(document.getElementById('config'));
+  </script>
+</body>
+</html>

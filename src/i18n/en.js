@@ -4,15 +4,28 @@
 
 export default {
   // index.html
+  'Pokémon, golpes, habilidades, naturezas e itens, da geração 1 à 9. Não precisa de save.': 'Pokémon, moves, abilities, natures and items, from generation 1 to 9. No save needed.',
+  'Buscar na Dex': 'Search the Dex',
+  'Ir': 'Go',
+  'Naturezas': 'Natures',
+  'Itens': 'Items',
+  'Partes da Dex': 'Dex sections',
+  'Tem um save?': 'Got a save?',
+  'Veja a equipe e o PC do seu jogo, monte times e exporte para planilha, Showdown ou JSON. O arquivo é lido no seu aparelho e não é enviado para lugar nenhum.':
+    'See your party and PC, build teams and export to a spreadsheet, Showdown or JSON. The file is read on your device and never uploaded anywhere.',
+  'Save ou Dex geral': 'Save or full Dex',
+  'Dex<span class="troca-extra"> geral</span>': '<span class="troca-extra">Full </span>Dex',
+  'Dex do jogo': 'Game Dex',
+  // src/inicio.js
+  'Nada na Dex com esse nome.': 'Nothing in the Dex with that name.',
+  'Não consegui baixar a busca. Confira a conexão e toque em Ir de novo.': 'Could not download the search. Check your connection and tap Go again.',
+  'Procurando…': 'Searching…',
   'Pular para o conteúdo': 'Skip to content',
   'Trocar save': 'Change save',
-  'Abra seu save': 'Open your save',
   'Abrir arquivo .sav': 'Open .sav file',
   'No Android, procure na pasta de saves do emulador (My Boy!, Pizza Boy, RetroArch…). No computador, dá para arrastar o arquivo até aqui. Aceita .sav, o .dsv do DeSmuME e exports do GameShark (.sps) e do Action Replay DS (.duc).':
     'On Android, look in your emulator’s save folder (My Boy!, Pizza Boy, RetroArch…). On a computer, you can drag the file here. Accepts .sav files, DeSmuME .dsv files and GameShark (.sps) and Action Replay DS (.duc) exports.',
   'Ver um save de exemplo': 'See an example save',
-  'Veja equipe, PC e Pokédex do seu jogo e exporte para planilha, Showdown ou JSON. O arquivo é lido no seu aparelho e não é enviado para lugar nenhum.':
-    'See your party, PC and Pokédex and export to a spreadsheet, Showdown or JSON. The file is read on your device and never uploaded anywhere.',
   'O exemplo é um save do Quetzal com Pokémon fictícios. Uma cópia do último save aberto fica neste navegador para abrir sozinha na próxima visita.':
     'The example is a Quetzal save with made-up Pokémon. A copy of the last save you open is kept in this browser so it opens by itself on your next visit.',
   'Onde fica o save': 'Where to find the save',
@@ -31,7 +44,7 @@ export default {
     'savDex: see the party and PC of your Pokémon save (Quetzal, Unbound, SoulGold, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) and export to CSV, Showdown or JSON. Everything runs in the browser.',
   'Pokémon Unbound <small>(versão 2.1 em diante)</small>': 'Pokémon Unbound <small>(version 2.1 onward)</small>',
   'Pokémon SoulGold <small>(hack de Emerald; conferido no próprio jogo)</small>': 'Pokémon SoulGold <small>(Emerald hack; checked against the game itself)</small>',
-  'Alternar tema': 'Toggle theme',
+  'Configurações': 'Settings',
   'Save guardado': 'Saved copy',
   'Sobre o savDex': 'About savDex',
   'Novidades': 'What’s new',
@@ -39,8 +52,17 @@ export default {
   'Termos de uso': 'Terms of use',
 
   // main.js
-  'Usar tema claro': 'Use light theme',
-  'Usar tema escuro': 'Use dark theme',
+  'Estilo': 'Style',
+  'Pixelado': 'Pixel',
+  'Arredondado': 'Rounded',
+  'Tema': 'Theme',
+  'Do aparelho': 'Device',
+  'Claro': 'Light',
+  'Escuro': 'Dark',
+  'Idioma': 'Language',
+  'Vale para a parte do save. A Dex geral ainda só existe em português.': 'Applies to the save side. The general Dex is still only in Portuguese.',
+  'A Dex geral ainda só existe em português. O idioma da parte do save muda nas configurações de lá.': 'The general Dex is still only in Portuguese. Change the save side language in its own settings.',
+  'As escolhas ficam só neste aparelho.': 'Your choices stay on this device only.',
   'Mostrando a cópia guardada de "{name}" (aberta em {when}). Se você jogou depois disso, abra o .sav de novo para atualizar.':
     'Showing the saved copy of "{name}" (opened on {when}). If you played after that, open the .sav again to update it.',
   'Abrir save atualizado': 'Open updated save',
@@ -128,7 +150,7 @@ export default {
   'Save nº': 'Save #',
   'Exportar': 'Export',
   'equipe + PC': 'party + PC',
-  'Planilha': 'Spreadsheet',
+  'Planilha': 'Sheet',
   'Dados': 'Data',
   'Copiar equipe (Showdown)': 'Copy party (Showdown)',
   'nível {n}': 'level {n}',
@@ -412,7 +434,7 @@ export default {
   'Seus Pokémon têm': 'Your Pokémon have',
   'Seus Pokémon podem ter': 'Your Pokémon can have',
   'Só oculta': 'Hidden only',
-  'Pokédex, golpes, habilidades e ferramentas': 'Pokédex, moves, abilities and tools',
+  'Pokédex, golpes, habilidades e ferramentas do jogo do save': 'Pokédex, moves, abilities and tools',
   'Pokémon Quetzal, uma ROM hack de Pokémon Emerald com engine expandida': 'Pokémon Quetzal, a ROM hack of Pokémon Emerald with an expanded engine',
   '(tipo Fairy, divisão físico/especial por golpe, megaevoluções, habilidades e golpes até a geração 9, formas regionais).':
     '(Fairy type, physical/special split per move, Mega Evolutions, abilities and moves up to Generation 9, regional forms).',

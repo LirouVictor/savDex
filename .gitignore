@@ -5,3 +5,6 @@ dist/
 # Saves reais ficam só na máquina local (os testes com save real pulam se não houver arquivo).
 fixtures/*
 !fixtures/.gitkeep
+# Impeccable (skill de design): só o config.json é compartilhado
+.impeccable/*
+!.impeccable/config.json

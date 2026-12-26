@@ -116,17 +116,18 @@ export function monHeader(m, headingTag = 'h3', idAttr = '') {
 
 export function trainerWin(d, fileName) {
   const tr = d.trainer;
-  const pcTotal = d.pc.boxes.reduce((a, b) => a + b.slots.length, 0);
   // Números de consulta numa linha discreta; o destaque fica para o nome, o jogo e o resumo
   const kv = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
   const game = d.game ? d.game.name : '';
   return `<section class="win trainer" aria-labelledby="trainer-h">
-    <div class="win-title"><h2 id="trainer-h">${t('Treinador')}</h2><small class="file" title="${esc(fileName)}">${esc(fileName)}</small></div>
-    <p class="trainer-name pixel">${esc(tr.name || '—')}</p>
+    <h2 class="sr" id="trainer-h">${t('Treinador')}</h2>
+    <div class="tr-head">
+    <div><p class="trainer-name pixel">${esc(tr.name || '—')}</p>
     ${game ? `<p class="game-chip"><span class="sr">${t('Jogo')}: </span><b>${esc(game)}</b></p>` : ''}
+    <small class="file" title="${esc(fileName)}">${esc(fileName)}</small></div>
     <dl class="kv">
-      ${kv('ID', pad5(tr.tid))}${kv('SID', pad5(tr.sid))}${kv(t('Equipe'), `${d.party.length}/6`)}${kv('PC', pcTotal)}${tr.saveIndex != null ? kv(t('Save nº'), tr.saveIndex) : ''}
-    </dl>
+      ${kv('ID', pad5(tr.tid))}${kv('SID', pad5(tr.sid))}${tr.saveIndex != null ? kv(t('Save nº'), tr.saveIndex) : ''}
+    </dl></div>
     ${summaryHtml(d.summary)}
   </section>`;
 }
@@ -165,7 +166,7 @@ export function exportWin() {
   return `<section class="win export" id="export-win" aria-labelledby="export-h">
     <div class="win-title"><h2 id="export-h">${t('Exportar')}</h2><small>${t('equipe + PC')}</small></div>
     <div class="export-btns">
-      <button class="btn btn-small" type="button" data-exp="csv">${t('Planilha')}<small>CSV</small></button>
+      <button class="btn btn-ghost btn-small" type="button" data-exp="csv">${t('Planilha')}<small>CSV</small></button>
       <button class="btn btn-ghost btn-small" type="button" data-exp="txt">Showdown<small>TXT</small></button>
       <button class="btn btn-ghost btn-small" type="button" data-exp="json">${t('Dados')}<small>JSON</small></button>
       <button class="btn btn-ghost btn-small" type="button" data-copy="party">${t('Copiar equipe (Showdown)')}</button>
@@ -196,7 +197,7 @@ export function monTile(m, attrs = '') {
   return `<button class="ptile${tc}" type="button" ${attrs} aria-label="${esc(label)}">
     <img data-sprite="1"${next} src="${esc(spriteSrc(sp, m.shiny))}" width="96" height="96" alt="" decoding="async" loading="lazy" crossorigin="anonymous">
     <span class="ptile-marks">${m.shiny ? '<span class="shiny" aria-hidden="true">★</span>' : ''}${genderIcon(m.gender)}</span>
-    <span class="ptile-name">${monShort(m)}</span>
+    <span class="ptile-name${(m.hasNickname ? m.nickname : sp.name).length > 10 ? ' ptile-long' : ''}">${monShort(m)}</span>
     ${m.level ? `<span class="ptile-lv">${t('Nv.')} ${m.level}</span>` : ''}
     ${sp.types.length ? `<span class="ptile-types" aria-hidden="true">${sp.types.map(ty => `<i class="t-${esc(ty)}" title="${esc(ty)}">${TYPE_ABBR[ty] || esc(ty.slice(0, 3))}</i>`).join('')}</span>` : ''}
     ${hpBar(m)}
@@ -239,7 +240,7 @@ export function warningsWin(warnings) {
 export function partyWin(d, { canSave = false } = {}) {
   const tiles = d.party.map((m, i) => `<li>${monTile(m, `data-party="${i}"`)}</li>`).join('');
   const empty = Array.from({ length: Math.max(0, 6 - d.party.length) }, () => '<li class="ptile-empty" aria-hidden="true"></li>').join('');
-  return `<section class="win" id="party-win" aria-labelledby="party-h">
+  return `<section class="win solta" id="party-win" aria-labelledby="party-h">
     <div class="win-title"><h2 id="party-h">${t('Equipe')}</h2><small>${t('{n} de 6 · toque para ver detalhes', { n: d.party.length })}</small></div>
     ${d.party.length ? `<ul class="party-grid">${tiles}${empty}</ul>` : `<p class="hint">${t('Nenhum Pokémon na equipe.')}</p>`}
     ${d.party.length ? `<div class="export-btns party-actions"><button class="btn btn-ghost btn-small" type="button" data-team-image>${t('Imagem da equipe')}</button>${canSave ? `<button class="btn btn-ghost btn-small" type="button" data-save-team>${t('Salvar equipe')}</button>` : ''}</div>

@@ -90,5 +90,7 @@ self.addEventListener('fetch', event => {
   }
   if (request.method !== 'GET') return;
   if (request.url.startsWith(SPRITE_PREFIX)) { event.respondWith(spriteFirst(request)); return; }
+  // A Dex aberta (/dex/) são páginas de verdade: responder com a página inicial as esconderia
+  if (new URL(request.url).pathname.startsWith(new URL('./dex/', self.registration.scope).pathname)) return;
   if (new URL(request.url).origin === location.origin) event.respondWith(appFirst(request, event));
 });

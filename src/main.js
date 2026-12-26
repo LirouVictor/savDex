@@ -4,16 +4,20 @@
 import '@fontsource/silkscreen/latin-400.css';
 import '@fontsource/silkscreen/latin-700.css';
 import './styles/main.css';
+import './styles/redondo.css';
 import { installImageFallback, installIconFit } from './ui/sprites.js';
 import { rememberSave, loadRememberedSave, forgetSave } from './ui/store.js';
 import { t, getLang, loadLang, saveLang, locale } from './i18n.js';
+import { ligarConfig } from './ui/config.js';
 import { NEWS_LATEST } from './pages/latest.js';
+import { setupInicio } from './inicio.js';
 
 const $ = s => document.querySelector(s);
 const loadApp = () => import('./app.js');
 
 installImageFallback();
 installIconFit();
+setupInicio();
 
 // Idioma: em inglês, troca os textos fixos do index.html (marcados com data-i18n) antes de mostrar a página.
 const root = document.documentElement;
@@ -26,47 +30,46 @@ function applyStaticTexts() {
     el.dataset.i18nAttr.split(',').forEach(a => el.setAttribute(a, t(norm(el.getAttribute(a) || ''))));
   });
 }
-// Botão PT/EN: mostra o outro idioma; a troca recarrega a página (o último save reabre sozinho)
+// Configurações: a troca de idioma recarrega a página (o último save reabre sozinho)
 const DEMO_FLAG = 'savdex-reopen-demo';
-function setupLangButton() {
-  const other = getLang() === 'en' ? 'pt' : 'en';
-  const btn = $('#lang');
-  btn.textContent = other.toUpperCase();
-  btn.lang = other === 'en' ? 'en' : 'pt-BR';
-  btn.setAttribute('aria-label', other === 'en' ? 'Switch to English' : 'Mudar para português');
-  btn.title = btn.getAttribute('aria-label');
-  btn.addEventListener('click', () => {
-    saveLang(other);
-    try { if (showingDemo) sessionStorage.setItem(DEMO_FLAG, '1'); } catch { /* sem armazenamento */ }
-    location.reload();
-  });
+function trocarIdioma(l) {
+  if (l === getLang()) return;
+  saveLang(l);
+  try { if (showingDemo) sessionStorage.setItem(DEMO_FLAG, '1'); } catch { /* sem armazenamento */ }
+  location.reload();
+}
+// Ida à Dex geral (/dex/) e volta: abre a última página vista lá, e na volta o save reabre onde estava
+const LUGAR = 'savdex-lugar';
+const guardado = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
+$('#ir-dex').addEventListener('click', e => {
+  const ultima = guardado('dex-ultima');
+  if (ultima && ultima.startsWith(new URL('./dex/', location.href).pathname)) e.currentTarget.href = ultima;
+  try {
+    sessionStorage.setItem(LUGAR, JSON.stringify({ hash: location.hash, y: scrollY }));
+    if (showingDemo) sessionStorage.setItem(DEMO_FLAG, '1');
+  } catch { /* sem armazenamento */ }
+});
+/** Chegou pelo "Save" da Dex (#save): o lugar em que o save estava, ou nulo. */
+function voltaDaDex() {
+  if (location.hash !== '#save') return null;
+  let lugar = null;
+  try { lugar = JSON.parse(guardado(LUGAR)); } catch { /* guardado inválido */ }
+  history.replaceState(null, '', location.pathname + location.search + (lugar ? lugar.hash : ''));
+  return lugar || { y: 0 };
 }
 const ready = loadLang().catch(e => console.error(e)).then(() => {
   applyStaticTexts();
-  setupLangButton();
-  syncThemeButton();
+  ligarConfig($('#config'), { aoMudarIdioma: trocarIdioma });
   delete root.dataset.langWait;
 });
 let showingDemo = false;
 // Referência ao arquivo do save (seletor do sistema), para reler a versão atualizada com um toque
 let savedHandle = null;
 
-// Tema: segue o sistema até o usuário escolher; a escolha fica salva neste aparelho.
-const systemDark = matchMedia('(prefers-color-scheme: dark)');
-const currentTheme = () => root.dataset.theme || (systemDark.matches ? 'dark' : 'light');
-function syncThemeButton() {
-  const dark = currentTheme() === 'dark';
-  $('#theme use').setAttribute('href', dark ? '#sun' : '#moon');
-  $('#theme').setAttribute('aria-label', t(dark ? 'Usar tema claro' : 'Usar tema escuro'));
-}
-$('#theme').addEventListener('click', () => {
-  const next = currentTheme() === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try { localStorage.setItem('theme', next); } catch { /* armazenamento indisponível */ }
-  syncThemeButton();
-});
-systemDark.addEventListener('change', syncThemeButton);
-syncThemeButton();
+// iPhone: a página ocupa a tela inteira e o CSS desconta as bordas (--safe-*). No Android, sem viewport-fit, o próprio
+// navegador deixa a página fora das barras do sistema.
+if (CSS.supports('-webkit-touch-callout', 'none')) document.querySelector('meta[name="viewport"]').content += ', viewport-fit=cover';
+
 
 // Abrir arquivo
 // Erro ao abrir: janela no meio da tela (a mensagem no fim da página passava despercebida)
@@ -142,16 +145,17 @@ async function load(file, handle) {
 }
 
 // Save de exemplo: montado na hora (Pokémon fictícios); não fica guardado como "último save"
-async function openDemo() {
+async function openDemo(volta) {
   try {
     const app = await loadApp();
     await openBytes(await app.demoBytes(), t('exemplo-savdex.sav'), { demo: true });
+    if (volta) scrollTo(0, volta.y);
   } catch (e) {
     console.error(e);
     showError(t('Não consegui abrir o save de exemplo.'));
   }
 }
-$('#demo').addEventListener('click', openDemo);
+$('#demo').addEventListener('click', () => openDemo());
 
 $('#forget').addEventListener('click', async () => {
   await forgetSave();
@@ -189,10 +193,12 @@ async function takeSharedSave() {
 // ou a cópia do último save, se houver.
 ready.then(takeSharedSave).then(async shared => {
   if (shared) return load(shared);
+  const volta = voltaDaDex();
   let demo = false;
   try { demo = sessionStorage.getItem(DEMO_FLAG) === '1'; sessionStorage.removeItem(DEMO_FLAG); } catch { /* sem armazenamento */ }
-  if (demo) return openDemo();
+  if (demo) return openDemo(volta);
   const saved = await loadRememberedSave();
+  if (!saved && volta) $('#drop').scrollIntoView({ block: 'center' }); // sem save guardado: direto no botão de abrir
   if (!saved || !$('#out').classList.contains('hidden')) return;
   savedHandle = saved.handle || null;
   // Com a permissão ainda valendo (o Chrome do computador a mantém no app instalado), lê o arquivo
@@ -205,7 +211,7 @@ ready.then(takeSharedSave).then(async shared => {
       }
     } catch { /* arquivo movido ou sem permissão: fica a cópia */ }
   }
-  openBytes(saved.bytes, saved.name, { fromCopy: saved.savedAt }).catch(() => forgetSave());
+  openBytes(saved.bytes, saved.name, { fromCopy: saved.savedAt }).then(() => { if (volta) scrollTo(0, volta.y); }).catch(() => forgetSave());
 });
 
 // Seletor do sistema (File System Access; Chrome do Android 132+ e do computador): o app guarda a

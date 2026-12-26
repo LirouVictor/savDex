@@ -7,6 +7,8 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Funcionalidade | Onde fica |
 |---|---|
 | Tela inicial, lista de jogos, textos fixos | `index.html` |
+| Alternador Save / Dex geral (ida e volta) | `index.html` (`.troca`), `src/main.js` (`voltaDaDex`), `prototipo-dex/src/layouts/Dex.astro` |
+| Busca da Dex na tela inicial | `src/inicio.js`, `nomesDeTudo` em `prototipo-dex/src/dados/dex.js` |
 | Escolher, arrastar, reabrir e "Atualizar" o save | `src/main.js` (`pickFile`, `refreshSave`) |
 | Receber o save pelo Compartilhar do Android | `public/manifest.webmanifest`, `src/sw-template.js`, `src/main.js` |
 | Identificar o jogo e recusar arquivo inválido | `src/parser/load.js` |
@@ -47,6 +49,25 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Montar equipe | `src/builder/` ([MONTADOR.md](MONTADOR.md)) |
 | Com IA | `src/ai/` |
 
+## Dex nacional (protótipo, `/dex/`)
+
+Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémon, golpes, habilidades, naturezas e itens dos jogos oficiais, com seletor de geração (1 a 9). Não lê save nem usa os dados das hackroms; de `src/` reaproveita o estilo, os sprites, a conta de stats e as traduções.
+
+| Funcionalidade | Onde fica |
+|---|---|
+| Tabelas por geração (geradas, não editar) | `prototipo-dex/src/nacional/` |
+| Gerador das tabelas (`npm --prefix prototipo-dex run dados`) | `prototipo-dex/tools/gerar-dados.mjs` |
+| Montagem das páginas, listas e "O que mudou" | `prototipo-dex/src/dados/dex.js` |
+| Tradução dos efeitos e dos métodos de evolução | `prototipo-dex/src/dados/textos-pt.js`, `prototipo-dex/src/dados/evolucao.js` |
+| Descrições dos itens em português | `prototipo-dex/src/dados/itens-pt.js` |
+| Competitivo (estatísticas do Smogon por geração) | `prototipo-dex/src/dados/uso.js`, `prototipo-dex/src/ilhas/Uso.jsx` |
+| Versus (dois Pokémon lado a lado) | `prototipo-dex/src/ilhas/Versus.jsx`, `linhasVersus` em `prototipo-dex/src/dados/dex.js` |
+| Dano recebido em cada geração | `prototipo-dex/src/dados/dano.js` |
+| Gerações dos filtros | `prototipo-dex/src/geracoes.js` |
+| Páginas e listas em JSON | `prototipo-dex/src/pages/` |
+| Partes interativas e geração escolhida | `prototipo-dex/src/ilhas/` |
+| Regra de segurança de `/dex/` | `prototipo-dex/csp.mjs` |
+
 ## Comum e publicação
 
 | Funcionalidade | Onde fica |
@@ -54,7 +75,9 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Português e inglês | `src/i18n.js`, `src/i18n/en.js` |
 | Descrição de golpe e habilidade ao tocar | `src/ui/tips.js` |
 | Sprites, ícones e o que mostrar quando faltam | `src/ui/sprites.js` |
-| Estilo, claro e escuro | `src/styles/main.css` |
+| Estilo Pixelado (base), claro e escuro | `src/styles/main.css` |
+| Estilo Arredondado (só as diferenças) | `src/styles/redondo.css` |
+| Configurações (estilo, tema e idioma), no save e na Dex nacional | `src/ui/config.js` |
 | Guardar no aparelho | `src/ui/store.js` |
 | Privacidade, Termos e Novidades | `src/pages/content.js`, `src/pages/latest.js` |
 | Offline, cache e service worker | `src/sw-template.js`, `vite.config.js` |
@@ -62,5 +85,6 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Testes no GitHub | `.github/workflows/ci.yml` |
 | Ícones do app | `tools/make-icons.mjs` |
 | Geradores de tabelas | `tools/` ([DADOS.md](DADOS.md)) |
-| Skills do agente: achar bugs (`diagnosing-bugs`) e testes primeiro (`tdd`) | `.claude/skills/` |
+| Skills do agente: achar bugs (`diagnosing-bugs`), testes primeiro (`tdd`) e revisar telas (`impeccable`) | `.claude/skills/` |
+| Decisões visuais e ajustes da `impeccable` | `DESIGN.md`, `.impeccable/config.json` |
 | Protótipo original, fora do build | `reference/quetzal-viewer.html` |

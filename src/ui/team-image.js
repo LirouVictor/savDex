@@ -6,7 +6,7 @@ import { spriteSrc, SILHOUETTE } from './sprites.js';
 import { t } from '../i18n.js';
 
 const W = 1080, PAD = 36, GAP = 24, HEAD = 168, STRIP = 64, CARD_H = 336, FOOT = 72;
-const C = { pin: '#f47c48', bg: '#f6eedf', win: '#fcf8f0', win2: '#eadfcb', edge: '#d8c9af', ink: '#2e2118', muted: '#6b5844', accent: '#7a5400', gold: '#936600', head: '#211710', strip: '#2c2018', headInk: '#f2e3c6', headAccent: '#d8a840', warn: '#ffc08f', female: '#b82f00', male: '#2b5fa8' };
+const C = { pin: '#d8352b', bg: '#f6eedf', win: '#fffcf5', win2: '#f0e6d3', edge: '#d5c8b0', ink: '#1f2a44', muted: '#5a6178', accent: '#2456a6', gold: '#8a5f00', head: '#22345c', strip: '#17233f', headInk: '#fffaf0', headAccent: '#ff9c8f', warn: '#ffc08f', female: '#b82f00', male: '#2456a6' };
 const FONT = 'Silkscreen, ui-monospace, monospace';
 
 /** Cor de fundo e do texto de cada tipo, lidas do CSS (mesma paleta da interface). */
@@ -16,7 +16,7 @@ function typeColors(type) {
   el.style.display = 'none';
   document.body.appendChild(el);
   const cs = getComputedStyle(el);
-  const out = { bg: cs.getPropertyValue('--t').trim() || '#9a9781', ink: cs.getPropertyValue('--tf').trim() || '#fff' };
+  const out = { bg: cs.getPropertyValue('--t').trim() || '#787560', ink: cs.getPropertyValue('--tf').trim() || '#fff' };
   el.remove();
   return out;
 }

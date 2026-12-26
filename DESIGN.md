@@ -1,0 +1,204 @@
+---
+name: savDex
+description: Pokédex de bolso com fundo creme, azul-escuro e a cor do tipo de cada Pokémon, em dois estilos (Pixelado e Arredondado)
+# Cada cor tem o nome da variável em src/styles/main.css; "-dark" é o valor no tema escuro. test/design.test.js confere.
+colors:
+  bg: "#f6eedf"
+  bg-band: "#efe5d0"
+  win: "#fffcf5"
+  win-2: "#f0e6d3"
+  edge: "#d5c8b0"
+  hi: "#f0e6d3"
+  ink: "#1f2a44"
+  strong: "#17233f"
+  muted: "#5a6178"
+  ctl: "#f0e6d3"
+  sel: "#dbe4f5"
+  accent: "#22345c"
+  accent-ink: "#ffffff"
+  accent-t: "#2456a6"
+  ok: "#4c7a33"
+  ok-ink: "#ffffff"
+  ok-t: "#3f682a"
+  warn: "#a3541f"
+  warn-ink: "#ffffff"
+  warn-t: "#8f4818"
+  bad: "#b81f4f"
+  bad-ink: "#ffffff"
+  bad-t: "#a81a47"
+  gold: "#8a5f00"
+  bar: "#e0d4bd"
+  hp: "#4c7a33"
+  plus: "#b82f00"
+  minus: "#2456a6"
+  top-bg: "#22345c"
+  top-ink: "#fffaf0"
+  head: "#22345c"
+  poke: "#d8352b"
+  top-name: "#ff9c8f"
+  top-on: "#fffaf0"
+  top-on-ink: "#17233f"
+  top-btn: "#22345c"
+  top-edge: "#51639a"
+  card-bg: "#fffcf5"
+  bg-dark: "#141b2d"
+  bg-band-dark: "#1d2740"
+  win-dark: "#1d2740"
+  win-2-dark: "#28344f"
+  edge-dark: "#465579"
+  hi-dark: "#28344f"
+  ink-dark: "#f3ebdd"
+  strong-dark: "#fff8ea"
+  muted-dark: "#b4bccf"
+  ctl-dark: "#28344f"
+  sel-dark: "#2f4370"
+  accent-dark: "#a9c4f5"
+  accent-ink-dark: "#141b2d"
+  accent-t-dark: "#a9c4f5"
+  ok-dark: "#8fc27c"
+  ok-ink-dark: "#141b2d"
+  ok-t-dark: "#8fc27c"
+  warn-dark: "#ffc08f"
+  warn-ink-dark: "#141b2d"
+  warn-t-dark: "#ffc08f"
+  bad-dark: "#ff8a9e"
+  bad-ink-dark: "#141b2d"
+  bad-t-dark: "#ff8a9e"
+  gold-dark: "#ffcf5c"
+  bar-dark: "#3d4b6d"
+  hp-dark: "#8fc27c"
+  plus-dark: "#ff9a72"
+  minus-dark: "#a9c4f5"
+  top-bg-dark: "#0d1322"
+  top-btn-dark: "#0d1322"
+  head-dark: "#2f4b80"
+  poke-dark: "#e8483d"
+  card-bg-dark: "#141b2d"
+  dark-t-dark: "#6e5b50"
+  dark-line-dark: "#a08b7b"
+  portrait-dark: "#28344f"
+typography:
+  title:
+    fontFamily: "Silkscreen, ui-monospace, monospace"
+    fontSize: "1.05rem"
+    fontWeight: 400
+    letterSpacing: "0.02em"
+  button:
+    fontFamily: "Silkscreen, ui-monospace, monospace"
+    fontSize: "0.95rem"
+    fontWeight: 700
+    lineHeight: 1.1
+  body:
+    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.55
+rounded:
+  none: "0"
+components:
+  button-on:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.accent-ink}"
+    typography: "{typography.button}"
+    rounded: "{rounded.none}"
+    padding: "8px 16px"
+    height: "44px"
+  button-ghost:
+    backgroundColor: "{colors.ctl}"
+    textColor: "{colors.ink}"
+    typography: "{typography.button}"
+    rounded: "{rounded.none}"
+    padding: "8px 16px"
+    height: "44px"
+---
+
+# Design System: savDex
+
+## Overview
+
+O savDex parece uma Pokédex de bolso: fundo creme, cartões com a cor do tipo e texto fácil de ler. É uma ferramenta: a pessoa abre o save no celular, acha o que procura e sai. A densidade de informação é intencional.
+
+Este arquivo guarda as decisões visuais do autor. Quem sugere mudança de tela, skill ou pessoa, parte daqui: quando o gosto de uma skill diverge deste arquivo, vale este arquivo. Os valores em uso ficam em `src/styles/main.css`.
+
+### Dois estilos
+
+A pessoa escolhe nas Configurações (engrenagem no topo), e a escolha vale para o save e para a Dex geral.
+
+| | Pixelado (padrão) | Arredondado |
+|---|---|---|
+| Fonte de títulos e botões | Silkscreen, em maiúsculas | Fredoka, sem maiúsculas forçadas |
+| Cantos | Em degrau | Redondos |
+| Barras | Azul-escuras, com linha vermelha | Da cor do fundo |
+
+A estrutura das telas é uma só, em `main.css`. O Arredondado (`src/styles/redondo.css`, com `data-estilo="redondo"` no `<html>`) só troca fonte, cantos e barras. Tela nova é conferida nos dois estilos, no claro e no escuro.
+
+## Colors
+
+No claro, fundo creme com texto azul-escuro; no escuro, fundo azul-noite com texto creme. O autor recusou café e mostarda por não combinarem com Pokémon.
+
+Cada cor tem um sentido só:
+
+| Variável | Significa | Nunca |
+|---|---|---|
+| `accent` (azul-escuro; azul-claro no escuro) | Ligado, escolhido, botão principal (um por janela) | Aviso |
+| `accent-t` (azul) | Link e foco do teclado | Aviso |
+| `ok` (verde) | Sucesso, HP, resistência, o que melhorou | Botão ou aba ligada |
+| `warn` (pêssego) | "Provável", a conferir, falta treinar | Erro |
+| `bad` (vermelho rosado) | Erro, fraqueza, apagar | Enfeite |
+| `poke` (vermelho de Poké Ball) | Linha das barras, logo e ponto de Novidades | Botão, aviso ou erro |
+| `gold` | Brilhante, dinheiro, IV máximo | Aviso |
+
+- Em texto, use a versão `-t`, que mantém contraste de 4,5 também sobre `win-2`.
+- O cartão da lista, o card da equipe e o topo da página de um Pokémon usam a cor do primeiro tipo clareada (`--card` e `--soft`, tiradas de `--tc`).
+- As cores dos 18 tipos (`.t-*`) são dados do jogo, não decoração. Não as reaproveite em botões nem as "harmonize" com a paleta. O fundo mantém contraste de 4,5 com a letra.
+- Cor nunca é o único sinal: junto vai um texto, um ícone ou um número.
+
+## Typography
+
+- **Silkscreen (pixelada)**: títulos, botões, abas, rótulos, números e nomes de Pokémon.
+- **Fonte do sistema**: todo texto corrido, como descrições, dicas e avisos. É legível e não precisa de download.
+- **Fredoka**: faz o papel da Silkscreen no estilo Arredondado. Só é baixada por quem escolhe esse estilo ou abre as Configurações.
+- Não entra outra fonte.
+- Títulos de janela em maiúsculas no Pixelado.
+- Letra de 11 px ou mais (`.69rem`). Só as abas encolhem, e apenas em telas de menos de 393 px.
+- Na linha de evolução o nome usa a fonte do sistema: três nomes na pixelada não cabem no celular.
+
+## Layout
+
+- O celular é a tela principal (393 px). Confira também 1280 px, nos dois temas.
+- Coluna de até 1040 px, com 16 px de margem lateral e 20 px entre janelas.
+- Toque com 44 px de altura ou mais.
+- No celular, a navegação fica na barra de baixo.
+- Só se desenha o que está visível: listas longas têm páginas, sem rolagem contínua na Pokédex.
+
+## Elevation & Depth
+
+Sombra só dura, sem desfoque. A profundidade vem da borda em degrau (`.win`, `--px` de 4 px) e da troca de fundo entre `bg`, `win` e `win-2`. Sem brilho. A única sombra com desfoque é a da barra de baixo no Arredondado.
+
+## Shapes
+
+No Pixelado, cantos retos, "mordidos" pela borda em degrau. No Arredondado, janelas e cartões com 14 a 22 px e botões em pílula. Só o ícone de categoria do golpe especial é redondo. Sprites com `image-rendering: pixelated`, nos dois estilos: a arte oficial só na página do Pokémon destoava do resto.
+
+## Components
+
+- **Botão principal**: fundo `accent` e sombra interna embaixo; ao tocar, desce 2 px.
+- **Botão comum** (`.btn-ghost`): fundo `ctl`. Vira `accent` quando ligado (`aria-pressed` ou `aria-selected`).
+- **Card da equipe** (`.ptile`): a faixa com a cor do tipo começa no pé do sprite, e nome, nível, tipos e HP ficam dentro dela.
+- **Janela** (`.win`): fundo `win`, borda em degrau, título sem enfeite. A variante `.solta` não tem fundo, para conteúdo que já é cartão.
+- **Etiqueta** (`.chip`): fundo `win-2` e contorno de 2 px. O que não foi lido fica apagado, com "não lido".
+- **Diálogo** (`.sheet`): fixo na tela, com botão ✕ de 44 px.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** use os componentes que já existem antes de criar outro.
+- **Do** respeite `prefers-reduced-motion` em qualquer animação.
+- **Do** mostre uma imagem ao autor antes de programar um layout novo.
+- **Do** passe todo texto por `t()`, com tradução em inglês; nomes de golpes, itens e habilidades ficam em inglês.
+
+### Don't:
+- **Don't** use azul para aviso, verde para "ligado" nem o vermelho das barras em botões.
+- **Don't** use gradiente de enfeite, vidro fosco, sombra com desfoque nas janelas ou, no Pixelado, canto arredondado. O fundo com a cor do tipo do Pokémon, que já existe, é a exceção.
+- **Don't** troque a fonte pixelada do estilo padrão por uma "mais elegante": quem prefere outra escolhe o Arredondado.
+- **Don't** use logos, telas ou sons dos jogos. O mapa de região é a exceção descrita no `AGENTS.md`.
+- **Don't** adicione framework, biblioteca de componentes ou fonte externa.

@@ -1,0 +1,92 @@
+/* Estilo Arredondado (Configurações): muda fonte, cantos e a barra. A estrutura das telas é a mesma do Pixelado, que
+   está em main.css; aqui não entra regra de posição ou de conteúdo. */
+
+/* Fredoka (OFL), só o alfabeto latino. size-adjust: as medidas do site são da Silkscreen, que é bem mais larga e alta */
+@font-face {
+  font-family: "Fredoka savDex"; font-weight: 300 700; font-display: swap; size-adjust: 119%;
+  src: url("@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2") format("woff2");
+}
+
+:root[data-estilo="redondo"] {
+  --pixel: "Fredoka savDex", system-ui, sans-serif;
+  --degrau: none; --moldura: none;
+  --top-bg: #f6eedf; --top-ink: #22345c; --top-line: transparent; --top-name: #c62a21; --top-on: #22345c; --top-on-ink: #ffffff;
+  --top-btn: #f6eedf; --top-edge: transparent;
+  --lg-k: #17233f; --lg-c: #22345c; --lg-c2: #17233f;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-estilo="redondo"]:not([data-theme="light"]) {
+    --top-bg: #141b2d; --top-ink: #f3ebdd; --top-name: #ff9c8f; --top-on: #a9c4f5; --top-on-ink: #141b2d; --top-btn: #141b2d;
+    --lg-k: #0f1a33; --lg-c: #fffaf0; --lg-c2: #c9cfde;
+  }
+}
+:root[data-estilo="redondo"][data-theme="dark"] {
+  --top-bg: #141b2d; --top-ink: #f3ebdd; --top-name: #ff9c8f; --top-on: #a9c4f5; --top-on-ink: #141b2d; --top-btn: #141b2d;
+  --lg-k: #0f1a33; --lg-c: #fffaf0; --lg-c2: #c9cfde;
+}
+
+:root[data-estilo="redondo"] {
+  /* Maiúsculas são da fonte pixelada */
+  & * { text-transform: none !important; letter-spacing: 0 !important; }
+  & :is(.type, .pdx-tgrid button:not(.pdx-mono), .move .mt, .pdx-shiny) { text-transform: capitalize !important; }
+  & :is(h1, h2, .pixel, .mon-name, .trainer-name, .btn, .pdx-row .r-main b, .ptile-name, .sum-v, .dex-nome h1) { font-weight: 600; }
+  & :is(h3, .dsec > h2, .dsec > h3, .pdx-qchip, .type, .nav button, .dex-tabs a, .dex-tabs button, .bt-tabs button, .troca > *, .home-atalhos a, .cfg legend, .pdx-no, .pdx-bst, .dex-lado, .fold > summary) { font-weight: 500; }
+  & .dex-main .dex-nome h1 { font-weight: 600; }
+
+  /* Janelas, botões e cartões: a borda (--b) segue a curva */
+  & .win:not(.solta) { border-radius: 18px; box-shadow: 0 0 0 4px var(--b); }
+  & .tr-head { margin: calc(-4px - var(--pad)) calc(-4px - var(--pad)) 0; padding: 16px calc(4px + var(--pad)) 12px; border-radius: 22px 22px 0 0; box-shadow: none; }
+  & .dex-main .mon-hero { border-radius: 18px 18px 0 0; }
+  & .btn { border-radius: 99px; box-shadow: 0 0 0 3px var(--b); }
+  & .fold > summary { border-radius: 16px; box-shadow: 0 0 0 3px var(--b); }
+  & :is(input:not([type="radio"]), select, .home-busca input, .cfg-op span) { border-radius: 22px; }
+  & .cfg-op span { border-radius: 18px; }
+  & :is(.pdx-qchip, .type, .chip, .badge, .pdx-chip, .pdx-fchip, .cat-chip, .dex-m, .own-pill, .how-tag, .mu-x, .ptile-types i, .learn-count, .games span, .tc-n i, .ab-tag) { border-radius: 99px; }
+  & :is(.type, .chip, .pdx-chip, .how-tag, .cat-chip, .dex-m, .learn-count, .games span) { padding-inline: 8px; }
+  & .ptile-types i { padding: 2px 6px 1px; }
+  & .pdx-qchip { padding-inline: 14px; }
+  & select.pdx-qchip { padding-right: 30px; }
+  & .type { box-shadow: none; }
+  & .type.t-dark { box-shadow: inset 0 0 0 1px var(--dark-line, transparent); }
+  & :is(.ptile, .pdx-row, .result, .slot, .move, .evo-node, .sp-chip, .usage-mate, .cmp-head, .tcell, .home-atalhos a, .home-achados a, .wild-place, .dex-xc, .dex-mudou li, .dex-tms li, .dex-lado, .facts-grid > div, .dx-stats div) { border-radius: 16px; }
+  & :is(.box-grid, .evo, .dex-evo, .results, .supported, .home-fila, .home-achados, .portrait, .dex-gaveta, .tt-panel, .unread-list, .ai-panel, .ai-hero, .ai-summary, .tip, .error, .wild-map, .pdx-filters) { border-radius: 18px; }
+  & .slot { border-radius: 12px; }
+  & :is(.sp-chip, .evo-node, .result:not(.pdx-row), .ptile, .usage-mate, .cmp-head) { overflow: hidden; }
+  & :is(.sp-chip, .usage-mate, .cmp-head, .result:not(.pdx-row), .slot, .evo-node:not(.here)) { box-shadow: none; }
+  & .evo-node.here { box-shadow: inset 0 0 0 2px var(--accent); }
+  & .move { overflow: hidden; }
+  & :is(.bar, .bar i, .sum-bar, .sum-bar > span, .usage-bar, .usage-bar i, .ptile-hp, .ptile-hp i) { border-radius: 9px; }
+  & .pdx-row { overflow: hidden; border-radius: 18px; }
+  & .pdx-row > img { border-radius: 44px 0 0 44px; }
+  & .ptile { background: radial-gradient(120% 94px at 50% 0, var(--soft) 99%, transparent) no-repeat, var(--card); }
+  & .pdx-detail .dsec { border-radius: 22px; }
+  & .dex-foto::before { inset: 0 auto; width: 172px; height: 172px; border-radius: 50%; clip-path: none; }
+  & .bt-tabs { border-radius: 24px; box-shadow: none; overflow: hidden; }
+  & .bt-tabs button { border-radius: 24px; }
+  & .dex-tabs[role="tablist"] { border-radius: 22px; box-shadow: none; overflow: hidden; }
+  & .dex-tabs[role="tablist"] button { border-radius: 22px; }
+  & :is(.pdx-shiny, .info-btn, .pdx-mono) { border-radius: 99px; }
+
+  /* Barras: claras no tema claro; a de cima toma a cor do tipo na página de um Pokémon */
+  & .topbar { box-shadow: none; }
+  & .topbar.top-tipo { background: var(--card); box-shadow: none; --top-btn: transparent; }
+  & .topbar .btn { box-shadow: none; }
+  & .troca { background: var(--win-2); border-radius: 99px; box-shadow: none; }
+  & .top-tipo .troca { background: color-mix(in srgb, var(--soft) 70%, transparent); }
+  & .troca > * { border-radius: 99px; }
+  & .dex-main .mon-hero.dex-palco { border-radius: 0 0 34px 34px; }
+}
+/* As partes da Dex só ficam numa barra embaixo até 999 px (estilo.css da Dex); acima disso são abas */
+@media (max-width: 999px) {
+  :root[data-estilo="redondo"] {
+    & :is(.nav, .dex-main .dex-head) { background: var(--win); box-shadow: 0 -4px 16px rgba(23, 35, 63, .12); border-radius: 22px 22px 0 0; }
+    & :is(.nav button, .dex-main .dex-tabs a)[aria-current] { box-shadow: none; }
+    & :is(.nav button, .dex-main .dex-tabs a) svg { box-sizing: content-box; padding: 4px 14px; border-radius: 99px; }
+    & :is(.nav button, .dex-main .dex-tabs a)[aria-current] svg { background: var(--top-on); color: var(--top-on-ink); }
+  }
+}
+@media (min-width: 1000px) {
+  :root[data-estilo="redondo"] .dex-main .dex-tabs { border-radius: 24px; box-shadow: none; overflow: hidden; }
+  :root[data-estilo="redondo"] .dex-main .dex-tabs a { border-radius: 24px; }
+}
+@media (min-width: 760px) { :root[data-estilo="redondo"] .dex-main .mon-hero.dex-palco { border-radius: 34px; } }
