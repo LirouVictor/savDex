@@ -6,6 +6,15 @@ export const UPDATED = '2026-10-26';
 /** Novidades, da mais nova para a mais antiga. A data da primeira fica também em latest.js. */
 export const NEWS = [
   {
+    date: '2026-12-26',
+    pt: [
+      'Montar equipe no SoulGold: 80 espécies que existem no jogo (Kingambit, Gholdengo, Great Tusk, Annihilape…) apareciam como "não existe" nas equipes de referência e agora são reconhecidas.',
+    ],
+    en: [
+      'Team builder in SoulGold: 80 species that are in the game (Kingambit, Gholdengo, Great Tusk, Annihilape…) showed as "not in game" in the reference teams and are now recognized.',
+    ],
+  },
+  {
     date: '2026-11-06',
     pt: [
       'Pokédex do Quetzal: Koraidon, Miraidon, Maushold, Squawkabilly, Tatsugiri e Dudunsparce estavam faltando na lista e agora aparecem.',
