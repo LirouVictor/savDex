@@ -18,16 +18,9 @@
 /* Sem isto, uma linha larga (evolução, abas) empurra a página para fora da tela em 320 px */
 .dex-main .mon > *, .dex-main .dsec { min-width: 0; }
 .win-title h1 { font-size: 1.05rem; text-transform: uppercase; }
-.win-title h1::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--orange); margin-right: 8px; vertical-align: 2px; box-shadow: 4px 4px 0 var(--accent); }
 a.result, a.sp-chip, a.evo-node, a.pdx-chip { color: var(--ink); text-decoration: none; }
 a.evo-node b { text-decoration: underline dotted; text-underline-offset: 3px; }
 a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
-.dex-filtros > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; font: .72rem var(--pixel); text-transform: uppercase; cursor: pointer; }
-.dex-filtros > summary::-webkit-details-marker { display: none; }
-.dex-filtros > summary::after { content: ""; border: 6px solid transparent; border-top: 8px solid currentColor; border-bottom: 0; }
-.dex-filtros[open] > summary::after { transform: rotate(180deg); }
-.dex-filtros[open] { display: grid; gap: 8px; }
-.dex-filtros select { margin-top: 6px; }
 .dex-mais { display: grid; gap: 6px; margin-top: 10px; text-align: center; }
 .dex-mais .hint { margin: 0; }
 .dex-sep { grid-column: 1 / -1; }
@@ -39,12 +32,10 @@ a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
 .dsec > h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: .78rem var(--pixel); text-transform: uppercase; }
 .dsec > h2 .learn-count { margin-left: 0; }
 .dex-quem { margin-top: 16px; }
-/* A faixa colorida fica dentro da moldura: o recuo da janela (14px, 12px no celular) menos os 3px da borda clara */
-.dex-main .mon-hero { margin: -11px -11px 0; padding: 13px 13px 12px; }
+.dex-main .mon-hero { margin: -14px -14px 0; padding: 14px 14px 12px; }
 .dex-main .mon-hero h1 { margin: 0; }
 .dx-hero > h1 { grid-area: name; }
 .dx-hero > .hint { grid-column: 1; }
-@media (max-width: 420px) { .dex-main .mon-hero { margin: -9px -9px 0; padding: 11px 11px 12px; } }
 .mon-hero h1 { font-size: 1.2rem; }
 .lm-main a { color: inherit; text-underline-offset: 3px; text-decoration: underline dotted; }
 .dex-tm .lm:not(.lm-nolv) { grid-template-columns: 48px minmax(0, 1fr) 68px 28px 40px; }
@@ -149,8 +140,44 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
 /* Até 1000 px, as partes da Dex ficam numa barra embaixo, igual à do save (.nav, em main.css) */
 @media (max-width: 999px) {
   body:has(.dex-main) { padding-bottom: calc(64px + var(--safe-b)); }
-  .dex-main .dex-head { position: fixed; inset: auto 0 0; z-index: 5; margin: 0; padding: 0 4px var(--safe-b); background: var(--top-bg); box-shadow: 0 -4px 0 var(--top-accent); }
+  .dex-main .dex-head { position: fixed; inset: auto 0 0; z-index: 5; margin: 0; padding: 0 4px var(--safe-b); background: var(--top-bg); box-shadow: 0 -4px 0 var(--top-line); }
   .dex-main .dex-tabs { background: none; box-shadow: none; border: 0; }
   .dex-main .dex-tabs a { min-height: 56px; color: color-mix(in srgb, var(--top-ink) 70%, transparent); }
-  .dex-main .dex-tabs a[aria-current] { background: none; color: var(--top-ink); box-shadow: inset 0 4px 0 var(--top-accent); }
+  .dex-main .dex-tabs a[aria-current] { background: none; color: var(--top-ink); box-shadow: inset 0 4px 0 var(--top-on); }
 }
+/* Lista de Pokémon: busca, uma fileira de filtros e a gaveta dos outros */
+.dex-busca { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.dex-busca .dex-vs-bt { --b: var(--accent); color: var(--accent-ink); }
+.dex-fila { gap: 8px; margin-right: -16px; padding-right: 16px; }
+.dex-gaveta { display: grid; gap: 8px; padding: 12px; background: var(--win); clip-path: var(--degrau); }
+.dex-gaveta[hidden] { display: none; }
+.dex-gaveta :is(input, select) { background: var(--win-2) !important; }
+.dex-gaveta .pdx-qchip { background-color: var(--win-2); }
+.dex-gaveta .pdx-qchip[aria-pressed="true"] { background-color: var(--accent); }
+/* Página do Pokémon: o topo vai de borda a borda, com a cor do tipo, e cada seção é um cartão */
+.dex-main .mon-hero.dex-palco { margin: -16px -16px 0; padding: 10px 16px 14px; display: grid; justify-items: center; color: var(--strong); text-align: center; }
+.dex-roda { width: 100%; max-width: 520px; display: grid; grid-template-columns: 68px minmax(0, 1fr) 68px; align-items: center; }
+.dex-foto { position: relative; justify-self: center; width: 200px; height: 176px; display: grid; place-items: center; }
+.dex-foto::before { content: ""; position: absolute; inset: 2px 14px; background: var(--soft); clip-path: polygon(24% 0, 76% 0, 76% 6%, 88% 6%, 88% 14%, 95% 14%, 95% 26%, 100% 26%, 100% 74%, 95% 74%, 95% 86%, 88% 86%, 88% 94%, 76% 94%, 76% 100%, 24% 100%, 24% 94%, 12% 94%, 12% 86%, 5% 86%, 5% 74%, 0 74%, 0 26%, 5% 26%, 5% 14%, 12% 14%, 12% 6%, 24% 6%); }
+.dex-foto img { position: relative; width: 192px; height: 192px; max-width: none; }
+.dex-lado { min-height: 84px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; background: var(--soft); color: var(--strong); font: .69rem var(--pixel); white-space: nowrap; text-decoration: none; clip-path: var(--degrau); }
+.dex-lado:focus-visible { outline-offset: -4px; }
+.dex-lado img { width: 52px; height: 46px; object-fit: contain; }
+.dex-nome { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 10px; margin-top: 8px; }
+.dex-nome .mon-sub { margin: 0; font: .82rem var(--pixel); color: inherit; }
+.dex-main .dex-nome h1 { font-size: 1.55rem; font-weight: 400; line-height: 1.15; }
+.dex-forma { margin: 2px 0 0; font-weight: 600; }
+.dex-palco .types { justify-content: center; margin-top: 8px; }
+.dex-palco .type { padding: 5px 12px 4px; font-size: .75rem; }
+.dex-fatos { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; font-size: .88rem; font-weight: 500; }
+.dex-main .pdx-detail { gap: 12px; }
+.pdx-detail .dex-jogo { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+.pdx-detail .dex-jogo label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pdx-detail .dex-jogo select { grid-column: auto !important; }
+.dex-brilho { padding-inline: 10px; font-size: .75rem; font-weight: 400; }
+.pdx-detail .bt-tabs.pdx-tabs { margin: 0; }
+.pdx-detail .dsec:not(.learn .dsec) { padding: 12px 14px; background: var(--win); clip-path: var(--degrau); }
+.pdx-detail .dsec .btn-ghost, .pdx-detail .dsec { --ctl: var(--win-2); }
+.pdx-detail .dsec .dex-xc { background: var(--win-2); }
+@media (min-width: 760px) { .dex-main .mon-hero.dex-palco { margin: 0; clip-path: var(--degrau); } .pdx-detail .dex-jogo { grid-template-columns: minmax(0, 320px) auto auto !important; } }
+@media (max-width: 379px) { .dex-brilho { font: 1.25rem var(--body); } .dex-brilho span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .dex-foto { width: 176px; } .dex-roda { grid-template-columns: 62px minmax(0, 1fr) 62px; } }

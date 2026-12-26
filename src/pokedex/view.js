@@ -182,8 +182,8 @@ export function entryRow(e, i, caught, prev = null) {
   const sub = !!(sp.form && prev && prev.nat != null && prev.nat === e.nat);
   const name = sub ? `<b><span class="sr">${esc(sp.name)} </span>${esc(sp.form === '?' ? t('forma ?') : formName(sp.form))}</b>`
     : `<b>${esc(sp.name)}</b>${formLabel(sp)}`;
-  return `<li><button class="result pdx-row${sub ? ' pdx-form' : ''}" type="button" data-pdx="${i}">
-    <img data-sprite="1" data-fit src="${esc(iconSrc(sp))}"${sp.hasIcon ? ' class="ico"' : ''} alt="" decoding="async" loading="lazy" crossorigin="anonymous">
+  return `<li><button class="result pdx-row${sub ? ' pdx-form' : ''}${sp.types[0] ? ` t-${esc(sp.types[0])}` : ''}" type="button" data-pdx="${i}">
+    <img data-sprite="1" data-fit src="${esc(spriteSrc(sp))}" alt="" decoding="async" loading="lazy" crossorigin="anonymous">
     <span class="r-main">${!sub && numLabel(e) ? `<span class="pdx-no">${numLabel(e)}</span>` : ''}${name}${got ? ` <span class="pdx-got" title="${esc(t('Capturado (Pokédex do save)'))}">✓<span class="sr"> ${t('capturado')}</span></span>` : ''}
       <span class="r-sub pdx-sub">${sp.types.map(x => `<span class="type t-${esc(x)}">${esc(x)}</span>`).join('')}</span></span>
     <span class="pdx-bst" title="${esc(t('Total dos stats base'))}">${bst(sp)}<small>BST</small></span>

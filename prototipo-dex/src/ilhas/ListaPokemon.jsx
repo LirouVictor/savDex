@@ -1,9 +1,9 @@
 import { Fragment } from 'preact';
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { danoRecebido, tiposEm } from '../dados/dano.js';
-import { guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
-import { FiltroGeracao, Tipo, Icone, GradeTipos, Atalho, Falha, MostrarMais, Nada, useAosPoucos, useFiltros, semAcento, link, soma, BotaoVersus } from './pecas.jsx';
-import { MARCA } from '../geracoes.js';
+import { escolherGeracaoDaLista, guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
+import { Tipo, Icone, GradeTipos, Atalho, Falha, MostrarMais, Nada, useAosPoucos, useFiltros, semAcento, link, soma, BotaoVersus } from './pecas.jsx';
+import { GERACOES, MARCA } from '../geracoes.js';
 
 const STATS = [['0', 'HP'], ['1', 'Atk'], ['2', 'Def'], ['3', 'SpA'], ['4', 'SpD'], ['5', 'Spe']];
 // [filtro, nome, gerações em que aparece]
@@ -11,6 +11,7 @@ const ATALHOS = [['lendario', 'Lendários'], ['evolui', 'Ainda evolui'], ['mega'
 const CATEGORIAS = [['regional', 'Só formas regionais'], ['base', 'Sem formas'], ['comum', 'Sem lendários'], ['final', 'Não evolui mais']];
 const VAZIO = { q: '', tipo: '', tipo2: '', um: '', cat: '', golpe: '', resiste: '', stat: 'bst', min: '', so: '', ordem: 'dex' };
 const NA_GAVETA = ['tipo', 'um', 'cat', 'golpe', 'resiste', 'min'];
+const maiuscula = t => t[0].toUpperCase() + t.slice(1);
 const REGIONAL = /^(Alola|Galar|Hisui|Paldea)/;
 const naCategoria = (cat, forma, marcas) => (cat === 'regional' ? REGIONAL.test(forma || '') : cat === 'base' ? !forma : cat === 'comum' ? !(marcas & MARCA.lendario) : !(marcas & MARCA.evolui));
 /** Quem aprende todos os golpes escritos ("Surf, Ice Beam"): o nome exato, se houver, ou os que contêm o texto. */
@@ -28,6 +29,7 @@ export default function ListaPokemon({ inicio, total }) {
   const { g, so } = useGeracaoDaLista();
   const { dados, erro, repetir } = useLista(`g${g}-pokemon`);
   const [f, mudar] = useFiltros(VAZIO);
+  const [aberto, setAberto] = useState(false);
   const base = dados || (so == null ? inicio : null);
   const listaGolpes = useLista(`g${g}-aprende`, !!f.golpe.trim());
   const sabem = useMemo(() => quemAprende(f.golpe, listaGolpes.dados), [f.golpe, listaGolpes.dados]);
@@ -86,47 +88,56 @@ export default function ListaPokemon({ inicio, total }) {
   const quantos = dados ? linhas.length : total;
 
   return (
-    <section class="win" aria-labelledby="lista-h">
+    <section class="win solta" aria-labelledby="lista-h">
       <div class="win-title"><h1 id="lista-h">Pokédex</h1><small>{quantos} Pokémon e formas</small></div>
-      <FiltroGeracao so={so}><BotaoVersus /></FiltroGeracao>
       <div class="search-form">
-        <label class="sr" for="busca">Pokémon ou habilidade</label>
-        <input id="busca" type="search" placeholder="Pokémon ou habilidade" autocomplete="off" enterkeyhint="search" value={f.q} onInput={e => mudar({ q: e.currentTarget.value })} />
-        <div class="pdx-quick">
+        <div class="dex-busca">
+          <label class="sr" for="busca">Pokémon ou habilidade</label>
+          <input id="busca" type="search" placeholder="Pokémon ou habilidade" autocomplete="off" enterkeyhint="search" value={f.q} onInput={e => mudar({ q: e.currentTarget.value })} />
+          <BotaoVersus />
+        </div>
+        <div class="pdx-quick dex-fila">
+          <button type="button" class="pdx-qchip" aria-expanded={String(aberto)} aria-controls="filtros" onClick={() => setAberto(!aberto)}>Filtros{NA_GAVETA.some(k => f[k]) ? ' (em uso)' : ''}</button>
+          <select id="geracao" class="pdx-qchip" aria-label="Geração" data-on={so ? '' : undefined} value={String(so ?? '')} onChange={e => escolherGeracaoDaLista(Number(e.currentTarget.value) || null)}>
+            <option value="">Gerações</option>
+            {[...GERACOES].reverse().map(x => <option key={x.g} value={String(x.g)}>Geração {x.g}</option>)}
+          </select>
+          <select class="pdx-qchip" aria-label="Tipo" data-on={f.tipo ? '' : undefined} value={f.tipo} onChange={e => mudar({ tipo: e.currentTarget.value, tipo2: '' })}>
+            <option value="">Tipos</option>{tiposEm(g).map(t => <option key={t} value={t}>{maiuscula(t)}</option>)}
+          </select>
+          <select id="ordem" class="pdx-qchip" aria-label="Ordem" data-on={f.ordem !== 'dex' ? '' : undefined} value={f.ordem} onChange={e => mudar({ ordem: e.currentTarget.value })}>
+            <option value="dex">Ordem: nº</option><option value="nome">Ordem: nome</option><option value="bst">Ordem: total</option>
+            {STATS.map(([k, nome]) => <option key={k} value={k}>Ordem: {nome}</option>)}
+          </select>
           {ATALHOS.filter(([k, , gs]) => (k === 'jogos' ? !so : !so || !gs || gs.includes(so))).map(([k, nome]) => <Atalho key={k} ligado={f.so === k} onClick={() => mudar({ so: f.so === k ? '' : k })}>{k === 'jogos' ? `${nome} na geração ${g}` : nome}</Atalho>)}
         </div>
-        <details class="dex-filtros">
-          <summary>Mais filtros e ordem{NA_GAVETA.some(k => f[k]) || f.ordem !== 'dex' ? ' (em uso)' : ''}</summary>
+        <div class="dex-gaveta" id="filtros" hidden={!aberto}>
           <GradeTipos valores={[f.tipo, f.tipo2]} tocar={tocarTipo} g={g} rotulo="Tipo, até dois" />
           <div class="pdx-quick"><Atalho ligado={f.um} onClick={() => mudar({ um: f.um ? '' : '1' })}>Só um tipo</Atalho></div>
           <div class="dex-campos">
             <label>Aprende o golpe<input type="search" placeholder="Surf, Ice Beam" autocomplete="off" value={f.golpe} onInput={e => mudar({ golpe: e.currentTarget.value })} /></label>
-            <label>Resiste a<select value={f.resiste} onChange={e => mudar({ resiste: e.currentTarget.value })}><option value="">Qualquer tipo</option>{tiposEm(g).map(t => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}</select></label>
+            <label>Resiste a<select value={f.resiste} onChange={e => mudar({ resiste: e.currentTarget.value })}><option value="">Qualquer tipo</option>{tiposEm(g).map(t => <option key={t} value={t}>{maiuscula(t)}</option>)}</select></label>
             <label>Categoria<select value={f.cat} onChange={e => mudar({ cat: e.currentTarget.value })}><option value="">Todas</option>{CATEGORIAS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
             <div class="dex-min"><label>Stat<select value={f.stat} onChange={e => mudar({ stat: e.currentTarget.value })}><option value="bst">Total</option>{STATS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
               <label>Mínimo<input type="number" inputmode="numeric" min="0" max="999" placeholder="0" value={f.min} onInput={e => mudar({ min: e.currentTarget.value })} /></label></div>
-            <label>Ordem<select id="ordem" value={f.ordem} onChange={e => mudar({ ordem: e.currentTarget.value })}>
-              <option value="dex">Nº da Pokédex</option><option value="nome">Nome</option><option value="bst">Total dos stats</option>
-              {STATS.map(([k, nome]) => <option key={k} value={k}>{nome} base</option>)}
-            </select></label>
           </div>
-        </details>
+        </div>
       </div>
       {filtrando ? <p class="pdx-count hint" role="status">{linhas.length} {linhas.length === 1 ? 'resultado' : 'resultados'} <button type="button" class="pdx-fchip pdx-fclear" onClick={() => mudar(VAZIO)}>Limpar</button></p> : null}
       {erro ? <Falha repetir={repetir} /> : null}
       {f.golpe.trim() && listaGolpes.erro ? <Falha repetir={listaGolpes.repetir} /> : null}
       {esperando ? <p class="hint" role="status">Carregando os golpes…</p> : null}
       {!base && !erro ? <p class="hint" role="status">Carregando a lista…</p> : null}
-      <ul class="results" onClick={() => guardarOrdem('pokemon', linhas.map(l => l[0]))}>
+      <ul class="results" onClick={() => guardarOrdem('pokemon', linhas.map(l => [l[0], l[3], l[5]].join('~')))}>
         {linhas.slice(0, n).map((l, i) => {
-          const [url, nome, forma, sprite, icone, nat, tipos, stats, , marcas] = l;
+          const [url, nome, forma, sprite, , nat, tipos, stats, , marcas] = l;
           const anterior = i ? linhas[i - 1] : null;
           const sub = forma && anterior && anterior[5] === nat;
           const separa = f.ordem === 'dex' && f.so !== 'mega' && f.so !== 'gmax' && antigo(l) && !(anterior && antigo(anterior));
           return (<Fragment key={url}>
             {separa ? <li class="dex-sep"><h2>Formas novas de Pokémon antigos</h2></li> : null}
-            <li><a class={`result pdx-row${sub ? ' pdx-form' : ''}`} href={link('pokemon', url)}>
-              <Icone sprite={sprite} icone={icone} ajustar />
+            <li><a class={`result pdx-row${sub ? ' pdx-form' : ''} t-${tipos[0]}`} href={link('pokemon', url)}>
+              <Icone sprite={sprite} ajustar />
               <span class="r-main">{!sub ? <span class="pdx-no">#{String(nat).padStart(4, '0')}</span> : null}
                 <b>{sub ? <><span class="sr">{nome} </span>{forma}</> : nome}</b>{!sub && forma ? <span class="form"> ({forma})</span> : null}
                 <span class="r-sub pdx-sub">{tipos.map(t => <Tipo key={t} t={t} />)}{marcas & MARCA.mega ? <span class="dex-m">Mega</span> : null}{marcas & MARCA.gmax ? <span class="dex-m">Gmax</span> : null}</span></span>

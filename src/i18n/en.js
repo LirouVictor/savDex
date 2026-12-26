@@ -44,7 +44,7 @@ export default {
     'savDex: see the party and PC of your Pokémon save (Quetzal, Unbound, SoulGold, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) and export to CSV, Showdown or JSON. Everything runs in the browser.',
   'Pokémon Unbound <small>(versão 2.1 em diante)</small>': 'Pokémon Unbound <small>(version 2.1 onward)</small>',
   'Pokémon SoulGold <small>(hack de Emerald; conferido no próprio jogo)</small>': 'Pokémon SoulGold <small>(Emerald hack; checked against the game itself)</small>',
-  'Alternar tema': 'Toggle theme',
+  'Configurações': 'Settings',
   'Save guardado': 'Saved copy',
   'Sobre o savDex': 'About savDex',
   'Novidades': 'What’s new',
@@ -52,8 +52,17 @@ export default {
   'Termos de uso': 'Terms of use',
 
   // main.js
-  'Usar tema claro': 'Use light theme',
-  'Usar tema escuro': 'Use dark theme',
+  'Estilo': 'Style',
+  'Pixelado': 'Pixel',
+  'Arredondado': 'Rounded',
+  'Tema': 'Theme',
+  'Do aparelho': 'Device',
+  'Claro': 'Light',
+  'Escuro': 'Dark',
+  'Idioma': 'Language',
+  'Vale para a parte do save. A Dex geral ainda só existe em português.': 'Applies to the save side. The general Dex is still only in Portuguese.',
+  'A Dex geral ainda só existe em português. O idioma da parte do save muda nas configurações de lá.': 'The general Dex is still only in Portuguese. Change the save side language in its own settings.',
+  'As escolhas ficam só neste aparelho.': 'Your choices stay on this device only.',
   'Mostrando a cópia guardada de "{name}" (aberta em {when}). Se você jogou depois disso, abra o .sav de novo para atualizar.':
     'Showing the saved copy of "{name}" (opened on {when}). If you played after that, open the .sav again to update it.',
   'Abrir save atualizado': 'Open updated save',

@@ -6,6 +6,6 @@ export const getStaticPaths = () => ESPECIES.map(x => ({ params: { url: x.url },
 const dados = paginaEspecie(ESPECIES[Astro.props.i]);
 const nome = dados.forma ? `${dados.nome} (${dados.forma})` : dados.nome;
 ---
-<Dex titulo={nome} descricao={`${nome}: tipos, stats, habilidades, evolução, fraquezas, golpes e o que mudou em cada geração.`} aba="" voltar>
+<Dex titulo={nome} descricao={`${nome}: tipos, stats, habilidades, evolução, fraquezas, golpes e o que mudou em cada geração.`} aba="" voltar tipo={dados.v.at(-1)[1][0][0]}>
   <Especie client:load json={JSON.stringify(dados)} />
 </Dex>

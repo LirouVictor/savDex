@@ -52,7 +52,7 @@ O app só lê: nenhum caminho grava no arquivo do usuário.
 - **Dex**: Pokédex, Golpes, Habilidades e Montar são abas de uma área de tela inteira (`#grp-dex`). O endereço diz a aba (`DEX_HASH`): entrar cria um passo no histórico, trocar de aba não, e o Voltar do Android sai.
 - **Detalhes**: um único `<dialog id="detail">` serve ao Pokémon do save, à espécie, ao golpe, à habilidade e aos cards do montador. A partir de 1100 px, o detalhe da Pokédex abre como painel ao lado (`openSide`).
 - **Descrições ao tocar**: `tipBtn` em `render.js` gera o botão e `src/ui/tips.js` mostra o balão. Explicação longa vai num `infoBtn` (ⓘ).
-- **Estilo**: tudo em `src/styles/main.css`, com variáveis de cor para claro e escuro. `var(--pixel)` em botões, abas, títulos, rótulos e números; fonte do sistema no texto corrido. Verde quer dizer ligado ou aberto, não é cor de destaque.
+- **Estilo**: tudo em `src/styles/main.css`, com variáveis de cor para claro e escuro. `var(--pixel)` em botões, abas, títulos, rótulos e números; fonte do sistema no texto corrido. O estilo Arredondado é `src/styles/redondo.css`, que só vale com `data-estilo="redondo"` no `<html>` e troca fonte, cantos e barras. Um script no `<head>` aplica estilo e tema salvos antes da primeira pintura; `src/ui/config.js` cuida das trocas. O significado de cada cor está no [DESIGN.md](../DESIGN.md).
 - **Imagens**: sprites por URL do repositório PokeAPI/sprites (`src/ui/sprites.js`), com silhueta quando falta.
 - **Texto**: todo texto passa por `t('texto em português')`. A chave é o próprio texto; a tradução fica em `src/i18n/en.js`. No `index.html`, `data-i18n` e `data-i18n-attr`. Os dados do parser ficam em português e são traduzidos ao mostrar.
 

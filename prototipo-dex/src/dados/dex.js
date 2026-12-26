@@ -177,6 +177,9 @@ function linhaEvolutiva(e) {
 /** Os vizinhos na lista completa: [anterior, próximo, posição, total]. Quem veio de uma lista filtrada usa a ordem dela. */
 const vizinhos = (l, i) => [l[i - 1]?.url || null, l[i + 1]?.url || null, i + 1, l.length];
 
+/** O topo da página de um Pokémon mostra a miniatura dos vizinhos: "endereço~sprite~número". */
+const COM_SPRITE = ESPECIES.map(x => ({ url: [x.url, x.sp, x.num].join('~') }));
+
 const somaStats = (s, g) => s.reduce((a, b, i) => (g === 1 && i === 4 ? a : a + b), 0);
 const colunas = new Map(GS.map(g => {
   const todos = ESPECIES.filter(e => e.g <= g).map(e => { const s = na(e.v, g)[1]; return [...s, somaStats(s, g)]; });
@@ -214,7 +217,7 @@ export function paginaEspecie(e) {
         item: x.item ? ligacao(itemPorNome.get(chave(x.item)), x.item) : null, golpe: x.golpe ? ligacao(golpePorNome.get(chave(x.golpe)), x.golpe) : null };
     }),
     dano: soMudancas(desde(g => { const [t, , hs] = na(e.v, g); return danoRecebido(t, nomesHabs(hs), g); }, e.g)),
-    mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por, uso: usoDe(e), viz: vizinhos(ESPECIES, e.i), pos: soMudancas(desde(g => posicaoDosStats(e, g), e.g)),
+    mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por, uso: usoDe(e), viz: vizinhos(COM_SPRITE, e.i), pos: soMudancas(desde(g => posicaoDosStats(e, g), e.g)),
     formas: ESPECIES.filter(o => o !== e && o.num === e.num).map(o => [o.url, o.f ? `${o.n} (${o.f})` : o.n, o.g]),
   };
 }

@@ -75,7 +75,9 @@ Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémo
 | Português e inglês | `src/i18n.js`, `src/i18n/en.js` |
 | Descrição de golpe e habilidade ao tocar | `src/ui/tips.js` |
 | Sprites, ícones e o que mostrar quando faltam | `src/ui/sprites.js` |
-| Estilo, claro e escuro | `src/styles/main.css` |
+| Estilo Pixelado (base), claro e escuro | `src/styles/main.css` |
+| Estilo Arredondado (só as diferenças) | `src/styles/redondo.css` |
+| Configurações (estilo, tema e idioma), no save e na Dex nacional | `src/ui/config.js` |
 | Guardar no aparelho | `src/ui/store.js` |
 | Privacidade, Termos e Novidades | `src/pages/content.js`, `src/pages/latest.js` |
 | Offline, cache e service worker | `src/sw-template.js`, `vite.config.js` |

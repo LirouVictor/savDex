@@ -5,10 +5,12 @@ export const SPRITE_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/ma
 // Silhueta genérica original (pixel art 16×16), usada quando não há sprite correspondente.
 export const SILHOUETTE = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
-  '<path fill="#8f7d68" d="M6 2h4v1h1v1h1v3h1v4h-1v2h-1v1H5v-1H4v-2H3V7h1V4h1V3h1z"/>' +
-  '<path fill="#fbf3e2" d="M7 5h2v1h1v2H9v1H8V8h1V6H7v1H6V6h1zM8 10h1v1H8z"/></svg>');
+  '<path fill="#7f879c" d="M6 2h4v1h1v1h1v3h1v4h-1v2h-1v1H5v-1H4v-2H3V7h1V4h1V3h1z"/>' +
+  '<path fill="#fffaf0" d="M7 5h2v1h1v2H9v1H8V8h1V6H7v1H6V6h1zM8 10h1v1H8z"/></svg>');
 
 export const spriteUrl = id => `${SPRITE_BASE}/${id}.png`;
+/** Arte grande (475 px, perto de 170 KB): só no topo da página de um Pokémon, no estilo Arredondado. */
+export const arteUrl = (id, shiny = false) => `${SPRITE_BASE}/other/official-artwork/${shiny ? 'shiny/' : ''}${id}.png`;
 /** Imagem de uma insígnia (sprites/badges/N.png do mesmo repositório; números em parser/summary.js). */
 export const badgeUrl = id => `${SPRITE_BASE.replace(/\/pokemon$/, '')}/badges/${id}.png`;
 // Ícones de menu da Gen 8. O PokeAPI/sprites apagou a pasta generation-viii/icons em 2026-10-16 (commit 6e7928d,
@@ -80,6 +82,7 @@ export function installIconFit(root = document) {
       const ratio = img.clientWidth && img.clientHeight ? img.clientWidth / img.clientHeight : 1.2;
       let w = x1 - x0 + 3, h = y1 - y0 + 3;
       if (img.classList.contains('ico')) { w = Math.max(w, 48); h = Math.max(h, 40); }
+      else { w = Math.max(w, 50); h = Math.max(h, 44); } // Pokémon pequeno não cresce até parecer do tamanho dos grandes
       if (w / h > ratio) h = w / ratio; else w = h * ratio;
       // Centrada no desenho mesmo que passe da borda da imagem (inset negativo = área transparente)
       const cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2;

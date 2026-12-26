@@ -10,16 +10,16 @@ const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../publi
 mkdirSync(OUT, { recursive: true });
 
 // Ícone 32×32: as letras "sD" (savDex) em pixel art; dentro do D, uma esfera de captura nas cores do app
-// (laranja em cima, creme embaixo; não o vermelho e branco da Poké Ball).
+// (vermelho em cima, claro embaixo). No cabeçalho as cores vêm de --lg-* (src/styles/main.css), porque mudam com o estilo.
 const N = 32;
 const COLORS = {
-  K: [0x0a, 0x07, 0x05], // sombra das letras, faixa e aro do botão
-  C: [0xfb, 0xf3, 0xe2], c: [0xd8, 0xc9, 0xaf], // letras (creme) e base das letras
-  G: [0xf4, 0x7c, 0x48], H: [0xff, 0xc0, 0x8f], // metade de cima da esfera e brilho
-  L: [0xea, 0xdf, 0xcb], // metade de baixo
+  K: [0x0f, 0x1a, 0x33], // sombra das letras, faixa e aro do botão
+  C: [0xff, 0xfa, 0xf0], c: [0xc9, 0xcf, 0xde], // letras (creme) e base das letras
+  G: [0xe0, 0x39, 0x2f], H: [0xff, 0x9c, 0x8f], // metade de cima da esfera e brilho
+  L: [0xdf, 0xe3, 0xee], // metade de baixo
   W: [0xff, 0xff, 0xff], // botão
 };
-const BG = [0x2c, 0x20, 0x18];
+const BG = [0x22, 0x34, 0x5c];
 
 // "s" minúsculo, traço de 2–3 pixels (10 × 12)
 const S = [
@@ -136,5 +136,6 @@ writeFileSync(path.join(OUT, 'maskable-512.png'), png(512, 0.66));
 writeFileSync(path.join(OUT, 'icon.svg'), svg());
 // Símbolo do cabeçalho (mesmo desenho, sem fundo): impresso para colar no <symbol id="logo"> do index.html
 const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
-console.log(Object.keys(COLORS).map(k => `<path fill="${hex(COLORS[k])}" d="${pathFor(k)}"/>`).join('\n      '));
+const VAR = { K: '--lg-k', C: '--lg-c', c: '--lg-c2', G: '--lg-g', H: '--lg-h', L: '--lg-l' };
+console.log(Object.keys(COLORS).map(k => `<path ${VAR[k] ? `style="fill:var(${VAR[k]})"` : `fill="${hex(COLORS[k])}"`} d="${pathFor(k)}"/>`).join('\n      '));
 console.log(GRID.join('\n'));

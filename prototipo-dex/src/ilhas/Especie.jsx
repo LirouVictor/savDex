@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { calcStats } from '../../../src/parser/stats.js';
-import { spriteUrl, iconUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
+import { arteUrl, spriteUrl, iconUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
 import { GERACOES, na } from '../geracoes.js';
-import { useDados, useGeracao } from './estado.js';
+import { useDados, useGeracao, useVizinhos } from './estado.js';
 import Uso from './Uso.jsx';
-import { EscolhaGeracao, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, Vizinhos, CATEGORIA } from './pecas.jsx';
+import { EscolhaGeracao, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, CATEGORIA } from './pecas.jsx';
 
 const ORDEM = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'], ROTULO = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 const tudo = v => Object.fromEntries(ORDEM.map(k => [k, v]));
@@ -154,6 +154,24 @@ function Golpes({ golpes, dic, g }) {
 const ABAS = [['resumo', 'Resumo'], ['golpes', 'Golpes'], ['mudou', 'O que mudou'], ['uso', 'Competitivo']];
 const pct = n => String(Math.round(n * 10) / 10).replace('.', ',');
 
+/** Vizinho na lista, com a miniatura: "endereço~sprite~número". */
+function Lado({ item, nome }) {
+  if (!item) return <span />;
+  const [url, sprite, num] = item.split('~'), n = `#${String(num).padStart(4, '0')}`;
+  return (
+    <a class="dex-lado" href={link('pokemon', url)} aria-label={`${nome}: ${url}`} rel={nome === 'Anterior' ? 'prev' : 'next'}>
+      <img data-sprite="1" data-fit src={spriteUrl(sprite)} width="52" height="46" alt="" decoding="async" crossorigin="anonymous" />
+      <span>{nome === 'Anterior' ? `‹ ${n}` : `${n} ›`}</span>
+    </a>
+  );
+}
+/** Verdadeiro no estilo Arredondado, que mostra a arte grande. O HTML gerado sai sempre com o sprite. */
+function useRedondo() {
+  const [v, set] = useState(false);
+  useEffect(() => { const f = () => set(document.documentElement.dataset.estilo === 'redondo'); f(); addEventListener('savdex-estilo', f); return () => removeEventListener('savdex-estilo', f); }, []);
+  return v;
+}
+
 export default function Especie({ json }) {
   const d = useDados(json);
   const gs = GERACOES.map(x => x.g).filter(x => x >= d.g);
@@ -167,29 +185,31 @@ export default function Especie({ json }) {
   // Sem estatística de uso na geração, a aba não aparece
   const uso = d.uso[g], abas = ABAS.filter(([k]) => k !== 'uso' || uso), atual = abas.some(([k]) => k === aba) ? aba : 'resumo';
   const formas = d.formas.filter(x => x[2] <= g);
+  const [ant, prox] = useVizinhos('pokemon', d.url, d.viz), redondo = useRedondo();
+  const pixel = brilhante ? `${SPRITE_BASE}/shiny/${d.sprite}.png` : spriteUrl(d.sprite), foto = redondo ? arteUrl(d.sprite, brilhante) : pixel;
+  // A barra do topo tem a cor do tipo no estilo Arredondado, e o tipo pode mudar com a geração
+  useEffect(() => { const b = document.querySelector('.topbar'); if (b) b.className = `topbar top-tipo t-${tipos[0]}`; }, [tipos[0]]);
   return (<>
-    <Vizinhos tipo="pokemon" url={d.url} viz={d.viz} />
-    <article class="win mon pdx-detail">
-      <div class={`mon-hero t-${tipos[0]}`}>
-        <div class="mon-head">
-          <div class="portrait"><img data-sprite="1" src={brilhante ? `${SPRITE_BASE}/shiny/${d.sprite}.png` : spriteUrl(d.sprite)} width="96" height="96" alt={`${d.nome}${brilhante ? ' brilhante' : ''}`} decoding="async" crossorigin="anonymous" />
-            {g > 1 ? <button type="button" class="pdx-shiny" aria-pressed={String(brilhante)} onClick={() => setBrilhante(!brilhante)}>✦ brilhante</button> : null}</div>
-          <div>
-            <h1 class="mon-name">{d.nome}{d.forma ? <span class="form"> ({d.forma})</span> : null}</h1>
-            <div class="mon-sub">#{String(d.num).padStart(4, '0')}</div>
-            <div class="types">{tipos.map(t => <Tipo key={t} t={t} />)}</div>
-            <ul class="pdx-chips">
-              <li class="pdx-chip">Surgiu na geração {d.g}</li>
-              {g > 1 ? <li class="pdx-chip">{f === null ? 'Sem gênero' : f === 0 ? 'Só machos' : f === 100 ? 'Só fêmeas' : `♂ ${pct(100 - f)}% · ♀ ${pct(f)}%`}</li> : null}
-              {d.lend ? <li class="pdx-chip">Lendário ou mítico</li> : null}
-              <li class="pdx-chip" title={`Total dos stats base, maior que ${na(d.pos, g)[6]}% dos Pokémon`}>BST {soma(stats, g)}</li>
-              {d.m ? <li class="pdx-chip">{pct(d.m)} m · {pct(d.kg)} kg</li> : null}
-            </ul>
-          </div>
-        </div>
+    <article class="win solta mon pdx-detail">
+      <div class={`mon-hero dex-palco t-${tipos[0]}`}>
+        <nav class="dex-roda" aria-label="Na lista">
+          <Lado item={ant} nome="Anterior" />
+          <div class="dex-foto"><img data-sprite="1" key={foto} src={foto} data-next={foto === pixel ? undefined : pixel} class={foto === pixel ? undefined : 'arte'} width="192" height="192" alt={`${d.nome}${brilhante ? ' brilhante' : ''}`} decoding="async" crossorigin="anonymous" /></div>
+          <Lado item={prox} nome="Próximo" />
+        </nav>
+        <div class="dex-nome"><span class="mon-sub">#{String(d.num).padStart(4, '0')}</span><h1 class="mon-name">{d.nome}</h1></div>
+        {d.forma ? <p class="dex-forma">{d.forma}</p> : null}
+        <div class="types">{tipos.map(t => <Tipo key={t} t={t} />)}</div>
+        <ul class="dex-fatos">
+          {d.m ? <li>{pct(d.m)} m · {pct(d.kg)} kg</li> : null}
+          {g > 1 ? <li>{f === null ? 'Sem gênero' : f === 0 ? 'Só machos' : f === 100 ? 'Só fêmeas' : `♂ ${pct(100 - f)}% · ♀ ${pct(f)}%`}</li> : null}
+          <li title={`Total dos stats base, maior que ${na(d.pos, g)[6]}% dos Pokémon`}>BST {soma(stats, g)}</li>
+          <li>Surgiu na geração {d.g}</li>
+          {d.lend ? <li>Lendário ou mítico</li> : null}
+        </ul>
         {d.fora.includes(g) ? <p class="hint">Não está disponível na geração {g}. Os dados são os mais recentes que existem.</p> : null}
       </div>
-      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Este Pokémon"><BotaoVersus de={d.url} /></EscolhaGeracao>
+      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Este Pokémon">{g > 1 ? <button type="button" class="btn btn-ghost dex-brilho" aria-pressed={String(brilhante)} onClick={() => setBrilhante(!brilhante)}>✦ <span>Brilhante</span></button> : null}<BotaoVersus de={d.url} /></EscolhaGeracao>
       <Abas abas={abas.map(([k, nome]) => [k, nome, k === 'mudou' ? d.mudou.length || null : null])} atual={atual} mudar={mudar} />
       <Parte k="resumo" atual={atual}>
         <div class="pdx-sum">

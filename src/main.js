@@ -4,9 +4,11 @@
 import '@fontsource/silkscreen/latin-400.css';
 import '@fontsource/silkscreen/latin-700.css';
 import './styles/main.css';
+import './styles/redondo.css';
 import { installImageFallback, installIconFit } from './ui/sprites.js';
 import { rememberSave, loadRememberedSave, forgetSave } from './ui/store.js';
 import { t, getLang, loadLang, saveLang, locale } from './i18n.js';
+import { ligarConfig } from './ui/config.js';
 import { NEWS_LATEST } from './pages/latest.js';
 import { setupInicio } from './inicio.js';
 
@@ -28,20 +30,13 @@ function applyStaticTexts() {
     el.dataset.i18nAttr.split(',').forEach(a => el.setAttribute(a, t(norm(el.getAttribute(a) || ''))));
   });
 }
-// Botão PT/EN: mostra o outro idioma; a troca recarrega a página (o último save reabre sozinho)
+// Configurações: a troca de idioma recarrega a página (o último save reabre sozinho)
 const DEMO_FLAG = 'savdex-reopen-demo';
-function setupLangButton() {
-  const other = getLang() === 'en' ? 'pt' : 'en';
-  const btn = $('#lang');
-  btn.textContent = other.toUpperCase();
-  btn.lang = other === 'en' ? 'en' : 'pt-BR';
-  btn.setAttribute('aria-label', other === 'en' ? 'Switch to English' : 'Mudar para português');
-  btn.title = btn.getAttribute('aria-label');
-  btn.addEventListener('click', () => {
-    saveLang(other);
-    try { if (showingDemo) sessionStorage.setItem(DEMO_FLAG, '1'); } catch { /* sem armazenamento */ }
-    location.reload();
-  });
+function trocarIdioma(l) {
+  if (l === getLang()) return;
+  saveLang(l);
+  try { if (showingDemo) sessionStorage.setItem(DEMO_FLAG, '1'); } catch { /* sem armazenamento */ }
+  location.reload();
 }
 // Ida à Dex geral (/dex/) e volta: abre a última página vista lá, e na volta o save reabre onde estava
 const LUGAR = 'savdex-lugar';
@@ -64,8 +59,7 @@ function voltaDaDex() {
 }
 const ready = loadLang().catch(e => console.error(e)).then(() => {
   applyStaticTexts();
-  setupLangButton();
-  syncThemeButton();
+  ligarConfig($('#config'), { aoMudarIdioma: trocarIdioma });
   delete root.dataset.langWait;
 });
 let showingDemo = false;
@@ -76,22 +70,6 @@ let savedHandle = null;
 // navegador deixa a página fora das barras do sistema.
 if (CSS.supports('-webkit-touch-callout', 'none')) document.querySelector('meta[name="viewport"]').content += ', viewport-fit=cover';
 
-// Tema: segue o sistema até o usuário escolher; a escolha fica salva neste aparelho.
-const systemDark = matchMedia('(prefers-color-scheme: dark)');
-const currentTheme = () => root.dataset.theme || (systemDark.matches ? 'dark' : 'light');
-function syncThemeButton() {
-  const dark = currentTheme() === 'dark';
-  $('#theme use').setAttribute('href', dark ? '#sun' : '#moon');
-  $('#theme').setAttribute('aria-label', t(dark ? 'Usar tema claro' : 'Usar tema escuro'));
-}
-$('#theme').addEventListener('click', () => {
-  const next = currentTheme() === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try { localStorage.setItem('theme', next); } catch { /* armazenamento indisponível */ }
-  syncThemeButton();
-});
-systemDark.addEventListener('change', syncThemeButton);
-syncThemeButton();
 
 // Abrir arquivo
 // Erro ao abrir: janela no meio da tela (a mensagem no fim da página passava despercebida)
