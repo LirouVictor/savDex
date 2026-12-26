@@ -1,0 +1,70 @@
+# savDex
+
+Site estático que abre saves de Pokémon no navegador (Quetzal, Unbound, SoulGold, Gen 3 oficial e DS), mostra treinador, equipe e PC, tem uma Dex do jogo e monta equipes a partir das do competitivo. Vite + JS puro, publicado em <https://savdex.pages.dev/>. O autor (Victor) escreve em português: converse, comente o código e faça commits em português.
+
+## Antes de mexer
+
+Leia [docs/RESTRICOES.md](docs/RESTRICOES.md) sempre. Para o resto, [docs/INDEX.md](docs/INDEX.md) diz qual documento ler em cada caso, e [docs/MAPA.md](docs/MAPA.md) diz em que arquivo está cada funcionalidade.
+
+## Comandos
+
+```
+npm ci             # Node 22 (.node-version)
+npm run dev        # servidor local
+npm test           # Vitest; sem saves reais em fixtures/, parte é pulada
+npx vitest run test/dex.test.js   # um arquivo só
+npm run build      # gera dist/
+npm run preview    # serve o dist/
+```
+
+O CI roda `npm ci`, `npm test` e `npm run build` em todo PR. Geradores de tabelas: [docs/DADOS.md](docs/DADOS.md).
+
+Para ver o app com dados, toque em "Ver um save de exemplo" (`#demo`). No Playwright, passe `locale: 'pt-BR'`, senão ele abre em inglês. O celular é a tela principal (393 px); confira também 1280 px, claro e escuro.
+
+## Regras que não podem ser quebradas
+
+- **ROM e save real nunca vão para o git** nem para um PR. O repositório é público. Eles ficam em `fixtures/`, que o git ignora.
+- **O save nunca sai do aparelho.** Nada de servidor que o receba. A parte "Com IA" manda só a lista dos Pokémon, com a chave do próprio usuário.
+- **O app só lê.** Não grave no save. Edição de save só com pedido do autor.
+- **Não chute.** Só chame de confirmado o que foi testado, em qualquer assunto: formato de save, comportamento da tela, resultado de comando. Na tela, o que não foi confirmado aparece como "provável" ou "não lido".
+- **A ROM é a fonte da verdade.** Guias, wikis e o Discord do hack podem estar velhos; quando divergem, vale a ROM.
+- **Sem assets dos jogos** (logos, telas, sons). Exceção: o mapa de região dos hacks suportados, tirado da ROM; mapa novo só quando o autor pedir. Sprites vêm do PokeAPI por URL.
+- **Leveza.** Sem framework e sem dependência de runtime. Pacote ou tabela que nem todo mundo usa é carregado sob demanda, e só se desenha o que está visível.
+- **Dados do Smogon só derivados**, nunca o set copiado.
+
+## Padrão de código
+
+| Para criar | Siga |
+|---|---|
+| Recurso com lista, filtros e detalhe | `src/abilitydex/view.js` e `setupAbilities` em `src/app.js` |
+| Leitor de save | `src/parser/soulgold.js` e `test/soulgold.test.js` |
+| Gerador de tabela a partir da ROM | `tools/build-soulgold.mjs` (acha por assinatura, confere e para se não bater) |
+| Gerador de save sintético | `test/helpers/make-soulgold.js` |
+
+- Funções que montam HTML devolvem string e escapam com `esc` o que vem do save.
+- Todo texto da interface passa por `t()` e ganha tradução em `src/i18n/en.js`; `npm test` falha se faltar.
+- Nomes de espécies, golpes, itens e habilidades ficam em inglês; as descrições, em português.
+- Comentário explica o motivo, não o que a linha faz.
+
+## Testes
+
+- Os testes são a referência do funcionamento: mudou o comportamento, mude o teste no mesmo commit. Nunca pule nem afrouxe um teste para passar.
+- **Sem save real**: teste com o sintético, peça um save ao autor e avise no PR o que ficou sem confirmar. O sintético prova que o leitor segue o formato descrito, não que a descrição está certa.
+- Os testes não abrem o app no navegador. Mudou a tela ou `src/app.js`, abra e use a parte mexida.
+
+## Entrega
+
+- Branch própria e PR para a `main`. Nunca push direto na `main`: ela publica o site na hora (Cloudflare Pages), e cada PR ganha uma prévia.
+- **Merge só quando o autor pedir.** Não há release: o merge publica, e as Novidades fazem esse papel.
+- Commit em português, com o assunto dizendo o que mudou para quem usa e a área na frente quando ajuda: `Quetzal: aceita save com EVs mudados depois dos stats`.
+- O PR diz o que foi testado, como, e o que não foi (save real, Android real, ROM).
+- Mudança visível ganha um item em `NEWS` (`src/pages/content.js`, português e inglês) e a data em `src/pages/latest.js`, sempre a data real da entrega.
+- Mudou o que o app guarda no aparelho ou envia para fora: atualize a Privacidade e `UPDATED`, em `src/pages/content.js`.
+- Layout novo: mostre uma imagem ao autor antes de programar. Ajuste pequeno vai direto no PR.
+
+## Manutenção dos documentos
+
+- Descobriu uma armadilha? Registre em `docs/RESTRICOES.md` antes de terminar.
+- Criou, moveu ou removeu um módulo, tela ou operação? Atualize o `docs/MAPA.md` no mesmo commit.
+- Confirmou ou corrigiu algo de um formato de save? Atualize o arquivo do jogo em `docs/formatos/`.
+- Os documentos descrevem o sistema como é hoje, sem histórico de tarefas. Uma informação mora em um arquivo só; nos outros, um link.

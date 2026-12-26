@@ -51,4 +51,4 @@ O save é lido no navegador. Uma cópia do último save fica guardada só no seu
 
 ---
 
-Projeto de fã, sem vínculo com Nintendo, Game Freak, The Pokémon Company ou com os autores dos ROM hacks. Sprites do repositório [PokeAPI/sprites](https://github.com/PokeAPI/sprites). Os detalhes técnicos ficam em [`CLAUDE.md`](CLAUDE.md).
+Projeto de fã, sem vínculo com Nintendo, Game Freak, The Pokémon Company ou com os autores dos ROM hacks. Sprites do repositório [PokeAPI/sprites](https://github.com/PokeAPI/sprites). Os detalhes técnicos ficam em [`docs/INDEX.md`](docs/INDEX.md).

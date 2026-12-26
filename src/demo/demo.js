@@ -9,7 +9,7 @@ import { calcStats } from '../parser/stats.js';
 import { STAT_ORDER } from '../parser/save.js';
 import { t } from '../i18n.js';
 
-// IDs próprios do Quetzal (conferidos no jogo; ver CLAUDE.md)
+// IDs próprios do Quetzal (conferidos no jogo; ver docs/formatos/quetzal-rom.md)
 const FORMS = { 'Raichu-Alola': 951, 'Weezing-Galar': 973, Basculegion: 1210, 'Arcanine-Hisui': 1224, Annihilape: 1308, Baxcalibur: 1327 };
 // Itens conferidos no jogo (até 510, e os próprios do Quetzal)
 const ITEMS = {

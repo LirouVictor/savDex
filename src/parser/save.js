@@ -1,6 +1,6 @@
 // Leitura "crua" do save do Pokémon Quetzal: devolve apenas números e textos lidos
 // diretamente dos bytes. Nomes de espécie/golpe/item são resolvidos em describe.js.
-// O formato está documentado em CLAUDE.md.
+// O formato está documentado em docs/formatos/quetzal-save.md.
 
 import { t } from '../i18n.js';
 import { decodeText } from './charset.js';

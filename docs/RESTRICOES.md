@@ -1,0 +1,55 @@
+# Restrições e armadilhas
+
+Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê. Armadilha nova entra aqui antes de a tarefa terminar.
+
+## Bug conhecido, ainda não corrigido
+
+- **SoulGold no montador**: `gameSpecies` (`src/builder/threats.js`) compara o ID interno da espécie com a lista `johto`, que é de números da **Dex Nacional**. Ficam de fora pelo menos 60 espécies que o jogo tem (Annihilape, Baxcalibur, Kingambit, Great Tusk, Gholdengo…), e as equipes de referência dizem "não existe neste jogo" por engano. O certo é usar a Dex Nacional da linha, como `src/pokedex/entries.js` faz. O autor pediu para corrigir depois, à parte.
+
+## Leitura de saves
+
+- **Ordem dos stats**: o save usa HP/Atk/Def/**Spe**/SpA/SpD (`STAT_ORDER`), e as tabelas de stats base, HP/Atk/Def/SpA/SpD/**Spe** (`BASE_ORDER`). Trocar uma pela outra não dá erro, só número errado.
+- **Coincidência não confirma**: a primeira posição das insígnias do Quetzal batia com os saves que havia e estava errada. Confirme com mais de um save ou mudando o valor numa cópia e olhando o jogo.
+- **PC do Quetzal**: cada seção tem 0xF80 bytes úteis, não 0xFF4. O erro só aparece em PCs que passam da primeira seção.
+- **O registro do PC do Quetzal tem três tamanhos** (38, 31 e 21 bytes) e o save não diz qual: `pcFormat` testa os três.
+- **Natureza no Quetzal** é `(PID & 0xFF) % 25`, não `PID % 25`.
+- **Save editado é save válido**: com EVs mudados por fora, os stats salvos ficam antigos. `checkQuetzal` (`src/parser/load.js`) aceita qualquer valor entre EV 0 e EV 255; a conta exata recusava save real.
+- **Ruby/Sapphire × Emerald**: `0xAC` da seção 0 pode ter valor também no Ruby/Sapphire. Usar só ele mostra o dinheiro errado.
+- **Espécie "só de aparência" no Quetzal**: não filtre por essa marca direto; use `quetzalListed`. Sem ele somem Koraidon, Miraidon, Maushold, Squawkabilly, Tatsugiri e Dudunsparce.
+- **IVs todos 31 são comuns** no Quetzal (item IV Max), e a assinatura de dois Pokémon pode coincidir. Pareie com `evolutionCheck`: sem ele, um Golisopod "evoluiu" para Goodra.
+
+## Interface
+
+- **`src/app.js` tem trechos quase iguais** nas quatro abas da Dex. Uma substituição de texto já pegou a linha errada e deixou a Pokédex em "Carregando…", com todos os testes passando. Depois de mexer nele, abra as quatro abas no navegador.
+- **`display` no CSS vence o atributo `hidden`**: elemento com `display: grid` ou `flex` que se esconde precisa de uma regra `[hidden] { display: none; }`.
+- **`.win` define `position: relative`**: o diálogo `.sheet` precisa manter `position: fixed`, senão a página rola até ele.
+- **Seletor de arquivo sem `accept`**: no Android, filtrar por `.sav` deixa o arquivo cinza.
+- **Ícones de menu presos num commit** (`ICON_COMMIT` em `src/ui/sprites.js`): o PokeAPI apagou a pasta na versão atual. Não aponte para `master`.
+- **`background_color` do manifest** é igual ao fundo do ícone; outra cor mostra um quadrado na abertura do app instalado.
+- **As janelas do rodapé não podem virar `.html`**: o service worker responde a página inicial em toda navegação.
+- **O save de exemplo não mostra tudo**: "O que mudou" e "Equipes salvas" só aparecem com save aberto como arquivo. Para revisá-las, gere dois saves com `buildDemoSave` (`src/demo/demo.js`) e abra pelo `#file`.
+
+## Compatibilidade
+
+- **Não renomeie** o banco `quetzal-save-viewer` (`src/ui/store.js`) nem o `format` do JSON exportado: quem já usa o app perderia o save guardado, o histórico e as equipes.
+- **Host novo** (API, imagem, script) precisa entrar na CSP de `public/_headers`. O servidor local não aplica a CSP, então o erro só aparece na prévia do Cloudflare.
+- **O aviso de Novidades só acende com data maior** que a última vista. Duas entregas no mesmo dia acendem uma vez só, e o autor aceita isso: não adiante a data para forçar o aviso. Datas até 2026-11-05 foram adiantadas assim e ficam como estão.
+
+## Dados que faltam
+
+- `src/data/soulgold-ability-text.json` está vazio: as habilidades próprias do SoulGold aparecem sem descrição até alguém rodar `npm run soulgold` com a ROM.
+- `tools/quetzal-legend-rules-hk.json` (regras dos lendários de Hoenn e Kanto) foi extraído por um executor simbólico que **não está no repositório**. O script confere o arquivo contra a ROM, mas não o refaz: com ROM nova, a leitura recomeça.
+
+## Já avaliado e recusado
+
+Não proponha de novo sem fato novo.
+
+- Montador num servidor: tiraria os dados do aparelho e quebraria o uso offline.
+- Montador em Web Worker: o autor decidiu não fazer, porque o tempo total ficaria igual.
+- Simulador de batalhas para medir equipes: media o jogador automático, não a equipe.
+- "Comentar com IA" a equipe montada: repetia as contas do app com risco de errar golpe ou habilidade.
+- Nota da equipe na tela, "Próximos passos" quando o card já mostra os golpes, opção "Sem lendários" e campo de pedido no montador: tirados a pedido do autor.
+- Outras fórmulas para o valor dos stats base (`STAT_MODELS`): nenhuma melhor de forma comprovável.
+- Feixe de busca maior (96): quase as mesmas equipes, por quatro vezes o tempo.
+- Contar golpe do tutor como "aprende" sem escolher o moveset: piorava as equipes.
+- Mapa de região desenhado pelo app: o autor preferiu o do jogo.

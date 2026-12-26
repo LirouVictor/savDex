@@ -40,7 +40,7 @@ const NATIONAL_UP_TO = 898;
 const ROM_TYPES = ['normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', 'mystery',
   'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy'];
 
-// Já confirmados nos saves e no jogo (CLAUDE.md): a tabela só é aceita se bater com todos
+// Já confirmados nos saves e no jogo (docs/formatos/quetzal-rom.md): a tabela só é aceita se bater com todos
 const KNOWN_ITEMS = { 156: 'Pretty Feather', 294: 'Charizardite Y', 309: 'Scizorite', 314: 'Blazikenite', 389: 'Aloraichium Z',
   429: 'Miracle Seed', 442: 'Choice Band', 472: 'Leftovers', 479: 'Life Orb', 503: 'Assault Vest', 510: 'Heavy-Duty Boots',
   860: 'Raichunite Y', 865: 'Lucarionite Z', 871: 'Golisopite', 877: 'Baxcalibrite' };

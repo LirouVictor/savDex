@@ -1,0 +1,84 @@
+# Arquitetura
+
+Página única, estática, sem servidor. JS puro em módulos ES, HTML montado por strings, sem framework e sem dependência de runtime (só `vite`, `vitest` e a fonte, em `devDependencies`). O alvo é o Chrome do Android em aparelho de entrada (Redmi Note 11), e disso saem duas regras: só carregar o que a pessoa abriu e só desenhar o que está visível.
+
+## Módulos
+
+| Camada | Onde | Papel |
+|---|---|---|
+| Entrada | `src/main.js` | Leve: tema, idioma, escolha do arquivo, compartilhamento do Android, páginas do rodapé, service worker. Importa `src/app.js` só quando há um save |
+| Aplicação | `src/app.js` | Estado do save aberto (`state`), eventos, carga sob demanda dos pacotes |
+| Leitura | `src/parser/` | Bytes → objeto. Não conhece a tela |
+| Dados | `src/data/` | Tabelas geradas (ver [DADOS.md](DADOS.md)); `src/data/tables.js` junta as comuns |
+| Telas | `src/ui/render.js` e os `view.js` de cada pasta | Objeto → string de HTML. Quase sem DOM, por isso testáveis no Node |
+| Recursos | `src/pokedex/`, `src/movedex/`, `src/abilitydex/`, `src/dex/`, `src/builder/`, `src/ai/`, `src/history/`, `src/teams/`, `src/pages/` | Cada um é um pacote carregado ao abrir |
+| Aparelho | `src/ui/store.js` | IndexedDB: cópia do último save, histórico (30 versões por save) e equipes salvas (20 por save) |
+| Offline | `src/sw-template.js` + `vite.config.js` | O build gera `dist/sw.js`: `PRECACHE` (o essencial) na instalação e `LAZY` (o resto) no primeiro uso |
+
+## Fluxo típico: abrir um save
+
+1. `openBytes` em `src/main.js` recebe os bytes (seletor, arrastar, compartilhar ou cópia guardada) e chama `openSave` de `src/app.js`.
+2. `extraTables` descobre se é DS, Quetzal, Unbound ou SoulGold e carrega só a tabela daquele jogo.
+3. `loadSave` (`src/parser/load.js`) tira o embrulho do arquivo (`container.js`), identifica o formato e **confere a coerência antes de mostrar qualquer coisa**. A ordem de teste é: save state do DeSmuME (erro explicativo), DS, Quetzal, Unbound, Gen 3 oficial, SoulGold. Se nada bate, lança `SaveError`; nunca devolve dado parcial.
+4. O leitor do jogo lê os números crus e a função `describe*` dele os transforma no contrato abaixo.
+5. `render()` monta os blocos `#grp-summary`, `#grp-party`, `#grp-pc` e `#grp-dex`. O PC desenha uma caixa por vez.
+6. Se não for o exemplo, o save vai para o IndexedDB, é comparado com a versão anterior (`src/history/diff.js`) e as equipes salvas são localizadas nele.
+
+O app só lê: nenhum caminho grava no arquivo do usuário.
+
+## Contratos
+
+**Resultado de `loadSave`**: `{ data, T }`. `T` são as tabelas daquele jogo. `T.quetzal`, `T.unbound`, `T.soulgold` ou `T.nds` existe só no jogo correspondente, e é por eles que o resto do código decide o que muda.
+
+**`data`**: `{ trainer, warnings, summary, party, pc: { currentBox, boxCount, capacity, boxes }, game }`.
+
+- `game.id` identifica o jogo (`quetzal`, `unbound`, `soulgold`…).
+- `summary` pode ter `playTime`, `money`, `badges` e `dex`. **Campo não lido não existe**: não preencha com zero.
+
+**Pokémon** (igual nos cinco leitores; a referência é `describe` em `src/parser/describe.js`): `location`, `boxIndex`, `slot`, `speciesId`, `species` (`name`, `form`, `showdown`, `types`, `baseStats`, `abilities`, `spriteId`…), `nickname`, `level`, `exp`, `nature`, `ability`, `item`, `ball`, `shiny`, `gender`, `moves`, `ivs`, `evs`, `stats`, `statsCalculated`, `hp`, `ot`, `pid`. O que o formato não guarda vem `null` (no PC do Quetzal não há PID nem OT).
+
+**Confiança**: `CONFIRMED`, `PROBABLE` e `UNKNOWN`, exportadas por `describe.js`. A tela e as exportações mostram o que não é confirmado.
+
+**IDs**: `speciesId` é a numeração do jogo, não a Dex Nacional. Golpes usam os IDs do pokeemerald-expansion (`src/data/moves.json`); golpe próprio do Unbound ou do SoulGold tem ID negativo. Dados de um golpe saem sempre de `moveInfo`, que aplica os valores do jogo.
+
+**Golpes que aprende e evoluções**: `loadDex` em `src/app.js` devolve o mesmo formato para todos os jogos. No Quetzal, no Unbound e no SoulGold vem da ROM; nos oficiais, do `dex.json`, e a tela marca como "provável".
+
+**O mesmo Pokémon em dois saves**: `matchMons` em `src/history/diff.js`, usado pelo histórico e pelas equipes salvas. PID + OT onde existem; no Quetzal, uma assinatura (IVs, natureza, habilidade, bola, shiny, gênero).
+
+**Exportação**: `src/export.js`. CSV com BOM e `;` (Excel em português), texto do Showdown e JSON.
+
+## Interface
+
+- **Dex**: Pokédex, Golpes, Habilidades e Montar são abas de uma área de tela inteira (`#grp-dex`). O endereço diz a aba (`DEX_HASH`): entrar cria um passo no histórico, trocar de aba não, e o Voltar do Android sai.
+- **Detalhes**: um único `<dialog id="detail">` serve ao Pokémon do save, à espécie, ao golpe, à habilidade e aos cards do montador. A partir de 1100 px, o detalhe da Pokédex abre como painel ao lado (`openSide`).
+- **Descrições ao tocar**: `tipBtn` em `render.js` gera o botão e `src/ui/tips.js` mostra o balão. Explicação longa vai num `infoBtn` (ⓘ).
+- **Estilo**: tudo em `src/styles/main.css`, com variáveis de cor para claro e escuro. `var(--pixel)` em botões, abas, títulos, rótulos e números; fonte do sistema no texto corrido. Verde quer dizer ligado ou aberto, não é cor de destaque.
+- **Imagens**: sprites por URL do repositório PokeAPI/sprites (`src/ui/sprites.js`), com silhueta quando falta.
+- **Texto**: todo texto passa por `t('texto em português')`. A chave é o próprio texto; a tradução fica em `src/i18n/en.js`. No `index.html`, `data-i18n` e `data-i18n-attr`. Os dados do parser ficam em português e são traduzidos ao mostrar.
+
+## Como criar um recurso novo
+
+Molde: a Dex de habilidades (`src/abilitydex/view.js` e `setupAbilities` em `src/app.js`).
+
+1. Crie a pasta com um `view.js` de funções puras: uma monta as linhas a partir de `data` e `T`, outra filtra, outra devolve o HTML. Escape com `esc` tudo o que vem do save.
+2. Desenhe a janela vazia em `src/ui/render.js` e ligue os eventos em `src/app.js`, com o pacote carregado ao abrir:
+   ```js
+   let mod = null;
+   const load = () => (mod ||= import('./pasta/view.js').catch(e => { mod = null; throw e; }));
+   ```
+   O `catch` permite tentar de novo depois de uma falha de rede.
+3. Depois de cada `await`, confira se o save ainda é o mesmo (`const cur = state; … if (state !== cur) return;`).
+4. Se for lista com filtros, use `foldFilters` em `src/app.js` e reaproveite `detailBar`, `detailTabs` e os blocos de espécie de `src/movedex/view.js`.
+5. Traduza em `src/i18n/en.js` e desenhe a tela nova no teste "telas em inglês" de `test/i18n.test.js`.
+6. Teste as funções puras com um save sintético e confira a tela no navegador.
+7. Atualize [MAPA.md](MAPA.md) e as Novidades.
+
+## Como suportar um jogo novo
+
+O jogo é decidido em vários pontos. Passe por todos:
+
+- **Leitura**: um leitor em `src/parser/` com a função `describe*`, a detecção e o `SUPPORTED` em `src/parser/load.js`, `extraTables` em `src/app.js` e a lista de jogos do `index.html`.
+- **Golpes e evoluções**: `loadDex`, `dexKey` e `ROM_LEARN` em `src/app.js`; `src/ui/dex.js`; `src/ui/evo-rom.js`; `evolutionCheck` em `src/history/diff.js`.
+- **Dex**: `src/pokedex/entries.js`, `gameMoves` em `src/movedex/view.js`, `src/dex/missing.js`, `ERA` em `src/ui/tips.js`.
+- **Montador e IA**: `gameSpecies` em `src/builder/threats.js`; `FORMATS` em `src/builder/smogon.js` e em `src/builder/reference.js`; `GAME_GEN`; `MEGA_GAMES` em `src/ui/render.js`; `src/ai/evolve.js`; `src/ai/free.js`; `GAME_CONTEXT` em `src/ai/prompt.js`; a lista de jogos em `src/ai/index.js`.
+- **Testes e documentos**: um gerador de save em `test/helpers/`, um arquivo em [formatos/](formatos/) e, se houver ROM, um gerador em `tools/`.
