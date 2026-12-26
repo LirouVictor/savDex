@@ -8,8 +8,8 @@ const STATS = [['0', 'HP'], ['1', 'Atk'], ['2', 'Def'], ['3', 'SpA'], ['4', 'SpD
 // Na geração 1, Sp. Atk e Sp. Def são um stat só: conta uma vez
 const soma = (v, g) => v.reduce((a, b, i) => (g === 1 && i === 4 ? a : a + b), 0);
 // [filtro, nome, gerações em que aparece]
-const ATALHOS = [['lendario', 'Lendários'], ['evolui', 'Ainda evolui'], ['mega', 'Mega', [6, 7, 9]], ['gmax', 'Gigantamax', [8]], ['jogos', 'Disponível', [8, 9]]];
-const VAZIO = { q: '', tipo: '', tipo2: '', ant: '', so: '', ordem: 'dex' };
+const ATALHOS = [['lendario', 'Lendários'], ['evolui', 'Ainda evolui'], ['mega', 'Mega', [6, 7, 9]], ['gmax', 'Gigantamax', [8]], ['jogos', 'Disponível']];
+const VAZIO = { q: '', tipo: '', tipo2: '', so: '', ordem: 'dex' };
 
 export default function ListaPokemon({ inicio, total }) {
   const { g, so } = useGeracaoDaLista();
@@ -19,12 +19,12 @@ export default function ListaPokemon({ inicio, total }) {
 
   // Forma regional que surgiu na geração, de um Pokémon mais antigo: vai para o fim, depois dos novos
   const desde = useMemo(() => { const m = new Map(); for (const l of base ? base.linhas : []) m.set(l[5], Math.min(l[8], m.get(l[5]) ?? 9)); return m; }, [base]);
-  const antigo = l => so && !f.ant && desde.get(l[5]) < so;
+  const antigo = l => so && desde.get(l[5]) < so;
 
   const linhas = useMemo(() => {
     if (!base) return [];
     // Mega e Gigantamax são da geração mesmo quando o Pokémon é mais antigo
-    const soDela = so && !f.ant && f.so !== 'mega' && f.so !== 'gmax';
+    const soDela = so && f.so !== 'mega' && f.so !== 'gmax';
     const termos = semAcento(f.q).split(/\s+/).filter(Boolean);
     const out = base.linhas.filter(l => {
       const [, nome, forma, , , nat, tipos, , ger, marcas, habs] = l;
@@ -45,7 +45,7 @@ export default function ListaPokemon({ inicio, total }) {
     return out;
   }, [base, f, g, so]);
 
-  const filtrando = Object.keys(VAZIO).some(k => k !== 'ordem' && k !== 'ant' && f[k]);
+  const filtrando = Object.keys(VAZIO).some(k => k !== 'ordem' && f[k]);
   const [n, mais] = useAosPoucos(linhas.length, `${so}|${JSON.stringify(f)}`);
   // Dois tipos no máximo: o terceiro toque troca o segundo
   const tocarTipo = t => {
@@ -59,12 +59,12 @@ export default function ListaPokemon({ inicio, total }) {
   return (
     <section class="win" aria-labelledby="lista-h">
       <div class="win-title"><h1 id="lista-h">Pokédex</h1><small>{quantos} Pokémon e formas</small></div>
-      <FiltroGeracao so={so} ant={f.ant} mudarAnt={ant => mudar({ ant })} />
+      <FiltroGeracao so={so} />
       <div class="search-form">
         <label class="sr" for="busca">Pokémon ou habilidade</label>
         <input id="busca" type="search" placeholder="Pokémon ou habilidade" autocomplete="off" enterkeyhint="search" value={f.q} onInput={e => mudar({ q: e.currentTarget.value })} />
         <div class="pdx-quick">
-          {ATALHOS.filter(([k, , gs]) => (k === 'jogos' ? gs.includes(g) && (!so || f.ant) : !so || !gs || gs.includes(so))).map(([k, nome]) => <Atalho key={k} ligado={f.so === k} onClick={() => mudar({ so: f.so === k ? '' : k })}>{k === 'jogos' ? `${nome} na geração ${g}` : nome}</Atalho>)}
+          {ATALHOS.filter(([k, , gs]) => (k === 'jogos' ? !so : !so || !gs || gs.includes(so))).map(([k, nome]) => <Atalho key={k} ligado={f.so === k} onClick={() => mudar({ so: f.so === k ? '' : k })}>{k === 'jogos' ? `${nome} na geração ${g}` : nome}</Atalho>)}
         </div>
         <details class="dex-filtros">
           <summary>Tipo e ordem{f.tipo || f.ordem !== 'dex' ? ' (em uso)' : ''}</summary>
@@ -76,7 +76,7 @@ export default function ListaPokemon({ inicio, total }) {
             </select>
         </details>
       </div>
-      {filtrando ? <p class="pdx-count hint" role="status">{linhas.length} {linhas.length === 1 ? 'resultado' : 'resultados'} <button type="button" class="pdx-fchip pdx-fclear" onClick={() => mudar({ ...VAZIO, ant: f.ant })}>Limpar</button></p> : null}
+      {filtrando ? <p class="pdx-count hint" role="status">{linhas.length} {linhas.length === 1 ? 'resultado' : 'resultados'} <button type="button" class="pdx-fchip pdx-fclear" onClick={() => mudar(VAZIO)}>Limpar</button></p> : null}
       {erro ? <Falha repetir={repetir} /> : null}
       {!base && !erro ? <p class="hint" role="status">Carregando a lista…</p> : null}
       <ul class="results">

@@ -35,8 +35,8 @@ export function EscolhaGeracao({ g, pedida, gs, oque }) {
     </div>
   );
 }
-/** Filtro de geração das listas: só o que surgiu nela. `ant` inclui o que já existia, com os valores daquela geração. */
-export function FiltroGeracao({ so, ant, mudarAnt }) {
+/** Filtro de geração das listas: só o que surgiu nela. */
+export function FiltroGeracao({ so }) {
   return (
     <div class="dex-jogo search-form">
       <label for="geracao">Mostrar</label>
@@ -44,7 +44,6 @@ export function FiltroGeracao({ so, ant, mudarAnt }) {
         <option value="">Todas as gerações</option>
         {[...GERACOES].reverse().map(x => <option key={x.g} value={String(x.g)}>Geração {x.g}</option>)}
       </select>
-      {so > 1 && mudarAnt ? <Atalho ligado={ant} onClick={() => mudarAnt(ant ? '' : '1')}>Incluir gerações anteriores</Atalho> : null}
     </div>
   );
 }

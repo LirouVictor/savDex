@@ -7,31 +7,30 @@ import { FiltroGeracao, Tipo, Categoria, GradeTipos, Atalho, Falha, MostrarMais,
 
 /** O que as três têm em comum: geração, busca, contagem e lista aos poucos. */
 /** `nasceu(linha)` = a geração em que surgiu */
-function Lista({ tipo, titulo, unidade, busca, inicio, total, vazio: proprio, passa, nasceu, ordenar, filtros, linha, aviso }) {
-  const vazio = useMemo(() => ({ ...proprio, ant: '' }), []);
+function Lista({ tipo, titulo, unidade, busca, inicio, total, vazio, passa, nasceu, ordenar, filtros, linha, aviso }) {
   const { g, so } = useGeracaoDaLista();
   const { dados, erro, repetir } = useLista(`g${g}-${tipo}`);
   const [f, mudar] = useFiltros(vazio);
   const base = dados || (so == null ? inicio.linhas : null);
   const linhas = useMemo(() => {
     const q = semAcento(f.q).trim();
-    const out = (base || []).filter(l => (!so || f.ant || nasceu(l) === so) && passa(l, f, q));
+    const out = (base || []).filter(l => (!so || nasceu(l) === so) && passa(l, f, q));
     return ordenar ? ordenar(out, f) : out;
   }, [base, f, so]);
   const [n, mais] = useAosPoucos(linhas.length, `${so}|${JSON.stringify(f)}`);
-  const filtrando = Object.keys(vazio).some(k => k !== 'ordem' && k !== 'ant' && f[k]);
+  const filtrando = Object.keys(vazio).some(k => k !== 'ordem' && f[k]);
   const nada = aviso && aviso(g);
   return (
     <section class="win" aria-labelledby="lista-h">
       <div class="win-title"><h1 id="lista-h">{titulo}</h1><small>{dados ? linhas.length : total} {unidade}</small></div>
-      <FiltroGeracao so={so} ant={f.ant} mudarAnt={nada ? null : ant => mudar({ ant })} />
+      <FiltroGeracao so={so} />
       {nada ? <p class="hint">{nada}</p> : <>
         <div class="search-form">
           <label class="sr" for="busca">{busca}</label>
           <input id="busca" type="search" placeholder={busca} autocomplete="off" enterkeyhint="search" value={f.q} onInput={e => mudar({ q: e.currentTarget.value })} />
           {filtros(f, mudar, so)}
         </div>
-        {filtrando ? <p class="pdx-count hint" role="status">{linhas.length} {linhas.length === 1 ? 'resultado' : 'resultados'} <button type="button" class="pdx-fchip pdx-fclear" onClick={() => mudar({ ...vazio, ant: f.ant })}>Limpar</button></p> : null}
+        {filtrando ? <p class="pdx-count hint" role="status">{linhas.length} {linhas.length === 1 ? 'resultado' : 'resultados'} <button type="button" class="pdx-fchip pdx-fclear" onClick={() => mudar(vazio)}>Limpar</button></p> : null}
         {erro ? <Falha repetir={repetir} /> : null}
         {!base && !erro ? <p class="hint" role="status">Carregando a lista…</p> : null}
         <ul class="results">{linhas.slice(0, n).map(l => <li key={l[0]}>{linha(l, g)}</li>)}</ul>
@@ -54,8 +53,8 @@ export const ListaGolpes = p => (
     filtros={(f, mudar, so) => <>
       <div class="pdx-quick">
         {CATEGORIA.map((c, i) => <Atalho key={c} ligado={f.cat === String(i)} onClick={() => alterna(f, mudar, 'cat', String(i))}>{c}</Atalho>)}
-        {!so || so === 7 || (so > 7 && f.ant) ? <Atalho ligado={f.k === 'z'} onClick={() => alterna(f, mudar, 'k', 'z')}>Z-Moves</Atalho> : null}
-        {!so || so === 8 || (so > 8 && f.ant) ? <Atalho ligado={f.k === 'max'} onClick={() => alterna(f, mudar, 'k', 'max')}>Dynamax</Atalho> : null}
+        {!so || so === 7 ? <Atalho ligado={f.k === 'z'} onClick={() => alterna(f, mudar, 'k', 'z')}>Z-Moves</Atalho> : null}
+        {!so || so === 8 ? <Atalho ligado={f.k === 'max'} onClick={() => alterna(f, mudar, 'k', 'max')}>Dynamax</Atalho> : null}
       </div>
       <details class="dex-filtros"><summary>Tipo e ordem{f.tipo || f.ordem !== 'nome' ? ' (em uso)' : ''}</summary>
         <GradeTipos valores={[f.tipo]} tocar={t => alterna(f, mudar, 'tipo', t)} g={so ?? 9} />
