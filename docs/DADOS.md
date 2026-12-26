@@ -1,0 +1,59 @@
+# Tabelas geradas e dados de teste
+
+Os JSON de `src/data/` são gerados por `tools/` e versionados; o build não acessa a rede. Não edite à mão: rode o gerador. A exceção é `src/data/quetzal-overrides.json`, que é manual (IDs do Quetzal conferidos no jogo).
+
+## Geradores
+
+| Comando | Gera em `src/data/` | Precisa de |
+|---|---|---|
+| `npm run tables` | `species.json`, `moves.json`, `items.json`, `balls.json`, `forms.json`, `types.json`, `typechart.json`, `move-text.json` | rede |
+| `npm run dex` | `dex.json` (evoluções e golpes por nível dos jogos oficiais) | rede |
+| `npm run gen3` | `gen3.json` | rede |
+| `npm run nds` | `nds.json` | rede |
+| `npm run texts` | `ability-text.json`, `text-gen3.json`, `text-gen4.json`, `text-gen5.json` | rede |
+| `npm run texts-pt` | `move-text-pt.json`, `ability-text-pt.json` | ROM do Quetzal PT-BR |
+| `npm run quetzal` | `quetzal.json`, `quetzal-learn.json`, `quetzal-teach.json` | ROM do Quetzal e rede |
+| `npm run quetzal-wild` | `quetzal-wild.json` e os mapas em `maps/` | ROM do Quetzal |
+| `python3 -I tools/quetzal-legend-rules.py` | `quetzal-legend-rules.json` | ROM do Quetzal Alpha 9 v1 |
+| `npm run unbound` | `unbound.json`, `unbound-learn.json` | ROM do Unbound e rede |
+| `npm run soulgold` | `soulgold.json`, `soulgold-learn.json`, `soulgold-teach.json`, `soulgold-ability-text.json` | ROM do SoulGold e rede |
+| `npm run smogon` | `smogon/` | rede (`www.smogon.com`) |
+| `node tools/build-spreads.mjs` | só `natures` e `spreads` nas tabelas de `smogon/` | rede (GitHub) |
+| `npm run refteams` | `refteams/` | rede |
+| `npm run tourteams` | `tourteams/` | rede; `TOUR_DEBUG` mostra os tópicos recusados |
+
+- A ROM vem do autor e fica em `fixtures/rom/`, que o git ignora. Os scripts que leem ROM acham as tabelas por assinatura e param sem gravar se algo não bater. Aceitam também o caminho: `npm run quetzal -- caminho.gba`.
+- Sem mudança na fonte, o diff de um gerador tem só a data em `meta.generatedAt`. Se vier mais que isso, entenda por que antes de commitar.
+- ROM nova do Quetzal: rode `quetzal`, `quetzal-wild`, `texts-pt` e o `quetzal-legend-rules.py`, nesta ordem.
+
+## Dados do Smogon
+
+As páginas do Smogon não declaram licença, e os sets são dos autores. Só entra **dado derivado**: frequências, papéis, tipos de golpe. Nunca o set copiado.
+
+- Formato por jogo: `FORMATS` em `src/builder/smogon.js` (estatísticas) e em `src/builder/reference.js` (equipes).
+- `gen8nationaldex` (Unbound) fica fixo em 2022-10, o último mês completo da Gen 8; a tabela de naturezas e EVs é do mês atual.
+- Equipe de torneio só entra com prova: o replay da final mostra as 6 espécies e quem venceu. Quem não apareceu no jogo fica `hidden`, sem papéis inventados.
+- Victory Road é só Doubles, e o app é Singles; os pokepastes dos tópicos não dizem a colocação. Por isso não são usados.
+
+## Saves reais nos testes
+
+Ficam em `fixtures/`, só na máquina local. Sem o arquivo, o teste é pulado, e a saída do `npm test` diz quantos foram.
+
+| Arquivo em `fixtures/` | O que tem |
+|---|---|
+| `PokemonQuetzalPtBrAlpha9v0.sav`, `PokemonQuetzalPtBrAlpha9v0-pc.sav` | Quetzal PT-BR; no segundo, Lucario e Basculegion foram para a BOX1 |
+| `PokemonQuetzalPtBrAlpha9v0-3.sav` | Tyranitar e Scorbunny shinys na equipe, Serperior no PC |
+| `quetzal-59h.sav`, `quetzal-60h.sav`, `quetzal-60h-haunter.sav`, `quetzal-7ins.sav` | tempo, dinheiro, insígnias e Pokédex conferidos na tela do jogo |
+| `quetzal-en.sav`, `quetzal-en2.sav` | Quetzal em inglês: PC de 31 e de 21 bytes por Pokémon; o segundo está em Kanto |
+| `quetzal-cmp-old.sav`, `quetzal-cmp-new.sav` | duas versões do mesmo save, para o histórico |
+| `unbound-a.sav`, `unbound-b.sav`, `unbound-c.sav` | Unbound 2.1.1 (dois, valores no máximo) e 2.1.0 (11h48m) |
+| `soulgold-a.sav`, `soulgold-b.sav` | SoulGold 1.0.5, começo do jogo |
+| `emerald.sav`, `firered.sav`, `rs-a.sps`, `rs-b.sps` | Gen 3 oficial (`rs-a` é Sapphire, `rs-b` é Ruby) |
+| `dp.duc`, `dppt.duc`, `hgss.duc`, `bw.duc`, `b2w2.duc` | DS; `dppt` é Platinum, `b2w2` é Black 2 |
+
+Os do Quetzal também aceitam outro caminho por variável de ambiente (`QUETZAL_SAVE`, `QUETZAL_SAVE_PC`, `QUETZAL_SAVE_3`…, em `test/parser.fixture.test.js`).
+
+## Conferir no próprio jogo
+
+- `npm run diff-saves -- a.sav b.sav` compara dois saves do Quetzal bit a bit.
+- `tools/gbarun.c` abre ROM e save no mGBA sem janela, aperta botões por roteiro e tira fotos da tela. Como compilar e usar está no topo do arquivo.

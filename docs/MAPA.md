@@ -1,0 +1,65 @@
+# Mapa: funcionalidade → onde fica
+
+Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses são funções ou elementos para buscar.
+
+## Abrir e ler o save
+
+| Funcionalidade | Onde fica |
+|---|---|
+| Tela inicial, lista de jogos, textos fixos | `index.html` |
+| Escolher, arrastar, reabrir e "Atualizar" o save | `src/main.js` (`pickFile`, `refreshSave`) |
+| Receber o save pelo Compartilhar do Android | `public/manifest.webmanifest`, `src/sw-template.js`, `src/main.js` |
+| Identificar o jogo e recusar arquivo inválido | `src/parser/load.js` |
+| Tirar o embrulho de `.sps` e `.duc` | `src/parser/container.js` |
+| Ler o Quetzal | `src/parser/save.js` (cru), `src/parser/describe.js` (nomes) |
+| Ler Unbound / SoulGold | `src/parser/unbound.js` / `src/parser/soulgold.js` |
+| Ler Gen 3 oficial / DS | `src/parser/gen3.js` / `src/parser/nds.js` |
+| Stats, natureza, Hidden Power | `src/parser/stats.js`, `src/parser/natures.js` |
+| Texto dos jogos de GBA | `src/parser/charset.js` |
+| Save de exemplo | `src/demo/demo.js` |
+
+## Página do save
+
+| Funcionalidade | Onde fica |
+|---|---|
+| Resumo: tempo, dinheiro, insígnias, Pokédex | `src/parser/summary.js`, `src/ui/render.js` (`summaryHtml`) |
+| Equipe e análise de fraquezas e cobertura | `src/ui/render.js` (`partyWin`, `analysisWin`), `src/analysis.js` |
+| PC: caixas, busca e filtros | `src/ui/render.js` (`pcWin`), `src/search.js`, `src/app.js` (`runSearch`) |
+| Detalhe do Pokémon | `src/ui/render.js` (`monDetail`), `src/ui/dex.js` (golpes e linha evolutiva) |
+| Métodos de evolução dos hacks | `src/ui/evo-rom.js` |
+| O que mudou e histórico | `src/history/` |
+| Equipes salvas | `src/teams/` |
+| Imagem da equipe | `src/ui/team-image.js` |
+| Exportar CSV, Showdown e JSON | `src/export.js`, `src/ui/io.js` |
+| Pokédex: o que falta e Onde capturar | `src/dex/missing.js`, `src/dex/hunt.js` |
+
+## Dex
+
+| Funcionalidade | Onde fica |
+|---|---|
+| Área, abas e endereço | `src/app.js` (`openDexArea`, `applyDex`), `src/ui/render.js` (`dexHead`) |
+| Lista de espécies de cada jogo | `src/pokedex/entries.js` |
+| Filtros, detalhe e comparação de espécies | `src/pokedex/view.js` |
+| Onde encontrar, com mapa (Quetzal) | `src/pokedex/wild.js`, `src/data/maps/` |
+| Uso no competitivo | `src/pokedex/usage.js` |
+| Golpes | `src/movedex/view.js` |
+| Habilidades | `src/abilitydex/view.js` |
+| Montar equipe | `src/builder/` ([MONTADOR.md](MONTADOR.md)) |
+| Com IA | `src/ai/` |
+
+## Comum e publicação
+
+| Funcionalidade | Onde fica |
+|---|---|
+| Português e inglês | `src/i18n.js`, `src/i18n/en.js` |
+| Descrição de golpe e habilidade ao tocar | `src/ui/tips.js` |
+| Sprites, ícones e o que mostrar quando faltam | `src/ui/sprites.js` |
+| Estilo, claro e escuro | `src/styles/main.css` |
+| Guardar no aparelho | `src/ui/store.js` |
+| Privacidade, Termos e Novidades | `src/pages/content.js`, `src/pages/latest.js` |
+| Offline, cache e service worker | `src/sw-template.js`, `vite.config.js` |
+| Cabeçalhos e CSP do Cloudflare Pages | `public/_headers` |
+| Testes no GitHub | `.github/workflows/ci.yml` |
+| Ícones do app | `tools/make-icons.mjs` |
+| Geradores de tabelas | `tools/` ([DADOS.md](DADOS.md)) |
+| Protótipo original, fora do build | `reference/quetzal-viewer.html` |
