@@ -83,5 +83,6 @@ Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémo
 | Testes no GitHub | `.github/workflows/ci.yml` |
 | Ícones do app | `tools/make-icons.mjs` |
 | Geradores de tabelas | `tools/` ([DADOS.md](DADOS.md)) |
-| Skills do agente: achar bugs (`diagnosing-bugs`) e testes primeiro (`tdd`) | `.claude/skills/` |
+| Skills do agente: achar bugs (`diagnosing-bugs`), testes primeiro (`tdd`) e revisar telas (`impeccable`) | `.claude/skills/` |
+| Decisões visuais e ajustes da `impeccable` | `DESIGN.md`, `.impeccable/config.json` |
 | Protótipo original, fora do build | `reference/quetzal-viewer.html` |

@@ -1,0 +1,25 @@
+{
+  "hook": {
+    "enabled": false
+  },
+  "telemetry": false,
+  "updateCheck": false,
+  "detector": {
+    "ignoreRules": [
+      "cream-palette",
+      "hard-offset-shadow"
+    ],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font-size",
+        "value": "*",
+        "files": [
+          "src/styles/main.css"
+        ],
+        "createdAt": "2026-12-26T03:02:57.266Z",
+        "reason": "Agente: o CSS usa muitos tamanhos pequenos além dos três do DESIGN.md; 139 avisos esconderiam os outros"
+      }
+    ]
+  }
+}

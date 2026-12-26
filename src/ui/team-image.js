@@ -16,7 +16,7 @@ function typeColors(type) {
   el.style.display = 'none';
   document.body.appendChild(el);
   const cs = getComputedStyle(el);
-  const out = { bg: cs.getPropertyValue('--t').trim() || '#9a9781', ink: cs.getPropertyValue('--tf').trim() || '#fff' };
+  const out = { bg: cs.getPropertyValue('--t').trim() || '#787560', ink: cs.getPropertyValue('--tf').trim() || '#fff' };
   el.remove();
   return out;
 }

@@ -891,7 +891,7 @@ export function resultsHtml(results, i, T) {
   const total = teamChoices(results).length;
   const pick = `<div class="builder-current">
       <span class="builder-current-name">${cur.tag ? `<span class="builder-tag">${esc(cur.tag)}</span>` : ''}<b>${esc(cur.kind === 'ref' ? refTitle(cur.ref.ref, cur.ref.format) : cur.name)}</b>${cur.kind === 'ref' ? `<small>${esc(cur.name)} · ${esc(t('{n} dos 6 são seus', { n: cur.ref.owned }))}</small>` : ''}</span>
-      ${total > 1 ? `<button class="btn btn-small" type="button" data-pick>${t('Trocar equipe ({n})', { n: total })}</button>` : ''}
+      ${total > 1 ? `<button class="btn btn-ghost btn-small" type="button" data-pick>${t('Trocar equipe ({n})', { n: total })}</button>` : ''}
     </div>`;
   // Alternativas sob demanda (montagem livre): o botão fica na melhor equipe do plano até o jogador pedir
   const more = cur.alt || cur.kind === 'ref' ? '' : !cur.alts
