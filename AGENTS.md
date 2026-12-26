@@ -32,6 +32,12 @@ Para ver o app com dados, toque em "Ver um save de exemplo" (`#demo`). No Playwr
 - **Leveza.** Sem framework e sem dependência de runtime. Pacote ou tabela que nem todo mundo usa é carregado sob demanda, e só se desenha o que está visível.
 - **Dados do Smogon só derivados**, nunca o set copiado.
 
+## Visual
+
+- [DESIGN.md](DESIGN.md) guarda as decisões visuais do autor. Leia antes de mexer na tela. Ele vale mais que o gosto de qualquer skill.
+- A skill `impeccable` critica e dá acabamento a telas. Use os comandos de revisão (`audit`, `polish`, `clarify`…). `critique` abre dois subagentes e gasta mais: só com pedido do autor.
+- Não ligue a checagem automática dela (hook) nem a telemetria: o autor ainda não pediu. Fica desligado em `.impeccable/config.json`.
+
 ## Padrão de código
 
 | Para criar | Siga |
