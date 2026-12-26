@@ -19,7 +19,7 @@ const abas = [
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{titulo} · savDex</title>
   <meta name="description" content={descricao}>
   <meta name="robots" content="noindex">
@@ -42,13 +42,16 @@ const abas = [
   </svg>
   <header class="topbar">
     <a class="brand dex-marca" href={`${raiz}../`} aria-label="savDex, tela inicial"><svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg><span class="brand-name">sav<b>Dex</b></span></a>
+    <nav class="troca" aria-label="Save ou Dex geral">
+      <a href={`${raiz}../#save`}>Save</a>
+      <span aria-current="page">Dex<span class="troca-extra"> geral</span></span>
+    </nav>
     <div class="topbar-actions">
-      <span class="dex-prot">Protótipo</span>
       <button class="btn btn-small btn-ghost btn-icon" id="tema" type="button" aria-label="Alternar tema claro ou escuro"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><use href="#moon"/></svg></button>
     </div>
   </header>
   <main id="main" class="dex-main">
-    <nav class="dex-head" aria-label="Dex"><div class="dex-tabs dex-tabs-5">
+    <nav class="dex-head" aria-label="Partes da Dex"><div class="dex-tabs dex-tabs-5">
       {abas.map(([url, nome, ico, curto]) => <a href={raiz + url} aria-current={aba === url ? (voltar ? 'true' : 'page') : undefined}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg>{curto ? <span>{nome.slice(0, curto)}<span class="dex-curto" aria-hidden="true">.</span><span class="dex-resto">{nome.slice(curto)}</span></span> : <span>{nome}</span>}</a>)}
     </div></nav>
     <slot />
@@ -56,8 +59,12 @@ const abas = [
   <footer class="foot"><p>Protótipo da Dex nacional do savDex, separada dos saves e das hackroms. Dados do Pokémon Showdown e do PokeAPI. savDex é um projeto de fã, sem ligação com a Nintendo ou a The Pokémon Company.</p></footer>
   <script>
     import { installImageFallback, installIconFit } from '../../../src/ui/sprites.js';
+    // iPhone: a página ocupa a tela inteira e o CSS desconta as bordas (igual a src/main.js)
+    if (CSS.supports('-webkit-touch-callout', 'none')) document.querySelector<HTMLMetaElement>('meta[name="viewport"]').content += ', viewport-fit=cover';
     installImageFallback();
     installIconFit();
+    // Para o "Dex geral" do save voltar à página em que a pessoa estava (src/main.js)
+    addEventListener('pagehide', () => { try { sessionStorage.setItem('dex-ultima', location.pathname + location.search); } catch { /* sem armazenamento */ } });
     // Imagens que carregaram ou falharam antes deste script: a página já vem com elas no HTML
     document.querySelectorAll('img[data-sprite]').forEach(img => {
       if (img.complete && img.src.startsWith('http')) img.dispatchEvent(new Event(img.naturalWidth ? 'load' : 'error'));

@@ -13,7 +13,9 @@ export default {
   'Tem um save?': 'Got a save?',
   'Veja a equipe e o PC do seu jogo, monte times e exporte para planilha, Showdown ou JSON. O arquivo é lido no seu aparelho e não é enviado para lugar nenhum.':
     'See your party and PC, build teams and export to a spreadsheet, Showdown or JSON. The file is read on your device and never uploaded anywhere.',
-  'Dex de todas as gerações': 'All-generations Dex',
+  'Save ou Dex geral': 'Save or full Dex',
+  'Dex<span class="troca-extra"> geral</span>': '<span class="troca-extra">Full </span>Dex',
+  'Dex do jogo': 'Game Dex',
   // src/inicio.js
   'Nada na Dex com esse nome.': 'Nothing in the Dex with that name.',
   'Não consegui baixar a busca. Confira a conexão e toque em Ir de novo.': 'Could not download the search. Check your connection and tap Go again.',
@@ -139,7 +141,7 @@ export default {
   'Save nº': 'Save #',
   'Exportar': 'Export',
   'equipe + PC': 'party + PC',
-  'Planilha': 'Spreadsheet',
+  'Planilha': 'Sheet',
   'Dados': 'Data',
   'Copiar equipe (Showdown)': 'Copy party (Showdown)',
   'nível {n}': 'level {n}',
@@ -423,7 +425,7 @@ export default {
   'Seus Pokémon têm': 'Your Pokémon have',
   'Seus Pokémon podem ter': 'Your Pokémon can have',
   'Só oculta': 'Hidden only',
-  'Pokédex, golpes, habilidades e ferramentas': 'Pokédex, moves, abilities and tools',
+  'Pokédex, golpes, habilidades e ferramentas do jogo do save': 'Pokédex, moves, abilities and tools',
   'Pokémon Quetzal, uma ROM hack de Pokémon Emerald com engine expandida': 'Pokémon Quetzal, a ROM hack of Pokémon Emerald with an expanded engine',
   '(tipo Fairy, divisão físico/especial por golpe, megaevoluções, habilidades e golpes até a geração 9, formas regionais).':
     '(Fairy type, physical/special split per move, Mega Evolutions, abilities and moves up to Generation 9, regional forms).',

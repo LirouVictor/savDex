@@ -7,6 +7,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Funcionalidade | Onde fica |
 |---|---|
 | Tela inicial, lista de jogos, textos fixos | `index.html` |
+| Alternador Save / Dex geral (ida e volta) | `index.html` (`.troca`), `src/main.js` (`voltaDaDex`), `prototipo-dex/src/layouts/Dex.astro` |
 | Busca da Dex na tela inicial | `src/inicio.js`, `nomesDeTudo` em `prototipo-dex/src/dados/dex.js` |
 | Escolher, arrastar, reabrir e "Atualizar" o save | `src/main.js` (`pickFile`, `refreshSave`) |
 | Receber o save pelo Compartilhar do Android | `public/manifest.webmanifest`, `src/sw-template.js`, `src/main.js` |
