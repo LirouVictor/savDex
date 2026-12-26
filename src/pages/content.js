@@ -10,6 +10,8 @@ export const NEWS = [
     pt: [
       'Visual novo: fundo creme, azul no lugar do café e da mostarda, e cartões com a cor do tipo de cada Pokémon. O logo também mudou.',
       'Configurações, na engrenagem do topo: escolha entre os estilos Pixelado e Arredondado, o tema e o idioma.',
+      'Dex geral, ainda em protótipo: Pokémon, golpes, habilidades, naturezas e itens da geração 1 à 9, com o que mudou em cada uma. Não precisa de save e, por enquanto, só existe em português.',
+      'Tela inicial nova: a busca da Dex geral vem primeiro, e abrir o save fica logo abaixo.',
       'Montar equipe no SoulGold: 80 espécies que existem no jogo (Kingambit, Gholdengo, Great Tusk, Annihilape…) apareciam como "não existe" nas equipes de referência e agora são reconhecidas.',
       'Leitura melhor no celular: letras pequenas maiores, cores dos tipos com mais contraste e filtros rápidos mais altos.',
       'Card da equipe: o nome fica sempre dentro da faixa colorida, também quando o Pokémon está ferido.',
@@ -20,6 +22,8 @@ export const NEWS = [
     en: [
       'New look: cream background, blue instead of coffee and mustard, and cards in the color of each Pokémon\'s type. The logo changed too.',
       'Settings, in the gear at the top: choose between the Pixel and Rounded styles, the theme and the language.',
+      'Full Dex, still a prototype: Pokémon, moves, abilities, natures and items from generation 1 to 9, with what changed in each. No save needed; for now it is only in Portuguese.',
+      'New home screen: the Full Dex search comes first, and opening a save is right below.',
       'Team builder in SoulGold: 80 species that are in the game (Kingambit, Gholdengo, Great Tusk, Annihilape…) showed as "not in game" in the reference teams and are now recognized.',
       'Easier to read on phones: larger small text, type colors with more contrast and taller quick filters.',
       'Team card: the name always stays inside the colored band, also when the Pokémon is hurt.',
@@ -606,7 +610,8 @@ const PRIVACY = {
 </ul>
 <h3>O que fica guardado neste aparelho</h3>
 <ul>
-  <li>Preferências: estilo do visual, tema, idioma, quais janelas (Assistente, Buscar) ficam abertas e as configurações do assistente (serviço, modelo e se deve mostrar o que vai ser enviado).</li>
+  <li>Preferências: estilo do visual, tema, idioma, geração escolhida na Dex geral, quais janelas (Assistente, Buscar) ficam abertas e as configurações do assistente (serviço, modelo e se deve mostrar o que vai ser enviado).</li>
+  <li>Até fechar a aba: a última página vista na Dex geral, a ordem da lista e o ponto em que você estava no save, para voltar ao mesmo lugar.</li>
   <li>As chaves de IA que você colar (localStorage). O botão <b>Apagar chave deste aparelho</b> remove a chave.</li>
   <li>Os arquivos do app (o essencial na primeira visita; o resto, como as tabelas de cada jogo, quando é usado) e os sprites já vistos (cache), para funcionar offline.</li>
 </ul>
@@ -635,7 +640,8 @@ const PRIVACY = {
 </ul>
 <h3>What is stored on this device</h3>
 <ul>
-  <li>Preferences: visual style, theme, language, which panels (Assistant, Search) stay open and the assistant settings (service, model and whether to show what will be sent).</li>
+  <li>Preferences: visual style, theme, language, the generation chosen in the Full Dex, which panels (Assistant, Search) stay open and the assistant settings (service, model and whether to show what will be sent).</li>
+  <li>Until you close the tab: the last page seen in the Full Dex, the list order and where you were in the save, to return to the same place.</li>
   <li>The AI keys you paste (localStorage). The <b>Delete key from this device</b> button removes a key.</li>
   <li>The app files (the essentials on the first visit; the rest, such as each game’s tables, when used) and the sprites you have already seen (cache), so it works offline.</li>
 </ul>
