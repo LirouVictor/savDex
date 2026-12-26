@@ -1,9 +1,11 @@
 // Vitrine de times: Mundial (src/nacional/mundiais.json) e finais de torneio do Smogon (src/data/tourteams/, os mesmos do
-// montador). Só roda na geração das páginas. Aqui não há sets: só quem jogou, a colocação e as 6 espécies.
+// montador). Só roda na geração das páginas. Os sets do Mundial vão à parte (setsDoMundial), para baixar só quem abre um time;
+// os do Smogon não existem aqui: o replay não mostra o set inteiro.
 
-import { chave } from '../chave.js';
-import { ESPECIES, etiqueta } from './dex.js';
+import { chave, endereco } from '../chave.js';
+import { ESPECIES, GOLPES, HABILIDADES, ITENS, etiqueta } from './dex.js';
 import MUNDIAIS from '../nacional/mundiais.json';
+import SETS from '../nacional/mundiais-sets.json';
 import ou from '../../../src/data/tourteams/gen9ou.json';
 import uu from '../../../src/data/tourteams/gen9uu.json';
 import ru from '../../../src/data/tourteams/gen9ru.json';
@@ -38,6 +40,17 @@ export function mundiais() {
     grupos: l.map(m => [String(m.ano), `Mundial ${m.ano} · ${m.cidade}`, m.url]),
     times: l.flatMap(m => m.times.map(([p, n, c, suica, t]) => ({ p, n, d: `${pais(c)} · ${suica.replaceAll('-', ' a ')} na fase suíça`, g: String(m.ano), t: equipe(t) }))),
   };
+}
+
+const nomeCerto = l => { const m = new Map(l.map(x => [chave(x.n), x])); return n => { const x = m.get(chave(n)); if (!x || x.url !== endereco(x.n)) throw new Error(`fora da Dex: ${n}`); return x.n; }; };
+const oItem = nomeCerto(ITENS), aHabilidade = nomeCerto(HABILIDADES), oGolpe = nomeCerto(GOLPES);
+/** { "2026-1": { u: lista publicada, s: [[item, habilidade, tipo Tera, golpes, natureza, EVs, IVs] × 6, na ordem de t] } }. Vazio = não publicado. Os nomes viram endereço com endereco(). */
+export function setsDoMundial() {
+  return Object.fromEntries(MUNDIAIS.mundiais.flatMap(m => m.times.map(([p, , , , equipe]) => {
+    const k = `${m.ano}-${p}`, { u, s } = SETS[k];
+    // "As One" são duas habilidades na Dex, uma para cada Calyrex
+    return [k, { u, s: s.map(([i, h, tera, golpes, ...resto], n) => [i && oItem(i), aHabilidade(h === 'As One' ? `As One ${/Ice/.test(equipe[n]) ? 'Glastrier' : 'Spectrier'}` : h), tera.toLowerCase(), golpes.map(oGolpe), ...resto]) }];
+  })));
 }
 const mes = d => new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d)).replace(' de ', ' ');
 export function smogon() {

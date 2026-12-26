@@ -111,10 +111,10 @@ function Transformacoes({ x, base, g }) {
               {t.hab && t.k !== 'gmax' ? <>{t.item || t.golpe ? <br /> : null}Habilidade: <Ref r={t.hab} tipo="habilidades" /></> : null}</p></div>
           {t.k === 'gmax' ? <p class="hint">Mesmos stats da forma normal. Como em todo Dynamax, os PS aumentam por 3 turnos.</p> : (
             <dl class="dex-xs">{t.stats.map((v, i) => <div key={i}><dt>{ROTULO[i]}</dt><dd>{v}{v !== base[i] ? <small class={v > base[i] ? 'dex-sobe' : 'dex-cai'}>{v > base[i] ? '+' : '−'}{Math.abs(v - base[i])}</small> : null}</dd></div>)}</dl>)}
-          {t.novo ? <p class="hint"><span class="badge">provável</span> Mega nova. Tipos e stats são iguais nas duas fontes que usamos; a habilidade ainda não foi conferida em jogo.</p> : null}
+          {t.novo ? <p class="hint"><span class="badge">provável</span> Mega nova, ainda não liberada nas batalhas. Tipos e stats são iguais nas duas fontes que usamos; a habilidade está em uma só e pode mudar.</p> : null}
         </div>
       ))}
-      {g === 9 && aqui.some(t => !t.novo) ? <p class="hint">Valores da geração 7. Nem todo jogo da geração 9 tem Mega Evolução.</p> : null}
+      {g === 9 && aqui.some(t => t.gs[0] < 9) ? <p class="hint">Valores da geração 7. Nem todo jogo da geração 9 tem Mega Evolução.</p> : null}
     </section>
   );
 }
@@ -186,8 +186,8 @@ export default function Especie({ json }) {
   useEffect(() => { const h = location.hash.slice(1); if (ABAS.some(a => a[0] === h)) setAba(h); }, []);
   const mudar = k => { setAba(k); history.replaceState(history.state, '', k === 'resumo' ? location.pathname : `#${k}`); };
   const [tipos, stats, habs] = na(d.v, g), f = d.fem;
-  // Sem estatística de uso na geração, a aba não aparece
-  const uso = d.uso[g], abas = ABAS.filter(([k]) => k !== 'uso' || uso), atual = abas.some(([k]) => k === aba) ? aba : 'resumo';
+  // Sem estatística de uso nem time do Mundial na geração, a aba não aparece. Os Mundiais que temos são da geração 9.
+  const uso = d.uso[g], times = g === 9 ? d.times : 0, temUso = !!(uso || times), abas = ABAS.filter(([k]) => k !== 'uso' || temUso), atual = abas.some(([k]) => k === aba) ? aba : 'resumo';
   const formas = d.formas.filter(x => x[2] <= g);
   const [ant, prox] = useVizinhos('pokemon', d.url, d.viz);
   const foto = brilhante ? `${SPRITE_BASE}/shiny/${d.sprite}.png` : spriteUrl(d.sprite);
@@ -229,12 +229,14 @@ export default function Especie({ json }) {
           </div>
         </div>
         <Transformacoes x={d.x} base={stats} g={g} />
-        {d.times ? <section class="dsec"><h2>No competitivo</h2><p class="hint">Aparece em {d.times} {d.times === 1 ? 'time' : 'times'} do Mundial.</p><a class="btn btn-ghost btn-small dex-ver-times" href={`${RAIZ}times/?pokemon=${d.url}`}>Ver os times</a></section> : null}
         {formas.length ? <section class="dsec"><h2>Outras formas</h2><p class="dex-formas">{formas.map(([url, nome]) => <a key={url} class="pdx-chip" href={link('pokemon', url)}>{nome}</a>)}</p></section> : null}
       </Parte>
       <Parte k="golpes" atual={atual}><Golpes golpes={d.golpes} dic={d.dic} g={g} /></Parte>
       <Parte k="mudou" atual={atual}><Mudancas mudou={d.mudou} g={g} vazio="Tipos, stats e habilidades são os mesmos desde que ele surgiu." /></Parte>
-      {uso ? <Parte k="uso" atual={atual}><Uso usos={uso} /></Parte> : null}
+      {temUso ? <Parte k="uso" atual={atual}>
+        {times ? <section class="dsec"><h2>No Mundial</h2><p class="hint">Aparece em {times} {times === 1 ? 'time' : 'times'} da fase final, com golpes, item e habilidade.</p><a class="btn btn-ghost btn-small dex-ver-times" href={`${RAIZ}times/?pokemon=${d.url}`}>Ver os times</a></section> : null}
+        {uso ? <Uso usos={uso} /> : null}
+      </Parte> : null}
     </article></>
   );
 }

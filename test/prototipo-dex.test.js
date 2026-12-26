@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, linhasAprende, linhasGolpes, linhasVersus, nomesDeTudo, posicaoDosStats, usoDe, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
 import { danoRecebido, tiposEm } from '../prototipo-dex/src/dados/dano.js';
 import { atacando, defendendo } from '../prototipo-dex/src/dados/tipos-combinados.js';
-import { acharPokemon, mundiais, nomeDoTorneio, smogon, timesDe } from '../prototipo-dex/src/dados/times.js';
+import { acharPokemon, mundiais, nomeDoTorneio, setsDoMundial, smogon, timesDe } from '../prototipo-dex/src/dados/times.js';
 import { CONDICOES } from '../prototipo-dex/src/dados/evolucao.js';
 import { MARCA, POS, na } from '../prototipo-dex/src/geracoes.js';
 import { NOMES } from '../prototipo-dex/src/dados/itens-pt.js';
@@ -67,6 +67,30 @@ describe('Times', () => {
     expect(times[0].t[0].slice(0, 3)).toEqual(['dragonite', 'Dragonite', 'Mega']);
     expect(timesDe('incineroar')).toBe(times.filter(x => x.t.some(e => e[0] === 'incineroar')).length);
     expect(timesDe('caterpie')).toBe(0);
+  });
+  it('Mundial: todo time tem a lista dos 6, cada set no Pokémon que aprende os golpes', () => {
+    const sets = setsDoMundial(), { times } = mundiais();
+    expect(Object.keys(sets).sort()).toEqual(times.map(x => `${x.g}-${x.p}`).sort());
+    for (const x of times) {
+      const { u, s } = sets[`${x.g}-${x.p}`];
+      expect(u).toMatch(/^https:\/\/(vrpastes\.com|pokepast\.es|victoryroad\.pro)\//);
+      expect(s.length).toBe(6);
+      s.forEach(([, hab, , golpes], i) => {
+        const e = ESPECIES.find(o => o.url === x.t[i][0]), onde = `${x.g}-${x.p} ${e.n}`;
+        const { dic } = paginaEspecie(e), habs = ESPECIES.filter(o => o.num === e.num).flatMap(o => paginaEspecie(o).v.at(-1)[1][2].map(h => h[1]));
+        // Sem o set trocado entre dois Pokémon do mesmo time. A habilidade pode ser de outra forma (Terapagos muda na batalha)
+        expect(habs, onde).toContain(hab);
+        // Smeargle copia qualquer golpe; 2026 foi em outro jogo, com golpes que a geração 9 daqui não lista. Um golpe pode
+        // faltar na nossa lista (Horn Leech da Ogerpon); set trocado erraria vários.
+        if (e.n !== 'Smeargle' && x.g !== '2026') expect(golpes.filter(m => !dic.some(d => d[1] === m)).length, onde).toBeLessThan(2);
+      });
+    }
+  });
+  it('Mundial: natureza e EVs só onde a lista trouxe', () => {
+    const sets = setsDoMundial();
+    expect(sets['2026-1'].s[0]).toEqual(['Dragoninite', 'Multiscale', '', ['Dragon Pulse', 'Heat Wave', 'Extreme Speed', 'Protect'], 'Modest', '', '']);
+    expect(sets['2025-1'].s.every(x => x[2] && !x[4] && !x[5] && !x[6])).toBe(true);
+    expect(sets['2023-2'].s.every(x => x[4] && x[5])).toBe(true);
   });
   it('formas como as fontes escrevem, e nome curto do torneio', () => {
     expect(['Urshifu Rapid', 'Urshifu Single', 'Indeedee Female', 'Landorus Incarnate', 'Charizard Mega Y'].map(n => acharPokemon(n)[0])).toEqual(['urshifu-rapid-strike', 'urshifu', 'indeedee-f', 'landorus', 'charizard']);
@@ -207,7 +231,10 @@ describe('Dex nacional', () => {
     expect(x[0].item[1]).toBe('Charizardite X');
     expect(x[2]).toMatchObject({ gs: [8] });
     expect(x[2].golpe).toEqual(['g-max-wildfire', 'G-Max Wildfire']);
-    expect(paginaEspecie(especie('Raichu')).x.filter(t => t.novo).length).toBe(2);
+    // Mega nova já liberada nas batalhas é confirmada; as outras seguem como prováveis
+    expect(paginaEspecie(especie('Dragonite')).x[0]).toMatchObject({ tipos: ['dragon', 'flying'], novo: false, gs: [9] });
+    expect(paginaEspecie(especie('Dragonite')).x[0].hab[1]).toBe('Multiscale');
+    expect(ESPECIES.filter(e => (e.x || []).some(t => t.novo)).map(e => e.n)).toEqual(['Darkrai', 'Zygarde', 'Magearna', 'Zeraora']);
     const com = (g, m) => linhasPokemon(g).linhas.filter(l => l[9] & m).length;
     expect(com(5, MARCA.mega)).toBe(0);
     expect(com(6, MARCA.mega)).toBeGreaterThan(40);

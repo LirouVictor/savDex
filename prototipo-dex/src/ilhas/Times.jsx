@@ -2,20 +2,45 @@
 
 import { useMemo, useState } from 'preact/hooks';
 import { useDados, useLista } from './estado.js';
-import { Falha, Icone, MostrarMais, link, semAcento, useAosPoucos, useFiltros } from './pecas.jsx';
+import { endereco } from '../chave.js';
+import { Falha, Icone, MostrarMais, Tipo, link, semAcento, useAosPoucos, useFiltros } from './pecas.jsx';
 
 const PASSO = 20, ACHADOS = 6;
 const FONTES = [['mundial', 'Mundial (duplas)'], ['smogon', 'Smogon (individual)']];
 const nomeDe = e => (e[2] ? `${e[1]} (${e[2]})` : e[1]);
 
-const Time = ({ x, marcado }) => (
-  <li class="time">
+const Nome = ({ tipo, n }) => <a href={link(tipo, endereco(n))}>{n}</a>;
+/** O que a lista do time traz de cada Pokémon. O que ela não traz aparece dito uma vez só, no fim. */
+function Sets({ x, chave, marcado }) {
+  const { dados, erro, repetir } = useLista('sets-mundial');
+  if (erro) return <Falha repetir={repetir} />;
+  if (!dados) return <p class="hint" role="status">Carregando os golpes…</p>;
+  const { u, s } = dados[chave];
+  const falta = [[4, 'natureza'], [5, 'EVs'], [6, 'IVs']].filter(([i]) => !s.some(p => p[i])).map(([, n]) => n);
+  return <>
+    <ul class="time-sets">{s.map(([item, hab, tera, golpes, nat, ev, iv], i) => (
+      <li key={i} class={x.t[i][0] === marcado ? 'on' : undefined}>
+        <h3><Icone sprite={x.t[i][3]} /><span><a href={link('pokemon', x.t[i][0])}>{nomeDe(x.t[i])}</a>{tera ? <small>Tera <Tipo t={tera} /></small> : null}</span></h3>
+        <dl>{item ? <div><dt>Item</dt><dd><Nome tipo="itens" n={item} /></dd></div> : null}<div><dt>Habilidade</dt><dd><Nome tipo="habilidades" n={hab} /></dd></div>
+          {nat ? <div><dt>Natureza</dt><dd>{nat}</dd></div> : null}{ev ? <div><dt>EVs</dt><dd>{ev}</dd></div> : null}{iv ? <div><dt>IVs</dt><dd>{iv}</dd></div> : null}</dl>
+        <ul class="time-golpes">{golpes.map(n => <li key={n}><Nome tipo="golpes" n={n} /></li>)}</ul>
+      </li>
+    ))}</ul>
+    <p class="hint">{falta.length ? `Este time não teve ${falta.join(', ').replace(/, ([^,]*)$/, ' nem $1')} publicados. ` : ''}<a href={u} target="_blank" rel="noopener">Lista original</a></p>
+  </>;
+}
+/** `chave` = o time tem sets publicados (Mundial). */
+const Time = ({ x, marcado, chave }) => {
+  const [aberto, setAberto] = useState(false);
+  return <li class="time">
     <div class="time-topo"><span class={`time-pos${x.p === 1 ? ' um' : ''}`}>{x.p}º</span>
       <span class="time-quem"><b>{x.n}</b><small>{x.d}</small></span>
       {x.u ? <a href={x.u} target="_blank" rel="noopener">Replay</a> : null}</div>
     <ul class="time-seis">{x.t.map((e, i) => <li key={i}><a href={link('pokemon', e[0])} class={e[0] === marcado ? 'on' : undefined} aria-label={nomeDe(e)} title={nomeDe(e)}><Icone sprite={e[3]} /></a></li>)}</ul>
-  </li>
-);
+    {chave ? <button type="button" class="btn btn-ghost btn-small time-abrir" aria-expanded={String(aberto)} aria-label={`Golpes e itens do time de ${x.n}`} onClick={() => setAberto(!aberto)}>{aberto ? 'Fechar' : 'Golpes e itens'}</button> : null}
+    {aberto ? <Sets x={x} chave={chave} marcado={marcado} /> : null}
+  </li>;
+};
 
 /** Campo para escolher um Pokémon, só entre os que aparecem nos times. */
 function Escolha({ times, atual, escolher }) {
@@ -35,8 +60,8 @@ function Escolha({ times, atual, escolher }) {
     <label class="sr" for="busca">Pokémon no time</label>
     <input id="busca" type="search" placeholder="Pokémon no time" autocomplete="off" enterkeyhint="search" value={q} onInput={e => setQ(e.currentTarget.value)} />
     {termo && !achados.length ? <p class="hint" role="status">Nenhum time daqui tem esse Pokémon.</p> : null}
-    {achados.length ? <><p class="time-mais">{termo ? 'Encontrados' : 'Mais usados'}</p><ul class="sp-chips">{achados.map(({ e, n }) => (
-      <li key={e[0]}><button type="button" class="sp-chip" onClick={() => { setQ(''); escolher(e[0]); }}><Icone sprite={e[3]} icone={e[4]} /><span><b>{nomeDe(e)}</b><small>{n} {n === 1 ? 'time' : 'times'}</small></span></button></li>
+    {achados.length ? <><p class="time-mais">{termo ? 'Encontrados' : 'Mais usados'}</p><ul class="sp-chips time-usados">{achados.map(({ e, n }) => (
+      <li key={e[0]}><button type="button" class="sp-chip" onClick={() => { setQ(''); escolher(e[0]); }}><Icone sprite={e[3]} /><span><b>{nomeDe(e)}</b><small>{n} {n === 1 ? 'time' : 'times'}</small></span></button></li>
     ))}</ul></> : null}
   </>;
 }
@@ -69,8 +94,8 @@ export default function Times({ mundial }) {
     {fonte && !l.length ? <p class="hint">Nenhum time com esses filtros.</p> : null}
     {noSmogon ? <ul class="times">{mostra.map((x, i) => <Time key={i} x={x} marcado={f.pokemon} />)}</ul>
       : partes.map(([k, nome, url]) => <section key={k} aria-labelledby={`g-${k}`}><div class="time-grupo"><h2 id={`g-${k}`}>{nome}</h2><a href={url} target="_blank" rel="noopener" aria-label={`Fonte: Victory Road, ${nome}`}>Fonte</a></div>
-        <ul class="times">{mostra.filter(x => x.g === k).map(x => <Time key={x.p} x={x} marcado={f.pokemon} />)}</ul></section>)}
+        <ul class="times">{mostra.filter(x => x.g === k).map(x => <Time key={x.p} x={x} marcado={f.pokemon} chave={`${k}-${x.p}`} />)}</ul></section>)}
     <MostrarMais n={n} total={l.length} mais={mais} passo={PASSO} />
-    <p class="hint">{noSmogon ? 'Campeões e vices de finais de torneio do Smogon na geração 9, conferidos no replay da final.' : 'Fase final do Mundial, divisão Masters. Colocações e equipes do Victory Road, onde estão os golpes, itens e EVs publicados.'}</p>
+    <p class="hint">{noSmogon ? 'Campeões e vices de finais de torneio do Smogon na geração 9, conferidos no replay da final. O replay não mostra o set inteiro, então aqui fica só a equipe.' : 'Fase final do Mundial, divisão Masters. Colocações, equipes e listas do Victory Road. Natureza, EVs e IVs só aparecem quando a lista do time traz.'}</p>
   </>;
 }

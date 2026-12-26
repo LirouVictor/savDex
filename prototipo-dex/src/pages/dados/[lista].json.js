@@ -2,10 +2,10 @@
 // posição, para as páginas de golpe e de habilidade (/dex/dados/nomes.json). O versus usa uma lista só, com todas as gerações.
 // busca.json é a busca da tela inicial do site (src/inicio.js).
 import { linhasPokemon, linhasGolpes, linhasHabilidades, linhasItens, linhasVersus, linhasAprende, nomes, nomesDeTudo } from '../../dados/dex.js';
-import { smogon } from '../../dados/times.js';
+import { setsDoMundial, smogon } from '../../dados/times.js';
 import { GERACOES } from '../../geracoes.js';
 
 const TIPOS = { pokemon: linhasPokemon, golpes: linhasGolpes, habilidades: linhasHabilidades, itens: linhasItens, aprende: linhasAprende };
-export const getStaticPaths = () => [{ params: { lista: 'nomes' }, props: { pronta: nomes } }, { params: { lista: 'versus' }, props: { pronta: linhasVersus } }, { params: { lista: 'times-smogon' }, props: { pronta: smogon } }, { params: { lista: 'busca' }, props: { pronta: nomesDeTudo } },
+export const getStaticPaths = () => [{ params: { lista: 'nomes' }, props: { pronta: nomes } }, { params: { lista: 'versus' }, props: { pronta: linhasVersus } }, { params: { lista: 'times-smogon' }, props: { pronta: smogon } }, { params: { lista: 'sets-mundial' }, props: { pronta: setsDoMundial } }, { params: { lista: 'busca' }, props: { pronta: nomesDeTudo } },
   ...GERACOES.flatMap(({ g }) => Object.keys(TIPOS).map(tipo => ({ params: { lista: `g${g}-${tipo}` }, props: { g, tipo } })))];
 export const GET = ({ props }) => new Response(JSON.stringify(props.tipo ? TIPOS[props.tipo](props.g) : props.pronta()));
