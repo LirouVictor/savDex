@@ -51,6 +51,10 @@ let showingDemo = false;
 // Referência ao arquivo do save (seletor do sistema), para reler a versão atualizada com um toque
 let savedHandle = null;
 
+// iPhone: a página ocupa a tela inteira e o CSS desconta as bordas (--safe-*). No Android, sem viewport-fit, o próprio
+// navegador deixa a página fora das barras do sistema.
+if (CSS.supports('-webkit-touch-callout', 'none')) document.querySelector('meta[name="viewport"]').content += ', viewport-fit=cover';
+
 // Tema: segue o sistema até o usuário escolher; a escolha fica salva neste aparelho.
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 const currentTheme = () => root.dataset.theme || (systemDark.matches ? 'dark' : 'light');

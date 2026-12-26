@@ -27,6 +27,8 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **As janelas do rodapé não podem virar `.html`**: o service worker responde a página inicial em toda navegação.
 - **O save de exemplo não mostra tudo**: "O que mudou" e "Equipes salvas" só aparecem com save aberto como arquivo. Para revisá-las, gere dois saves com `buildDemoSave` (`src/demo/demo.js`) e abra pelo `#file`.
 - **Fundo que acompanha conteúdo não usa porcentagem da altura.** A faixa do card da equipe era 34% do card: com a barra de HP ou letra maior o card crescia e o nome saía dela. Prenda ao elemento de cima, em px.
+- **Tema claro usa `color-scheme: only light`.** Só `light` deixa o modo escuro forçado do Android repintar o tema: fundo escuro com contorno claro. Para reproduzir, use `Emulation.setAutoDarkModeOverride` do Chromium.
+- **`env(safe-area-inset-*)` só no iPhone** (`--safe-*` em `main.css`, `viewport-fit=cover` em `main.js`). Há navegador de Android que informa a altura das barras mesmo já deixando a página fora delas, e a sobra aparecia em dobro.
 - **Mudou tamanho de letra? Compare com a versão anterior** em 360, 393 e 1280 px, nos dois temas, com nome de 12 letras e Pokémon ferido: é onde o texto corta ou encosta no vizinho.
 
 ## Compatibilidade

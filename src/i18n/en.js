@@ -128,7 +128,7 @@ export default {
   'Save nº': 'Save #',
   'Exportar': 'Export',
   'equipe + PC': 'party + PC',
-  'Planilha': 'Spreadsheet',
+  'Planilha': 'Sheet',
   'Dados': 'Data',
   'Copiar equipe (Showdown)': 'Copy party (Showdown)',
   'nível {n}': 'level {n}',
