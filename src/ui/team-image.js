@@ -6,7 +6,7 @@ import { spriteSrc, SILHOUETTE } from './sprites.js';
 import { t } from '../i18n.js';
 
 const W = 1080, PAD = 36, GAP = 24, HEAD = 168, STRIP = 64, CARD_H = 336, FOOT = 72;
-const C = { red: '#ff7a6b', bg: '#e8e2cf', win: '#fbf8ee', win2: '#f1ecdb', edge: '#2b3350', ink: '#1c2034', muted: '#565d78', accent: '#23735f', gold: '#9a6a00', head: '#2b3350', headInk: '#fbf8ee', mint: '#8fe3c6', female: '#c0392b', male: '#2c62b8' };
+const C = { pin: '#f47c48', bg: '#f6eedf', win: '#fcf8f0', win2: '#eadfcb', edge: '#d8c9af', ink: '#2e2118', muted: '#6b5844', accent: '#7a5400', gold: '#936600', head: '#211710', strip: '#2c2018', headInk: '#f2e3c6', headAccent: '#d8a840', warn: '#ffc08f', female: '#b82f00', male: '#2b5fa8' };
 const FONT = 'Silkscreen, ui-monospace, monospace';
 
 /** Cor de fundo e do texto de cada tipo, lidas do CSS (mesma paleta da interface). */
@@ -152,14 +152,14 @@ function card(ctx, m, img, x, y, w) {
  * Dado provável leva a marca "provável" também na imagem.
  */
 function summaryStrip(ctx, s, y) {
-  ctx.fillStyle = '#222a44';
+  ctx.fillStyle = C.strip;
   ctx.fillRect(0, y, W, STRIP);
   ctx.textBaseline = 'middle';
   const cy = y + STRIP / 2;
   let x = PAD;
   const label = text => {
     ctx.font = `400 18px ${FONT}`;
-    ctx.fillStyle = C.mint;
+    ctx.fillStyle = C.headAccent;
     ctx.fillText(text.toUpperCase(), x, cy);
     x += ctx.measureText(text.toUpperCase()).width + 12;
   };
@@ -171,7 +171,7 @@ function summaryStrip(ctx, s, y) {
     if (f.confidence === 'provável') {
       x -= 30;
       ctx.font = `400 15px ${FONT}`;
-      ctx.fillStyle = '#e8c060';
+      ctx.fillStyle = C.warn;
       const p = `(${t('provável')})`;
       ctx.fillText(p, x, cy + 2);
       x += ctx.measureText(p).width + 40;
@@ -188,7 +188,7 @@ function summaryStrip(ctx, s, y) {
     // Pinos (losangos): cheios = insígnias ganhas
     const size = s.badges.total > 8 ? 7 : 10, step = 2 * size + (s.badges.total > 8 ? 4 : 6);
     for (let i = 0; i < s.badges.total && x + 2 * size < W - PAD; i++, x += step) {
-      ctx.fillStyle = i < s.badges.count ? C.red : 'rgba(255,255,255,.25)';
+      ctx.fillStyle = i < s.badges.count ? C.pin : 'rgba(255,255,255,.25)';
       ctx.beginPath();
       ctx.moveTo(x + size, cy - size);
       ctx.lineTo(x + 2 * size, cy);
@@ -227,7 +227,7 @@ export async function teamImage(data, opts = {}) {
   ctx.fillStyle = C.head;
   ctx.fillRect(0, 0, W, HEAD);
   if (strip) summaryStrip(ctx, s, HEAD);
-  ctx.fillStyle = C.accent;
+  ctx.fillStyle = C.headAccent;
   ctx.fillRect(0, top - 8, W, 8);
   if (logo) ctx.drawImage(logo, PAD, 24, 112, 112);
   ctx.textBaseline = 'top';
@@ -236,7 +236,7 @@ export async function teamImage(data, opts = {}) {
   const title = opts.title || data.trainer.name || '—';
   ctx.fillText(fit(ctx, title.toUpperCase(), W - PAD * 2 - 140), PAD + 136, 34);
   ctx.font = `400 22px ${FONT}`;
-  ctx.fillStyle = C.mint;
+  ctx.fillStyle = C.headAccent;
   const sub = [data.game ? data.game.name : '', `ID ${String(data.trainer.tid).padStart(5, '0')}`].filter(Boolean).join(' · ');
   ctx.fillText(fit(ctx, sub, W - PAD * 2 - 140), PAD + 136, 98);
 

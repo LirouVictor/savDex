@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#222a44",
-  "theme_color": "#2b3350",
+  "background_color": "#2c2018",
+  "theme_color": "#211710",
   "categories": ["games", "utilities"],
   "share_target": {
     "action": "./share",

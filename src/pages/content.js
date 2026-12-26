@@ -6,6 +6,17 @@ export const UPDATED = '2026-10-26';
 /** Novidades, da mais nova para a mais antiga. A data da primeira fica também em latest.js. */
 export const NEWS = [
   {
+    date: '2026-12-25',
+    pt: [
+      'Cores novas em todo o site, em tons de café, creme e mostarda, no tema claro e no escuro. Mostarda marca o que está ligado ou escolhido.',
+      'O logo ficou com as cores novas, também no ícone do app instalado e na imagem da equipe.',
+    ],
+    en: [
+      'New colors across the site, in coffee, cream and mustard tones, in both the light and dark themes. Mustard marks what is on or selected.',
+      'The logo now uses the new colors too, including the installed app icon and the team image.',
+    ],
+  },
+  {
     date: '2026-11-06',
     pt: [
       'Pokédex do Quetzal: Koraidon, Miraidon, Maushold, Squawkabilly, Tatsugiri e Dudunsparce estavam faltando na lista e agora aparecem.',

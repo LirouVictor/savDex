@@ -25,6 +25,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **`.win` define `position: relative`**: o diálogo `.sheet` precisa manter `position: fixed`, senão a página rola até ele.
 - **Seletor de arquivo sem `accept`**: no Android, filtrar por `.sav` deixa o arquivo cinza.
 - **Ícones de menu presos num commit** (`ICON_COMMIT` em `src/ui/sprites.js`): o PokeAPI apagou a pasta na versão atual. Não aponte para `master`.
+- **Cada cor tem um sentido** (`:root` em `src/styles/main.css`): mostarda (`--accent`) é ligado, escolhido ou link, nunca aviso; aviso e "provável" são pêssego (`--warn`); verde (`--ok`) é sucesso, HP e resistência; `--bad` é erro e fraqueza. Em texto, use a versão `-t`: no claro, a cor cheia não chega a 4,5 de contraste sobre `--win-2`. `--edge` é só borda, não serve de fundo com texto.
 - **`background_color` do manifest** é igual ao fundo do ícone; outra cor mostra um quadrado na abertura do app instalado.
 - **As janelas do rodapé não podem virar `.html`**: o service worker responde a página inicial em toda navegação, menos em `/dex/`. Quem já visitou o site continua com o service worker antigo até ele se atualizar: a exceção de uma página nova precisa ir ao ar antes da página.
 - **A numeração de golpes do app não é a oficial** nos golpes da geração 8 (é a do pokeemerald-expansion). Usar `src/data/move-text-pt.json` com o número do Showdown ou do PokeAPI troca as descrições sem erro nenhum: ligue pelo nome.

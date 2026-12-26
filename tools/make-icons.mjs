@@ -10,16 +10,16 @@ const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../publi
 mkdirSync(OUT, { recursive: true });
 
 // Ícone 32×32: as letras "sD" (savDex) em pixel art; dentro do D, uma esfera de captura nas cores do app
-// (verde em cima, azul-claro embaixo; não são as cores da Poké Ball).
+// (laranja em cima, creme embaixo; não o vermelho e branco da Poké Ball).
 const N = 32;
 const COLORS = {
-  K: [0x0d, 0x10, 0x20], // sombra das letras, faixa e aro do botão
-  C: [0xfb, 0xf8, 0xee], c: [0xd9, 0xd1, 0xb8], // letras (creme) e base das letras
-  G: [0x2f, 0x9e, 0x80], H: [0x8f, 0xe3, 0xc6], // metade de cima da esfera e brilho
-  L: [0xc8, 0xd3, 0xe6], // metade de baixo
+  K: [0x0a, 0x07, 0x05], // sombra das letras, faixa e aro do botão
+  C: [0xfb, 0xf3, 0xe2], c: [0xd8, 0xc9, 0xaf], // letras (creme) e base das letras
+  G: [0xf4, 0x7c, 0x48], H: [0xff, 0xc0, 0x8f], // metade de cima da esfera e brilho
+  L: [0xea, 0xdf, 0xcb], // metade de baixo
   W: [0xff, 0xff, 0xff], // botão
 };
-const BG = [0x22, 0x2a, 0x44];
+const BG = [0x2c, 0x20, 0x18];
 
 // "s" minúsculo, traço de 2–3 pixels (10 × 12)
 const S = [
