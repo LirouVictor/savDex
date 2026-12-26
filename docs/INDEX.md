@@ -3,7 +3,7 @@
 | Documento | Quando ler |
 |---|---|
 | [../AGENTS.md](../AGENTS.md) | Sempre: regras, comandos e entrega |
-| [RESTRICOES.md](RESTRICOES.md) | Sempre, antes de mexer: armadilhas, bug conhecido e ideias já recusadas |
+| [RESTRICOES.md](RESTRICOES.md) | Sempre, antes de mexer: armadilhas e ideias já recusadas |
 | [MAPA.md](MAPA.md) | Para achar o arquivo de uma funcionalidade |
 | [ARQUITETURA.md](ARQUITETURA.md) | Para criar um recurso, suportar um jogo ou mudar o que passa de um módulo para outro |
 | [MONTADOR.md](MONTADOR.md) | Para mexer no Montar equipe ou na parte "Com IA" |

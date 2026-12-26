@@ -92,6 +92,20 @@ describe('equipes de referência', () => {
     expect(r.adapted.team).toHaveLength(6);
   });
 
+  it('SoulGold: espécie com ID interno diferente da Dex Nacional existe no jogo (Kingambit: 1375 no save, 983 na Dex)', () => {
+    const TS = { ...T, soulgold: SG };
+    const members = [...RAIN.slice(0, 5), set('Kingambit', [atk('Kowtow Cleave', 'dark')])];
+    const [r] = referenceTeams(prepareBuild(save(), TS), table([{ id: 'k', members }]), TS, { id: 'soulgold' });
+    expect(r.orig.members.find(m => m.x.s === 'Kingambit').spec).toMatchObject({ id: 1375, types: ['dark', 'steel'] });
+  });
+
+  it('SoulGold: o sprite da original é o da espécie, não o do ID interno (Kingambit 983, Slowking-Galar 10172)', () => {
+    const TS = { ...T, soulgold: SG };
+    const members = [...RAIN.slice(0, 4), set('Kingambit', [atk('Kowtow Cleave', 'dark')]), set('Slowking-Galar', [atk('Psychic', 'psychic', 1)])];
+    const [r] = runBuilder(save(), TS, '', null, { saveGame: { id: 'soulgold' }, refs: table([{ id: 'k', members }]) });
+    expect(r.r.referencia.original.members.map(m => m.sprite)).toEqual([279, null, 230, 598, 983, 10172]);
+  });
+
   it('plano da original pelo que os sets fazem: chuva com quem põe e 2+ que aproveitam', () => {
     const ctx = prepareBuild(save(), T);
     const [r] = referenceTeams(ctx, table([{ id: 'a', members: RAIN }]), T, game);

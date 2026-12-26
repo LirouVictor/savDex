@@ -2,10 +2,6 @@
 
 Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê. Armadilha nova entra aqui antes de a tarefa terminar.
 
-## Bug conhecido, ainda não corrigido
-
-- **SoulGold no montador**: `gameSpecies` (`src/builder/threats.js`) compara o ID interno da espécie com a lista `johto`, que é de números da **Dex Nacional**. Ficam de fora pelo menos 60 espécies que o jogo tem (Annihilape, Baxcalibur, Kingambit, Great Tusk, Gholdengo…), e as equipes de referência dizem "não existe neste jogo" por engano. O certo é usar a Dex Nacional da linha, como `src/pokedex/entries.js` faz. O autor pediu para corrigir depois, à parte.
-
 ## Leitura de saves
 
 - **Ordem dos stats**: o save usa HP/Atk/Def/**Spe**/SpA/SpD (`STAT_ORDER`), e as tabelas de stats base, HP/Atk/Def/SpA/SpD/**Spe** (`BASE_ORDER`). Trocar uma pela outra não dá erro, só número errado.
@@ -16,6 +12,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **Save editado é save válido**: com EVs mudados por fora, os stats salvos ficam antigos. `checkQuetzal` (`src/parser/load.js`) aceita qualquer valor entre EV 0 e EV 255; a conta exata recusava save real.
 - **Ruby/Sapphire × Emerald**: `0xAC` da seção 0 pode ter valor também no Ruby/Sapphire. Usar só ele mostra o dinheiro errado.
 - **Espécie "só de aparência" no Quetzal**: não filtre por essa marca direto; use `quetzalListed`. Sem ele somem Koraidon, Miraidon, Maushold, Squawkabilly, Tatsugiri e Dudunsparce.
+- **ID interno × Dex Nacional no SoulGold**: `johto` (`src/data/soulgold.json`) lista números da **Dex Nacional**, e a posição em `species` é o ID interno. Compare com `row[2]`, nunca com o ID, e busque a espécie com `soulgoldSpecies`, não com `makeResolver`: já tirou 80 espécies do montador e deixou outras sem sprite.
 - **IVs todos 31 são comuns** no Quetzal (item IV Max), e a assinatura de dois Pokémon pode coincidir. Pareie com `evolutionCheck`: sem ele, um Golisopod "evoluiu" para Goodra.
 
 ## Interface
