@@ -72,7 +72,7 @@ export async function loadReferences(game) {
 }
 
 // Mínimo de membros da original que o jogador tem para a referência valer: com menos de 2, a equipe "adaptada" seria
-// quase toda da busca livre e não teria nenhuma dupla da original jogando junta (medido nos saves reais: ver CLAUDE.md)
+// quase toda da busca livre e não teria nenhuma dupla da original jogando junta (medido nos saves reais)
 export const MIN_KEEP = 2;
 // Fidelidade (parte da busca e da ordem das referências): cada estratégia da original que a adaptada ainda executa vale
 // o `v` dela, cada papel da original que a adaptada tem (e que não faz parte de uma dessas estratégias nem do plano) vale

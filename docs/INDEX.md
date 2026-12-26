@@ -14,5 +14,3 @@
 | [formatos/soulgold.md](formatos/soulgold.md) | Save e ROM do SoulGold |
 | [formatos/gen3.md](formatos/gen3.md) | Emerald, FireRed/LeafGreen, Ruby/Sapphire |
 | [formatos/nds.md](formatos/nds.md) | Jogos de DS, `.duc` e `.dsv` |
-
-Alguns comentários no código dizem "ver CLAUDE.md". O conteúdo citado está em `formatos/` (saves, ROM) ou em `MONTADOR.md` (montador).

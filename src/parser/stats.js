@@ -1,5 +1,5 @@
 // Cálculos derivados: stats a partir dos stats base e tipo do Hidden Power.
-// A fórmula foi conferida contra os stats salvos da equipe (CLAUDE.md).
+// A fórmula foi conferida contra os stats salvos da equipe (docs/formatos/quetzal-save.md).
 
 import { natureFromId } from './natures.js';
 
