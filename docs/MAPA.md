@@ -62,4 +62,5 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Testes no GitHub | `.github/workflows/ci.yml` |
 | Ícones do app | `tools/make-icons.mjs` |
 | Geradores de tabelas | `tools/` ([DADOS.md](DADOS.md)) |
+| Skills do agente: achar bugs (`diagnosing-bugs`) e testes primeiro (`tdd`) | `.claude/skills/` |
 | Protótipo original, fora do build | `reference/quetzal-viewer.html` |
