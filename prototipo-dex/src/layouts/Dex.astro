@@ -50,9 +50,9 @@ const emMais = abas.some(([url, , , onde]) => onde && url === aba);
   </svg>
   <header class={`topbar${tipo ? ` top-tipo t-${tipo}` : ''}`}>
     <a class="brand dex-marca" href={`${raiz}../`} aria-label="savDex, tela inicial"><svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg><span class="brand-name">sav<b>Dex</b></span></a>
-    <nav class="troca" aria-label="Save ou Dex geral">
-      <a href={`${raiz}../#save`}>Save</a>
+    <nav class="troca" aria-label="Dex geral ou save">
       <span aria-current="page">Dex<span class="troca-extra"> geral</span></span>
+      <a href={`${raiz}../#save`}>Save</a>
     </nav>
     <div class="topbar-actions">
       <button class="btn btn-small btn-ghost btn-icon" id="config" type="button" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#gear"/></svg></button>

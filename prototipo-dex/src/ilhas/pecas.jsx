@@ -164,9 +164,9 @@ export function GruposDePokemon({ grupos, amostra, vazio, chave }) {
 export function Abas({ abas, atual, mudar }) {
   return (
     <div class="bt-tabs pdx-tabs" role="tablist" aria-label="Partes da página">
-      {abas.map(([k, nome, n]) => (
+      {abas.map(([k, nome]) => (
         <button key={k} type="button" role="tab" class="pdx-tab" id={`aba-${k}`} aria-controls={`parte-${k}`} aria-selected={String(k === atual)} onClick={() => mudar(k)}>
-          {nome}{n != null ? <span class="tab-n"> {n}</span> : null}
+          {nome}
         </button>
       ))}
     </div>

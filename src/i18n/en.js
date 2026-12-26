@@ -14,7 +14,7 @@ export default {
   'Partes da Dex': 'Dex sections',
   'Tem um save?': 'Got a save?',
   'Veja a equipe e o PC, monte times e exporte. O arquivo não sai do seu aparelho.': 'See your party and PC, build teams and export. The file never leaves your device.',
-  'Save ou Dex geral': 'Save or full Dex',
+  'Dex geral ou save': 'Full Dex or save',
   'Dex<span class="troca-extra"> geral</span>': '<span class="troca-extra">Full </span>Dex',
   'Dex do jogo': 'Game Dex',
   // src/inicio.js

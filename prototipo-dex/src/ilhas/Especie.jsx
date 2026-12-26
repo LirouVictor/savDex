@@ -198,7 +198,7 @@ export default function Especie({ json }) {
       <div class={`mon-hero dex-palco t-${tipos[0]}`}>
         <nav class="dex-roda" aria-label="Na lista">
           <Lado item={ant} nome="Anterior" />
-          <div class="dex-foto"><img data-sprite="1" key={foto} src={foto} width="192" height="192" alt={`${d.nome}${brilhante ? ' brilhante' : ''}`} decoding="async" crossorigin="anonymous" /></div>
+          <div class="dex-foto"><img data-sprite="1" data-centro key={foto} src={foto} width="192" height="192" alt={`${d.nome}${brilhante ? ' brilhante' : ''}`} decoding="async" crossorigin="anonymous" /></div>
           <Lado item={prox} nome="Próximo" />
         </nav>
         <div class="dex-nome"><span class="mon-sub">#{String(d.num).padStart(4, '0')}</span><h1 class="mon-name">{d.nome}</h1></div>
@@ -214,7 +214,7 @@ export default function Especie({ json }) {
         {d.fora.includes(g) ? <p class="hint">Não está disponível na geração {g}. Os dados são os mais recentes que existem.</p> : null}
       </div>
       <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Este Pokémon">{g > 1 ? <button type="button" class="btn btn-ghost dex-brilho" aria-pressed={String(brilhante)} onClick={() => setBrilhante(!brilhante)}>✦ <span>Brilhante</span></button> : null}<BotaoVersus de={d.url} /></EscolhaGeracao>
-      <Abas abas={abas.map(([k, nome]) => [k, nome, k === 'mudou' ? d.mudou.length || null : null])} atual={atual} mudar={mudar} />
+      <Abas abas={abas} atual={atual} mudar={mudar} />
       <Parte k="resumo" atual={atual}>
         <div class="pdx-sum">
           <div class="pdx-l">

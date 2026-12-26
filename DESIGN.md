@@ -186,7 +186,7 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Botão principal**: fundo `accent` e sombra interna embaixo; ao tocar, desce 2 px.
 - **Botão comum** (`.btn-ghost`): fundo `ctl`. Vira `accent` quando ligado (`aria-pressed` ou `aria-selected`).
 - **Ação é botão, link é link**: o que faz algo ou abre outra tela do app tem cara de botão ou cartão com seta. Sublinhado só em link dentro de texto e no rodapé.
-- **Alternador Save / Dex geral** (`.troca`): trilho com o lado ligado em fundo creme, no topo.
+- **Alternador Dex geral / Save** (a Dex vem primeiro) (`.troca`): trilho com o lado ligado em fundo creme, no topo.
 - **Pokémon do dia** (`.dia`): abre a tela inicial, na cor do tipo e com o sprite grande. Muda com a data, sem servidor.
 - **Linha evolutiva** (`.evo`): um cartão por estágio, na cor do tipo, com o método entre eles. Quem se divide tem os ramos em grade, com o método dentro do cartão. O Pokémon aberto leva moldura `accent`. Nada rola para o lado.
 - **Card da equipe** (`.ptile`): a faixa com a cor do tipo começa no pé do sprite, e nome, nível, tipos e HP ficam dentro dela.
