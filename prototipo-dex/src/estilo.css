@@ -7,14 +7,14 @@
   min-height: 50px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; color: var(--ink);
   font: min(.56rem, 2.1vw) var(--pixel); text-transform: uppercase; text-decoration: none; -webkit-tap-highlight-color: transparent;
 }
-.dex-tabs a[aria-current] { background: var(--edge); color: var(--win); }
+.dex-tabs a[aria-current] { background: var(--accent); color: var(--accent-ink); }
 .dex-tabs a:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
 .dex-jogo { display: grid; grid-template-columns: auto minmax(0, 320px); justify-content: start; align-items: center; gap: 4px 10px; margin-bottom: 10px; }
 .dex-jogo label { font: .72rem var(--pixel); text-transform: uppercase; }
 .dex-jogo .hint { grid-column: 1 / -1; }
 .mon > .dex-jogo { margin: 0; }
 .win-title h1 { font-size: 1.05rem; text-transform: uppercase; }
-.win-title h1::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--accent-2); margin-right: 8px; vertical-align: 2px; box-shadow: 4px 4px 0 var(--accent); }
+.win-title h1::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--orange); margin-right: 8px; vertical-align: 2px; box-shadow: 4px 4px 0 var(--accent); }
 a.result, a.sp-chip, a.evo-node, a.pdx-chip { color: var(--ink); text-decoration: none; }
 a.evo-node b { text-decoration: underline dotted; text-underline-offset: 3px; }
 a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
@@ -80,8 +80,8 @@ a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
 .dex-xs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 4px 0 0; text-align: center; }
 .dex-xs dt { font: .55rem var(--pixel); color: var(--muted); }
 .dex-xs dd { margin: 2px 0 0; font-weight: 700; }
-.dex-sobe { color: var(--accent); }
-.dex-cai { color: var(--accent-2); }
+.dex-sobe { color: var(--ok-t); }
+.dex-cai { color: var(--bad-t); }
 .dex-xs small { display: block; font-size: .72rem; }
 @media (min-width: 900px) { .dex-x { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dex-x > h2, .dex-x > p { grid-column: 1 / -1; } }
 /* O que mudou */
