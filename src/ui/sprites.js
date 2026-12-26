@@ -9,8 +9,6 @@ export const SILHOUETTE = 'data:image/svg+xml,' + encodeURIComponent(
   '<path fill="#fffaf0" d="M7 5h2v1h1v2H9v1H8V8h1V6H7v1H6V6h1zM8 10h1v1H8z"/></svg>');
 
 export const spriteUrl = id => `${SPRITE_BASE}/${id}.png`;
-/** Arte grande (475 px, perto de 170 KB): só no topo da página de um Pokémon, no estilo Arredondado. */
-export const arteUrl = (id, shiny = false) => `${SPRITE_BASE}/other/official-artwork/${shiny ? 'shiny/' : ''}${id}.png`;
 /** Imagem de uma insígnia (sprites/badges/N.png do mesmo repositório; números em parser/summary.js). */
 export const badgeUrl = id => `${SPRITE_BASE.replace(/\/pokemon$/, '')}/badges/${id}.png`;
 // Ícones de menu da Gen 8. O PokeAPI/sprites apagou a pasta generation-viii/icons em 2026-10-16 (commit 6e7928d,

@@ -129,7 +129,6 @@ A pessoa escolhe nas Configurações (engrenagem no topo), e a escolha vale para
 | Fonte de títulos e botões | Silkscreen, em maiúsculas | Fredoka, sem maiúsculas forçadas |
 | Cantos | Em degrau | Redondos |
 | Barras | Azul-escuras, com linha vermelha | Da cor do fundo |
-| Página de um Pokémon na Dex geral | Sprite | Arte grande |
 
 A estrutura das telas é uma só, em `main.css`. O Arredondado (`src/styles/redondo.css`, com `data-estilo="redondo"` no `<html>`) só troca fonte, cantos e barras. Tela nova é conferida nos dois estilos, no claro e no escuro.
 
@@ -178,7 +177,7 @@ Sombra só dura, sem desfoque. A profundidade vem da borda em degrau (`.win`, `-
 
 ## Shapes
 
-No Pixelado, cantos retos, "mordidos" pela borda em degrau. No Arredondado, janelas e cartões com 14 a 22 px e botões em pílula. Só o ícone de categoria do golpe especial é redondo. Sprites com `image-rendering: pixelated`; a arte grande, não.
+No Pixelado, cantos retos, "mordidos" pela borda em degrau. No Arredondado, janelas e cartões com 14 a 22 px e botões em pílula. Só o ícone de categoria do golpe especial é redondo. Sprites com `image-rendering: pixelated`, nos dois estilos: a arte oficial só na página do Pokémon destoava do resto.
 
 ## Components
 

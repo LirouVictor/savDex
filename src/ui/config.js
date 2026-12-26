@@ -21,7 +21,6 @@ export function mudarEstilo(v) {
   guardar('estilo', v, ESTILOS);
   marcar('estilo', v, ESTILOS);
   corDaBarra();
-  dispatchEvent(new Event('savdex-estilo'));
 }
 export function mudarTema(v) {
   guardar('theme', v, TEMAS);

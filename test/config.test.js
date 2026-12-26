@@ -25,7 +25,6 @@ describe('Escolha guardada no aparelho', () => {
     vi.stubGlobal('localStorage', { getItem: k => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v), removeItem: k => guardado.delete(k) });
     vi.stubGlobal('document', { documentElement: html, querySelectorAll: () => [] });
     vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '#22345c' }));
-    vi.stubGlobal('dispatchEvent', vi.fn());
   });
   afterEach(() => vi.unstubAllGlobals());
 

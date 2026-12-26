@@ -32,7 +32,6 @@
   & :is(h1, h2, .pixel, .mon-name, .trainer-name, .btn, .pdx-row .r-main b, .ptile-name, .sum-v, .dex-nome h1) { font-weight: 600; }
   & :is(h3, .dsec > h2, .dsec > h3, .pdx-qchip, .type, .nav button, .dex-tabs a, .dex-tabs button, .bt-tabs button, .troca > *, .home-atalhos a, .cfg legend, .pdx-no, .pdx-bst, .dex-lado, .fold > summary) { font-weight: 500; }
   & .dex-main .dex-nome h1 { font-weight: 600; }
-  & img.arte { image-rendering: auto; }
 
   /* Janelas, botões e cartões: a borda (--b) segue a curva */
   & .win:not(.solta) { border-radius: 18px; box-shadow: 0 0 0 4px var(--b); }
@@ -62,7 +61,6 @@
   & .ptile { background: radial-gradient(120% 94px at 50% 0, var(--soft) 99%, transparent) no-repeat, var(--card); }
   & .pdx-detail .dsec { border-radius: 22px; }
   & .dex-foto::before { inset: 0 auto; width: 172px; height: 172px; border-radius: 50%; clip-path: none; }
-  & .dex-foto img.arte { width: 172px; height: 172px; }
   & .bt-tabs { border-radius: 24px; box-shadow: none; overflow: hidden; }
   & .bt-tabs button { border-radius: 24px; }
   & .dex-tabs[role="tablist"] { border-radius: 22px; box-shadow: none; overflow: hidden; }

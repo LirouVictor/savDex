@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { calcStats } from '../../../src/parser/stats.js';
-import { arteUrl, spriteUrl, iconUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
+import { spriteUrl, iconUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
 import { GERACOES, na } from '../geracoes.js';
 import { useDados, useGeracao, useVizinhos } from './estado.js';
 import Uso from './Uso.jsx';
@@ -165,12 +165,6 @@ function Lado({ item, nome }) {
     </a>
   );
 }
-/** Verdadeiro no estilo Arredondado, que mostra a arte grande. O HTML gerado sai sempre com o sprite. */
-function useRedondo() {
-  const [v, set] = useState(false);
-  useEffect(() => { const f = () => set(document.documentElement.dataset.estilo === 'redondo'); f(); addEventListener('savdex-estilo', f); return () => removeEventListener('savdex-estilo', f); }, []);
-  return v;
-}
 
 export default function Especie({ json }) {
   const d = useDados(json);
@@ -185,8 +179,8 @@ export default function Especie({ json }) {
   // Sem estatística de uso na geração, a aba não aparece
   const uso = d.uso[g], abas = ABAS.filter(([k]) => k !== 'uso' || uso), atual = abas.some(([k]) => k === aba) ? aba : 'resumo';
   const formas = d.formas.filter(x => x[2] <= g);
-  const [ant, prox] = useVizinhos('pokemon', d.url, d.viz), redondo = useRedondo();
-  const pixel = brilhante ? `${SPRITE_BASE}/shiny/${d.sprite}.png` : spriteUrl(d.sprite), foto = redondo ? arteUrl(d.sprite, brilhante) : pixel;
+  const [ant, prox] = useVizinhos('pokemon', d.url, d.viz);
+  const foto = brilhante ? `${SPRITE_BASE}/shiny/${d.sprite}.png` : spriteUrl(d.sprite);
   // A barra do topo tem a cor do tipo no estilo Arredondado, e o tipo pode mudar com a geração
   useEffect(() => { const b = document.querySelector('.topbar'); if (b) b.className = `topbar top-tipo t-${tipos[0]}`; }, [tipos[0]]);
   return (<>
@@ -194,7 +188,7 @@ export default function Especie({ json }) {
       <div class={`mon-hero dex-palco t-${tipos[0]}`}>
         <nav class="dex-roda" aria-label="Na lista">
           <Lado item={ant} nome="Anterior" />
-          <div class="dex-foto"><img data-sprite="1" key={foto} src={foto} data-next={foto === pixel ? undefined : pixel} class={foto === pixel ? undefined : 'arte'} width="192" height="192" alt={`${d.nome}${brilhante ? ' brilhante' : ''}`} decoding="async" crossorigin="anonymous" /></div>
+          <div class="dex-foto"><img data-sprite="1" key={foto} src={foto} width="192" height="192" alt={`${d.nome}${brilhante ? ' brilhante' : ''}`} decoding="async" crossorigin="anonymous" /></div>
           <Lado item={prox} nome="Próximo" />
         </nav>
         <div class="dex-nome"><span class="mon-sub">#{String(d.num).padStart(4, '0')}</span><h1 class="mon-name">{d.nome}</h1></div>
