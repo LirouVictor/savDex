@@ -4,12 +4,12 @@ import { spriteUrl, iconUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
 import { GERACOES, na } from '../geracoes.js';
 import { useDados, useGeracao } from './estado.js';
 import Uso from './Uso.jsx';
-import { EscolhaGeracao, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, CATEGORIA } from './pecas.jsx';
+import { EscolhaGeracao, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, Vizinhos, CATEGORIA } from './pecas.jsx';
 
 const ORDEM = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'], ROTULO = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 const tudo = v => Object.fromEntries(ORDEM.map(k => [k, v]));
 
-function Stats({ stats, g }) {
+function Stats({ stats, g, pos }) {
   const [nivel, setNivel] = useState(100);
   const faixa = g >= 3; // antes da geração 3 a conta era outra (DVs e Stat Exp.)
   return (
@@ -26,11 +26,11 @@ function Stats({ stats, g }) {
           return (
             <tr key={k}><th scope="row">{g === 1 && k === 'spa' ? 'Special' : ROTULO[i]}</th><td class="num">{v}</td>
               <td><div class="bar"><i style={`width:${Math.round(Math.min(1, v / 255) * 100)}%;--h:${Math.round(Math.min(1, v / 150) * 120)}`} /></div>
-                {faixa ? <small class="pdx-rk">{min}–{max}</small> : null}</td></tr>
+                <small class="pdx-rk">{faixa ? `${min}–${max} · ` : ''}maior que {pos[i]}%</small></td></tr>
           );
         })}
       </tbody></table>
-      <p class="hint">{faixa ? 'A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).' : g === 1 ? 'Na geração 1, Sp. Atk e Sp. Def eram um stat só, o Special.' : ''}</p>
+      <p class="hint">A porcentagem compara com os Pokémon e formas que existiam na geração. {faixa ? 'A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).' : g === 1 ? 'Na geração 1, Sp. Atk e Sp. Def eram um stat só, o Special.' : ''}</p>
     </section>
   );
 }
@@ -167,7 +167,8 @@ export default function Especie({ json }) {
   // Sem estatística de uso na geração, a aba não aparece
   const uso = d.uso[g], abas = ABAS.filter(([k]) => k !== 'uso' || uso), atual = abas.some(([k]) => k === aba) ? aba : 'resumo';
   const formas = d.formas.filter(x => x[2] <= g);
-  return (
+  return (<>
+    <Vizinhos tipo="pokemon" url={d.url} viz={d.viz} />
     <article class="win mon pdx-detail">
       <div class={`mon-hero t-${tipos[0]}`}>
         <div class="mon-head">
@@ -181,7 +182,7 @@ export default function Especie({ json }) {
               <li class="pdx-chip">Surgiu na geração {d.g}</li>
               {g > 1 ? <li class="pdx-chip">{f === null ? 'Sem gênero' : f === 0 ? 'Só machos' : f === 100 ? 'Só fêmeas' : `♂ ${pct(100 - f)}% · ♀ ${pct(f)}%`}</li> : null}
               {d.lend ? <li class="pdx-chip">Lendário ou mítico</li> : null}
-              <li class="pdx-chip">BST {soma(stats, g)}</li>
+              <li class="pdx-chip" title={`Total dos stats base, maior que ${na(d.pos, g)[6]}% dos Pokémon`}>BST {soma(stats, g)}</li>
               {d.m ? <li class="pdx-chip">{pct(d.m)} m · {pct(d.kg)} kg</li> : null}
             </ul>
           </div>
@@ -196,7 +197,7 @@ export default function Especie({ json }) {
             <section class="dsec"><h2>Habilidades</h2>
               {habs ? <dl class="facts-grid">{habs.map(([url, nome, tipo]) => <div key={tipo}><dt>{tipo}</dt><dd><a href={link('habilidades', url)}><b>{nome}</b></a></dd></div>)}</dl>
                 : <p class="hint">Habilidades só existem a partir da geração 3.</p>}</section>
-            <Stats stats={stats} g={g} />
+            <Stats stats={stats} g={g} pos={na(d.pos, g)} />
           </div>
           <div class="pdx-r">
             <Evolucao evo={d.evo} g={g} aqui={d.url} />
@@ -209,6 +210,6 @@ export default function Especie({ json }) {
       <Parte k="golpes" atual={atual}><Golpes golpes={d.golpes} dic={d.dic} g={g} /></Parte>
       <Parte k="mudou" atual={atual}><Mudancas mudou={d.mudou} g={g} vazio="Tipos, stats e habilidades são os mesmos desde que ele surgiu." /></Parte>
       {uso ? <Parte k="uso" atual={atual}><Uso usos={uso} /></Parte> : null}
-    </article>
+    </article></>
   );
 }

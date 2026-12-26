@@ -108,6 +108,19 @@ function deOvo(e, g) {
   return [];
 }
 
+/** Quem aprende cada golpe, para o filtro da lista: [[nome do golpe, "posição posição…"], …]. Como na página do Pokémon,
+ *  quem não tem lista na geração vale pela última que teve. */
+export function linhasAprende(g) {
+  const quem = GOLPES.map(() => new Set());
+  for (const e of ESPECIES) {
+    const de = GS.filter(x => x <= g && x >= e.g && e.ap[x]).at(-1);
+    if (!de) continue;
+    const a = aprende(e, de);
+    for (const m of [...a.nivel.map(x => x[1]), ...a.tm, ...a.tutor, ...deOvo(e, de)]) quem[m].add(e.i);
+  }
+  return GOLPES.filter(m => quem[m.i].size).map(m => [m.n, [...quem[m.i]].map(b36).join(' ')]);
+}
+
 function golpesDaEspecie(e) {
   const dic = [], pos = new Map();
   const idx = m => {
@@ -158,6 +171,20 @@ function linhaEvolutiva(e) {
   return no(raiz);
 }
 
+/** Os vizinhos na lista completa: [anterior, próximo, posição, total]. Quem veio de uma lista filtrada usa a ordem dela. */
+const vizinhos = (l, i) => [l[i - 1]?.url || null, l[i + 1]?.url || null, i + 1, l.length];
+
+const somaStats = (s, g) => s.reduce((a, b, i) => (g === 1 && i === 4 ? a : a + b), 0);
+const colunas = new Map(GS.map(g => {
+  const todos = ESPECIES.filter(e => e.g <= g).map(e => { const s = na(e.v, g)[1]; return [...s, somaStats(s, g)]; });
+  return [g, [0, 1, 2, 3, 4, 5, 6].map(i => todos.map(s => s[i]).sort((a, b) => a - b))];
+}));
+/** De quantos % dos Pokémon e formas da geração cada stat (e o total, no fim) é maior. */
+export function posicaoDosStats(e, g) {
+  const s = na(e.v, g)[1];
+  return [...s, somaStats(s, g)].map((v, i) => { const c = colunas.get(g)[i]; const n = c.findIndex(x => x >= v); return Math.round(100 * n / c.length); });
+}
+
 const usoDe = montarUso({ especies: ESPECIES, golpes: GOLPES, itens: ITENS, habilidades: HABILIDADES, etiqueta });
 
 /** Todos os Pokémon, com as megas, para o versus: [chave, nome, forma, sprite, ícone, gerações, versões]. */
@@ -184,7 +211,7 @@ export function paginaEspecie(e) {
         item: x.item ? ligacao(itemPorNome.get(chave(x.item)), x.item) : null, golpe: x.golpe ? ligacao(golpePorNome.get(chave(x.golpe)), x.golpe) : null };
     }),
     dano: soMudancas(desde(g => { const [t, , hs] = na(e.v, g); return danoRecebido(t, nomesHabs(hs), g); }, e.g)),
-    mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por, uso: usoDe(e),
+    mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por, uso: usoDe(e), viz: vizinhos(ESPECIES, e.i), pos: soMudancas(desde(g => posicaoDosStats(e, g), e.g)),
     formas: ESPECIES.filter(o => o !== e && o.num === e.num).map(o => [o.url, o.f ? `${o.n} (${o.f})` : o.n, o.g]),
   };
 }
@@ -258,7 +285,7 @@ export function paginaGolpe(m) {
   const dono = m.k === 'gmax' ? ESPECIES.filter(e => (e.x || []).some(x => x.golpe && chave(x.golpe) === chave(m.n))).map(etiqueta) : null;
   const max = m.max && maxDoTipo.get(na(m.v, 8)[0]);
   return {
-    url: m.url, nome: m.n, g: m.g, k: m.k || null, novo: !!m.novo, so: m.so || null, fora: m.fora || [], v: m.v, t: textoGolpe(m), mudou: mudancasGolpe(m), tm,
+    url: m.url, viz: vizinhos(GOLPES, m.i), nome: m.n, g: m.g, k: m.k || null, novo: !!m.novo, so: m.so || null, fora: m.fora || [], v: m.v, t: textoGolpe(m), mudou: mudancasGolpe(m), tm,
     z, zSigla: ITENS.filter(i => i.z?.[1] === m.i).map(i => [[GOLPES[i.z[0]].url, GOLPES[i.z[0]].n], [i.url, i.n]]),
     max: max ? { poder: m.max, golpe: [max.url, max.n] } : null,
     cristal: cristal ? { item: [cristal.url, cristal.n], base: cristal.z[1] != null ? [GOLPES[cristal.z[1]].url, GOLPES[cristal.z[1]].n] : null } : null, dono,
@@ -278,12 +305,12 @@ for (const e of ESPECIES) for (const g of GS) {
 }
 export const linhasHabilidades = g => HABILIDADES.filter(a => a.g <= g && g >= COM_HABILIDADE).map(a => {
   const t = na(textoHabilidade(a), g);
-  return [a.url, a.n, quantos(quemTem[a.i][g]), t ? t[0] : '', soMudancas(textoHabilidade(a)).length > 1 ? 1 : 0, a.g];
+  return [a.url, a.n, quantos(quemTem[a.i][g]), t ? t[0] : '', soMudancas(textoHabilidade(a)).length > 1 ? 1 : 0, a.g, !quemTem[a.i][g]?.[0].length && quemTem[a.i][g]?.[1].length ? 1 : 0];
 });
 export function paginaHabilidade(a) {
   const t = textoHabilidade(a), mudou = [];
   for (let i = 1; i < t.length; i++) if (t[i][1][0] !== t[i - 1][1][0]) mudou.push([t[i][0], [['Efeito', t[i - 1][1][0], t[i][1][0]]]]);
-  return { url: a.url, nome: a.n, g: a.g, novo: !!a.novo, t, mudou, quem: Object.fromEntries(Object.entries(quemTem[a.i]).map(([g, l]) => [g, compacto(l)])), amostra: amostra(quemTem[a.i][ATUAL]) };
+  return { url: a.url, viz: vizinhos(HABILIDADES, a.i), nome: a.n, g: a.g, novo: !!a.novo, t, mudou, quem: Object.fromEntries(Object.entries(quemTem[a.i]).map(([g, l]) => [g, compacto(l)])), amostra: amostra(quemTem[a.i][ATUAL]) };
 }
 
 // ---------- Itens ----------
@@ -301,7 +328,7 @@ export function paginaItem(i) {
   const t = textoItem(i), mudou = [];
   for (let k = 1; k < t.length; k++) if (t[k][1][0] !== t[k - 1][1][0]) mudou.push([t[k][0], [['Efeito', t[k - 1][1][0], t[k][1][0]]]]);
   return {
-    url: i.url, nome: i.n, sprite: i.id && !i.tm ? i.id : null, grupo: GRUPOS_ITEM[i.c], g: i.gs[0], gs: i.gs, novo: !!i.novo, t, mudou,
+    url: i.url, viz: vizinhos(ITENS, i.i), nome: i.n, sprite: i.id && !i.tm ? i.id : null, grupo: GRUPOS_ITEM[i.c], g: i.gs[0], gs: i.gs, novo: !!i.novo, t, mudou,
     tm: Object.entries(i.tm || {}).map(([g, [, m]]) => [+g, GOLPES[m].url, GOLPES[m].n]),
     evolui: (evoluiCom.get(chave(i.n)) || []).map(e => [etiqueta(ESPECIES[e.evo.de]), etiqueta(e), comoEvolui(e.evo), e.g]),
     mega: (i.mega || []).map(x => etiqueta(ESPECIES[x])),

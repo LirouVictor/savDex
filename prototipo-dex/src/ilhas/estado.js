@@ -60,6 +60,22 @@ export function escolherGeracaoDaLista(g) {
 /** Os dados da página chegam como texto: em listas grandes, o formato do Astro ocuparia o triplo. */
 export const useDados = json => useMemo(() => JSON.parse(json), [json]);
 
+/** Guarda a ordem da lista em que a pessoa tocou, para o anterior e o próximo seguirem os filtros dela. */
+export function guardarOrdem(tipo, urls) {
+  try { sessionStorage.setItem(`dex-ordem-${tipo}`, urls.join(' ')); } catch { /* armazenamento indisponível */ }
+}
+/** @returns {[string|null, string|null, number, number]} anterior, próximo, posição e total */
+export function useVizinhos(tipo, url, daPagina) {
+  const [v, setV] = useState(daPagina);
+  useEffect(() => {
+    let l = [];
+    try { l = (sessionStorage.getItem(`dex-ordem-${tipo}`) || '').split(' '); } catch { /* armazenamento indisponível */ }
+    const i = l.indexOf(url);
+    if (i >= 0) setV([l[i - 1] || null, l[i + 1] || null, i + 1, l.length]);
+  }, []);
+  return v;
+}
+
 const listas = new Map();
 /** Uma lista ("g3-golpes", "nomes"), baixada uma vez por página. */
 function baixar(nome) {

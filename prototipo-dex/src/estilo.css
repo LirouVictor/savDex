@@ -117,3 +117,12 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
 .usage-list a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 .usage-list a b { font-weight: 600; }
 @media (min-width: 760px) { .cmp-stats, .cmp-abs, .cmp-mu, .cmp-heads { max-width: 760px; } }
+/* Anterior e próximo, e os campos dos filtros */
+.dex-viz { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.dex-viz .btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font: 1.6rem/1 var(--body); }
+.dex-viz [data-fim] { opacity: .4; }
+.dex-campos { margin-top: 6px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dex-campos label { display: grid; gap: 4px; align-content: start; font: .66rem var(--pixel); text-transform: uppercase; color: var(--muted); }
+.dex-campos input, .dex-campos select { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; font: 1rem var(--body); text-transform: none; }
+.dex-min { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+@media (min-width: 760px) { .dex-campos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

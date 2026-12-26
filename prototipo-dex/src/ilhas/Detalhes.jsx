@@ -2,7 +2,7 @@
 
 import { GERACOES, na } from '../geracoes.js';
 import { useDados, useGeracao } from './estado.js';
-import { EscolhaGeracao, Tipo, Categoria, GruposDePokemon, Mon, Mudancas, Ref, Texto, IconeItem, link } from './pecas.jsx';
+import { EscolhaGeracao, Tipo, Categoria, GruposDePokemon, Mon, Mudancas, Ref, Texto, IconeItem, Vizinhos, link } from './pecas.jsx';
 
 const desde = (de, gs) => GERACOES.map(x => x.g).filter(x => (gs ? gs.includes(x) : x >= de));
 const Novo = () => <p class="hint"><span class="badge">provável</span> Novidade recente, ainda não conferida em jogo.</p>;
@@ -25,7 +25,8 @@ export function Golpe({ json }) {
   const gs = d.so ? [7] : d.k === 'z' ? [7] : d.k ? [8] : desde(d.g);
   const { g, pedida } = useGeracao(gs);
   const [tipo, cat, poder, prec, pp, prio] = na(d.v, g), t = na(d.t, g), quem = d.quem[g] || ['', '', '', ''], tm = d.tm[g];
-  return (
+  return (<>
+    <Vizinhos tipo="golpes" url={d.url} viz={d.viz} />
     <article class="win mon mv-detail">
       <div class={`mon-hero dx-hero t-${tipo}`}>
         <h1>{d.nome}</h1>
@@ -47,7 +48,7 @@ export function Golpe({ json }) {
       {d.k ? null : <section class="dsec dex-quem"><h2>Quem aprende <span class="learn-count">{total(quem)}</span></h2>
         <GruposDePokemon chave={g} amostra={d.amostra} vazio={`Nenhum Pokémon aprende este golpe na geração ${g}, pelos dados que temos.`}
           grupos={[['Por nível', quem[0]], [tm ? `Por ${tm[1]}` : 'Por TM', quem[1]], ['Por tutor', quem[2]], ['De ovo', quem[3]]]} /></section>}
-    </article>
+    </article></>
   );
 }
 
@@ -56,7 +57,8 @@ export function Habilidade({ json }) {
   const gs = desde(d.g);
   const { g, pedida } = useGeracao(gs);
   const quem = d.quem[g] || ['', '', '', ''];
-  return (
+  return (<>
+    <Vizinhos tipo="habilidades" url={d.url} viz={d.viz} />
     <article class="win mon mv-detail">
       <div class="mon-hero"><h1>{d.nome}</h1><Texto t={na(d.t, g)} falta="Ainda sem descrição." />{d.novo ? <Novo /> : null}</div>
       <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Esta habilidade" />
@@ -64,7 +66,7 @@ export function Habilidade({ json }) {
       <section class="dsec dex-quem"><h2>Quem tem <span class="learn-count">{total(quem)}</span></h2>
         <GruposDePokemon chave={g} amostra={d.amostra} vazio={`Nenhum Pokémon tem esta habilidade na geração ${g}.`}
           grupos={[['Habilidade comum', quem[0]], ['Habilidade oculta', quem[1]], ['Especial', quem[2]], ['Na Mega Evolução', quem[3]]]} /></section>
-    </article>
+    </article></>
   );
 }
 
@@ -74,7 +76,8 @@ export function Item({ json }) {
   const { g, pedida } = useGeracao(gs);
   const tm = d.tm.filter(x => x[0] <= g).at(-1);
   const evolui = d.evolui.filter(x => x[3] <= g);
-  return (
+  return (<>
+    <Vizinhos tipo="itens" url={d.url} viz={d.viz} />
     <article class="win mon mv-detail">
       <div class="mon-hero"><div class="dex-it">{d.sprite ? <IconeItem id={d.sprite} /> : null}<h1>{d.nome}</h1></div>
         <ul class="pdx-chips"><li class="pdx-chip">{d.grupo}</li></ul>
@@ -87,6 +90,6 @@ export function Item({ json }) {
       {evolui.length ? <section class="dsec"><h2>Evoluções com este item <span class="learn-count">{evolui.length}</span></h2>
         <ul class="dex-evos">{evolui.map(([a, b, como], i) => <li key={i}><Mon e={a} /><span class="evo-arrow" aria-hidden="true" /><Mon e={b} />{como === d.nome ? null : <small>{como}</small>}</li>)}</ul></section> : null}
       {d.mudou.length ? <Mudancas mudou={d.mudou} g={g} /> : null}
-    </article>
+    </article></>
   );
 }

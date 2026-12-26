@@ -2,7 +2,7 @@
 
 import { useMemo } from 'preact/hooks';
 import { COM_HABILIDADE } from '../geracoes.js';
-import { useGeracaoDaLista, useLista } from './estado.js';
+import { guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
 import { FiltroGeracao, Tipo, Categoria, GradeTipos, Atalho, Falha, MostrarMais, Nada, IconeItem, useAosPoucos, useFiltros, semAcento, link, CATEGORIA } from './pecas.jsx';
 
 /** O que as três têm em comum: geração, busca, contagem e lista aos poucos. */
@@ -33,7 +33,7 @@ function Lista({ tipo, titulo, unidade, busca, inicio, total, vazio, passa, nasc
         {filtrando ? <p class="pdx-count hint" role="status">{linhas.length} {linhas.length === 1 ? 'resultado' : 'resultados'} <button type="button" class="pdx-fchip pdx-fclear" onClick={() => mudar(vazio)}>Limpar</button></p> : null}
         {erro ? <Falha repetir={repetir} /> : null}
         {!base && !erro ? <p class="hint" role="status">Carregando a lista…</p> : null}
-        <ul class="results">{linhas.slice(0, n).map(l => <li key={l[0]}>{linha(l, g)}</li>)}</ul>
+        <ul class="results" onClick={() => guardarOrdem(tipo, linhas.map(l => l[0]))}>{linhas.slice(0, n).map(l => <li key={l[0]}>{linha(l, g)}</li>)}</ul>
         {dados && !linhas.length ? <Nada texto="Nada com esses filtros." so={so} /> : null}
         <MostrarMais n={n} total={linhas.length} mais={mais} />
       </>}
@@ -47,8 +47,8 @@ const Fora = ({ sim, g }) => (sim ? <span class="dex-m">Fora da ger. {g}</span> 
 const NOME_K = { z: 'Z-Move', max: 'Max Move', gmax: 'G-Max' };
 
 export const ListaGolpes = p => (
-  <Lista {...p} tipo="golpes" titulo="Golpes" unidade="golpes" busca="Nome do golpe" vazio={{ q: '', tipo: '', cat: '', k: '', ordem: 'nome' }} nasceu={l => l[10]}
-    passa={([, nome, tipo, cat, , , , , k], f, q) => (!q || semAcento(nome).includes(q)) && (!f.tipo || tipo === f.tipo) && (!f.cat || String(cat) === f.cat) && (!f.k || (f.k === 'z' ? k === 'z' : k === 'max' || k === 'gmax'))}
+  <Lista {...p} tipo="golpes" titulo="Golpes" unidade="golpes" busca="Nome do golpe" vazio={{ q: '', tipo: '', cat: '', k: '', min: '', ordem: 'nome' }} nasceu={l => l[10]}
+    passa={([, nome, tipo, cat, poder, , , , k], f, q) => (!q || semAcento(nome).includes(q)) && (!f.tipo || tipo === f.tipo) && (!f.cat || String(cat) === f.cat) && (!(+f.min) || (!k && poder >= +f.min)) && (!f.k || (f.k === 'z' ? k === 'z' : k === 'max' || k === 'gmax'))}
     ordenar={(l, f) => (f.ordem === 'nome' ? l : [...l].sort((a, b) => b[+f.ordem] - a[+f.ordem]))}
     filtros={(f, mudar, so) => <>
       <div class="pdx-quick">
@@ -56,12 +56,12 @@ export const ListaGolpes = p => (
         {!so || so === 7 ? <Atalho ligado={f.k === 'z'} onClick={() => alterna(f, mudar, 'k', 'z')}>Z-Moves</Atalho> : null}
         {!so || so === 8 ? <Atalho ligado={f.k === 'max'} onClick={() => alterna(f, mudar, 'k', 'max')}>Dynamax</Atalho> : null}
       </div>
-      <details class="dex-filtros"><summary>Tipo e ordem{f.tipo || f.ordem !== 'nome' ? ' (em uso)' : ''}</summary>
+      <details class="dex-filtros"><summary>Mais filtros e ordem{f.tipo || f.min || f.ordem !== 'nome' ? ' (em uso)' : ''}</summary>
         <GradeTipos valores={[f.tipo]} tocar={t => alterna(f, mudar, 'tipo', t)} g={so ?? 9} />
-        <label class="sr" for="ordem">Ordem</label>
-        <select id="ordem" value={f.ordem} onChange={e => mudar({ ordem: e.currentTarget.value })}>
+        <div class="dex-campos"><label>Poder mínimo<input type="number" inputmode="numeric" min="0" max="999" placeholder="0" value={f.min} onInput={e => mudar({ min: e.currentTarget.value })} /></label>  <label>Ordem<select id="ordem" value={f.ordem} onChange={e => mudar({ ordem: e.currentTarget.value })}>
           <option value="nome">Nome</option><option value="4">Poder</option><option value="5">Precisão</option><option value="6">PP</option><option value="7">Mais Pokémon aprendem</option>
-        </select>
+        </select></label>
+          </div>
       </details>
     </>}
     linha={([url, nome, tipo, cat, poder, precisao, pp, , k, fora], g) => (
@@ -73,10 +73,17 @@ export const ListaGolpes = p => (
 );
 
 export const ListaHabilidades = p => (
-  <Lista {...p} tipo="habilidades" titulo="Habilidades" unidade="habilidades" busca="Nome ou efeito" vazio={{ q: '', so: '' }} nasceu={l => l[5]}
+  <Lista {...p} tipo="habilidades" titulo="Habilidades" unidade="habilidades" busca="Nome ou efeito" vazio={{ q: '', so: '', tipo: '', ordem: 'nome' }} nasceu={l => l[5]}
     aviso={g => (g < COM_HABILIDADE ? 'Habilidades só existem a partir da geração 3.' : null)}
-    passa={([, nome, , texto, mudou], f, q) => (!q || semAcento(nome).includes(q) || semAcento(texto).includes(q)) && (!f.so || mudou)}
-    filtros={(f, mudar) => <div class="pdx-quick"><Atalho ligado={f.so === 'mudou'} onClick={() => alterna(f, mudar, 'so', 'mudou')}>Mudaram de efeito</Atalho></div>}
+    passa={([, nome, , texto, mudou, , oculta], f, q) => (!q || semAcento(nome).includes(q) || semAcento(texto).includes(q)) && (!f.so || mudou) && (!f.tipo || (f.tipo === 'oculta') === !!oculta)}
+    ordenar={(l, f) => (f.ordem === 'nome' ? l : [...l].sort((a, b) => b[2] - a[2]))}
+    filtros={(f, mudar) => (
+      <div class="pdx-quick">
+        <Atalho ligado={f.so === 'mudou'} onClick={() => alterna(f, mudar, 'so', 'mudou')}>Mudaram de efeito</Atalho>
+        <Atalho ligado={f.tipo === 'comum'} onClick={() => alterna(f, mudar, 'tipo', 'comum')}>Comum</Atalho>
+        <Atalho ligado={f.tipo === 'oculta'} onClick={() => alterna(f, mudar, 'tipo', 'oculta')}>Só oculta</Atalho>
+        <Atalho ligado={f.ordem === 'n'} onClick={() => mudar({ ordem: f.ordem === 'n' ? 'nome' : 'n' })}>Mais Pokémon primeiro</Atalho>
+      </div>)}
     linha={([url, nome, n, texto]) => (
       <a class="result dex-hab" href={link('habilidades', url)}>
         <span class="r-main"><span class="dx-name"><b>{nome}</b></span><span class="r-sub">{texto || 'Ainda sem descrição.'}</span></span>

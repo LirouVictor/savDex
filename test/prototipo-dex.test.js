@@ -1,6 +1,6 @@
 // Protótipo da Dex nacional (prototipo-dex/): os valores de cada geração e as páginas montadas com eles.
 import { describe, it, expect } from 'vitest';
-import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, linhasGolpes, linhasVersus, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
+import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, linhasAprende, linhasGolpes, linhasVersus, posicaoDosStats, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
 import { danoRecebido, tiposEm } from '../prototipo-dex/src/dados/dano.js';
 import { CONDICOES } from '../prototipo-dex/src/dados/evolucao.js';
 import { MARCA, POS, na } from '../prototipo-dex/src/geracoes.js';
@@ -86,6 +86,31 @@ describe('Dex nacional', () => {
     // A página do versus liga a habilidade pelo endereço do nome
     expect(HABILIDADES.every(a => a.url === endereco(a.n))).toBe(true);
     expect([1, 2, 6].map(g => tiposEm(g).length)).toEqual([15, 17, 18]);
+  });
+
+  it('filtro por golpe: a mesma lista da página do Pokémon, com ovo e a última geração de quem não tem', () => {
+    const l = new Map(linhasAprende(9).map(([n, s]) => [n, s.split(' ').map(x => ESPECIES[parseInt(x, 36)])]));
+    expect(l.get('Earthquake').map(e => e.n)).toContain('Garchomp');
+    const garchomp = especie('Garchomp'), { golpes, dic } = paginaEspecie(garchomp);
+    const daPagina = new Set(golpes[9].flatMap(s => (s ? s.split(' ') : [])).map(x => dic[parseInt(x.split('.').at(-1), 36)][1]));
+    expect(new Set([...l].filter(([, es]) => es.includes(garchomp)).map(([n]) => n))).toEqual(daPagina);
+    // Fora da geração 9: valem os golpes da última em que tem lista, como na página
+    const antigo = ESPECIES.find(e => !e.ap[9] && e.ap[7]), p = paginaEspecie(antigo);
+    const ultima = p.golpes[Math.max(...Object.keys(p.golpes))];
+    const primeiro = p.dic[parseInt(ultima[0].split(' ')[0].split('.')[1], 36)][1];
+    expect(l.get(primeiro)).toContain(antigo);
+    expect(linhasAprende(1).find(([n]) => n === 'Surf')[1].split(' ').length).toBeLessThan(151);
+  });
+
+  it('posição do stat e vizinhos na lista', () => {
+    expect(posicaoDosStats(especie('Blissey'), 9)[0]).toBeGreaterThanOrEqual(99);
+    expect(posicaoDosStats(especie('Shuckle'), 9)[1]).toBeLessThan(2);
+    expect(posicaoDosStats(especie('Mewtwo'), 1)[6]).toBe(99);
+    expect(paginaEspecie(ESPECIES[0]).viz).toEqual([null, 'ivysaur', 1, ESPECIES.length]);
+    expect(paginaGolpe(GOLPES.at(-1)).viz[1]).toBe(null);
+    // Habilidade que só aparece como oculta
+    const so = new Map(linhasHabilidades(9).map(a => [a[1], a[6]]));
+    expect([so.get('Multiscale'), so.get('Levitate')]).toEqual([1, 0]);
   });
 
   it('competitivo: só nas gerações com estatística, com a mega na mesma página e tudo ligado', () => {

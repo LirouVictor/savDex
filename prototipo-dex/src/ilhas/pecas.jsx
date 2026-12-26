@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { iconUrl, spriteUrl, SPRITE_BASE, SILHOUETTE } from '../../../src/ui/sprites.js';
 import { GERACOES } from '../geracoes.js';
-import { useLista, escolherGeracao, escolherGeracaoDaLista } from './estado.js';
+import { useLista, useVizinhos, escolherGeracao, escolherGeracaoDaLista } from './estado.js';
 
 export const RAIZ = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const link = (tipo, url) => `${RAIZ}${tipo}/${url}/`;
@@ -52,6 +52,13 @@ export function FiltroGeracao({ so, children }) {
       </select>{children}
     </div>
   );
+}
+
+/** Anterior e próximo, na ordem da lista de onde a pessoa veio. */
+export function Vizinhos({ tipo, url, viz }) {
+  const [ant, prox, i, n] = useVizinhos(tipo, url, viz);
+  const seta = (u, nome, s) => (u ? <a class="btn btn-ghost btn-icon" href={link(tipo, u)} aria-label={nome}>{s}</a> : <span class="btn btn-ghost btn-icon" aria-hidden="true" data-fim>{s}</span>);
+  return <nav class="dex-viz" aria-label="Na lista">{seta(ant, 'Anterior', '‹')}<span class="pdx-pos">{i} de {n}</span>{seta(prox, 'Próximo', '›')}</nav>;
 }
 
 /** Texto de efeito [frase, origem]: 'q' = tradução do Quetzal, 'en' = ainda sem tradução. */
