@@ -33,6 +33,8 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **Medida igual nos dois estilos**: a Fredoka usa `size-adjust` para ocupar perto do espaço da Silkscreen. Mudança de tela é conferida no Pixelado e no Arredondado.
 - **`src/styles/main.css` tem um trecho longo quase repetido** (de `.dex-grid` para baixo aparecem regras duas vezes, e vale a segunda). Mudou uma regra e nada aconteceu? Procure a outra cópia com `grep`.
 - **`clip-path` corta o que fica por fora**: em elemento com `--degrau`, sombra e contorno externos somem. O foco do teclado precisa de `outline-offset` negativo.
+- **`window.innerWidth` conta a barra de rolagem**, que ocupa cerca de 16 px no Windows e zero no celular e no Chromium do Playwright. Conta de largura usa `document.documentElement.clientWidth`: o painel da Dex encostava na lista só no computador do autor.
+- **VT323 abaixo de `.78rem` sai borrada** (a grade dela pede 16 px reais, e o `size-adjust` já conta), pior ainda em negrito ou com `opacity`. Texto pequeno em `var(--body)` usa `.78rem` ou mais e `--muted`.
 - **Tema claro usa `color-scheme: only light`.** Só `light` deixa o modo escuro forçado do Android repintar o tema: fundo escuro com contorno claro. Para reproduzir, use `Emulation.setAutoDarkModeOverride` do Chromium.
 - **`env(safe-area-inset-*)` só no iPhone** (`--safe-*` em `main.css`, `viewport-fit=cover` em `main.js`). Há navegador de Android que informa a altura das barras mesmo já deixando a página fora delas, e a sobra aparecia em dobro.
 - **Mudou tamanho de letra? Compare com a versão anterior** em 360, 393 e 1280 px, nos dois temas, com nome de 12 letras e Pokémon ferido: é onde o texto corta ou encosta no vizinho.

@@ -955,9 +955,13 @@ function openSide(dlg, opener) {
   const win = document.getElementById('pokedex-win');
   if (!win || !opener || !opener.closest || !opener.closest('#pdx-results') || !window.matchMedia(SIDE_MQ).matches) return false;
   const layout = () => {
-    const w = Math.min(SIDE_W, Math.round(window.innerWidth * 0.48));
-    const avail = window.innerWidth - w - 2 * SIDE_GAP - win.getBoundingClientRect().left;
+    // A largura sem a barra de rolagem: no Windows ela ocupa lugar, e o painel encostava na lista
+    const view = document.documentElement.clientWidth;
+    const area = (win.closest('#grp-dex') || win).getBoundingClientRect(); // a da página: o painel termina onde ela termina
+    const w = Math.min(SIDE_W, Math.round(view * 0.48));
+    const avail = area.width - w - SIDE_GAP;
     dlg.style.setProperty('--side-w', `${w}px`);
+    dlg.style.setProperty('--side-r', `${view - area.right}px`);
     (win.closest('#grp-dex') || win).style.setProperty('--pdx-avail', `${Math.max(320, avail)}px`); // as abas da Dex também
     return avail >= 360;
   };

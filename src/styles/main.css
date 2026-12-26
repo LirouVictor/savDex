@@ -360,7 +360,7 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
 .export .export-btns [data-copy] { grid-column: 1 / -1; }
 .export .export-btns .btn { padding: 6px 4px; flex-direction: column; gap: 1px; }
 /* Nome em cima e o formato embaixo, nos três (antes, "PLANILHA (CSV)" quebrava e o "JSON" não) */
-.export .export-btns .btn small { font: .69rem var(--body); font-weight: 700; opacity: .75; letter-spacing: .04em; }
+.export .export-btns .btn small { font: .78rem/1.1 var(--body); color: var(--muted); }
 .export .export-btns .btn, .party-actions .btn, .ai-hero .export-btns .btn { margin: 3px; line-height: 1.25; text-align: center; }
 @media (max-width: 480px) {
   .export .export-btns .btn { font-size: .74rem; padding-inline: 2px; }
@@ -1079,7 +1079,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .team > summary { flex-wrap: wrap; row-gap: 4px; }
 .team-head { flex: 1 1 150px; min-width: 0; display: grid; }
 .team-head b { overflow-wrap: anywhere; }
-.team-head small { font: 400 .72rem var(--body); opacity: .8; }
+.team-head small { font: 400 .78rem var(--body); opacity: .8; }
 .team-icons { display: flex; flex-wrap: wrap; }
 .team-icons img { width: 34px; height: 28px; image-rendering: pixelated; object-fit: contain; }
 .team-icons img.gone, .team-gone img { opacity: .35; filter: grayscale(1); }
@@ -1680,11 +1680,11 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 @media (max-width: 480px) { .pdx-sheet-bar.stuck .pdx-pos { display: none; } }
 /* Computador: painel do lado da lista (diálogo sem cobrir a página) */
 .sheet.side {
-  inset: auto; top: 76px; right: 16px; bottom: 16px; left: auto; margin: 0;
+  inset: auto; top: 76px; right: var(--side-r, 16px); bottom: 16px; left: auto; margin: 0;
   width: var(--side-w, 640px); max-width: none; height: auto !important; max-height: none; z-index: 20;
-  box-shadow: 0 0 0 3px var(--edge), -6px 6px 0 rgba(0,0,0,.18);
+  box-shadow: none; clip-path: var(--degrau);
 }
-#pokedex-win.pdx-split > :not(summary) { max-width: var(--pdx-avail); }
+#pokedex-win.pdx-split { max-width: var(--pdx-avail); }
 #pokedex-win.pdx-split #pdx-results { grid-template-columns: minmax(0, 1fr); }
 #pokedex-win.pdx-split .pdx-filters .search-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* No painel do lado (≈ 620 px) o detalhe fica em uma coluna, como no celular */
@@ -1719,7 +1719,7 @@ body.dex-mode #out > .grp:not(#grp-dex), body.dex-mode #saved-note { display: no
 @media (max-width: 999px) { #dex-open { display: none; } }
 @media (min-width: 1000px) {
   #grp-dex { grid-column: 1 / -1; }
-  .dex-head { margin-inline: 0; padding-inline: 0; }
+  .dex-head { margin-inline: 0; padding-inline: 0; box-shadow: 0 0 0 5px var(--bg); } /* a janela é 4 px mais larga: a lista aparecia nas beiradas */
   .dex-tabs { grid-template-columns: repeat(4, minmax(0, 160px)); }
   .dex-tabs button { grid-auto-flow: column; justify-content: center; gap: 8px; font-size: .69rem; }
   /* Com o detalhe da espécie no painel da direita, as abas ficam na largura da lista */
