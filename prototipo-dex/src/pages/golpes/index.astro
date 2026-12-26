@@ -1,11 +1,10 @@
 ---
 import Dex from '../../layouts/Dex.astro';
 import { ListaGolpes } from '../../ilhas/Listas.jsx';
-import { JOGOS } from '../../dados/jogos.js';
 import { linhasGolpes } from '../../dados/dex.js';
-const j = JOGOS[0];
-const linhas = await linhasGolpes(j);
+import { ATUAL } from '../../geracoes.js';
+const linhas = linhasGolpes(ATUAL);
 ---
-<Dex titulo="Golpes" descricao="Golpes de Quetzal, Unbound, SoulGold e dos jogos oficiais: tipo, poder, precisão, efeito e quem aprende." aba="golpes/">
-  <ListaGolpes client:load inicio={{ jogo: j.id, linhas: linhas.slice(0, 40) }} total={linhas.length} />
+<Dex titulo="Golpes" descricao="Todos os golpes de Pokémon em cada geração, com Z-Moves e Max Moves: tipo, poder, precisão, efeito e quem aprende." aba="golpes/">
+  <ListaGolpes client:load inicio={{ g: ATUAL, linhas: linhas.slice(0, 40) }} total={linhas.length} />
 </Dex>

@@ -1,37 +1,41 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { calcStats } from '../../../src/parser/stats.js';
-import { spriteUrl, SPRITE_BASE, SILHOUETTE } from '../../../src/ui/sprites.js';
-import { useJogo } from './estado.js';
-import { EscolhaJogo, Tipo, Abas, Parte, NoSeuSave, useMeus, nomeForma, link, CATEGORIA } from './pecas.jsx';
+import { spriteUrl, iconUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
+import { GERACOES, na } from '../geracoes.js';
+import { useDados, useGeracao } from './estado.js';
+import { EscolhaGeracao, Tipo, Abas, Parte, Mudancas, Ref, link, CATEGORIA } from './pecas.jsx';
 
 const ORDEM = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'], ROTULO = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 const tudo = v => Object.fromEntries(ORDEM.map(k => [k, v]));
+const bst = (stats, g) => stats.reduce((a, b, i) => (g === 1 && i === 4 ? a : a + b), 0);
 
-function Stats({ d }) {
+function Stats({ stats, g }) {
   const [nivel, setNivel] = useState(100);
+  const faixa = g >= 3; // antes da geração 3 a conta era outra (DVs e Stat Exp.)
   return (
     <section class="dsec">
       <h2>Stats base</h2>
-      <div class="pdx-lv" role="group" aria-label="Nível da faixa">
+      {faixa ? <div class="pdx-lv" role="group" aria-label="Nível da faixa">
         {[100, 50].map(n => <button key={n} type="button" class="btn btn-ghost btn-small" aria-pressed={String(n === nivel)} onClick={() => setNivel(n)}>Nv. {n}</button>)}
-      </div>
+      </div> : null}
       <table class="stats pdx-stats"><tbody>
         {ORDEM.map((k, i) => {
-          const v = d.stats[i];
-          const min = calcStats(d.stats, tudo(0), tudo(0), nivel, { plus: null, minus: k })[k], max = calcStats(d.stats, tudo(31), tudo(252), nivel, { plus: k, minus: null })[k];
+          if (g === 1 && k === 'spd') return null;
+          const v = stats[i];
+          const min = faixa && calcStats(stats, tudo(0), tudo(0), nivel, { plus: null, minus: k })[k], max = faixa && calcStats(stats, tudo(31), tudo(252), nivel, { plus: k, minus: null })[k];
           return (
-            <tr key={k}><th scope="row">{ROTULO[i]}</th><td class="num">{v}</td>
+            <tr key={k}><th scope="row">{g === 1 && k === 'spa' ? 'Special' : ROTULO[i]}</th><td class="num">{v}</td>
               <td><div class="bar"><i style={`width:${Math.round(Math.min(1, v / 255) * 100)}%;--h:${Math.round(Math.min(1, v / 150) * 120)}`} /></div>
-                <small class="pdx-rk">{min}–{max} · maior que {d.faixa[i]}% das espécies</small></td></tr>
+                {faixa ? <small class="pdx-rk">{min}–{max}</small> : null}</td></tr>
           );
         })}
       </tbody></table>
-      <p class="hint">A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).</p>
+      <p class="hint">{faixa ? 'A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).' : g === 1 ? 'Na geração 1, Sp. Atk e Sp. Def eram um stat só, o Special.' : ''}</p>
     </section>
   );
 }
 
-const vezes = x => (x === 0.5 ? '½×' : x === 0.25 ? '¼×' : `${x}×`);
+const vezes = x => ({ 0.5: '½×', 0.25: '¼×', 0.125: '⅛×' })[x] || `${String(x).replace('.', ',')}×`;
 function Dano({ dano }) {
   const [hab, setHab] = useState('');
   const opcoes = Object.keys(dano), atual = opcoes.includes(hab) ? hab : '';
@@ -46,24 +50,83 @@ function Dano({ dano }) {
   );
 }
 
-function ListaDeGolpes({ titulo, linhas, dica, dic, aberta, coluna }) {
+function No({ no, aqui }) {
+  const [url, nome, forma, sprite, icone] = no.e;
+  return (
+    <a class={`evo-node${url === aqui ? ' here' : ''}`} href={link('pokemon', url)} aria-current={url === aqui ? 'page' : undefined}>
+      <img data-sprite="1" src={icone ? iconUrl(sprite) : spriteUrl(sprite)} class={icone ? 'ico' : undefined} alt="" width="48" height="40" decoding="async" loading="lazy" crossorigin="anonymous" />
+      <b>{nome}</b>{forma ? <small>{forma}</small> : null}{no.como ? <small>{no.como}</small> : null}
+    </a>
+  );
+}
+const LEQUE = 3; // com mais filhos que isso, eles vão para baixo, em grade
+function Ramo({ no, g, aqui }) {
+  const f = no.f.filter(x => x.g <= g);
+  if (!f.length) return <No no={no} aqui={aqui} />;
+  if (f.length > LEQUE) return (
+    <div class="evo evo-fan"><No no={no} aqui={aqui} /><span class="evo-arrow evo-down" aria-hidden="true" />
+      <div class="evo-branches">{f.map(x => <div class="evo-branch" key={x.e[0]}><No no={x} aqui={aqui} /></div>)}</div></div>
+  );
+  return <div class="dex-ramo"><No no={no} aqui={aqui} /><div class="dex-filhos">{f.map(x => <div class="dex-ramo" key={x.e[0]}><span class="evo-arrow" aria-hidden="true" /><Ramo no={x} g={g} aqui={aqui} /></div>)}</div></div>;
+}
+function Evolucao({ evo, g, aqui }) {
+  // Quem ganhou uma pré-evolução depois (Pichu) começa a linha mais adiante nas gerações antigas
+  let raiz = evo;
+  while (raiz.g > g && raiz.f.length) raiz = raiz.f.find(x => x.g <= g) || raiz.f[0];
+  const tem = raiz.f.some(x => x.g <= g);
+  return (
+    <section class="dsec"><h2>Evolução</h2>
+      {tem ? <><div class="dex-evo"><Ramo no={raiz === evo ? raiz : { ...raiz, como: '' }} g={g} aqui={aqui} /></div><p class="hint">Os métodos são os dos jogos mais recentes; em gerações antigas alguns eram outros.</p></> : <p class="hint">Não evolui{g < 9 ? ' nesta geração' : ''}.</p>}
+    </section>
+  );
+}
+
+const TITULO_X = { mega: 'Mega Evolução', primal: 'Primal Reversion', gmax: 'Gigantamax' };
+/** Mega, Primal e Gigantamax que existem na geração. A diferença para a forma normal vai ao lado de cada stat. */
+function Transformacoes({ x, base, g }) {
+  const aqui = x.filter(t => t.gs.includes(g));
+  if (!aqui.length) {
+    if (!x.length) return null;
+    const gs = [...new Set(x.flatMap(t => t.gs))].sort((a, b) => a - b);
+    return <section class="dsec"><h2>{TITULO_X[x[0].k]}</h2><p class="hint">Não existe na geração {g}. Veja na geração {gs.join(', ').replace(/, (\d)$/, ' ou $1')}.</p></section>;
+  }
+  return (
+    <section class="dsec dex-x"><h2>{TITULO_X[aqui[0].k]}</h2>
+      {aqui.map(t => (
+        <div class={`dex-xc t-${t.tipos[0]}`} key={t.nome}>
+          <img data-sprite="1" src={spriteUrl(t.sp)} width="96" height="96" alt="" decoding="async" loading="lazy" crossorigin="anonymous" />
+          <div><h3>{t.nome}</h3>
+            <div class="types">{t.tipos.map(k => <Tipo key={k} t={k} />)}</div>
+            <p>{t.item ? <>Item: <Ref r={t.item} tipo="itens" /></> : null}{t.golpe ? <>{t.k === 'gmax' ? 'G-Max Move: ' : 'Precisa saber '}<Ref r={t.golpe} tipo="golpes" /></> : null}
+              {t.hab && t.k !== 'gmax' ? <>{t.item || t.golpe ? <br /> : null}Habilidade: <Ref r={t.hab} tipo="habilidades" /></> : null}</p></div>
+          {t.k === 'gmax' ? <p class="hint">Mesmos stats da forma normal. Como em todo Dynamax, os PS aumentam por 3 turnos.</p> : (
+            <dl class="dex-xs">{t.stats.map((v, i) => <div key={i}><dt>{ROTULO[i]}</dt><dd>{v}{v !== base[i] ? <small class={v > base[i] ? 'dex-mais10' : 'dex-menos10'}>{v > base[i] ? '+' : '−'}{Math.abs(v - base[i])}</small> : null}</dd></div>)}</dl>)}
+          {t.novo ? <p class="hint"><span class="badge">provável</span> Mega nova. Tipos e stats são iguais nas duas fontes que usamos; a habilidade ainda não foi conferida em jogo.</p> : null}
+        </div>
+      ))}
+      {g === 9 && aqui.some(t => !t.novo) ? <p class="hint">Em Scarlet e Violet não há Mega Evolução. Os valores são os da geração 7.</p> : null}
+    </section>
+  );
+}
+
+function ListaDeGolpes({ titulo, linhas, dic, g, aberta, coluna }) {
   if (!linhas.length) return null;
   const c = coluna ? '' : ' lm-nolv';
   return (
     <details class="dsec learn fold" open={aberta}>
       <summary><span>{titulo}</span><span class="learn-count">{linhas.length}</span></summary>
-      {dica ? <p class="hint">{dica}</p> : null}
       <ul class={`learn-list${coluna === 'TM' ? ' dex-tm' : ''}`}>
         <li class={`lm lm-head${c}`} aria-hidden="true">{coluna ? <span>{coluna}</span> : null}<span>Golpe</span><span>Tipo</span><span>Cat.</span><span>Poder</span></li>
         {linhas.map(([rotulo, i], n) => {
-          const [url, nome, tipo, cat, poder] = dic[i];
+          const [url, nome, v] = dic[i];
+          const [tipo, cat, poder] = na(v, g);
           return (
             <li class={`lm${c}`} key={n}>
-              {coluna ? <span class="lm-lv">{rotulo === 0 ? 'Evo.' : rotulo}</span> : null}
-              <span class="lm-main"><b>{url ? <a href={link('golpes', url)}>{nome}</a> : nome}</b></span>
-              <span class="lm-type">{tipo ? <Tipo t={tipo} /> : null}</span>
-              {cat == null ? <span /> : <span class={`lm-cat cat-${cat}`} title={CATEGORIA[cat]}><i aria-hidden="true" /><span class="sr">{CATEGORIA[cat]}</span></span>}
-              <span class="lm-pow">{poder || '—'}</span>
+              {coluna ? <span class="lm-lv">{rotulo === '0' ? 'Evo.' : rotulo || '—'}</span> : null}
+              <span class="lm-main"><b><a href={link('golpes', url)}>{nome}</a></b></span>
+              <span class="lm-type"><Tipo t={tipo} /></span>
+              <span class={`lm-cat cat-${cat}`} title={CATEGORIA[cat]}><i aria-hidden="true" /><span class="sr">{CATEGORIA[cat]}</span></span>
+              <span class="lm-pow">{poder > 1 ? poder : '—'}</span>
             </li>
           );
         })}
@@ -71,69 +134,78 @@ function ListaDeGolpes({ titulo, linhas, dica, dic, aberta, coluna }) {
     </details>
   );
 }
+const pares = s => (s ? s.split(' ').map(x => { const [a, b] = x.split('.'); return b === undefined ? [null, parseInt(a, 36)] : [a, parseInt(b, 36)]; }) : []);
+function Golpes({ golpes, dic, g }) {
+  // Quem ficou de fora dos jogos da geração mostra a lista da última em que apareceu
+  const de = Object.keys(golpes).map(Number).filter(x => x <= g).at(-1);
+  const l = useMemo(() => (de ? golpes[de].slice(1).map(pares) : null), [de]);
+  if (!l) return <p class="hint">Sem lista de golpes para esta forma.</p>;
+  return (
+    <>
+      <p class="hint">{de === g ? 'Golpes em' : `Sem lista na geração ${g}. Estes são os golpes em`} {golpes[de][0]}{de === g ? '' : `, da geração ${de}`}.</p>
+      <ListaDeGolpes titulo="Por nível" linhas={l[0]} dic={dic} g={de} aberta coluna="Nv." />
+      <ListaDeGolpes titulo="Por TM e HM" linhas={l[1]} dic={dic} g={de} coluna="TM" />
+      <ListaDeGolpes titulo="Por tutor" linhas={l[2]} dic={dic} g={de} />
+      <ListaDeGolpes titulo="De ovo" linhas={l[3]} dic={dic} g={de} />
+    </>
+  );
+}
 
-/**
- * Página de uma espécie. `evolucao` e `onde` são HTML pronto da geração (chegam como filhos, uma vez só no arquivo); a
- * evolução traz um bloco por jogo, e o CSS mostra o do jogo escolhido (`data-jogo`).
- */
-export default function Especie({ dados, formas, evolucao, onde, lugares }) {
-  const { jogo, pedido } = useJogo(Object.keys(dados.jogos));
+const ABAS = [['resumo', 'Resumo'], ['golpes', 'Golpes'], ['mudou', 'O que mudou']];
+const pct = n => String(Math.round(n * 10) / 10).replace('.', ',');
+
+export default function Especie({ json }) {
+  const d = useDados(json);
+  const gs = GERACOES.map(x => x.g).filter(x => x >= d.g);
+  const { g, pedida } = useGeracao(gs);
   const [aba, setAba] = useState('resumo');
   const [brilhante, setBrilhante] = useState(false);
-  const d = dados.jogos[jogo], ds = /^gen[45]$/.test(jogo);
-  const meus = useMeus(jogo, m => m.id === d.id && (!ds || m.forma === d.forma));
-  const abas = [['resumo', 'Resumo'], onde && ['onde', 'Onde encontrar', jogo === 'quetzal' ? lugares || null : null], ['golpes', 'Golpes']].filter(Boolean);
   // A aba escolhida vai no endereço para o link abrir nela
-  useEffect(() => { const h = location.hash.slice(1); if (abas.some(a => a[0] === h)) setAba(h); }, []);
+  useEffect(() => { const h = location.hash.slice(1); if (ABAS.some(a => a[0] === h)) setAba(h); }, []);
   const mudar = k => { setAba(k); history.replaceState(history.state, '', k === 'resumo' ? location.pathname : `#${k}`); };
-  const g = d.golpes, f = d.femeas;
-  const pct = n => String(Math.round(n * 10) / 10).replace('.', ',');
-  const src = !d.sprite ? SILHOUETTE : brilhante ? `${SPRITE_BASE}/shiny/${d.sprite}.png` : spriteUrl(d.sprite);
+  const [tipos, stats, habs] = na(d.v, g), f = d.fem;
+  const formas = d.formas.filter(x => x[2] <= g);
   return (
-    <article class="win mon pdx-detail" data-jogo={jogo}>
-      <EscolhaJogo jogo={jogo} pedido={pedido} jogos={Object.keys(dados.jogos)} oque="Este Pokémon" />
-      <div class={`mon-hero t-${d.tipos[0]}`}>
+    <article class="win mon pdx-detail">
+      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Este Pokémon" />
+      <div class={`mon-hero t-${tipos[0]}`}>
         <div class="mon-head">
-          <div class="portrait"><img data-sprite="1" src={src} width="96" height="96" alt={`${dados.nome}${brilhante ? ' brilhante' : ''}`} decoding="async" crossorigin="anonymous" />
-            {d.sprite ? <button type="button" class="pdx-shiny" aria-pressed={String(brilhante)} onClick={() => setBrilhante(!brilhante)}>✦ brilhante</button> : null}</div>
+          <div class="portrait"><img data-sprite="1" src={brilhante ? `${SPRITE_BASE}/shiny/${d.sprite}.png` : spriteUrl(d.sprite)} width="96" height="96" alt={`${d.nome}${brilhante ? ' brilhante' : ''}`} decoding="async" crossorigin="anonymous" />
+            {g > 1 ? <button type="button" class="pdx-shiny" aria-pressed={String(brilhante)} onClick={() => setBrilhante(!brilhante)}>✦ brilhante</button> : null}</div>
           <div>
-            <h1 class="mon-name">{dados.nome}{dados.forma ? <span class="form"> ({nomeForma(dados.forma)})</span> : null}</h1>
-            {dados.nat != null ? <div class="mon-sub">#{String(dados.nat).padStart(4, '0')}</div> : null}
-            <div class="types">{d.tipos.map(t => <Tipo key={t} t={t} />)}</div>
+            <h1 class="mon-name">{d.nome}{d.forma ? <span class="form"> ({d.forma})</span> : null}</h1>
+            <div class="mon-sub">#{String(d.num).padStart(4, '0')}</div>
+            <div class="types">{tipos.map(t => <Tipo key={t} t={t} />)}</div>
             <ul class="pdx-chips">
-              {meus && meus.length ? <li class="pdx-chip on">✓ Você tem {meus.length}</li> : null}
-              <li class="pdx-chip">{dados.geracao ? `Geração ${dados.geracao}` : 'Própria do jogo'}</li>
-              {f === undefined ? null : <li class="pdx-chip">{f === null ? 'Sem gênero' : f === 0 ? 'Só machos' : f === 100 ? 'Só fêmeas' : `♂ ${pct(100 - f)}% · ♀ ${pct(f)}%`}</li>}
-              {dados.lendario ? <li class="pdx-chip">Lendário ou mítico</li> : null}
-              <li class="pdx-chip">BST {d.bst}</li>
+              <li class="pdx-chip">Surgiu na geração {d.g}</li>
+              {g > 1 ? <li class="pdx-chip">{f === null ? 'Sem gênero' : f === 0 ? 'Só machos' : f === 100 ? 'Só fêmeas' : `♂ ${pct(100 - f)}% · ♀ ${pct(f)}%`}</li> : null}
+              {d.lend ? <li class="pdx-chip">Lendário ou mítico</li> : null}
+              <li class="pdx-chip">BST {bst(stats, g)}</li>
+              {d.m ? <li class="pdx-chip">{pct(d.m)} m · {pct(d.kg)} kg</li> : null}
             </ul>
           </div>
         </div>
+        {d.fora.includes(g) ? <p class="hint">Não aparece nos jogos da geração {g}. Os dados são os mais recentes que existem.</p> : null}
       </div>
-      <Abas abas={abas} atual={aba} mudar={mudar} />
+      <Abas abas={ABAS.map(([k, nome]) => [k, nome, k === 'mudou' ? d.mudou.length || null : null])} atual={aba} mudar={mudar} />
       <Parte k="resumo" atual={aba}>
         <div class="pdx-sum">
           <div class="pdx-l">
-            <section class="dsec"><h2>Habilidades {d.habilidadesProvaveis ? <span class="badge" title="Dos jogos mais recentes; podem ser diferentes neste jogo">provável</span> : null}</h2>
-              <dl class="facts-grid">{d.habilidades.map(([url, nome, tipo]) => <div key={tipo}><dt>{tipo}</dt><dd><a href={link('habilidades', url)}><b>{nome}</b></a></dd></div>)}</dl></section>
-            <Stats d={d} />
+            <section class="dsec"><h2>Habilidades</h2>
+              {habs ? <dl class="facts-grid">{habs.map(([url, nome, tipo]) => <div key={tipo}><dt>{tipo}</dt><dd><a href={link('habilidades', url)}><b>{nome}</b></a></dd></div>)}</dl>
+                : <p class="hint">Habilidades só existem a partir da geração 3.</p>}</section>
+            <Stats stats={stats} g={g} />
           </div>
           <div class="pdx-r">
-            <div class="evo-slot">{evolucao}</div>
-            <Dano dano={d.dano} />
-            <NoSeuSave meus={meus} vazio="Você ainda não tem este Pokémon." />
+            <Evolucao evo={d.evo} g={g} aqui={d.url} />
+            <Dano dano={na(d.dano, g)} />
           </div>
         </div>
+        <Transformacoes x={d.x} base={stats} g={g} />
         {formas.length ? <section class="dsec"><h2>Outras formas</h2><p class="dex-formas">{formas.map(([url, nome]) => <a key={url} class="pdx-chip" href={link('pokemon', url)}>{nome}</a>)}</p></section> : null}
       </Parte>
-      {onde ? <Parte k="onde" atual={aba}>{jogo === 'quetzal' ? null : <p class="hint">Os lugares abaixo são do Quetzal, o único jogo com esse dado por enquanto.</p>}{onde}</Parte> : null}
-      <Parte k="golpes" atual={aba}>
-        {g.nivel.length || g.tm.length || g.tutor.length || g.ovo.length ? null : <p class="hint">Sem lista de golpes para esta espécie neste jogo.</p>}
-        <ListaDeGolpes titulo="Por nível" linhas={g.nivel} dic={dados.golpes} aberta coluna="Nv." dica={g.fonte ? `Provável: golpes como em ${g.fonte}; neste jogo pode ser diferente. TM e tutor não entram.` : ''} />
-        <ListaDeGolpes titulo="Por TM e HM" linhas={g.tm} dic={dados.golpes} coluna="TM" />
-        <ListaDeGolpes titulo="Por tutor" linhas={g.tutor.map(i => [null, i])} dic={dados.golpes} dica={jogo === 'quetzal' ? 'No jogo: menu do Pokémon, NOVO MOV., TUTOR. Vale a qualquer momento.' : ''} />
-        <ListaDeGolpes titulo="De ovo" linhas={g.ovo.map(i => [null, i])} dic={dados.golpes} />
-      </Parte>
+      <Parte k="golpes" atual={aba}><Golpes golpes={d.golpes} dic={d.dic} g={g} /></Parte>
+      <Parte k="mudou" atual={aba}><Mudancas mudou={d.mudou} g={g} vazio="Tipos, stats e habilidades são os mesmos desde que ele surgiu." /></Parte>
     </article>
   );
 }

@@ -47,17 +47,19 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Montar equipe | `src/builder/` ([MONTADOR.md](MONTADOR.md)) |
 | Com IA | `src/ai/` |
 
-## Dex em páginas (protótipo, `/dex/`)
+## Dex nacional (protótipo, `/dex/`)
 
-Projeto à parte, com dependências próprias (Astro e Preact), que reaproveita `src/`. Abre sem save.
+Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémon, golpes, habilidades, naturezas e itens dos jogos oficiais, com seletor de geração (1 a 9). Não lê save nem usa os dados das hackroms; de `src/` reaproveita o estilo, os sprites, a conta de stats e as traduções.
 
 | Funcionalidade | Onde fica |
 |---|---|
-| Jogos do seletor e tabelas de cada um | `prototipo-dex/src/jogos.js`, `prototipo-dex/src/dados/jogos.js` |
-| Junção dos jogos numa página por nome | `prototipo-dex/src/dados/dex.js` |
+| Tabelas por geração (geradas, não editar) | `prototipo-dex/src/nacional/` |
+| Gerador das tabelas (`npm --prefix prototipo-dex run dados`) | `prototipo-dex/tools/gerar-dados.mjs` |
+| Montagem das páginas, listas e "O que mudou" | `prototipo-dex/src/dados/dex.js` |
+| Tradução dos efeitos e dos métodos de evolução | `prototipo-dex/src/dados/textos-pt.js`, `prototipo-dex/src/dados/evolucao.js` |
+| Gerações do seletor | `prototipo-dex/src/geracoes.js` |
 | Páginas e listas em JSON | `prototipo-dex/src/pages/` |
-| Partes interativas | `prototipo-dex/src/ilhas/` |
-| Jogo escolhido e save aberto | `prototipo-dex/src/ilhas/estado.js`, `prototipo-dex/src/ilhas/ler-save.js` |
+| Partes interativas e geração escolhida | `prototipo-dex/src/ilhas/` |
 | Regra de segurança de `/dex/` | `prototipo-dex/csp.mjs` |
 
 ## Comum e publicação

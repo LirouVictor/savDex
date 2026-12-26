@@ -1,123 +1,68 @@
-// O que as partes interativas da página dividem: o jogo escolhido e o save aberto. As duas coisas ficam só no aparelho.
+// O que as partes interativas da página dividem: a geração escolhida, que fica só no aparelho, e as listas baixadas.
 
-import { useEffect, useState } from 'preact/hooks';
-import { LISTA, jogoDoSave } from '../jogos.js';
-import { rememberSave, loadRememberedSave } from '../../../src/ui/store.js';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { ATUAL, GERACOES } from '../geracoes.js';
 
-const CHAVE_JOGO = 'dex-jogo', EXEMPLO = 'dex-exemplo', FECHADO = 'dex-sem-save';
-const ler = (onde, k) => { try { return window[onde].getItem(k); } catch { return null; } };
-const gravar = (onde, k, v) => { try { v == null ? window[onde].removeItem(k) : window[onde].setItem(k, v); } catch { /* armazenamento indisponível */ } };
-
-function loja(inicial) {
-  let valor = inicial;
-  const ouvintes = new Set();
-  return {
-    get: () => valor,
-    set: v => { valor = v; ouvintes.forEach(f => f(v)); },
-    ouvir: f => { ouvintes.add(f); return () => ouvintes.delete(f); },
-  };
-}
-const jogo = loja(null);
-/** null = ainda não se sabe; { situacao: 'nenhum' | 'lendo' | 'erro' | 'aberto', … } */
-const save = loja({ situacao: 'espera' });
+const CHAVE = 'dex-geracao';
+let geracao = null;
+const ouvintes = new Set();
+const valida = g => GERACOES.some(x => x.g === g);
+const avisar = () => ouvintes.forEach(f => f(geracao));
 
 let comecou = false;
 function comecar() {
   if (comecou) return;
   comecou = true;
-  const guardado = ler('localStorage', CHAVE_JOGO);
-  if (LISTA.some(j => j.id === guardado)) jogo.set(guardado);
-  reabrir();
-}
-
-/** Só depois de a página ficar pronta: o HTML gerado mostra sempre o primeiro jogo, e o do aparelho entra em seguida. */
-function usarLoja(l, inicial) {
-  const [v, setV] = useState(inicial);
-  useEffect(() => { comecar(); setV(l.get()); return l.ouvir(setV); }, []);
-  return v;
+  // O link pode trazer a geração (?geracao=3); sem ela, vale a última escolhida neste aparelho
+  let g = Number(new URLSearchParams(location.search).get('geracao'));
+  try {
+    if (valida(g)) localStorage.setItem(CHAVE, String(g)); // continua valendo nas próximas páginas
+    else g = Number(localStorage.getItem(CHAVE));
+  } catch { /* armazenamento indisponível */ }
+  if (valida(g)) geracao = g;
 }
 
 /**
- * O jogo escolhido entre os que têm dados nesta página.
- * @param {string[]} [disponiveis]
- * @returns {{ jogo: string, pedido: string|null }} `pedido` = o escolhido que não tem dados aqui
+ * A geração escolhida entre as que têm dados nesta página. O HTML gerado mostra sempre a mais recente, e a do aparelho
+ * entra depois que a página fica pronta.
+ * @param {number[]} [disponiveis] da mais nova para a mais velha
+ * @returns {{ g: number, pedida: number|null }} `pedida` = a escolhida que não tem dados aqui
  */
-export function useJogo(disponiveis = LISTA.map(j => j.id)) {
-  const escolhido = usarLoja(jogo, null);
-  const ok = escolhido && disponiveis.includes(escolhido);
-  return { jogo: ok ? escolhido : disponiveis[0], pedido: escolhido && !ok ? escolhido : null };
+export function useGeracao(disponiveis = GERACOES.map(x => x.g)) {
+  const [escolhida, set] = useState(null);
+  useEffect(() => { comecar(); set(geracao); ouvintes.add(set); return () => { ouvintes.delete(set); }; }, []);
+  const ok = escolhida != null && disponiveis.includes(escolhida);
+  return { g: ok ? escolhida : disponiveis[0] ?? ATUAL, pedida: escolhida != null && !ok ? escolhida : null };
 }
-export function escolherJogo(id) { gravar('localStorage', CHAVE_JOGO, id); jogo.set(id); }
-
-export const useSave = () => usarLoja(save, { situacao: 'espera' });
-
-async function abrir(bytes, nome, guardar) {
-  save.set({ situacao: 'lendo' });
-  try {
-    const { lerSave } = await import('./ler-save.js');
-    const s = await lerSave(bytes);
-    if (guardar) await rememberSave({ name: nome, bytes });
-    save.set({ situacao: 'aberto', ...s, jogo: jogoDoSave(s.gameId) });
-    return true;
-  } catch (e) {
-    console.error(e);
-    save.set({ situacao: 'erro', mensagem: e && e.name === 'SaveError' ? e.message : 'Não consegui ler este save.' });
-    return false;
-  }
+export function escolherGeracao(g) {
+  geracao = g;
+  try { localStorage.setItem(CHAVE, String(g)); } catch { /* armazenamento indisponível */ }
+  const u = new URL(location.href);
+  if (u.searchParams.has('geracao')) { u.searchParams.delete('geracao'); history.replaceState(history.state, '', u); }
+  avisar();
 }
 
-/** Abre um arquivo e mostra o jogo dele. */
-export async function abrirArquivo(arquivo) {
-  gravar('sessionStorage', EXEMPLO, null);
-  gravar('sessionStorage', FECHADO, null);
-  if (await abrir(await arquivo.arrayBuffer(), arquivo.name, true) && save.get().jogo) escolherJogo(save.get().jogo);
-}
-
-export async function abrirExemplo() {
-  gravar('sessionStorage', EXEMPLO, '1');
-  gravar('sessionStorage', FECHADO, null);
-  const { saveDeExemplo } = await import('./ler-save.js');
-  if (await abrir(saveDeExemplo(), 'exemplo', false) && save.get().jogo) escolherJogo(save.get().jogo);
-}
-
-/** Fecha só nesta aba: a cópia guardada pelo app continua no aparelho. */
-export function fecharSave() {
-  gravar('sessionStorage', EXEMPLO, null);
-  gravar('sessionStorage', FECHADO, '1');
-  save.set({ situacao: 'nenhum' });
-}
-
-async function reabrir() {
-  if (ler('sessionStorage', FECHADO)) return save.set({ situacao: 'nenhum' });
-  if (ler('sessionStorage', EXEMPLO)) {
-    const { saveDeExemplo } = await import('./ler-save.js');
-    return abrir(saveDeExemplo(), 'exemplo', false);
-  }
-  const rec = await loadRememberedSave();
-  if (!rec) return save.set({ situacao: 'nenhum' });
-  await abrir(rec.bytes, rec.name, false);
-}
+/** Os dados da página chegam como texto: em listas grandes, o formato do Astro ocuparia o triplo. */
+export const useDados = json => useMemo(() => JSON.parse(json), [json]);
 
 const listas = new Map();
-/** Lista de um jogo ("pokemon", "golpes"…), baixada uma vez por página. */
-export function baixarLista(tipo, id) {
-  const k = `${id}-${tipo}`;
-  if (!listas.has(k)) listas.set(k, fetch(`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}dados/${k}.json`)
+/** Uma lista ("g3-golpes", "nomes"), baixada uma vez por página. */
+function baixar(nome) {
+  if (!listas.has(nome)) listas.set(nome, fetch(`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}dados/${nome}.json`)
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-    .catch(e => { listas.delete(k); throw e; }));
-  return listas.get(k);
+    .catch(e => { listas.delete(nome); throw e; }));
+  return listas.get(nome);
 }
 
 /** @returns {{ dados: any, erro: boolean, repetir: () => void }} `ligado` = false não baixa nada */
-export function useLista(tipo, id, ligado = true) {
-  const [r, setR] = useState({ k: null, dados: null, erro: false });
+export function useLista(nome, ligado = true) {
+  const [r, setR] = useState({ nome: null, dados: null, erro: false });
   const [vez, setVez] = useState(0);
-  const k = `${id}-${tipo}`;
   useEffect(() => {
     if (!ligado) return;
     let vale = true;
-    baixarLista(tipo, id).then(dados => vale && setR({ k, dados, erro: false }), () => vale && setR({ k, dados: null, erro: true }));
+    baixar(nome).then(dados => vale && setR({ nome, dados, erro: false }), () => vale && setR({ nome, dados: null, erro: true }));
     return () => { vale = false; };
-  }, [k, ligado, vez]);
-  return { dados: r.k === k ? r.dados : null, erro: r.k === k && r.erro, repetir: () => { setR({ k: null, dados: null, erro: false }); setVez(n => n + 1); } };
+  }, [nome, ligado, vez]);
+  return { dados: r.nome === nome ? r.dados : null, erro: r.nome === nome && r.erro, repetir: () => { setR({ nome: null, dados: null, erro: false }); setVez(n => n + 1); } };
 }

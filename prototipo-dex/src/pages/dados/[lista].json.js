@@ -1,7 +1,9 @@
-// As listas de cada jogo, que o aparelho baixa ao escolher o jogo: /dex/dados/unbound-golpes.json
-import { JOGOS } from '../../dados/jogos.js';
-import { linhasPokemon, linhasGolpes, linhasHabilidades, linhasItens } from '../../dados/dex.js';
+// As listas que o aparelho baixa ao escolher a geração (/dex/dados/g3-golpes.json) e os nomes de todos os Pokémon, pela
+// posição, para as páginas de golpe e de habilidade (/dex/dados/nomes.json).
+import { linhasPokemon, linhasGolpes, linhasHabilidades, linhasItens, nomes } from '../../dados/dex.js';
+import { GERACOES } from '../../geracoes.js';
 
 const TIPOS = { pokemon: linhasPokemon, golpes: linhasGolpes, habilidades: linhasHabilidades, itens: linhasItens };
-export const getStaticPaths = () => JOGOS.flatMap(j => Object.keys(TIPOS).map(tipo => ({ params: { lista: `${j.id}-${tipo}` }, props: { jogo: j.id, tipo } })));
-export const GET = async ({ props }) => new Response(JSON.stringify(await TIPOS[props.tipo](JOGOS.find(j => j.id === props.jogo))));
+export const getStaticPaths = () => [{ params: { lista: 'nomes' }, props: {} },
+  ...GERACOES.flatMap(({ g }) => Object.keys(TIPOS).map(tipo => ({ params: { lista: `g${g}-${tipo}` }, props: { g, tipo } })))];
+export const GET = ({ props }) => new Response(JSON.stringify(props.tipo ? TIPOS[props.tipo](props.g) : nomes()));

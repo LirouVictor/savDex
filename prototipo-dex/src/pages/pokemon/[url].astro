@@ -1,22 +1,11 @@
 ---
 import Dex from '../../layouts/Dex.astro';
 import Especie from '../../ilhas/Especie.jsx';
-import { ESPECIES, paginaEspecie, outrasFormas } from '../../dados/dex.js';
-
-export const getStaticPaths = () => [...ESPECIES.values()].map(p => ({ params: { url: p.url }, props: { chave: p.chave } }));
-
-// Os mapas vêm do mesmo HTML do app; aqui o endereço da imagem é o que a geração das páginas deu a ela
-const MAPAS = import.meta.glob('../../../../src/data/maps/quetzal-*.png', { eager: true, query: '?url', import: 'default' });
-const mapa = Object.fromEntries(Object.entries(MAPAS).map(([arquivo, url]) => [/quetzal-(\w+)\.png/.exec(arquivo)[1], url]));
-
-const p = ESPECIES.get(Astro.props.chave);
-const { dados, evolucao, onde, lugares } = paginaEspecie(p);
-const ondeHtml = onde && onde.replace(/src="[^"]*quetzal-([a-z0-9]+)[^"]*\.png"/g, (_, regiao) => `src="${mapa[regiao]}"`);
-const nome = p.forma ? `${p.nome} (${p.forma === '?' ? 'forma ?' : p.forma})` : p.nome;
+import { ESPECIES, paginaEspecie } from '../../dados/dex.js';
+export const getStaticPaths = () => ESPECIES.map(x => ({ params: { url: x.url }, props: { i: x.i } }));
+const dados = paginaEspecie(ESPECIES[Astro.props.i]);
+const nome = dados.forma ? `${dados.nome} (${dados.forma})` : dados.nome;
 ---
-<Dex titulo={nome} descricao={`${nome}: tipos, stats, habilidades, evolução, fraquezas e golpes em cada jogo${onde ? ', e onde encontrar no Quetzal' : ''}.`} aba="" voltar>
-  <Especie client:load dados={dados} formas={outrasFormas(p)} lugares={lugares}>
-    <Fragment slot="evolucao">{Object.entries(evolucao).map(([jogo, html]) => <div data-evo-jogo={jogo} set:html={html} />)}</Fragment>
-    {ondeHtml && <div slot="onde" set:html={ondeHtml} />}
-  </Especie>
+<Dex titulo={nome} descricao={`${nome}: tipos, stats, habilidades, evolução, fraquezas, golpes e o que mudou em cada geração.`} aba="" voltar>
+  <Especie client:load json={JSON.stringify(dados)} />
 </Dex>

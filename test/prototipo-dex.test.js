@@ -1,65 +1,153 @@
-// Protótipo da Dex em páginas (prototipo-dex/): a junção dos jogos numa página por espécie, golpe, habilidade e item.
+// Protótipo da Dex nacional (prototipo-dex/): os valores de cada geração e as páginas montadas com eles.
 import { describe, it, expect } from 'vitest';
-import { JOGOS } from '../prototipo-dex/src/dados/jogos.js';
-import { ESPECIES, GOLPES, HABILIDADES, ITENS, paginaDe, paginaEspecie, paginaGolpe, paginaItem, linhasPokemon } from '../prototipo-dex/src/dados/dex.js';
-import { ID } from '../prototipo-dex/src/jogos.js';
+import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, danoRecebido, linhasGolpes, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
+import { CONDICOES } from '../prototipo-dex/src/dados/evolucao.js';
+import { MARCA, POS, na } from '../prototipo-dex/src/geracoes.js';
 import { chave, endereco } from '../prototipo-dex/src/chave.js';
 
-const jogo = id => JOGOS.find(j => j.id === id);
+const especie = (n, f) => ESPECIES.find(e => e.n === n && (e.f || undefined) === f);
+const golpe = n => GOLPES.find(m => m.n === n);
+const habilidade = n => HABILIDADES.find(a => a.n === n);
+const item = n => ITENS.find(i => i.n === n);
+const GS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-describe('Dex em páginas', () => {
-  it('cada página tem um endereço só dela', () => {
-    for (const m of [ESPECIES, GOLPES, HABILIDADES, ITENS]) {
-      const urls = [...m.values()].map(p => p.url);
-      expect(urls.filter((u, i) => urls.indexOf(u) !== i)).toEqual([]);
-      expect(urls.every(u => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(u))).toBe(true);
+describe('Dex nacional', () => {
+  it('tem as 1025 espécies, e cada geração tem as que existiam nela', () => {
+    const numeros = g => new Set(linhasPokemon(g).linhas.map(l => l[5]));
+    const total = [151, 251, 386, 493, 649, 721, 809, 905, 1025];
+    for (const g of GS) {
+      const n = numeros(g);
+      expect(n.size).toBe(total[g - 1]);
+      expect(Math.max(...n)).toBe(total[g - 1]);
     }
   });
 
-  it('nenhuma espécie de nenhum jogo se perde nem divide a página com outra do mesmo jogo', () => {
-    for (const j of JOGOS) {
-      const paginas = j.especies.map(e => paginaDe.get(e));
-      expect(paginas.every(Boolean)).toBe(true);
-      expect(new Set(paginas).size).toBe(j.especies.length);
-      j.especies.forEach((e, i) => expect(paginas[i].jogos[j.id]).toBe(e));
+  it('golpes e habilidades: a contagem de cada geração confere', () => {
+    const comuns = g => linhasGolpes(g).filter(l => !l[8]).length;
+    expect([1, 2, 3, 4].map(comuns)).toEqual([165, 251, 354, 467]);
+    expect(linhasHabilidades(2)).toEqual([]);
+    expect([3, 4, 5].map(g => linhasHabilidades(g).length)).toEqual([76, 123, 164]);
+  });
+
+  it('cada página tem um endereço só dela, longe do limite de arquivos do Cloudflare Pages', () => {
+    for (const l of [ESPECIES, GOLPES, HABILIDADES, ITENS]) {
+      expect(new Set(l.map(x => x.url)).size).toBe(l.length);
+      expect(l.every(x => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(x.url))).toBe(true);
     }
-  });
-
-  it('com dois idiomas, continua abaixo do limite de arquivos do Cloudflare Pages', () => {
-    expect((ESPECIES.size + GOLPES.size + HABILIDADES.size + ITENS.size) * 2).toBeLessThan(15000);
-  });
-
-  it('a forma com nome diferente em cada jogo é uma página só', () => {
-    const lycanroc = [...ESPECIES.values()].filter(p => p.nome === 'Lycanroc' && p.jogos.unbound && p.jogos.quetzal);
-    expect(lycanroc.length).toBeGreaterThan(1);
-  });
-
-  it('a grafia do nome não separa o mesmo golpe', () => {
-    expect(chave('ThunderPunch')).toBe(chave('Thunder Punch'));
-    expect(endereco("King's Rock")).toBe('kings-rock');
-    expect(chave('Nidoran♀')).not.toBe(chave('Nidoran♂'));
+    expect((ESPECIES.length + GOLPES.length + HABILIDADES.length + ITENS.length) * 2).toBeLessThan(15000);
     expect(endereco('Flabébé')).toBe('flabebe');
+    expect(chave('Nidoran♀')).not.toBe(chave('Nidoran♂'));
   });
 
-  it('os dados mudam com o jogo: Clefable é Normal na Gen 3 e Fairy no Quetzal', () => {
-    const { dados } = paginaEspecie(ESPECIES.get('clefable'));
-    expect(dados.jogos.gen3.tipos).toEqual(['normal']);
-    expect(dados.jogos.quetzal.tipos).toEqual(['fairy']);
-    expect(dados.jogos.gen3.golpes.fonte).toBeTruthy(); // jogo oficial: marcado como provável
-    expect(dados.jogos.quetzal.golpes.fonte).toBe(null);
+  it('tipos, stats e habilidades mudam com a geração', () => {
+    const clefable = especie('Clefable');
+    expect(na(clefable.v, 5)[0]).toEqual(['normal']);
+    expect(na(clefable.v, 6)[0]).toEqual(['fairy']);
+    const { v, mudou } = paginaEspecie(especie('Gengar'));
+    expect(na(v, 2)[2]).toBeFalsy();
+    expect(na(v, 6)[2][0][1]).toBe('Levitate');
+    expect(na(v, 9)[2][0][1]).toBe('Cursed Body');
+    expect(mudou.find(([g]) => g === 7)[1]).toEqual([['Habilidade 1', 'Levitate', 'Cursed Body']]);
+    expect(paginaEspecie(clefable).mudou.find(([g]) => g === 6)[1]).toContainEqual(['Tipo', ['normal'], ['fairy']]);
   });
 
-  it('a evolução leva para a página de cada Pokémon', () => {
-    const { evolucao } = paginaEspecie(ESPECIES.get('gible'));
-    for (const id of ['quetzal', 'unbound', 'gen4']) expect(evolucao[id]).toContain('href="/dex/pokemon/garchomp/"');
+  it('dano recebido usa a tabela de tipos da época', () => {
+    const vezes = (d, t) => d[''].find(([, l]) => l.includes(t))?.[0] ?? 1;
+    expect(vezes(danoRecebido(['psychic'], null, 1), 'ghost')).toBe(0); // erro famoso dos jogos da geração 1
+    expect(vezes(danoRecebido(['psychic'], null, 2), 'ghost')).toBe(2);
+    expect(vezes(danoRecebido(['steel'], null, 5), 'dark')).toBe(0.5);
+    expect(vezes(danoRecebido(['steel'], null, 6), 'dark')).toBe(1);
+    expect(danoRecebido(['dragon'], null, 5)[''].flatMap(x => x[1])).not.toContain('fairy');
+    const raio = [HABILIDADES.indexOf(habilidade('Lightning Rod'))];
+    expect(danoRecebido(['ground'], raio, 4)).not.toHaveProperty('Lightning Rod');
+    expect(danoRecebido(['water'], raio, 5)['Lightning Rod'].find(([x]) => x === 0)[1]).toEqual(['electric']);
   });
 
-  it('golpe, item e lista apontam para as espécies certas', async () => {
-    const eq = await paginaGolpe(GOLPES.get('earthquake'));
-    const { linhas } = linhasPokemon(jogo('quetzal'));
-    for (const [pos, e] of Object.entries(eq.amostra.especies)) expect(linhas[pos].slice(0, 5)).toEqual(e);
-    linhas.forEach((l, i) => expect(l[ID]).toBe(jogo('quetzal').especies[i].id));
-    const fogo = paginaItem(ITENS.get('firestone'));
-    expect(fogo.jogos.quetzal.evolui.map(([a, b]) => `${a[1]} ${b[1]}`)).toContain('Eevee Flareon');
+  it('golpe muda de tipo, categoria e poder', () => {
+    const bite = golpe('Bite');
+    expect(na(bite.v, 1).slice(0, 2)).toEqual(['normal', 0]);
+    expect(na(bite.v, 3).slice(0, 2)).toEqual(['dark', 1]);
+    expect(na(bite.v, 4).slice(0, 2)).toEqual(['dark', 0]);
+    expect(paginaGolpe(golpe('Thunderbolt')).mudou).toContainEqual([6, [['Poder', '95', '90']]]);
+  });
+
+  it('Mega, Primal e Gigantamax ficam na página de quem se transforma, só nas gerações em que existem', () => {
+    const { x } = paginaEspecie(especie('Charizard'));
+    expect(x.map(t => t.nome)).toEqual(['Mega X Charizard', 'Mega Y Charizard', 'Gigantamax Charizard']);
+    expect(x[0]).toMatchObject({ tipos: ['fire', 'dragon'], stats: [78, 130, 111, 130, 85, 100], gs: [6, 7, 9], novo: false });
+    expect(x[0].item[1]).toBe('Charizardite X');
+    expect(x[2]).toMatchObject({ gs: [8] });
+    expect(x[2].golpe).toEqual(['g-max-wildfire', 'G-Max Wildfire']);
+    expect(paginaEspecie(especie('Raichu')).x.filter(t => t.novo).length).toBe(2);
+    const com = (g, m) => linhasPokemon(g).linhas.filter(l => l[9] & m).length;
+    expect(com(5, MARCA.mega)).toBe(0);
+    expect(com(6, MARCA.mega)).toBeGreaterThan(40);
+    expect(com(8, MARCA.mega)).toBe(0);
+    expect(com(8, MARCA.gmax)).toBeGreaterThan(30);
+  });
+
+  it('Z-Move e Max Move aparecem no golpe de origem', () => {
+    const t = paginaGolpe(golpe('Thunderbolt'));
+    expect(t.z).toMatchObject({ poder: 175, golpe: ['gigavolt-havoc', 'Gigavolt Havoc'], item: ['electrium-z', 'Electrium Z'] });
+    expect(t.max).toMatchObject({ poder: 130, golpe: ['max-lightning', 'Max Lightning'] });
+    expect(paginaGolpe(golpe('Splash')).z).toEqual({ texto: 'sobe em 3 Attack' });
+    expect(paginaGolpe(golpe('Catastropika')).cristal).toMatchObject({ base: ['volt-tackle', 'Volt Tackle'] });
+    // Os 18 tipos têm Z-Move e Max Move
+    for (const m of GOLPES) if (typeof m.z === 'number' && m.z > 0) expect(paginaGolpe(m).z, m.n).not.toBe(null);
+  });
+
+  it('golpes aprendidos são de um jogo da geração, com o número do TM dele', () => {
+    const { golpes, dic } = paginaEspecie(especie('Garchomp'));
+    const nome = (g, k, r) => golpes[g][k].split(' ').filter(x => x.startsWith(`${r}.`)).map(x => dic[parseInt(x.split('.')[1], 36)][1]);
+    expect(golpes[4][0]).toBe('HeartGold e SoulSilver');
+    expect(nome(4, 2, 'TM26')).toEqual(['Earthquake']);
+    expect(golpes[4][4]).not.toBe(''); // golpes de ovo vêm do Gible
+    expect(aprende(especie('Garchomp'), 4).ovo).toEqual([]);
+    expect(aprende(especie('Starly'), 8).vg).toBe(23); // fora de Sword/Shield: vale Brilliant Diamond
+  });
+
+  it('quem aprende e quem tem apontam para a posição certa na lista', () => {
+    linhasPokemon(3).linhas.forEach(l => expect(ESPECIES[l[POS]].url).toBe(l[0]));
+    const nomes = s => s.split(' ').map(x => ESPECIES[parseInt(x.split('.')[0], 36)].n);
+    expect(nomes(paginaHabilidade(habilidade('Levitate')).quem[3][0])).toContain('Gengar');
+    expect(nomes(paginaHabilidade(habilidade('Levitate')).quem[7][0])).not.toContain('Gengar');
+    expect(nomes(paginaGolpe(golpe('Earthquake')).quem[1][1])).toContain('Snorlax');
+  });
+
+  it('todo golpe e toda habilidade têm descrição em português em todas as gerações', () => {
+    const semPt = [];
+    for (const [l, pagina] of [[GOLPES, paginaGolpe], [HABILIDADES, paginaHabilidade]]) for (const x of l) for (const [g, [, de]] of pagina(x).t) if (de === 'en') semPt.push(`${x.n} (${g})`);
+    expect(semPt).toEqual([]);
+    expect(GOLPES.filter(m => !m.t.length).map(m => m.n)).toEqual(['Nihil Light']); // novo: a fonte ainda não descreve
+    const lr = paginaHabilidade(habilidade('Lightning Rod'));
+    expect(na(lr.t, 3)[0]).toContain('Não dá imunidade');
+    expect(na(lr.t, 9)[0]).not.toContain('Não dá imunidade');
+  });
+
+  it('a tradução do app é ligada pelo nome do golpe: a numeração não é a oficial', () => {
+    // Os textos com porcentagem têm de falar a mesma porcentagem que a fonte
+    const pct = s => (s.match(/\d+(?=%)/g) || []).sort().join();
+    const erradas = GOLPES.filter(m => m.t.length).filter(m => {
+      const [texto, de] = paginaGolpe(m).t.at(-1)[1], en = m.t.at(-1)[1];
+      return de === 'q' && pct(en) && pct(texto) && pct(en) !== pct(texto);
+    }).map(m => m.n);
+    expect(erradas).toEqual(['Floral Healing']); // o texto do app também conta a cura no Grassy Terrain
+  });
+
+  it('item: gerações, TM por geração, evolução, Mega Stone e Z-Crystal', () => {
+    expect(paginaItem(item('Venusaurite'))).toMatchObject({ gs: [6, 7, 9] });
+    expect(paginaItem(item('Venusaurite')).mega[0][1]).toBe('Venusaur');
+    const tm = paginaItem(item('TM26')).tm;
+    expect(tm.find(x => x[0] === 1)[3]).toBe('Earthquake');
+    expect(tm.find(x => x[0] === 8)[3]).toBe('Scary Face');
+    expect(paginaItem(item('Fire Stone')).evolui.map(([a, b]) => `${a[1]} ${b[1]}`)).toContain('Eevee Flareon');
+    expect(linhasItens(1).map(l => l[1])).toContain('Potion');
+    expect(linhasItens(1).map(l => l[1])).not.toContain('Leftovers');
+    expect(ITENS.filter(i => /VAR|\x02/.test(i.t[0]?.[1] || '')).length).toBe(0);
+  });
+
+  it('método de evolução em português para toda condição', () => {
+    const cond = new Set(ESPECIES.map(e => e.evo?.cond).filter(Boolean));
+    expect([...cond].filter(c => !CONDICOES[c])).toEqual([]);
   });
 });

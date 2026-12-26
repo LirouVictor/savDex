@@ -1,283 +1,305 @@
-// Junta os jogos numa página por espécie, golpe, habilidade e item. Só roda na geração das páginas.
+// Monta as páginas e as listas da Dex nacional a partir das tabelas de src/nacional/. Só roda na geração das páginas.
 //
-// Uma página por nome, com os dados de todos os jogos dentro, e não uma por nome e por jogo: a conta por jogo passaria
-// perto do limite de arquivos do Cloudflare Pages (20 mil por site) assim que entrasse outro idioma ou outro jogo.
+// Uma página por nome, com todas as gerações dentro, e não uma por nome e por geração: assim o link de um Pokémon é um
+// só, e a conta fica longe do limite de arquivos do Cloudflare Pages (20 mil por site).
 
-import { JOGOS } from './jogos.js';
-import { chave, endereco, chaveEspecie } from '../chave.js';
-import { moveInfo, makeResolver } from '../../../src/parser/describe.js';
-import { dexIds, evolutionHtml } from '../../../src/ui/dex.js';
-import { evoMethod, unboundEvoMethod, soulgoldEvoMethod } from '../../../src/ui/evo-rom.js';
-import { moveText, abilityText } from '../../../src/ui/tips.js';
-import { speciesMon, genOf, isLegendary, femalePct, evolvesFn, statRanks } from '../../../src/pokedex/view.js';
-import { bst } from '../../../src/pokedex/entries.js';
+import ESP from '../nacional/especies.json';
+import GOL from '../nacional/golpes.json';
+import HAB from '../nacional/habilidades.json';
+import ITE from '../nacional/itens.json';
+import TIPOS from '../nacional/tipos.json';
+import FONTE from '../nacional/fonte.json';
+import golpesDoApp from '../../../src/data/moves.json';
+import golpesPt from '../../../src/data/move-text-pt.json';
+import habilidadesPt from '../../../src/data/ability-text-pt.json';
 import { defenseWithAbility, abilityChangesDefense } from '../../../src/analysis.js';
-import { wildHtml, wildPlaces, wildAncestor } from '../../../src/pokedex/wild.js';
+import { chave, endereco } from '../chave.js';
+import { ATUAL, COM_HABILIDADE, GERACOES, MARCA, na } from '../geracoes.js';
+import { emPortugues } from './textos-pt.js';
+import { comoEvolui } from './evolucao.js';
 
-export const BASE = '/dex/';
-const nomeCompleto = sp => (sp.form ? `${sp.name} (${sp.form === '?' ? 'forma ?' : sp.form})` : sp.name);
+const GS = GERACOES.map(x => x.g).sort((a, b) => a - b);
+const b36 = n => n.toString(36);
+const desde = (l, g) => GS.filter(x => x >= g).map(x => [x, l(x)]);
+/** Tira as gerações em que nada mudou. */
+const soMudancas = l => l.filter(([, v], i) => i === 0 || JSON.stringify(v) !== JSON.stringify(l[i - 1][1]));
 
-// ---------- Espécies ----------
-
-/** @type {Map<string, { chave, url, nome, forma, nat, jogos: Record<string, object> }>} */
-export const ESPECIES = new Map();
-/** Entrada da Pokédex de um jogo → a página dela. */
-export const paginaDe = new Map();
-
-// Os jogos dão nomes diferentes à mesma forma (Lycanroc "N" no Unbound, "Midnight" no Quetzal) e o SoulGold deixa
-// algumas sem nome. Formas da mesma espécie com os mesmos tipos e stats, únicas nos dois jogos, são a mesma página.
-const corpo = e => `${e.nat}|${[...e.species.types].sort().join('/')}|${e.species.baseStats.join(',')}`;
-const corposUsados = new Map();
-for (const j of JOGOS) {
-  const vezes = new Map();
-  for (const e of j.especies) if (e.species.form) vezes.set(corpo(e), (vezes.get(corpo(e)) || 0) + 1);
-  for (const e of j.especies) {
-    const sp = e.species;
-    let k = chaveEspecie(sp);
-    let url = endereco(sp.form ? `${sp.name} ${sp.form}` : sp.name);
-    const semNome = sp.form === '?';
-    const unico = sp.form && vezes.get(corpo(e)) === 1;
-    if (semNome || !ESPECIES.has(k)) {
-      const igual = unico ? corposUsados.get(corpo(e)) : null;
-      if (igual && !igual.jogos[j.id]) k = igual.chave;
-      else if (semNome) {
-        let n = 1;
-        while (ESPECIES.has(`${k}forma${n}`)) n++;
-        k = `${k}forma${n}`; url = `${url}-forma-${n}`;
-      }
-    }
-    let p = ESPECIES.get(k);
-    if (!p) ESPECIES.set(k, p = { chave: k, url, nome: sp.name, forma: sp.form || null, nat: e.nat, jogos: {} });
-    p.jogos[j.id] = e;
-    paginaDe.set(e, p);
-    if (unico && !corposUsados.has(corpo(e))) corposUsados.set(corpo(e), p);
-  }
+function comEndereco(lista, nome) {
+  const usados = new Set();
+  return lista.map((x, i) => {
+    const url = endereco(nome(x)) || `n-${i}`;
+    if (usados.has(url)) throw new Error(`endereço repetido: ${url}`);
+    usados.add(url);
+    return { ...x, i, url };
+  });
 }
+export const ESPECIES = comEndereco(ESP, e => (e.f ? `${e.n} ${e.f}` : e.n));
+export const GOLPES = comEndereco(GOL, m => m.n);
+export const HABILIDADES = comEndereco(HAB, a => a.n);
+export const ITENS = comEndereco(ITE, i => i.n);
+const itemPorNome = new Map(ITENS.map(i => [chave(i.n), i]));
 
-const porId = new Map(JOGOS.map(j => {
-  const m = new Map();
-  for (const e of j.especies) if (!m.has(e.id)) m.set(e.id, e); // no DS a forma padrão vem primeiro
-  return [j.id, m];
-}));
-const posicao = new Map(JOGOS.map(j => [j.id, new Map(j.especies.map((e, i) => [e, i]))]));
+/** O PokeAPI/sprites tem ícone de menu até a Gen 8 (src/ui/sprites.js); o que falhar cai no sprite grande. */
+const temIcone = id => (id > 0 && id <= 898) || (id > 10000 && id <= 10228);
+/** [endereço, nome, forma, sprite, tem ícone] */
+export const etiqueta = e => [e.url, e.n, e.f || null, e.sp, temIcone(e.sp) ? 1 : 0];
+export const nomes = () => ESPECIES.map(etiqueta);
 
-const icone = sp => [sp.spriteId || 0, sp.hasIcon ? 1 : 0];
-/** Espécie numa lista de "quem aprende" ou "quem tem": [endereço, nome, forma, sprite, tem ícone]. */
-export const etiqueta = e => { const p = paginaDe.get(e); return [p.url, p.nome, p.forma, ...icone(e.species)]; };
+// ---------- Textos ----------
 
-/** Linhas da lista de Pokémon de um jogo, na ordem da Dex Nacional. */
-export function linhasPokemon(j) {
-  const evolui = evolvesFn(j.T, j.dex, j.especies);
-  const habs = [];
-  const idHab = new Map();
-  const hab = a => { if (!idHab.has(a)) { idHab.set(a, habs.length); habs.push(a); } return idHab.get(a); };
-  const linhas = j.especies.map(e => {
-    const sp = e.species;
-    return [...etiqueta(e), e.nat, sp.types, sp.baseStats, genOf(e.nat) ?? 0, (isLegendary(sp) ? 1 : 0) | (evolui && evolui(e) ? 2 : 0),
-      [...new Set(sp.abilities.filter(Boolean))].map(hab), e.id];
+/** Dá prioridade à tradução feita da frase da própria geração; a do app (Pokémon Quetzal) só vale para o efeito atual. */
+function textos(t, pt) {
+  return t.map(([g, en], i) => {
+    const nosso = emPortugues(en);
+    if (nosso) return [g, [nosso, '']];
+    if (i === t.length - 1 && pt) return [g, [pt, 'q']];
+    return [g, [en, 'en']];
+  });
+}
+// A tradução está na numeração do app (pokeemerald-expansion), que se afasta da numeração oficial nos golpes da geração 8:
+// a ligação é pelo nome. Do 848 em diante o Quetzal tem golpes próprios (PT_SAME_ID, em src/ui/tips.js).
+const idNoApp = new Map(golpesDoApp.moves.map((x, id) => [x && chave(x[0]), id]).filter(([k, id]) => k && id <= 847));
+const textoGolpe = m => textos(m.t, m.k ? null : golpesPt[idNoApp.get(chave(m.n))]);
+const textoHabilidade = a => textos(a.t, habilidadesPt[chave(a.n)]);
+const textoItem = i => textos(i.t, null);
+
+// ---------- Pokémon ----------
+
+const filhos = new Map();
+for (const e of ESPECIES) if (e.evo) filhos.set(e.evo.de, [...(filhos.get(e.evo.de) || []), e.i]);
+/** Mega e Primal existem nas gerações 6 e 7 e voltam na 9 (Legends: Z-A); Gigantamax, só na 8. */
+export const transformacaoEm = (x, g) => (x.k === 'gmax' ? g === 8 : g >= x.g && g !== 8 && !(x.k === 'primal' && g === 9));
+
+const marcas = (e, g) => (e.lend ? MARCA.lendario : 0) | ((filhos.get(e.i) || []).some(i => ESPECIES[i].g <= g) ? MARCA.evolui : 0)
+  | ((e.x || []).some(x => x.k !== 'gmax' && transformacaoEm(x, g)) ? MARCA.mega : 0) | ((e.x || []).some(x => x.k === 'gmax' && transformacaoEm(x, g)) ? MARCA.gmax : 0)
+  | (e.fora?.includes(g) ? MARCA.fora : 0);
+
+export function linhasPokemon(g) {
+  const habs = [], idHab = new Map();
+  const hab = a => { if (!idHab.has(a)) { idHab.set(a, habs.length); habs.push(HABILIDADES[a].n); } return idHab.get(a); };
+  const linhas = ESPECIES.filter(e => e.g <= g).map(e => {
+    const [tipos, stats, hs] = na(e.v, g);
+    return [...etiqueta(e), e.num, tipos, stats, e.g, marcas(e, g), [...new Set((hs || []).filter(a => a >= 0))].map(hab), e.i];
   });
   return { linhas, habs };
 }
 
-function golpesDaEspecie(j, e, dic) {
-  const { dex, T } = j;
-  const idx = id => {
-    const x = typeof id === 'number' ? moveInfo(id, T) : { name: String(id) };
-    const p = GOLPES.get(chave(x.name));
-    const linha = [p && p.jogos[j.id] ? p.url : null, x.name, x.type || null, x.category ?? null, x.power || 0];
-    const k = JSON.stringify(linha);
-    if (!dic.pos.has(k)) { dic.pos.set(k, dic.lista.length); dic.lista.push(linha); }
-    return dic.pos.get(k);
-  };
-  const porNome = ids => [...new Set(ids || [])].map(idx).sort((a, b) => dic.lista[a][1].localeCompare(dic.lista[b][1]));
-  const pid = dex.rom ? e.id : dexIds(speciesMon(e), dex).pid;
-  const lv = (pid && dex.learn[pid]) || [];
-  const nivel = [];
-  for (let i = 1; i < lv.length; i += 2) nivel.push([lv[i], idx(lv[i + 1])]);
-  const ensina = (dex.tutor && dex.tutor[e.id]) || [];
-  return {
-    fonte: dex.rom ? null : dex.versions[lv[0]] || null,
-    nivel,
-    tm: dex.tm ? ensina.filter(id => dex.tm[id]).map(id => [dex.tm[id], idx(id)]).sort((a, b) => a[0].localeCompare(b[0])) : [],
-    tutor: porNome(dex.tm ? ensina.filter(id => !dex.tm[id]) : ensina),
-    ovo: porNome(dex.egg && dex.egg[e.id]),
-  };
+const ROTULO_HAB = ['Habilidade 1', 'Habilidade 2', 'Oculta', 'Especial'];
+const habsDaPagina = hs => hs && hs.map((a, i) => (a >= 0 ? [HABILIDADES[a].url, HABILIDADES[a].n, ROTULO_HAB[i]] : null)).filter(Boolean);
+
+const TABELA = new Map(TIPOS.tabelas);
+// Antes da geração 5 estas duas só atraíam o golpe, sem dar imunidade
+const SO_ATRAIA = new Set(['Lightning Rod', 'Storm Drain']);
+export function danoRecebido(tipos, hs, g) {
+  const t = na([...TABELA], g);
+  const existe = TIPOS.tipos.map((_, i) => t[i].some(x => x != null));
+  const T = { types: TIPOS.tipos.map((n, i) => (existe[i] ? n : null)), chart: t };
+  const out = { '': defenseWithAbility(tipos, T, null) };
+  for (const a of new Set((hs || []).filter(a => a >= 0).map(a => HABILIDADES[a].n))) if (abilityChangesDefense(a) && !(g < 5 && SO_ATRAIA.has(a))) out[a] = defenseWithAbility(tipos, T, a);
+  return out;
 }
 
-const semInfo = html => html.replace(/<button[^>]*data-tip="i[^>]*>[\s\S]*?<\/button>/g, '');
+/** Número do TM de cada golpe em cada jogo: "jogo|golpe" → "TM26". */
+const TM = new Map();
+for (const it of ITENS) for (const [, [vg, m]] of Object.entries(it.tm || {})) if (!TM.has(`${vg}|${m}`)) TM.set(`${vg}|${m}`, it.n);
 
-/** A linha evolutiva do app, com cada Pokémon virando link para a página dele. */
-function evolucaoHtml(j, e) {
-  const ids = porId.get(j.id);
-  return semInfo(evolutionHtml(speciesMon(e), j.dex, j.T)).replace(/<div ([^>]*class="evo-node[^>]*?) ?data-evo-id="(\d+)[^"]*">([\s\S]*?)<\/div>/g, (tudo, attrs, id, dentro) => {
-    const alvo = ids.get(+id);
-    return alvo ? `<a ${attrs} href="${BASE}pokemon/${paginaDe.get(alvo).url}/">${dentro}</a>` : tudo;
-  });
+const lista = s => (s ? s.split(' ') : []);
+/** Golpes de um Pokémon numa geração: { vg, nivel: [[nível, golpe]], tm: [golpe], tutor: [golpe], ovo: [golpe] }. */
+export function aprende(e, g) {
+  const ap = e.ap[g];
+  if (!ap) return null;
+  const [nivel, tm, tutor, ovo] = ap[1].split(';').map(lista);
+  const n = x => parseInt(x, 36);
+  return { vg: ap[0], nivel: nivel.map(x => x.split('.').map(n)), tm: tm.map(n), tutor: tutor.map(n), ovo: ovo.map(n) };
+}
+/** Golpe de ovo vale para a linha toda, mas a lista só vem no primeiro estágio. */
+function deOvo(e, g) {
+  for (let p = e; p; p = p.evo ? ESPECIES[p.evo.de] : null) { const a = aprende(p, g); if (a?.ovo.length) return a.ovo; }
+  return [];
 }
 
-const faixas = new Map(JOGOS.map(j => [j.id, statRanks(j.especies)]));
-
-/** Tudo o que a página de uma espécie mostra: o que muda por jogo vai em `jogos`. */
-export function paginaEspecie(p) {
-  const dic = { lista: [], pos: new Map() };
-  const jogos = {}, evolucao = {};
-  for (const j of JOGOS) {
-    const e = p.jogos[j.id];
-    if (!e) continue;
-    const sp = e.species, r = faixas.get(j.id), [a1, a2, oculta] = sp.abilities;
-    const dano = {};
-    for (const ab of [null, ...new Set(sp.abilities.filter(abilityChangesDefense))]) dano[ab ?? ''] = defenseWithAbility(sp.types, { types: j.T.types, chart: j.T.typechart }, ab);
-    jogos[j.id] = {
-      id: e.id, forma: sp.form || null, tipos: sp.types, stats: sp.baseStats, bst: bst(sp), sprite: sp.spriteId || 0,
-      faixa: [0, 1, 2, 3, 4, 5].map(i => r.pct(i, sp.baseStats[i])), total: r.n,
-      habilidades: [[a1, 'Habilidade 1'], [a2 !== a1 && a2, 'Habilidade 2'], [oculta !== a1 && oculta !== a2 && oculta, 'Oculta']]
-        .filter(([a]) => a).map(([a, tipo]) => [HABILIDADES.get(chave(a)).url, a, tipo]),
-      habilidadesProvaveis: !!sp.abilitiesProbable || !!j.gen && j.gen > 3,
-      femeas: femalePct(sp), dano, golpes: golpesDaEspecie(j, e, dic),
-    };
-    evolucao[j.id] = evolucaoHtml(j, e);
+function golpesDaEspecie(e) {
+  const dic = [], pos = new Map();
+  const idx = m => {
+    if (!pos.has(m)) { pos.set(m, dic.length); const x = GOLPES[m]; dic.push([x.url, x.n, soMudancas(x.v.map(([g, v]) => [g, v.slice(0, 3)]))]); }
+    return b36(pos.get(m));
+  };
+  const alfabeto = (a, b) => a - b; // a lista de golpes já está em ordem alfabética
+  const por = {};
+  for (const g of GS) {
+    const a = g >= e.g && aprende(e, g);
+    if (!a) continue;
+    const tms = a.tm.map(m => [TM.get(`${a.vg}|${m}`) || '', m]).sort((x, y) => x[0].localeCompare(y[0], 'en', { numeric: true }) || x[1] - y[1]);
+    por[g] = [FONTE.jogos[a.vg], a.nivel.map(([n, m]) => `${n}.${idx(m)}`).join(' '), tms.map(([r, m]) => `${r}.${idx(m)}`).join(' '),
+      a.tutor.sort(alfabeto).map(idx).join(' '), deOvo(e, g).sort(alfabeto).map(idx).join(' ')];
   }
-  const q = p.jogos.quetzal, TQ = JOGOS[0].T;
-  const R = makeResolver(TQ);
-  return {
-    dados: { url: p.url, nome: p.nome, forma: p.forma, nat: p.nat, geracao: genOf(p.nat), lendario: isLegendary(Object.values(p.jogos)[0].species), jogos, golpes: dic.lista },
-    evolucao,
-    onde: q ? semInfo(wildHtml(q.id, TQ.quetzal, { nameOf: R.species })) : null,
-    lugares: q ? wildPlaces(q.id).length || (wildAncestor(q.id, TQ.quetzal) != null ? 0 : null) : null,
-  };
+  return { dic, por };
 }
 
-/** Outras formas da mesma espécie, para os links da página. */
-export const outrasFormas = p => (p.nat == null ? [] : [...ESPECIES.values()].filter(o => o !== p && o.nat === p.nat))
-  .map(o => [o.url, nomeCompleto({ name: o.nome, form: o.forma })]);
+const NOME_STAT = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'];
+const listaHabs = hs => (hs || []).filter(a => a >= 0);
+/** O que mudou nos valores do Pokémon: [[geração, [[rótulo, antes, depois], …]], …]. Tipo vem como lista. */
+export function mudancasEspecie(e) {
+  const out = [];
+  for (let i = 1; i < e.v.length; i++) {
+    const [g, [tipos, stats, hs]] = e.v[i], [ga, [ta, sa, ha]] = e.v[i - 1], l = [];
+    if (tipos.join() !== ta.join()) l.push(['Tipo', ta, tipos]);
+    // Na geração 1, Sp. Atk e Sp. Def eram um stat só
+    if (ga === 1 && g > 1) l.push(['Special', String(sa[3]), `Sp. Atk ${stats[3]} e Sp. Def ${stats[4]}`]);
+    stats.forEach((v, k) => { if (v !== sa[k] && !(ga === 1 && (k === 3 || k === 4))) l.push([NOME_STAT[k], String(sa[k]), String(v)]); });
+    if (ha && hs) ROTULO_HAB.forEach((r, k) => {
+      if (ha[k] === hs[k]) return;
+      const nome = a => (a >= 0 ? HABILIDADES[a].n : null);
+      l.push([r, nome(ha[k]), nome(hs[k])]);
+    });
+    if (l.length) out.push([g, l]);
+  }
+  return out;
+}
+
+const NOME_X = { Mega: 'Mega', 'Mega-X': 'Mega X', 'Mega-Y': 'Mega Y', 'Mega-Z': 'Mega Z', Gmax: 'Gigantamax', Primal: 'Primal' };
+const ligacao = (it, nome) => (it ? [it.url, it.n] : nome ? [null, nome] : null);
+const golpePorNome = new Map(GOLPES.map(m => [chave(m.n), m]));
+
+function linhaEvolutiva(e) {
+  let raiz = e;
+  while (raiz.evo) raiz = ESPECIES[raiz.evo.de];
+  const no = x => ({ e: etiqueta(x), g: x.g, como: x.evo ? comoEvolui(x.evo) : '', f: (filhos.get(x.i) || []).map(i => no(ESPECIES[i])) });
+  return no(raiz);
+}
+
+export function paginaEspecie(e) {
+  const { dic, por } = golpesDaEspecie(e);
+  return {
+    url: e.url, nome: e.n, forma: e.f || null, num: e.num, g: e.g, fem: e.fem, ovo: e.ovo, kg: e.kg, m: e.m, lend: !!e.lend, sprite: e.sp, fora: e.fora || [],
+    v: e.v.map(([g, [tipos, stats, hs]]) => [g, [tipos, stats, habsDaPagina(hs)]]),
+    x: (e.x || []).map(x => {
+      const [tipos, stats, hs] = x.v.at(-1)[1];
+      return { k: x.k, nome: `${NOME_X[x.n]} ${e.n}`, sp: x.sp, gs: GS.filter(g => transformacaoEm(x, g)), novo: !!x.novo, tipos, stats, hab: habsDaPagina(hs)?.[0] || null,
+        item: x.item ? ligacao(itemPorNome.get(chave(x.item)), x.item) : null, golpe: x.golpe ? ligacao(golpePorNome.get(chave(x.golpe)), x.golpe) : null };
+    }),
+    dano: soMudancas(desde(g => { const [t, , hs] = na(e.v, g); return danoRecebido(t, hs, g); }, e.g)),
+    mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por,
+    formas: ESPECIES.filter(o => o !== e && o.num === e.num).map(o => [o.url, o.f ? `${o.n} (${o.f})` : o.n, o.g]),
+  };
+}
 
 // ---------- Golpes ----------
 
-export const GOLPES = new Map();
-for (const j of JOGOS) for (const id of j.golpes) {
-  const x = moveInfo(id, j.T);
-  if (!x.known) continue;
-  const k = chave(x.name);
-  let p = GOLPES.get(k);
-  if (!p) GOLPES.set(k, p = { chave: k, url: endereco(x.name), nome: x.name, jogos: {} });
-  // Dois números com o mesmo nome no jogo (golpes repetidos por dentro): vale o que alguém aprende
-  if (!p.jogos[j.id] || (!j.aprende.has(p.jogos[j.id].id) && j.aprende.has(id))) p.jogos[j.id] = { id, info: x };
+const quemAprende = GOLPES.map(() => ({}));
+for (const e of ESPECIES) for (const g of GS) {
+  const a = aprende(e, g);
+  if (!a) continue;
+  const por = (m, k, x) => { ((quemAprende[m][g] ||= [[], [], [], []])[k]).push(x); };
+  const visto = new Set();
+  for (const [n, m] of a.nivel) if (!visto.has(m)) { visto.add(m); por(m, 0, [e.i, n]); }
+  for (const m of a.tm) por(m, 1, [e.i]);
+  for (const m of a.tutor) por(m, 2, [e.i]);
+  for (const m of a.ovo) por(m, 3, [e.i]);
+}
+const quantos = grupos => new Set((grupos || []).flat().map(x => x[0])).size;
+export const AMOSTRA = 24;
+/** Os nomes das primeiras espécies de cada grupo da geração atual já vão na página; os outros, na lista de nomes. */
+const amostra = grupos => Object.fromEntries((grupos || []).flatMap(l => l.slice(0, AMOSTRA)).map(([i]) => [i, etiqueta(ESPECIES[i])]));
+const compacto = grupos => grupos.map(l => l.map(x => x.map(b36).join('.')).join(' '));
+
+export const linhasGolpes = g => GOLPES.filter(m => m.g <= g).map(m => {
+  const [tipo, cat, poder, prec, pp] = na(m.v, g);
+  return [m.url, m.n, tipo, cat, m.k ? 0 : poder, prec, m.k ? 0 : pp, quantos(quemAprende[m.i][g]), m.k || '', m.fora?.includes(g) || m.so && g > 7 ? 1 : 0];
+});
+
+const NOME_VALOR = ['Tipo', 'Categoria', 'Poder', 'Precisão', 'PP', 'Prioridade'];
+export function mudancasGolpe(m) {
+  const t = textoGolpe(m), out = [];
+  for (const g of GS.filter(x => x > m.g)) {
+    const a = na(m.v, g - 1), b = na(m.v, g), l = [];
+    b.forEach((v, k) => {
+      if (v === a[k]) return;
+      const mostrar = x => (k === 0 ? [x] : k === 1 ? ['Físico', 'Especial', 'Status'][x] : k === 3 ? (x ? `${x}%` : 'não erra') : k === 5 ? (x > 0 ? `+${x}` : String(x)) : x ? String(x) : 'nenhum');
+      l.push([NOME_VALOR[k], mostrar(a[k]), mostrar(v)]);
+    });
+    const ta = na(t, g - 1), tb = na(t, g);
+    if (ta && tb && ta[0] !== tb[0]) l.push(['Efeito', ta[0], tb[0]]);
+    if (l.length) out.push([g, l]);
+  }
+  return out;
 }
 
-const quemAprende = (j, id) => {
-  const L = j.aprende.get(id), pos = posicao.get(j.id);
-  if (!L) return { nivel: [], tutor: [], ovo: [] };
-  return { nivel: L.lv.map(([e, n]) => [pos.get(e), n]), tutor: L.tutor.map(e => pos.get(e)), ovo: L.egg.map(e => pos.get(e)) };
-};
-
-export const linhasGolpes = j => [...GOLPES.values()].filter(p => p.jogos[j.id]).map(p => {
-  const { id, info } = p.jogos[j.id], q = quemAprende(j, id);
-  return [p.url, info.name, info.type, info.category, info.power || 0, info.accuracy || 0, info.pp || 0,
-    new Set([...q.nivel.map(x => x[0]), ...q.tutor, ...q.ovo]).size];
-}).sort((a, b) => a[1].localeCompare(b[1]));
-
-export const AMOSTRA = 24;
-/** As primeiras espécies de cada grupo já vão na página; o resto vem da lista do jogo quando a pessoa pede. */
-const amostra = (j, grupos) => Object.fromEntries(grupos.flatMap(g => g.slice(0, AMOSTRA)).map(x => (Array.isArray(x) ? x[0] : x)).map(i => [i, etiqueta(j.especies[i])]));
-
-export async function paginaGolpe(p) {
-  const jogos = {};
-  for (const j of JOGOS) {
-    const g = p.jogos[j.id];
-    if (!g) continue;
-    const { type, category, power, accuracy, pp } = g.info;
-    const { text, note } = await moveText(g.id, { game: j.texto, T: j.T });
-    const quem = quemAprende(j, g.id);
-    jogos[j.id] = { tipo: type, categoria: category, poder: power || 0, precisao: accuracy || 0, pp: pp || 0, texto: text, nota: note, tm: (j.dex.tm && j.dex.tm[g.id]) || null, quem };
+const zDoTipo = new Map(), maxDoTipo = new Map();
+for (const it of ITENS) if (it.z?.length === 1 && it.z[0] >= 0) zDoTipo.set(GOLPES[it.z[0]].v[0][1][0], [GOLPES[it.z[0]], it]);
+for (const m of GOLPES) if (m.k === 'max' && m.n !== 'Max Guard') maxDoTipo.set(m.v[0][1][0], m);
+const NIVEL = { atk: 'Attack', def: 'Defense', spa: 'Sp. Atk', spd: 'Sp. Def', spe: 'Speed', accuracy: 'precisão', evasion: 'evasão' };
+const EFEITO_Z = { clearnegativeboost: 'desfaz as reduções de stats de quem usa', crit2: 'aumenta em 2 níveis a chance de crítico', heal: 'recupera todos os PS de quem usa',
+  redirect: 'atrai para si os golpes dos oponentes', healreplacement: 'recupera todos os PS de quem entrar no lugar', curse: 'sobe em 1 o Attack; para o tipo Ghost, recupera todos os PS' };
+function comoZ(m) {
+  if (m.z === undefined) return null;
+  if (typeof m.z === 'number') {
+    if (!m.z) return null;
+    const [z, item] = zDoTipo.get(na(m.v, 7)[0]) || [];
+    return z ? { poder: m.z, golpe: [z.url, z.n], item: [item.url, item.n] } : null;
   }
-  const primeiro = JOGOS.find(j => jogos[j.id]);
-  const q = jogos[primeiro.id].quem;
-  return { url: p.url, nome: p.nome, jogos, amostra: { jogo: primeiro.id, especies: amostra(primeiro, [q.nivel, q.tutor, q.ovo]) } };
+  const { b, e } = m.z;
+  const partes = b ? Object.entries(b) : [];
+  const texto = e ? EFEITO_Z[e] : partes.length === 5 ? `sobe em ${partes[0][1]} o Attack, a Defense, o Sp. Atk, a Sp. Def e a Speed` : `sobe em ${partes[0][1]} ${partes.map(([k]) => NIVEL[k]).join(' e ')}`;
+  return texto ? { texto } : null;
+}
+const itemDoZ = new Map(ITENS.filter(i => i.z).map(i => [i.z[0], i]));
+
+export function paginaGolpe(m) {
+  const z = comoZ(m), quem = quemAprende[m.i];
+  const tm = {};
+  for (const it of ITENS) for (const [g, [, x]] of Object.entries(it.tm || {})) if (x === m.i) tm[g] = [it.url, it.n];
+  const cristal = m.k === 'z' ? itemDoZ.get(m.i) : null;
+  const dono = m.k === 'gmax' ? ESPECIES.filter(e => (e.x || []).some(x => x.golpe && chave(x.golpe) === chave(m.n))).map(etiqueta) : null;
+  const max = m.max && maxDoTipo.get(na(m.v, 8)[0]);
+  return {
+    url: m.url, nome: m.n, g: m.g, k: m.k || null, novo: !!m.novo, so: m.so || null, fora: m.fora || [], v: m.v, t: textoGolpe(m), mudou: mudancasGolpe(m), tm,
+    z, zSigla: ITENS.filter(i => i.z?.[1] === m.i).map(i => [[GOLPES[i.z[0]].url, GOLPES[i.z[0]].n], [i.url, i.n]]),
+    max: max ? { poder: m.max, golpe: [max.url, max.n] } : null,
+    cristal: cristal ? { item: [cristal.url, cristal.n], base: cristal.z[1] != null ? [GOLPES[cristal.z[1]].url, GOLPES[cristal.z[1]].n] : null } : null, dono,
+    quem: Object.fromEntries(Object.entries(quem).map(([g, l]) => [g, compacto(l)])), amostra: amostra(quem[ATUAL]),
+  };
 }
 
 // ---------- Habilidades ----------
 
-export const HABILIDADES = new Map();
-for (const j of JOGOS) j.especies.forEach((e, i) => {
-  const vistas = new Set();
-  e.species.abilities.forEach((a, espaco) => {
-    if (!a || vistas.has(chave(a))) return;
-    vistas.add(chave(a));
-    let p = HABILIDADES.get(chave(a));
-    if (!p) HABILIDADES.set(chave(a), p = { chave: chave(a), url: endereco(a), nome: a, jogos: {} });
-    const g = (p.jogos[j.id] ||= { comum: [], oculta: [] });
-    g[espaco === 2 ? 'oculta' : 'comum'].push(i);
-  });
+const quemTem = HABILIDADES.map(() => ({}));
+for (const e of ESPECIES) for (const g of GS) {
+  if (g < COM_HABILIDADE || g < e.g) continue;
+  const por = (a, k) => { const l = ((quemTem[a][g] ||= [[], [], [], []])[k]); if (!l.some(x => x[0] === e.i)) l.push([e.i]); };
+  const hs = na(e.v, g)[2];
+  hs.forEach((a, k) => { if (a >= 0 && !(k === 1 && hs[0] === a)) por(a, [0, 0, 1, 2][k]); });
+  for (const x of e.x || []) if (x.k !== 'gmax' && transformacaoEm(x, g)) for (const a of listaHabs(x.v.at(-1)[1][2])) por(a, 3);
+}
+export const linhasHabilidades = g => HABILIDADES.filter(a => a.g <= g && g >= COM_HABILIDADE).map(a => {
+  const t = na(textoHabilidade(a), g);
+  return [a.url, a.n, quantos(quemTem[a.i][g]), t ? t[0] : '', soMudancas(textoHabilidade(a)).length > 1 ? 1 : 0];
 });
-
-export const linhasHabilidades = async j => Promise.all([...HABILIDADES.values()].filter(p => p.jogos[j.id]).sort((a, b) => a.nome.localeCompare(b.nome))
-  .map(async p => [p.url, p.nome, p.jogos[j.id].comum.length + p.jogos[j.id].oculta.length, (await abilityText(p.nome, { game: j.texto })).text || '']));
-
-export async function paginaHabilidade(p) {
-  const jogos = {};
-  for (const j of JOGOS) {
-    const g = p.jogos[j.id];
-    if (!g) continue;
-    const { text, note } = await abilityText(p.nome, { game: j.texto });
-    jogos[j.id] = { texto: text, nota: note, provavel: !!j.gen && j.gen > 3, quem: g };
-  }
-  const primeiro = JOGOS.find(j => jogos[j.id]);
-  const q = jogos[primeiro.id].quem;
-  return { url: p.url, nome: p.nome, jogos, amostra: { jogo: primeiro.id, especies: amostra(primeiro, [q.comum, q.oculta]) } };
+export function paginaHabilidade(a) {
+  const t = textoHabilidade(a), mudou = [];
+  for (let i = 1; i < t.length; i++) if (t[i][1][0] !== t[i - 1][1][0]) mudou.push([t[i][0], [['Efeito', t[i - 1][1][0], t[i][1][0]]]]);
+  return { url: a.url, nome: a.n, g: a.g, novo: !!a.novo, t, mudou, quem: Object.fromEntries(Object.entries(quemTem[a.i]).map(([g, l]) => [g, compacto(l)])), amostra: amostra(quemTem[a.i][ATUAL]) };
 }
 
 // ---------- Itens ----------
 
-// Onde cada tabela de evolução guarda o número do item: [método → itens]
-const ITEM_QUETZAL = new Set([6, 7, 21, 22, 26, 27, 39, 40, 41]);
-const ITEM_UNBOUND = new Set([6, 7, 24, 25, 34, 36, 39]);
-const itensDaEvolucao = {
-  quetzal: ([m, p]) => (ITEM_QUETZAL.has(m) ? [p] : []),
-  unbound: ([m, p, , x]) => [...(ITEM_UNBOUND.has(m) ? [p] : []), ...(m === 35 || m === 36 ? [x] : [])],
-  soulgold: ([m, p, , conds = []]) => [...(m === 3 ? [p] : []), ...conds.filter(c => c[0] === 7 || c[0] === 36).map(c => c[1])],
-};
-const textoDaEvolucao = {
-  quetzal: (T, R) => ([m, p]) => evoMethod(m, p, T, R),
-  unbound: T => ([m, p, , x]) => unboundEvoMethod(m, p, x, T),
-  soulgold: T => evo => soulgoldEvoMethod(evo, T),
-};
+export const GRUPOS_ITEM = ['Poké Bolas', 'Cura', 'Berries', 'Evolução', 'Segurar', 'Treino', 'Mega Stones', 'Z-Crystals', 'TM e HM', 'Itens-chave', 'Outros'];
+const evoluiCom = new Map();
+for (const e of ESPECIES) if (e.evo?.item) { const k = chave(e.evo.item); evoluiCom.set(k, [...(evoluiCom.get(k) || []), e]); }
+const golpeDoTm = (i, g) => { const g2 = i.tm && Object.keys(i.tm).map(Number).filter(x => x <= g).at(-1); return g2 ? GOLPES[i.tm[g2][1]] : null; };
 
-export const GRUPOS_ITEM = ['Poké Bolas', 'Berries', 'TM e HM', 'Usados para evoluir', 'Outros'];
-const grupoDoItem = (nome, evolui) => (/ Ball$/.test(nome) && !/^(Iron|Light|Smoke) Ball$/.test(nome) ? 0 : / Berry$/.test(nome) ? 1 : /^(TM|HM)\d/.test(nome) ? 2 : evolui ? 3 : 4);
-
-export const ITENS = new Map();
-for (const j of JOGOS) {
-  const evolui = new Map();
-  const tabela = j.T[j.id];
-  if (itensDaEvolucao[j.id]) {
-    const texto = textoDaEvolucao[j.id](j.T, makeResolver(j.T));
-    for (const [de, lista] of Object.entries(tabela.evolutions)) for (const evo of lista) for (const item of itensDaEvolucao[j.id](evo)) {
-      const a = porId.get(j.id).get(+de), b = porId.get(j.id).get(evo[2]);
-      if (!a || !b) continue; // forma só de aparência ou espécie que o jogo não tem
-      if (!evolui.has(item)) evolui.set(item, []);
-      evolui.get(item).push([etiqueta(a), etiqueta(b), texto(evo)]);
-    }
-  }
-  const golpeDoTm = new Map(Object.entries(j.dex.tm || {}).map(([id, tm]) => [tm, moveInfo(+id, j.T).name]));
-  j.itens.forEach((cru, id) => {
-    if (!cru || /\?/.test(cru)) return; // itens sem nome na tabela do jogo
-    const tm = /^(?:TM|HM)\d+/.exec(cru); // o SoulGold escreve o golpe no nome ("TM01 Work Up")
-    const nome = tm ? tm[0] : cru;
-    const k = chave(nome);
-    if (!k) return;
-    let p = ITENS.get(k);
-    if (!p) ITENS.set(k, p = { chave: k, url: endereco(nome), nome, jogos: {} });
-    const g = (p.jogos[j.id] ||= { ids: [], evolui: [], ensina: null });
-    g.ids.push(id);
-    g.evolui.push(...(evolui.get(id) || []));
-    const golpe = tm && golpeDoTm.get(tm[0]);
-    if (golpe) { const m = GOLPES.get(chave(golpe)); g.ensina = [m.url, golpe]; }
-  });
+export const linhasItens = g => ITENS.filter(i => i.gs[0] <= g).map(i => {
+  const t = na(textoItem(i), g), m = golpeDoTm(i, g);
+  return [i.url, i.n, i.c, m ? `Ensina ${m.n}.` : t ? t[0] : '', i.id && !i.tm ? i.id : '', i.gs.includes(g) ? 0 : 1];
+});
+export function paginaItem(i) {
+  const t = textoItem(i), mudou = [];
+  for (let k = 1; k < t.length; k++) if (t[k][1][0] !== t[k - 1][1][0]) mudou.push([t[k][0], [['Efeito', t[k - 1][1][0], t[k][1][0]]]]);
+  return {
+    url: i.url, nome: i.n, sprite: i.id && !i.tm ? i.id : null, grupo: GRUPOS_ITEM[i.c], g: i.gs[0], gs: i.gs, novo: !!i.novo, t, mudou,
+    tm: Object.entries(i.tm || {}).map(([g, [vg, m]]) => [+g, FONTE.jogos[vg], GOLPES[m].url, GOLPES[m].n]),
+    evolui: (evoluiCom.get(chave(i.n)) || []).map(e => [etiqueta(ESPECIES[e.evo.de]), etiqueta(e), comoEvolui(e.evo), e.g]),
+    mega: (i.mega || []).map(x => etiqueta(ESPECIES[x])),
+    z: i.z && i.z[0] >= 0 ? { golpe: [GOLPES[i.z[0]].url, GOLPES[i.z[0]].n], base: i.z[1] != null ? [GOLPES[i.z[1]].url, GOLPES[i.z[1]].n] : null } : null,
+  };
 }
-
-export const linhasItens = j => [...ITENS.values()].filter(p => p.jogos[j.id]).map(p => {
-  const n = p.jogos[j.id].evolui.length;
-  return [p.url, p.nome, grupoDoItem(p.nome, n), n];
-}).sort((a, b) => a[1].localeCompare(b[1], 'en', { numeric: true }));
-
-export const paginaItem = p => ({ url: p.url, nome: p.nome, jogos: Object.fromEntries(Object.entries(p.jogos).map(([id, g]) => [id, { evolui: g.evolui, ensina: g.ensina }])) });

@@ -1,16 +1,15 @@
 // Peças que as páginas da Dex dividem. O visual vem das classes do app (src/styles/main.css).
 
-import { useEffect, useState } from 'preact/hooks';
-import { iconUrl, spriteUrl, SILHOUETTE } from '../../../src/ui/sprites.js';
-import { LISTA, nomeDoJogo, ID } from '../jogos.js';
-import { useSave, useLista, escolherJogo } from './estado.js';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { iconUrl, spriteUrl, SPRITE_BASE, SILHOUETTE } from '../../../src/ui/sprites.js';
+import { GERACOES } from '../geracoes.js';
+import { useLista, escolherGeracao } from './estado.js';
 
 export const RAIZ = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const link = (tipo, url) => `${RAIZ}${tipo}/${url}/`;
 export const TIPOS = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
 export const CATEGORIA = ['Físico', 'Especial', 'Status'];
 export const semAcento = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-export const nomeForma = f => (f === '?' ? 'forma ?' : f);
 
 export const Tipo = ({ t }) => <span class={`type t-${t}`}>{t}</span>;
 export const Categoria = ({ c }) => (c == null ? null : <span class={`cat-chip cat-${c}`}><i aria-hidden="true" />{CATEGORIA[c]}</span>);
@@ -18,17 +17,42 @@ export const Icone = ({ sprite, icone, ajustar }) => (
   <img data-sprite="1" {...(ajustar ? { 'data-fit': '' } : {})} src={!sprite ? SILHOUETTE : icone ? iconUrl(sprite) : spriteUrl(sprite)} class={icone ? 'ico' : undefined}
     alt="" decoding="async" loading="lazy" crossorigin="anonymous" />
 );
+const ITENS_BASE = SPRITE_BASE.replace(/\/pokemon$/, '/items');
+/** Imagem do item. A que não existir no PokeAPI some (Dex.astro). */
+export const IconeItem = ({ id }) => (id ? <img class="dex-ii" data-item="1" src={`${ITENS_BASE}/${id.replace(/--held$/, '')}.png`} width="30" height="30" alt="" decoding="async" loading="lazy" /> : <span class="dex-ii" />);
+/** [endereço, nome] vira link; sem endereço, só o nome. */
+export const Ref = ({ r, tipo }) => (r[0] ? <a href={link(tipo, r[0])}><b>{r[1]}</b></a> : <b>{r[1]}</b>);
 
-/** Escolha do jogo, igual em todas as páginas. `jogos` = os que têm dados nela. */
-export function EscolhaJogo({ jogo, pedido, jogos = LISTA.map(j => j.id), oque = 'Isto' }) {
+/** Escolha da geração, igual em todas as páginas. `gs` = as que têm dados nela. */
+export function EscolhaGeracao({ g, pedida, gs, oque = 'Isto' }) {
   return (
     <div class="dex-jogo search-form">
-      <label for="dex-jogo">Jogo</label>
-      <select id="dex-jogo" value={jogo} onChange={e => escolherJogo(e.currentTarget.value)}>
-        {LISTA.filter(j => jogos.includes(j.id)).map(j => <option key={j.id} value={j.id}>{j.nome}</option>)}
+      <label for="geracao">Geração</label>
+      <select id="geracao" value={String(g)} onChange={e => escolherGeracao(Number(e.currentTarget.value))}>
+        {GERACOES.filter(x => !gs || gs.includes(x.g)).map(x => <option key={x.g} value={String(x.g)}>{`${x.g}: ${x.jogos}`}</option>)}
       </select>
-      {pedido ? <p class="hint">{oque} não existe nos dados de {nomeDoJogo(pedido)}. Mostrando {nomeDoJogo(jogo)}.</p> : null}
+      {pedida ? <p class="hint">{oque} não existe na geração {pedida}. Mostrando a {g}.</p> : null}
     </div>
+  );
+}
+
+/** Texto de efeito [frase, origem]: 'q' = tradução do Quetzal, 'en' = ainda sem tradução. */
+export const Texto = ({ t, falta }) => (
+  <p class="dx-text">{t ? t[0] : falta}{t && t[1] ? <small class="tip-note">{t[1] === 'q' ? 'Texto da tradução do Pokémon Quetzal.' : 'Ainda sem tradução para o português.'}</small> : null}</p>
+);
+
+const Valor = ({ rot, v }) => (v == null ? <i>nenhuma</i> : Array.isArray(v) ? v.map(t => <Tipo key={t} t={t} />) : rot === 'Tipo' ? <Tipo t={v} /> : <>{v}</>);
+/** O que mudou de uma geração para outra. A geração escolhida fica marcada. */
+export function Mudancas({ mudou, g, vazio }) {
+  return (
+    <section class="dsec dex-mudou"><h2>O que mudou</h2>
+      {mudou.length ? <ol>{mudou.map(([de, l]) => (
+        <li key={de} class={de === g ? 'aqui' : undefined}><h3>Geração {de}</h3>
+          <dl>{l.map(([rot, a, b]) => (
+            <div key={rot} class={rot === 'Efeito' ? 'longo' : undefined}><dt>{rot}</dt><dd><span class="antes"><span class="sr">antes: </span><Valor rot={rot} v={a} /></span><span class="evo-arrow" aria-hidden="true" /><span><span class="sr">depois: </span><Valor rot={rot} v={b} /></span></dd></div>
+          ))}</dl></li>
+      ))}</ol> : <p class="hint">{vazio}</p>}
+    </section>
   );
 }
 
@@ -58,95 +82,50 @@ export function useFiltros(vazio) {
 
 export const Atalho = ({ ligado, onClick, children }) => <button type="button" class="pdx-qchip" aria-pressed={String(!!ligado)} onClick={onClick}>{children}</button>;
 
-/** Botões dos tipos; `tocar(tipo)` decide o que ligar. */
-export function GradeTipos({ valores, tocar, semFairy, rotulo = 'Tipo' }) {
+/** Botões dos tipos que existem na geração; `tocar(tipo)` decide o que ligar. */
+export function GradeTipos({ valores, tocar, g, rotulo = 'Tipo' }) {
+  const existe = t => (t === 'fairy' ? g >= 6 : t === 'dark' || t === 'steel' ? g >= 2 : true);
   return (
     <div class="pdx-tgrid" role="group" aria-label={rotulo}>
-      {TIPOS.filter(t => !(semFairy && t === 'fairy')).map(t => (
+      {TIPOS.filter(existe).map(t => (
         <button key={t} type="button" class={`type t-${t}`} aria-pressed={String(valores.includes(t))} onClick={() => tocar(t)}>{t}</button>
       ))}
     </div>
   );
 }
 
-export const Falha = ({ repetir }) => <p class="error" role="alert">Não consegui baixar a lista deste jogo. <button type="button" class="btn btn-ghost btn-small" onClick={repetir}>Tentar de novo</button></p>;
+export const Falha = ({ repetir }) => <p class="error" role="alert">Não consegui baixar a lista. <button type="button" class="btn btn-ghost btn-small" onClick={repetir}>Tentar de novo</button></p>;
 
-/** Os Pokémon do save que passam no teste; nada enquanto não há save do jogo mostrado. */
-export function useMeus(jogo, teste) {
-  const s = useSave();
-  if (s.situacao !== 'aberto' || s.jogo !== jogo) return null;
-  return s.mons.filter(teste);
-}
-
-const MAX_MEUS = 12;
-export function NoSeuSave({ meus, vazio }) {
-  if (!meus) return null;
-  const ordem = [...meus].sort((a, b) => (b.nivel || 0) - (a.nivel || 0));
-  return (
-    <section class="dsec dex-meus">
-      <h3>No seu save <span class="learn-count">{meus.length}</span></h3>
-      {meus.length ? (
-        <ul class="results own-list">
-          {ordem.slice(0, MAX_MEUS).map((m, i) => (
-            <li key={i}><div class="result own-row">
-              <Icone sprite={m.sprite} icone={m.icone} />
-              <span class="r-main"><b>{m.apelido || m.nome}</b>{m.brilhante ? <span class="shiny"> ★</span> : null}<span class="r-sub">{m.onde}{m.natureza ? ` · ${m.natureza}` : ''}</span></span>
-              <span class="r-lv">Nv. {m.nivel ?? '?'}</span>
-            </div></li>
-          ))}
-        </ul>
-      ) : <p class="hint">{vazio}</p>}
-      {meus.length > MAX_MEUS ? <p class="hint">Mostrando {MAX_MEUS} de {meus.length}, do nível mais alto para o mais baixo.</p> : null}
-    </section>
-  );
-}
-
-const Especie = ({ e, nivel, tenho }) => {
+export const Mon = ({ e, nivel, children }) => {
   const [url, nome, forma, sprite, icone] = e;
-  return (
-    <li><a class={`sp-chip${tenho ? ' own' : ''}`} href={link('pokemon', url)}>
-      <Icone sprite={sprite} icone={icone} />
-      <span><b>{nome}{tenho ? <span class="sp-own" title="Você tem"> ✓<span class="sr"> Você tem</span></span> : null}</b>
-        {forma || nivel != null ? <small>{forma ? nomeForma(forma) : ''}{forma && nivel != null ? ' · ' : ''}{nivel != null ? <span class="sp-lv">{nivel === 0 ? 'Evo.' : `Nv. ${nivel}`}</span> : null}</small> : null}
-      </span>
-    </a></li>
-  );
+  const sub = [forma, nivel != null ? (nivel === 0 ? 'Evo.' : `Nv. ${nivel}`) : null].filter(Boolean).join(' · ');
+  return <a class="sp-chip" href={link('pokemon', url)}><Icone sprite={sprite} icone={icone} /><span><b>{nome}</b>{sub ? <small>{sub}</small> : null}{children}</span></a>;
 };
 
+const LIMITE = 24;
 /**
- * Espécies em grupos (por nível, tutor…). A página já traz as primeiras de cada grupo do primeiro jogo; as outras vêm da
- * lista do jogo, só quando a pessoa pede ou troca de jogo.
- * @param {{ jogo: string, grupos: Array<[string, Array<number|[number, number]>]>, amostra: { jogo: string, especies: object } }} p
+ * Pokémon em grupos (por nível, tutor…). A página já traz os nomes dos primeiros da geração atual; os outros vêm da lista
+ * de nomes, só quando a pessoa pede ou troca de geração.
+ * @param {{ grupos: Array<[string, string]>, amostra: object, chave: any }} p cada grupo é "posição.nível posição.nível…", em base 36
  */
-export function GruposDeEspecies({ jogo, grupos, amostra, vazio }) {
+export function GruposDePokemon({ grupos, amostra, vazio, chave }) {
   const [abertos, setAbertos] = useState({});
-  useEffect(() => setAbertos({}), [jogo]);
-  const s = useSave();
-  const temSave = s.situacao === 'aberto' && s.jogo === jogo;
-  const { dados, erro, repetir } = useLista('pokemon', jogo, jogo !== amostra.jogo || temSave || Object.keys(abertos).length > 0);
-  const LIMITE = 24;
-  const de = i => (dados ? dados.linhas[i] : amostra.jogo === jogo ? amostra.especies[i] : null);
-  const ids = temSave ? new Set(s.mons.map(m => m.id)) : null;
-  const cheios = grupos.filter(([, l]) => l.length);
+  useEffect(() => setAbertos({}), [chave]);
+  const cheios = useMemo(() => grupos.filter(([, s]) => s).map(([titulo, s]) => [titulo, s.split(' ').map(x => x.split('.').map(n => parseInt(n, 36)))]), [JSON.stringify(grupos)]);
+  const faltam = cheios.some(([titulo, l]) => (abertos[titulo] ? l : l.slice(0, LIMITE)).some(([i]) => !amostra[i]));
+  const { dados, erro, repetir } = useLista('nomes', faltam);
   if (!cheios.length) return <p class="hint">{vazio}</p>;
   if (erro) return <Falha repetir={repetir} />;
-  if (!dados && jogo !== amostra.jogo) return <p class="hint" role="status">Carregando as espécies…</p>;
-  return cheios.map(([titulo, lista]) => {
-    const todos = abertos[titulo] && dados;
-    return (
-      <div key={titulo}>
-        <h4>{titulo} <span class="learn-count">{lista.length}</span></h4>
-        <ul class="sp-chips">
-          {(todos ? lista : lista.slice(0, LIMITE)).map(x => {
-            const [i, nivel] = Array.isArray(x) ? x : [x, null];
-            const e = de(i);
-            return e && <Especie key={i} e={e} nivel={nivel} tenho={!!(ids && dados && ids.has(dados.linhas[i][ID]))} />;
-          })}
-        </ul>
-        {lista.length > LIMITE && !todos ? <button type="button" class="btn btn-ghost btn-small sp-more" onClick={() => setAbertos({ ...abertos, [titulo]: true })}>Mostrar todas ({lista.length})</button> : null}
-      </div>
-    );
-  });
+  return cheios.map(([titulo, l]) => (
+    <div key={titulo}>
+      <h3>{titulo} <span class="learn-count">{l.length}</span></h3>
+      <ul class="sp-chips">
+        {(abertos[titulo] ? l : l.slice(0, LIMITE)).map(([i, nivel]) => { const e = dados ? dados[i] : amostra[i]; return e ? <li key={i}><Mon e={e} nivel={nivel} /></li> : null; })}
+      </ul>
+      {faltam && !dados ? <p class="hint" role="status">Carregando os nomes…</p> : null}
+      {l.length > LIMITE && !abertos[titulo] ? <button type="button" class="btn btn-ghost btn-small sp-more" onClick={() => setAbertos({ ...abertos, [titulo]: true })}>Mostrar todos ({l.length})</button> : null}
+    </div>
+  ));
 }
 
 export function Abas({ abas, atual, mudar }) {

@@ -35,6 +35,16 @@ As páginas do Smogon não declaram licença, e os sets são dos autores. Só en
 - Equipe de torneio só entra com prova: o replay da final mostra as 6 espécies e quem venceu. Quem não apareceu no jogo fica `hidden`, sem papéis inventados.
 - Victory Road é só Doubles, e o app é Singles; os pokepastes dos tópicos não dizem a colocação. Por isso não são usados.
 
+## Dex nacional (protótipo)
+
+`npm --prefix prototipo-dex run dados` baixa as fontes e refaz `prototipo-dex/src/nacional/`. Precisa de `npm --prefix prototipo-dex ci` antes.
+
+- **`@pkmn/dex`** (dados do Pokémon Showdown, MIT): tipos, stats, habilidades, valores e efeito dos golpes, itens de batalha, Mega, Z-Move e Dynamax, em cada geração.
+- **PokeAPI** (CSV num commit fixo, no topo do gerador): sprites, golpes aprendidos em cada jogo, número dos TMs e itens fora de batalha.
+- O gerador para se as duas discordarem em tipos ou stats, ou se faltar alguma das 1025 espécies.
+- Golpes aprendidos vêm de um jogo por geração (`JOGOS`, no gerador); o seguinte da lista só vale para quem não está no primeiro.
+- Os métodos de evolução são só os dos jogos mais recentes: a fonte não guarda os antigos.
+
 ## Saves reais nos testes
 
 Ficam em `fixtures/`, só na máquina local. Sem o arquivo, o teste é pulado, e a saída do `npm test` diz quantos foram.

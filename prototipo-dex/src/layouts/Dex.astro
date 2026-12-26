@@ -3,7 +3,6 @@ import '@fontsource/silkscreen/latin-400.css';
 import '@fontsource/silkscreen/latin-700.css';
 import '../../../src/styles/main.css';
 import '../estilo.css';
-import BarraSave from '../ilhas/BarraSave.jsx';
 
 const { titulo, descricao, aba, voltar } = Astro.props;
 const raiz = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -45,10 +44,9 @@ const abas = [
     <nav class="dex-head" aria-label="Dex"><div class="dex-tabs dex-tabs-5">
       {abas.map(([url, nome, ico]) => <a href={raiz + url} aria-current={aba === url ? (voltar ? 'true' : 'page') : undefined}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg>{nome === 'Habilidades' ? <span>Habili<span class="dex-curto" aria-hidden="true">d.</span><span class="dex-resto">dades</span></span> : <span>{nome}</span>}</a>)}
     </div></nav>
-    <BarraSave client:idle />
     <slot />
   </main>
-  <footer class="foot"><p>Protótipo da Dex aberta do savDex. Dados das ROMs e dos jogos oficiais, os mesmos do app. savDex é um projeto de fã, sem ligação com a Nintendo ou a The Pokémon Company.</p></footer>
+  <footer class="foot"><p>Protótipo da Dex nacional do savDex, separada dos saves e das hackroms. Dados do Pokémon Showdown e do PokeAPI. savDex é um projeto de fã, sem ligação com a Nintendo ou a The Pokémon Company.</p></footer>
   <script>
     import { installImageFallback, installIconFit } from '../../../src/ui/sprites.js';
     installImageFallback();
@@ -57,30 +55,15 @@ const abas = [
     document.querySelectorAll('img[data-sprite]').forEach(img => {
       if (img.complete && img.src.startsWith('http')) img.dispatchEvent(new Event(img.naturalWidth ? 'load' : 'error'));
     });
+    // Item sem imagem no PokeAPI: fica só o nome
+    const some = (img: HTMLImageElement) => { img.style.visibility = 'hidden'; };
+    document.addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.dataset.item) some(e.target); }, true);
+    document.querySelectorAll<HTMLImageElement>('img[data-item]').forEach(img => { if (img.complete && !img.naturalWidth && img.currentSrc) some(img); });
     document.getElementById('tema').addEventListener('click', () => {
       const r = document.documentElement;
       const escuro = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
       r.dataset.theme = escuro ? 'light' : 'dark';
       try { localStorage.setItem('theme', r.dataset.theme); } catch { /* armazenamento indisponível */ }
-    });
-    // Onde encontrar: abas das regiões e o lugar tocado no mapa (o mesmo de wireWild, sem baixar as tabelas dele)
-    document.addEventListener('click', e => {
-      const alvo = e.target as Element;
-      const aba = alvo.closest<HTMLElement>('.wild-tabs [data-region]');
-      if (aba) {
-        const sec = aba.closest('.wild');
-        sec.querySelectorAll('.wild-tabs [data-region]').forEach(b => b.setAttribute('aria-pressed', String(b === aba)));
-        sec.querySelectorAll<HTMLElement>('.wild-region').forEach(d => { d.hidden = d.dataset.region !== aba.dataset.region; });
-        return;
-      }
-      const lugar = alvo.closest<HTMLElement>('.wild-place');
-      if (!lugar) return;
-      const reg = lugar.closest('.wild-region');
-      const ligar = lugar.getAttribute('aria-pressed') !== 'true';
-      reg.querySelectorAll('.wild-place').forEach(x => x.setAttribute('aria-pressed', String(ligar && x === lugar)));
-      reg.querySelectorAll<HTMLElement>('.wild-pin').forEach(p => p.classList.toggle('on', ligar && p.dataset.pin === lugar.dataset.pin));
-      reg.classList.toggle('focus', ligar);
-      if (ligar) reg.querySelector('.wild-map').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
   </script>
 </body>

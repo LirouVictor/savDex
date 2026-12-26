@@ -27,6 +27,8 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **Ícones de menu presos num commit** (`ICON_COMMIT` em `src/ui/sprites.js`): o PokeAPI apagou a pasta na versão atual. Não aponte para `master`.
 - **`background_color` do manifest** é igual ao fundo do ícone; outra cor mostra um quadrado na abertura do app instalado.
 - **As janelas do rodapé não podem virar `.html`**: o service worker responde a página inicial em toda navegação, menos em `/dex/`. Quem já visitou o site continua com o service worker antigo até ele se atualizar: a exceção de uma página nova precisa ir ao ar antes da página.
+- **A numeração de golpes do app não é a oficial** nos golpes da geração 8 (é a do pokeemerald-expansion). Usar `src/data/move-text-pt.json` com o número do Showdown ou do PokeAPI troca as descrições sem erro nenhum: ligue pelo nome.
+- **O índice de itens do PokeAPI é o da tabela interna do jogo**: conta itens que a geração não usa mais (Mega Stones na 8). Não serve sozinho para dizer que um item aparece no jogo.
 - **O save de exemplo não mostra tudo**: "O que mudou" e "Equipes salvas" só aparecem com save aberto como arquivo. Para revisá-las, gere dois saves com `buildDemoSave` (`src/demo/demo.js`) e abra pelo `#file`.
 
 ## Compatibilidade
