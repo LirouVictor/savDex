@@ -4,11 +4,10 @@
 
 import { esc, typeChip, categoryName, tipBtn } from './render.js';
 import { t, getLang } from '../i18n.js';
-import { SILHOUETTE, iconUrl, spriteUrl } from './sprites.js';
+import { evoHtml, evoCartao } from './evo-linha.js';
 import { quetzalEvolutionHtml, unboundEvolutionHtml, soulgoldEvolutionHtml } from './evo-rom.js';
 import { moveInfo } from '../parser/describe.js';
 
-const LAST_GEN8_ICON = 898;
 const probable = () => `<span class="badge" title="${t('Dos jogos oficiais mais recentes; o jogo do save pode ser diferente')}">${t('provável')}</span>`;
 
 /** IDs do Pokémon na PokeAPI: o do "Pokémon" (forma) e o da espécie (linha evolutiva). */
@@ -20,91 +19,20 @@ export function dexIds(m, dex) {
 
 const speciesName = (id, dex, T) => (id <= 905 && T.species[id] ? T.species[id][0] : dex.names[id] || `#${id}`);
 
-/**
- * A linha evolutiva como árvore: cada ramo numa fileira, cada estágio numa coluna (Goomy → Sliggoo → Goodra e, na
- * fileira de baixo, → Sliggoo de Hisui → Goodra de Hisui). Quem tem vários ramos ocupa as fileiras deles.
- * @returns {{ cells: Array<{ n: Array, depth: number, row: number, span: number }>, rows: number, cols: number }}
- */
-export function evoTree(chain) {
-  const roots = chain.filter(n => !n[1] || !chain.some(o => o[0] === n[1]));
-  const kids = new Map();
-  for (const n of chain) if (!roots.includes(n)) { if (!kids.has(n[1])) kids.set(n[1], []); kids.get(n[1]).push(n); }
-  const cells = [];
-  let row = 0, cols = 1;
-  const visit = (n, depth, above) => {
-    const start = row;
-    const next = (kids.get(n[0]) || []).filter(c => !above.has(c[0]));
-    if (!next.length) row++;
-    for (const c of next) visit(c, depth + 1, new Set([...above, c[0]]));
-    cells.push({ n, depth, row: start, span: Math.max(1, row - start) });
-    cols = Math.max(cols, depth + 1);
-  };
-  for (const r of roots) visit(r, 0, new Set([r[0]]));
-  return { cells: cells.sort((a, b) => a.row - b.row || a.depth - b.depth), rows: row, cols };
-}
-
-/**
- * Linha com um ponto de 3+ ramos (Eevee, Tyrogue, Applin): o tronco até o ponto numa fileira e os ramos numa grade
- * embaixo, em vez de uma fileira por ramo (a do Eevee media duas telas no celular). Cada ramo é uma linha reta (Dipplin →
- * Hydrapple ocupa a fileira). @returns {{ trunk: Array, branches: Array<Array> }|null} null = a árvore de sempre
- */
-export function evoFan(chain) {
-  const roots = chain.filter(n => !n[1] || !chain.some(o => o[0] === n[1]));
-  if (roots.length !== 1) return null;
-  const kids = id => chain.filter(n => n !== roots[0] && n[1] === id && n[0] !== id);
-  const trunk = [roots[0]];
-  for (let k = kids(roots[0][0]); k.length === 1 && trunk.length < chain.length; k = kids(trunk[trunk.length - 1][0])) trunk.push(k[0]);
-  const fork = kids(trunk[trunk.length - 1][0]);
-  if (fork.length < 3) return null;
-  const branches = [];
-  for (const c of fork) {
-    const line = [c];
-    for (let k = kids(c[0]); k.length && line.length < chain.length; k = kids(line[line.length - 1][0])) {
-      if (k.length > 1) return null; // ramo que se divide de novo: a árvore de sempre
-      line.push(k[0]);
-    }
-    branches.push(line);
-  }
-  return { trunk, branches };
-}
-
-/** A árvore em grade (colunas: estágio, seta, estágio…); `node(n)` devolve o HTML de um Pokémon. */
-export function evoGridHtml(chain, node) {
-  const fan = evoFan(chain);
-  if (fan) {
-    const arrow = '<span class="evo-arrow" aria-hidden="true"></span>';
-    const line = ns => ns.map(node).join(arrow);
-    return `<div class="evo evo-fan"><div class="evo-trunk">${line(fan.trunk)}</div><span class="evo-arrow evo-down" aria-hidden="true"></span>
-      <div class="evo-branches">${fan.branches.map(b => `<div class="evo-branch${b.length > 1 ? ' wide' : ''}">${line(b)}</div>`).join('')}</div></div>`;
-  }
-  const { cells, cols } = evoTree(chain);
-  const tmpl = ['auto', ...Array(cols - 1).fill('18px auto')].join(' ');
-  const at = c => `grid-row:${c.row + 1} / span ${c.span}`;
-  return `<div class="evo" style="grid-template-columns:${tmpl}">${cells.map(c =>
-    (c.depth ? `<span class="evo-arrow" aria-hidden="true" style="grid-column:${2 * c.depth};${at(c)}"></span>` : '')
-    + node(c.n).replace('class="evo-node', `style="grid-column:${2 * c.depth + 1};${at(c)}" class="evo-node`)).join('')}</div>`;
-}
-
 export function evolutionHtml(m, dex, T) {
   // Quetzal: linha evolutiva e métodos do próprio jogo (tabela da ROM)
-  if (T.quetzal && m.speciesId) return quetzalEvolutionHtml(m, T, evoGridHtml);
-  if (T.unbound && m.speciesId) return unboundEvolutionHtml(m, T, evoGridHtml);
-  if (T.soulgold && m.speciesId) return soulgoldEvolutionHtml(m, T, evoGridHtml);
+  if (T.quetzal && m.speciesId) return quetzalEvolutionHtml(m, T);
+  if (T.unbound && m.speciesId) return unboundEvolutionHtml(m, T);
+  if (T.soulgold && m.speciesId) return soulgoldEvolutionHtml(m, T);
   const { pid, sid } = dexIds(m, dex);
   if (!pid) return '';
   const ci = dex.speciesChain[sid];
   if (ci === undefined) return `<section class="dsec"><h3>${t('Evolução')}</h3><p class="hint">${t('Não evolui (nos jogos oficiais).')}</p></section>`;
   const chain = dex.chains[ci];
   const en = getLang() === 'en';
-  const grid = evoGridHtml(chain, ([id, , pt, eng]) => {
-    const how = en ? eng : pt;
-    const icon = id <= LAST_GEN8_ICON ? iconUrl(id) : spriteUrl(id);
-    return `<div class="evo-node${id === sid ? ' here' : ''}" data-evo-id="${id}">
-      <img data-sprite="1" src="${esc(icon)}" data-next="${esc(SILHOUETTE)}" alt="" width="48" height="40" decoding="async" loading="lazy" crossorigin="anonymous"${id <= LAST_GEN8_ICON ? ' class="ico"' : ''}>
-      <b>${esc(speciesName(id, dex, T))}</b>
-      ${how ? `<small>${esc(how)}</small>` : ''}
-    </div>`;
-  });
+  const tipo = id => { const row = T.species[id]; return (row && T.types[row[1]]) || null; };
+  const grid = evoHtml(chain, ([id], como) => evoCartao({ ids: [id], aqui: id === sid, nome: speciesName(id, dex, T), tipo: tipo(id), sprite: id, como }),
+    ([, , pt, eng]) => (en ? eng : pt));
   return `<section class="dsec"><h3>${t('Evolução')} ${probable()}</h3>
     ${grid}</section>`;
 }

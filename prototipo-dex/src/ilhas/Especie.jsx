@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { calcStats } from '../../../src/parser/stats.js';
-import { spriteUrl, iconUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
+import { spriteUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
 import { GERACOES, na } from '../geracoes.js';
 import { useDados, useGeracao, useVizinhos } from './estado.js';
 import Uso from './Uso.jsx';
@@ -50,24 +50,35 @@ function Dano({ dano }) {
   );
 }
 
-function No({ no, aqui }) {
-  const [url, nome, forma, sprite, icone] = no.e;
+// Mesmo desenho da linha evolutiva do save (src/ui/evo-linha.js)
+const Como = ({ children }) => <p class="evo-como"><i aria-hidden="true" /><span>{children}</span></p>;
+function No({ no, g, aqui, como }) {
+  const [url, nome, forma, sprite] = no.e;
   return (
-    <a class={`evo-node${url === aqui ? ' here' : ''}`} href={link('pokemon', url)} aria-current={url === aqui ? 'page' : undefined}>
-      <img data-sprite="1" src={icone ? iconUrl(sprite) : spriteUrl(sprite)} class={icone ? 'ico' : undefined} alt="" width="48" height="40" decoding="async" loading="lazy" crossorigin="anonymous" />
-      <b>{nome}</b>{forma ? <small>{forma}</small> : null}{no.como ? <small>{no.como}</small> : null}
+    <a class={`evo-node t-${na(no.t, g)}${url === aqui ? ' here' : ''}`} href={link('pokemon', url)} aria-current={url === aqui ? 'page' : undefined}>
+      <span class="evo-in">
+        <span class="evo-t"><small class="evo-no">#{String(no.n).padStart(4, '0')}</small><b>{nome}</b>{forma ? <small>{forma}</small> : null}{como ? <small>{como}</small> : null}</span>
+        <span class="evo-f"><img data-sprite="1" src={spriteUrl(sprite)} alt="" width="76" height="76" decoding="async" loading="lazy" crossorigin="anonymous" /></span>
+      </span>
     </a>
   );
 }
-const LEQUE = 3; // com mais filhos que isso, eles vão para baixo, em grade
-function Ramo({ no, g, aqui }) {
-  const f = no.f.filter(x => x.g <= g);
-  if (!f.length) return <No no={no} aqui={aqui} />;
-  if (f.length > LEQUE) return (
-    <div class="evo evo-fan"><No no={no} aqui={aqui} /><span class="evo-arrow evo-down" aria-hidden="true" />
-      <div class="evo-branches">{f.map(x => <div class="evo-branch" key={x.e[0]}><No no={x} aqui={aqui} /></div>)}</div></div>
-  );
-  return <div class="dex-ramo"><No no={no} aqui={aqui} /><div class="dex-filhos">{f.map(x => <div class="dex-ramo" key={x.e[0]}><span class="evo-arrow" aria-hidden="true" /><Ramo no={x} g={g} aqui={aqui} /></div>)}</div></div>;
+const filhosEm = (no, g) => no.f.filter(x => x.g <= g);
+/** O ramo se divide de novo? Então ocupa a fileira inteira. */
+const divide = (no, g) => { const f = filhosEm(no, g); return f.length > 1 || f.some(x => divide(x, g)); };
+function Linha({ no, g, aqui, como }) {
+  const partes = [<No key={no.e[0]} no={no} g={g} aqui={aqui} como={como} />];
+  let f = filhosEm(no, g);
+  while (f.length === 1) {
+    const [x] = f;
+    partes.push(<Como key={`como-${x.e[0]}`}>{x.como}</Como>, <No key={x.e[0]} no={x} g={g} aqui={aqui} />);
+    f = filhosEm(x, g);
+  }
+  return <>
+    <div class="evo-linha">{partes}</div>
+    {f.length ? <><Como>{f.length} evoluções</Como>
+      <div class="evo-ramos">{f.map(x => <div class={`evo-ramo${divide(x, g) ? ' largo' : ''}`} key={x.e[0]}><Linha no={x} g={g} aqui={aqui} como={x.como} /></div>)}</div></> : null}
+  </>;
 }
 function Evolucao({ evo, g, aqui }) {
   // Quem ganhou uma pré-evolução depois (Pichu) começa a linha mais adiante nas gerações antigas
@@ -76,7 +87,7 @@ function Evolucao({ evo, g, aqui }) {
   const tem = raiz.f.some(x => x.g <= g);
   return (
     <section class="dsec"><h2>Evolução</h2>
-      {tem ? <><div class="dex-evo"><Ramo no={raiz === evo ? raiz : { ...raiz, como: '' }} g={g} aqui={aqui} /></div><p class="hint">Os métodos são os dos jogos mais recentes; em gerações antigas alguns eram outros.</p></> : <p class="hint">Não evolui{g < 9 ? ' nesta geração' : ''}.</p>}
+      {tem ? <><div class="evo"><Linha no={raiz} g={g} aqui={aqui} /></div><p class="hint">Os métodos são os dos jogos mais recentes; em gerações antigas alguns eram outros.</p></> : <p class="hint">Não evolui{g < 9 ? ' nesta geração' : ''}.</p>}
     </section>
   );
 }

@@ -1,6 +1,13 @@
 /* savDex — visual de RPG portátil em pixel art, com bordas e cores próprias.
    Regras de performance: sem blur, sem filtros, sem sombras com desfoque; só sombras "duras". */
 
+/* VT323 (OFL), só o alfabeto latino. size-adjust: ela é pequena para o corpo que tem; assim ocupa o espaço da fonte do
+   sistema e as medidas valem para os dois estilos */
+@font-face {
+  font-family: "VT323 savDex"; font-display: swap; size-adjust: 128%; ascent-override: 74%; descent-override: 20%;
+  src: url("@fontsource/vt323/files/vt323-latin-400-normal.woff2") format("woff2");
+}
+
 :root {
   color-scheme: only light; /* "only": sem ele, o modo escuro forçado do navegador repinta o tema claro */
   --safe-t: 0px; --safe-r: 0px; --safe-b: 0px; --safe-l: 0px;
@@ -51,10 +58,13 @@
   --px: 4px;
   /* Recorte dos cartões: cantos em degrau no estilo Pixelado */
   --degrau: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+  --degrau-p: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px)); /* dentro de outro cartão */
+  --seta: polygon(0 0, 25% 0, 25% 16.6%, 50% 16.6%, 50% 33.3%, 75% 33.3%, 75% 41.6%, 100% 41.6%, 100% 58.4%, 75% 58.4%, 75% 66.7%, 50% 66.7%, 50% 83.4%, 25% 83.4%, 25% 100%, 0 100%);
+  --seta-baixo: polygon(0 0, 100% 0, 100% 25%, 83.3% 25%, 83.3% 50%, 66.6% 50%, 66.6% 75%, 58.3% 75%, 58.3% 100%, 41.7% 100%, 41.7% 75%, 33.4% 75%, 33.4% 50%, 16.7% 50%, 16.7% 25%, 0 25%);
   --moldura: polygon(18px 0, 100% 0, 100% 100%, 18px 100%, 18px calc(100% - 3px), 12px calc(100% - 3px), 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 3px calc(100% - 12px), 3px calc(100% - 18px), 0 calc(100% - 18px), 0 18px, 3px 18px, 3px 12px, 6px 12px, 6px 6px, 12px 6px, 12px 3px, 18px 3px);
   --pixel: "Silkscreen", ui-monospace, monospace;
-  /* Texto corrido na fonte do sistema (legível e sem download); a pixel fica para títulos, botões, números e nomes */
-  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Texto corrido: pixelada com minúsculas. O Arredondado usa a fonte do sistema */
+  --body: "VT323 savDex", ui-monospace, monospace;
   --off: grayscale(1); /* insígnia que falta; no escuro, clareada para não sumir no fundo */
 }
 
@@ -97,7 +107,7 @@
 .t-steel { --tc: #a3b3cc; } .t-fire { --tc: #f0985a; } .t-water { --tc: #74aeea; } .t-grass { --tc: #76c084; }
 .t-electric { --tc: #f2cd52; } .t-psychic { --tc: #f08aa6; } .t-ice { --tc: #86d3d8; } .t-dragon { --tc: #9a92e6; }
 .t-dark { --tc: #a08f84; } .t-fairy { --tc: #eca8d0; } .t-stellar { --tc: #74c0be; }
-.pdx-row, .ptile, .mon-hero, .sheet-bar, .topbar {
+.pdx-row, .ptile, .mon-hero, .sheet-bar, .topbar, .dia, .evo-node {
   --card: color-mix(in srgb, var(--tc, var(--win-2)) var(--card-p), var(--card-bg));
   --soft: color-mix(in srgb, var(--tc, var(--win)) var(--soft-p), var(--card-bg));
 }
@@ -185,15 +195,14 @@ h1, h2, .mon-name { color: var(--strong); }
   .reopen-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* Alternador entre o save aberto e a Dex geral (/dex/). Na tela inicial, que já leva aos dois, ele não aparece. */
-.troca { flex: none; margin-right: auto; display: flex; box-shadow: inset 0 0 0 3px var(--top-edge); background: var(--top-btn); }
-.troca > * { min-height: 44px; display: flex; align-items: center; padding: 0 12px; font: .69rem var(--pixel); text-transform: uppercase; white-space: pre; color: var(--top-ink); text-decoration: none; }
+.troca { flex: none; margin: 0 auto 0 8px; padding: 4px; display: flex; gap: 4px; background: color-mix(in srgb, var(--top-edge) 55%, var(--top-bg)); clip-path: var(--degrau); }
+.troca > * { min-height: 40px; display: flex; align-items: center; padding: 0 12px; clip-path: var(--degrau-p); font: .69rem var(--pixel); text-transform: uppercase; white-space: pre; color: var(--top-ink); text-decoration: none; }
 .troca > [aria-current] { background: var(--top-on); color: var(--top-on-ink); }
 body:has(#out.hidden) .troca { display: none; }
 @media (max-width: 559px) {
   body:not(:has(#out.hidden)) .topbar .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .troca > * { padding: 0 10px; }
 }
-@media (max-width: 379px) { .troca > * { padding: 0 6px; } }
+@media (max-width: 379px) { .troca { margin-left: 4px; } .troca > * { padding: 0 9px; } }
 @media (max-width: 349px) { .troca-extra { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 /* Em inglês, a página fica escondida até os textos serem trocados (ver index.html e main.js) */
 html[data-lang-wait] body { visibility: hidden; }
@@ -228,7 +237,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
   user-select: none;
 }
 .btn:active { transform: translateY(2px); }
-.btn-ghost { --b: var(--ctl); color: var(--ink); }
+.btn-ghost { --b: var(--ctl); color: var(--ink); font-weight: 400; } /* o negrito fica para o botão principal */
 .topbar .btn { --edge: var(--top-edge); }
 .topbar .btn-ghost { --b: var(--top-btn); color: var(--top-ink); }
 .btn-big { font-size: 1.05rem; padding: 12px 22px; text-wrap: balance; } /* sem o ".SAV" sozinho na segunda linha no celular */
@@ -244,9 +253,9 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
 .home-save p { max-width: 60ch; }
 .intro .win :is(h1, h2) { font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
 .intro .win :is(h1, h2) svg { flex: none; }
-.intro .supported { margin: 0; }
+.intro .supported { margin: 8px 0 0; }
 .home-busca { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
-.home-busca input { width: 100%; min-height: 48px; margin: 0; padding: 0 12px; font: 1rem var(--body); color: var(--ink); background: var(--win-2); border: 3px solid var(--edge); border-radius: 0; }
+.home-busca input { width: 100%; min-height: 50px; margin: 0; padding: 0 12px; font: 1rem var(--body); color: var(--ink); background: var(--win-2); border: 0; border-radius: 0; clip-path: var(--degrau); }
 .home-busca .btn { margin: 3px; }
 #busca-lista:empty { display: none; }
 .home-achados { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; background: var(--hi); border: 3px solid var(--hi); }
@@ -255,37 +264,46 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
 .home-achados img { width: 40px; height: 36px; object-fit: contain; image-rendering: pixelated; }
 .home-achados svg { justify-self: center; }
 .home-achados small { color: var(--muted); }
-.home-atalhos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.home-atalhos a { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 4px 10px; font: .72rem var(--pixel); text-transform: uppercase; color: var(--ink); text-decoration: none; background: var(--win-2); box-shadow: inset 0 0 0 2px var(--edge); }
+.home-atalhos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.home-atalhos a { min-height: 60px; display: grid; justify-items: center; align-content: center; gap: 7px; padding: 4px 2px; font: .69rem var(--pixel); letter-spacing: -.02em; text-transform: uppercase; color: var(--ink); text-decoration: none; background: var(--win-2); clip-path: var(--degrau); }
 .home-atalhos a:hover { background: var(--sel); }
-.home-atalhos svg { flex: none; }
-.home-fila { height: 72px; padding: 4px 0; box-sizing: content-box; display: flex; justify-content: space-around; background: var(--win-2); }
-.home-fila img { width: min(72px, 19%); height: 72px; object-fit: contain; image-rendering: pixelated; }
+.home-atalhos svg { width: 20px; height: 20px; }
+:is(.home-atalhos a, .home-busca input):focus-visible { outline-offset: -4px; }
+/* Pokémon do dia: de borda a borda embaixo da barra, como o topo da página de um Pokémon */
+.dia {
+  min-height: 180px; margin: -20px -20px 4px; padding: 16px 20px; display: grid; grid-template-columns: minmax(0, 1fr) 148px; align-items: center; gap: 12px;
+  background: var(--card); color: var(--strong); text-decoration: none;
+}
+.dia:focus-visible { outline-offset: -5px; }
+.dia-t { min-width: 0; display: grid; gap: 8px; justify-items: start; }
+.dia-t > small, .dia-ver { font: .72rem/1.2 var(--pixel); text-transform: uppercase; }
+.dia-t > b { max-width: 100%; font: 400 1.5rem/1.15 var(--pixel); text-transform: uppercase; }
+.dia-t .types { margin: 0; }
+.dia-ver { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.dia-f { width: 148px; height: 148px; display: grid; place-items: center; background: var(--soft); clip-path: polygon(0 24px, 8px 24px, 8px 8px, 24px 8px, 24px 0, calc(100% - 24px) 0, calc(100% - 24px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 24px, 100% 24px, 100% calc(100% - 24px), calc(100% - 8px) calc(100% - 24px), calc(100% - 8px) calc(100% - 8px), calc(100% - 24px) calc(100% - 8px), calc(100% - 24px) 100%, 24px 100%, 24px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 24px), 0 calc(100% - 24px)); }
+/* Seta de "abre outra página" */
+.seta, .facts-grid > div:has(dd a, dd .tip-btn:only-child)::after { flex: none; width: 8px; height: 12px; background: currentColor; clip-path: var(--seta); }
+@media (max-width: 379px) { .dia { grid-template-columns: minmax(0, 1fr) 128px; padding-inline: 16px; } .dia-f { width: 128px; height: 128px; } .dia-f img { width: 128px; height: 128px; } .dia-t > b { font-size: 1.25rem; } }
+@media (min-width: 768px) { .dia { margin: 0 0 4px; padding-inline: 24px; clip-path: var(--degrau); } }
 .home-acoes { display: grid; gap: 10px; justify-items: start; }
 .home-acoes .btn { width: calc(100% - 6px); text-align: center; }
-.home-acoes .btn-big { --b: var(--ctl); color: var(--ink); }
 .home-save.over { outline: 3px dashed var(--accent); outline-offset: -8px; }
 @media (min-width: 560px) { .home-acoes { display: flex; flex-wrap: wrap; } .home-acoes .btn { width: auto; } }
-@media (min-width: 760px) { .home-atalhos { grid-template-columns: repeat(6, minmax(0, 1fr)); } .home-atalhos a { justify-content: center; gap: 6px; padding: 4px; font-size: .69rem; letter-spacing: -.04em; } }
-@media (max-width: 359px) { .home-atalhos a { gap: 6px; padding-inline: 6px; font-size: .69rem; } }
+@media (min-width: 760px) { .home-atalhos { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 /* Sem save aberto, o rodapé acompanha a coluna da abertura */
 body:has(#out.hidden) .foot { max-width: 768px; }
 .hint { color: var(--muted); font-size: .9rem; margin: 0; }
 .error { margin: 14px 0 0; padding: 10px 14px; color: var(--ink); background: var(--win-2); border-left: 6px solid var(--bad); }
 input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
-.supported { margin-top: 14px; padding: 10px 12px; background: var(--win-2); box-shadow: inset 0 0 0 2px var(--hi); }
+.supported { margin-top: 8px; }
 .supported h2 { font-size: .8rem; text-transform: uppercase; margin: 0 0 6px; }
 .supported ul { margin: 0 0 6px; padding-left: 18px; line-height: 1.6; }
 .games { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; }
-.games span { padding: 2px 8px; font-size: .8rem; background: var(--win); box-shadow: inset 0 0 0 2px var(--hi); }
-.games .games-k { font: .7rem/1.6 var(--pixel); background: var(--muted); color: var(--win); box-shadow: none; }
-.games-more > summary { font-size: .85rem; color: var(--accent-t); min-height: 40px; }
-.games-more[open] > summary { margin-bottom: 4px; }
-.games-more > summary { gap: 8px; list-style: none; }
-.games-more > summary::-webkit-details-marker { display: none; }
-.games-more > summary::after { content: ""; flex: none; border: 6px solid transparent; border-top: 8px solid currentColor; border-bottom: 0; }
-.games-more[open] > summary::after { transform: rotate(180deg); }
+.games span { padding: 3px 8px; font-size: .8rem; background: var(--win); }
+.games .games-k { font: .7rem/1.6 var(--pixel); background: var(--accent); color: var(--accent-ink); }
+.games-more { margin-top: 10px; }
+.games-more:not([open]) > summary { --b: var(--win); }
 .supported small { color: var(--muted); }
 
 /* Treinador */
@@ -453,7 +471,7 @@ main > *, #out > * { min-width: 0; }
   background-image: linear-gradient(to top, color-mix(in srgb, var(--t, var(--bar)) 35%, transparent) 0 30%, transparent 30%);
 }
 .portrait img { width: 96px; height: 96px; }
-.mon-name { font: 700 1.15rem/1.2 var(--pixel); letter-spacing: 0; overflow-wrap: anywhere; }
+.mon-name { font: 400 1.15rem/1.2 var(--pixel); letter-spacing: 0; overflow-wrap: anywhere; }
 .sheet .mon-head { padding-right: 0; }
 .mon-sub { color: var(--muted); font-size: .9rem; margin-top: 2px; overflow-wrap: anywhere; }
 .lv { font-family: var(--pixel); font-size: .95rem; color: var(--accent-t); }
@@ -515,7 +533,7 @@ main > *, #out > * { min-width: 0; }
 .box-nav { display: grid; grid-template-columns: 50px 1fr 50px; gap: 4px; /* 44px do botão e 3px de margem de cada lado */ align-items: center; margin-bottom: 14px; }
 .box-nav select {
   min-height: 44px; width: 100%; padding: 6px 10px; font: .95rem var(--pixel); text-transform: uppercase;
-  color: var(--ink); background: var(--win-2); border: 0; box-shadow: inset 0 0 0 3px var(--edge); border-radius: 0;
+  color: var(--ink); background: var(--win-2); border: 0; clip-path: var(--degrau); border-radius: 0;
 }
 .box-grid {
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px;
@@ -560,7 +578,7 @@ main > *, #out > * { min-width: 0; }
   background: var(--card);
 }
 .sheet-bar .close { position: static; }
-.sheet-bar-name { flex: 1; min-width: 0; font: 700 .95rem var(--pixel); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; visibility: hidden; }
+.sheet-bar-name { flex: 1; min-width: 0; font: .95rem var(--pixel); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; visibility: hidden; }
 .sheet-bar.stuck { box-shadow: 0 3px 0 var(--soft); }
 .sheet-bar.stuck .sheet-bar-name { visibility: visible; }
 .mon-hero { margin: 0 -16px; padding: 4px 16px 12px; background: var(--card); }
@@ -569,7 +587,13 @@ main > *, #out > * { min-width: 0; }
 .mon-hero :is(.mon-sub, .hint, .tip-note) { color: var(--ink); }
 /* Natureza, item, habilidade, bola e Hidden Power em duas colunas */
 .facts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
-.facts-grid > div { min-width: 0; padding: 5px 10px 6px; background: var(--win-2); box-shadow: inset 0 0 0 2px var(--hi); }
+.facts-grid > div { min-width: 0; padding: 6px 10px 7px; background: var(--win-2); clip-path: var(--degrau); }
+/* Ficha que abre algo (a habilidade): a área toda responde ao toque e a seta avisa */
+.facts-grid > div:has(dd a, dd .tip-btn:only-child) { position: relative; padding-right: 26px; min-height: 52px; }
+.facts-grid > div:has(dd a, dd .tip-btn:only-child)::after { content: ""; position: absolute; right: 12px; top: calc(50% - 6px); }
+.facts-grid dd :is(a, .tip-btn:only-child) { color: var(--strong); text-decoration: none; }
+.facts-grid dd :is(a, .tip-btn:only-child)::after { content: ""; position: absolute; inset: 0; }
+.facts-grid dd a:focus-visible::after { outline: 3px solid var(--accent-t); outline-offset: -5px; }
 .facts-grid dt { color: var(--muted); font-size: .69rem; text-transform: uppercase; }
 .facts-grid dd { margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
 .facts-grid dd .k { color: var(--muted); font-size: .78rem; }
@@ -592,7 +616,7 @@ details > summary { cursor: pointer; min-height: 44px; display: flex; align-item
 /* Blocos que abrem e fecham (análise, configurações da IA, texto enviado, bytes) */
 .fold > summary {
   min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; margin: 3px;
-  font-weight: 700; cursor: pointer; list-style: none; --b: var(--win-2); background: var(--b); color: var(--ink);
+  font-weight: 400; cursor: pointer; list-style: none; --b: var(--win-2); background: var(--b); color: var(--ink);
   box-shadow: -3px 0 0 var(--b), 3px 0 0 var(--b), 0 -3px 0 var(--b), 0 3px 0 var(--b);
 }
 .fold > summary::-webkit-details-marker { display: none; }
@@ -652,7 +676,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 ::placeholder { color: var(--muted); opacity: 1; }
 .search-form input, .search-form select {
   min-height: 44px; width: 100%; padding: 6px 10px; font: inherit; color: var(--ink);
-  background: var(--win-2); border: 0; border-radius: 0; box-shadow: inset 0 0 0 3px var(--edge);
+  background: var(--win-2); border: 0; border-radius: 0; clip-path: var(--degrau);
 }
 .search-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 /* Filtros da busca como os filtros da Pokédex e as abas do montador (antes, botões grandes em três fileiras tortas) */
@@ -751,13 +775,47 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .mu-x.resist { background: var(--ok); color: var(--ok-ink); }
 .mu-x.immune { background: var(--ctl); color: var(--ink); box-shadow: inset 0 0 0 2px var(--edge); }
 .mu-types { display: flex; flex-wrap: wrap; gap: 4px; }
-/* Árvore: cada ramo numa fileira (colunas e fileiras vêm de evoGridHtml); rola para o lado em vez de quebrar */
-.evo { display: grid; justify-content: start; align-items: center; gap: 6px 4px; padding: 8px; overflow-x: auto; background: var(--win-2); box-shadow: inset 0 0 0 2px var(--hi); }
-.evo-node { display: grid; justify-items: center; align-content: center; align-self: center; gap: 2px; min-height: 86px; padding: 4px 6px; text-align: center; background: var(--win); box-shadow: inset 0 -3px 0 var(--hi); }
-.evo-node.here { background: var(--sel); box-shadow: inset 0 0 0 2px var(--accent), inset 0 -3px 0 var(--accent); }
-.evo-node img { width: 48px; height: 40px; object-fit: contain; }
-.evo-node b { width: max-content; min-width: 72px; font-size: .8rem; } /* max-content: só com min-width a coluna encolhia abaixo do nome e cortava CHARMANDER no celular */
-.evo-node small { max-width: 140px; color: var(--muted); font-size: .72rem; line-height: 1.25; } /* o limite fica no método: na caixa, cortava nomes longos (CHARMANDER) */
+/* Linha evolutiva: um cartão por estágio, na cor do tipo, e o método entre eles; quem se divide tem os ramos em grade */
+.evo { container-type: inline-size; display: grid; }
+.evo-linha, .evo-ramo { display: grid; align-content: start; min-width: 0; }
+.evo-node { display: grid; min-width: 0; color: var(--strong); text-decoration: none; }
+.evo-in { min-width: 0; min-height: 76px; display: grid; grid-template-columns: minmax(0, 1fr) 96px; background: var(--card); clip-path: var(--degrau); }
+.evo-t { min-width: 0; align-self: center; padding: 8px 14px; display: grid; gap: 4px; }
+.evo-t b { font: 400 1.02rem/1.15 var(--pixel); overflow-wrap: anywhere; text-transform: uppercase; }
+.evo-t small { font-size: .82rem; line-height: 1.25; }
+.evo-t .evo-no { font: .69rem/1.2 var(--pixel); }
+.evo-f { display: grid; place-items: center; background: var(--soft); }
+.evo-f img { width: 76px; height: 76px; object-fit: contain; }
+/* O Pokémon aberto: moldura azul por fora, sem tirar o texto do lugar */
+.evo-node.here { padding: 4px; background: var(--accent); clip-path: var(--degrau); }
+.evo-node.here .evo-in { min-height: 72px; grid-template-columns: minmax(0, 1fr) 92px; }
+.evo-node.here .evo-t { padding-left: 10px; }
+.evo-como { min-height: 34px; margin: 0; padding: 6px 0; display: flex; align-items: center; justify-content: center; gap: 10px; font: .75rem/1.3 var(--pixel); text-transform: uppercase; color: var(--ink); }
+.evo-como span { min-width: 0; text-wrap: balance; }
+.evo-como i { flex: none; width: 12px; height: 8px; background: currentColor; clip-path: var(--seta-baixo); }
+.evo-ramos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.evo-ramo.largo, .evo-ramo:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.evo-ramo:not(:has(.evo-como)) { align-content: stretch; }
+.evo-ramo:not(:has(.evo-como)) .evo-linha { align-content: stretch; }
+/* Nos ramos, o sprite em cima e o texto embaixo */
+.evo-ramos .evo-in { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: 84px 1fr; }
+.evo-ramos .evo-f { order: -1; }
+.evo-ramos .evo-t { align-self: start; justify-items: center; padding: 9px 8px 11px !important; text-align: center; }
+.evo-ramos .evo-t b { font-size: .9rem; }
+.evo-ramos .evo-no { display: none; }
+@container (min-width: 560px) {
+  .evo > .evo-linha:has(.evo-como) { display: flex; align-items: center; gap: 0 10px; }
+  .evo > .evo-linha:has(.evo-como) > .evo-node { flex: 1 1 0; }
+  .evo > .evo-linha:has(.evo-como) > .evo-ramos { flex: 3 1 0; min-width: 0; }
+  .evo > .evo-linha:has(.evo-como) > .evo-como { flex: 0 1 auto; max-width: 120px; flex-direction: column; gap: 6px; text-align: center; }
+  .evo > .evo-linha:has(.evo-como) > .evo-como i { transform: rotate(-90deg); }
+  .evo > .evo-linha:has(.evo-como) > .evo-node .evo-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: 84px 1fr; }
+  .evo > .evo-linha:has(.evo-como) > .evo-node .evo-f { order: -1; }
+  .evo > .evo-linha:has(.evo-como) > .evo-node .evo-t { justify-items: center; padding-inline: 8px; text-align: center; }
+  .evo-ramos { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .evo-ramo:last-child:nth-child(odd):not(.largo) { grid-column: auto; }
+}
+.evo + .hint { margin-top: 12px; }
 .evo-arrow { width: 0; height: 0; align-self: center; justify-self: center; border: 7px solid transparent; border-left: 9px solid var(--muted); border-right: 0; }
 /* Golpes por nível: botão que abre a lista (estilo .fold) e cartões no estilo dos golpes do Pokémon */
 .dsec.fold > summary { margin: 10px 3px 3px; font: .78rem var(--pixel); text-transform: uppercase; }
@@ -794,7 +852,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .ai-label { display: block; font: .7rem var(--pixel); text-transform: uppercase; color: var(--muted); margin: 0 0 4px; grid-column: 1 / -1; }
 #ai-key, .ai-input {
   min-height: 44px; width: 100%; padding: 6px 10px; font: inherit; color: var(--ink);
-  background: var(--win-2); border: 0; border-radius: 0; box-shadow: inset 0 0 0 3px var(--edge);
+  background: var(--win-2); border: 0; border-radius: 0; clip-path: var(--degrau);
 }
 .ai-actions { margin: 8px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .ai-actions .btn { margin: 3px; }
@@ -1042,10 +1100,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .btn-danger { color: var(--bad-t); }
 
 /* Pokédex: o que falta (janela aberta pelo bloco da Pokédex) */
-.sum-more {
-  flex-basis: 100%; min-height: 44px; margin: 2px 0 -6px; padding: 0; border: 0; background: none;
-  color: var(--c); font: 700 .8rem var(--body); text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
-}
+.sum-falta { width: calc(100% - 6px); margin-top: 16px; }
 .dex-sheet { --hi: var(--minus); }
 .dex-sheet .sheet-bar { justify-content: space-between; }
 .dex-sheet .sheet-bar h2 { font-size: 1rem; margin: 0; }
@@ -1126,7 +1181,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .ai-fold > summary small { margin-left: auto; font: .69rem var(--pixel); opacity: .8; text-transform: none; }
 .dex-grid { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
 .dex-grid > li { display: flex; min-width: 0; }
-.dex-mon { width: 100%; border: 0; color: var(--ink); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 4px 4px 6px; text-align: center; background: var(--win-2); box-shadow: inset 0 0 0 2px var(--hi); }
+.dex-mon { width: 100%; border: 0; color: var(--ink); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 4px 4px 6px; text-align: center; background: var(--win-2); clip-path: var(--degrau-p); }
 .dex-mon img { width: 68px; height: 44px; object-fit: contain; }
 .dex-mon img.ico { object-view-box: inset(12px 4px 0 4px); }
 .dex-no { font: .69rem var(--pixel); color: var(--muted); }
@@ -1162,10 +1217,10 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 /* Abas do resultado do montador: presas no topo ao rolar, como um seletor de 4 partes */
 .bt-tabs {
   position: sticky; top: var(--bar-h, 68px); z-index: 3; scroll-margin-top: calc(var(--bar-h, 68px) + 4px); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
-  margin: 4px 0 10px; background: var(--win-2); box-shadow: inset 0 0 0 3px var(--edge), 0 4px 0 var(--win);
+  margin: 4px 0 10px; padding: 3px; background: var(--ctl); clip-path: var(--degrau);
 }
 .bt-tabs button {
-  min-height: 44px; padding: 6px 2px; border: 0; background: transparent; color: var(--ink); cursor: pointer;
+  min-height: 44px; padding: 6px 2px; border: 0; background: transparent; clip-path: var(--degrau-p); color: var(--ink); cursor: pointer;
   font: .69rem var(--pixel); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .bt-tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
@@ -1192,8 +1247,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 
 /* Pokédex: estágio da linha evolutiva que abre o detalhe dele */
 .evo-link { cursor: pointer; }
-.evo-link b { text-decoration: underline dotted; text-underline-offset: 3px; }
-.evo-link:hover, .evo-link:focus-visible { box-shadow: inset 0 0 0 2px var(--accent), inset 0 -3px 0 var(--accent); outline: none; }
+.evo-link:hover { filter: brightness(1.04); }
 /* Dano recebido com a habilidade escolhida */
 .mu-abs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .mu-abs .btn { min-height: 40px; padding: 2px 10px; font-size: .69rem; }
@@ -1218,7 +1272,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .cmp-heads { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; margin: 8px 0 4px; }
 .cmp-head { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border: 0; background: var(--win-2); color: var(--ink); font: inherit; cursor: pointer; box-shadow: inset 0 -3px 0 var(--hi); }
 .cmp-head img { width: 64px; height: 54px; object-fit: contain; }
-.cmp-head b { font: .78rem var(--pixel); text-decoration: underline dotted; text-underline-offset: 3px; }
+.cmp-head b { font: .78rem var(--pixel); }
 .cmp-head small { font-size: .75rem; color: var(--muted); }
 .cmp-types { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
 .cmp-types .type { font-size: .69rem; padding: 2px 4px 1px; }
@@ -1260,7 +1314,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 /* Botão ⓘ: a explicação do bloco no balão (ui/tips.js) */
 .info-btn {
   display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; padding: 0; border: 0; vertical-align: middle;
-  background: var(--win); color: var(--muted); font: italic 700 .85rem/1 Georgia, "Times New Roman", serif; text-transform: none; cursor: pointer; box-shadow: inset 0 0 0 2px var(--hi); text-decoration: none;
+  background: var(--win); color: var(--muted); font: 700 1rem/1 var(--body); text-transform: none; cursor: pointer; box-shadow: inset 0 0 0 2px var(--hi); text-decoration: none;
   position: relative;
 }
 .info-btn::after { content: ""; position: absolute; inset: -11px; } /* área de toque de 44px sem crescer o botão */
@@ -1307,19 +1361,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 }
 
 /* Linha evolutiva: no celular, 3 estágios cabem sem rolar (o nome quebra em vez de cortar); 3+ ramos em grade */
-.evo-fan { grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: center; gap: 6px; }
-.evo-trunk { display: flex; align-items: center; gap: 4px; }
-.evo-down { transform: rotate(90deg); }
-.evo-branches { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
-.evo-branch { display: grid; }
-.evo-branch.wide { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 4px; }
-.evo-branch > .evo-node { height: 100%; }
-.evo-fan .evo-node b { width: auto; min-width: 0; }
 @media (max-width: 480px) {
-  .evo { gap: 6px 2px; padding: 6px; }
-  .evo-node { min-height: 78px; padding: 4px 6px; }
-  .evo-node b { width: auto; min-width: 0; font-size: .75rem; overflow-wrap: normal; }
-  .evo-node small { max-width: 96px; font-size: .69rem; }
   .evo-arrow { border-width: 5px; border-left-width: 7px; border-right-width: 0; }
 }
 
@@ -1415,10 +1457,10 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 /* Abas do resultado do montador: presas no topo ao rolar, como um seletor de 4 partes */
 .bt-tabs {
   position: sticky; top: var(--bar-h, 68px); z-index: 3; scroll-margin-top: calc(var(--bar-h, 68px) + 4px); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
-  margin: 4px 0 10px; background: var(--win-2); box-shadow: inset 0 0 0 3px var(--edge), 0 4px 0 var(--win);
+  margin: 4px 0 10px; padding: 3px; background: var(--ctl); clip-path: var(--degrau);
 }
 .bt-tabs button {
-  min-height: 44px; padding: 6px 2px; border: 0; background: transparent; color: var(--ink); cursor: pointer;
+  min-height: 44px; padding: 6px 2px; border: 0; background: transparent; clip-path: var(--degrau-p); color: var(--ink); cursor: pointer;
   font: .69rem var(--pixel); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .bt-tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
@@ -1445,8 +1487,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 
 /* Pokédex: estágio da linha evolutiva que abre o detalhe dele */
 .evo-link { cursor: pointer; }
-.evo-link b { text-decoration: underline dotted; text-underline-offset: 3px; }
-.evo-link:hover, .evo-link:focus-visible { box-shadow: inset 0 0 0 2px var(--accent), inset 0 -3px 0 var(--accent); outline: none; }
+.evo-link:hover { filter: brightness(1.04); }
 /* Dano recebido com a habilidade escolhida */
 .mu-abs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .mu-abs .btn { min-height: 40px; padding: 2px 10px; font-size: .69rem; }
@@ -1471,7 +1512,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .cmp-heads { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; margin: 8px 0 4px; }
 .cmp-head { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border: 0; background: var(--win-2); color: var(--ink); font: inherit; cursor: pointer; box-shadow: inset 0 -3px 0 var(--hi); }
 .cmp-head img { width: 64px; height: 54px; object-fit: contain; }
-.cmp-head b { font: .78rem var(--pixel); text-decoration: underline dotted; text-underline-offset: 3px; }
+.cmp-head b { font: .78rem var(--pixel); }
 .cmp-head small { font-size: .75rem; color: var(--muted); }
 .cmp-types { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
 .cmp-types .type { font-size: .69rem; padding: 2px 4px 1px; }
@@ -1513,7 +1554,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 /* Botão ⓘ: a explicação do bloco no balão (ui/tips.js) */
 .info-btn {
   display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; padding: 0; border: 0; vertical-align: middle;
-  background: var(--win); color: var(--muted); font: italic 700 .85rem/1 Georgia, "Times New Roman", serif; text-transform: none; cursor: pointer; box-shadow: inset 0 0 0 2px var(--hi); text-decoration: none;
+  background: var(--win); color: var(--muted); font: 700 1rem/1 var(--body); text-transform: none; cursor: pointer; box-shadow: inset 0 0 0 2px var(--hi); text-decoration: none;
   position: relative;
 }
 .info-btn::after { content: ""; position: absolute; inset: -11px; } /* área de toque de 44px sem crescer o botão */
@@ -1560,19 +1601,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 }
 
 /* Linha evolutiva: no celular, 3 estágios cabem sem rolar (o nome quebra em vez de cortar); 3+ ramos em grade */
-.evo-fan { grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: center; gap: 6px; }
-.evo-trunk { display: flex; align-items: center; gap: 4px; }
-.evo-down { transform: rotate(90deg); }
-.evo-branches { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
-.evo-branch { display: grid; }
-.evo-branch.wide { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 4px; }
-.evo-branch > .evo-node { height: 100%; }
-.evo-fan .evo-node b { width: auto; min-width: 0; }
 @media (max-width: 480px) {
-  .evo { gap: 6px 2px; padding: 6px; }
-  .evo-node { min-height: 78px; padding: 4px 6px; }
-  .evo-node b { width: auto; min-width: 0; font-size: .75rem; overflow-wrap: normal; }
-  .evo-node small { max-width: 96px; font-size: .69rem; }
   .evo-arrow { border-width: 5px; border-left-width: 7px; border-right-width: 0; }
 }
 
@@ -1674,12 +1703,11 @@ body.dex-mode #out > .grp:not(#grp-dex), body.dex-mode #saved-note { display: no
 #grp-dex .tool-win > summary { display: none; }
 .dex-head { position: sticky; top: var(--dex-top); z-index: 4; margin: -12px -16px 0; padding: 8px 16px 6px; background: var(--bg); }
 .dex-tabs {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--win-2);
-  box-shadow: inset 0 0 0 3px var(--edge), 0 4px 0 var(--win);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 3px; background: var(--win); clip-path: var(--degrau);
 }
 .dex-tabs button {
   min-height: 50px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px;
-  border: 0; background: transparent; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  border: 0; background: transparent; clip-path: var(--degrau-p); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
   font: min(.69rem, 2.8vw) var(--pixel); text-transform: uppercase;
 }
 .dex-tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1712,10 +1740,15 @@ body.dex-mode #out > .grp:not(#grp-dex), body.dex-mode #saved-note { display: no
 /* Janela sem fundo: o que está dentro já são cartões (lista da Pokédex, equipe, página de um Pokémon). Os campos e
    botões ficam sobre o fundo da página, então usam a cor da janela */
 .win.solta { background: none; box-shadow: none; padding: 0; margin-inline: 0; --ctl: var(--win); }
-.solta .search-form :is(input, select):not(.pdx-qchip) { background: var(--win); box-shadow: none; clip-path: var(--degrau); }
+.solta .search-form :is(input, select):not(.pdx-qchip) { background-color: var(--win); }
 .pdx-qchip { box-shadow: none; clip-path: var(--degrau); }
 .search-form select.pdx-qchip { flex: none; width: auto; min-height: 44px; font: .69rem var(--pixel); background-color: var(--ctl); box-shadow: none; }
-.solta .search-form :is(input, select):focus-visible { outline-offset: -4px; }
+:is(.search-form input, .search-form select, .box-nav select, #ai-key, .ai-input):focus-visible { outline-offset: -4px; } /* o recorte esconde o contorno de fora */
+:is(.dex-mon, .pdx-qchip):focus-visible { outline-offset: -5px; }
+/* O recorte do cartão de dentro cobriria o contorno do link: o foco vai por cima dos dois */
+.evo-node:focus-visible { position: relative; outline: 0; }
+.evo-node:focus-visible::after { content: ''; position: absolute; inset: 5px; border: 3px solid var(--accent-t); border-radius: inherit; }
+.troca > :focus-visible { outline-color: currentColor; outline-offset: -5px; }
 
 /* Lista da Pokédex: um cartão por espécie, com a cor do primeiro tipo e o sprite à direita */
 .results:has(> li > .pdx-row) { padding: 0; gap: 8px; background: none; box-shadow: none; }

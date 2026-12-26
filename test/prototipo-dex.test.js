@@ -5,7 +5,7 @@ import { danoRecebido, tiposEm } from '../prototipo-dex/src/dados/dano.js';
 import { CONDICOES } from '../prototipo-dex/src/dados/evolucao.js';
 import { MARCA, POS, na } from '../prototipo-dex/src/geracoes.js';
 import { NOMES } from '../prototipo-dex/src/dados/itens-pt.js';
-import { achar, enderecoDe } from '../src/inicio.js';
+import { achar, enderecoDe, DO_DIA, doDia } from '../src/inicio.js';
 import { chave, endereco } from '../prototipo-dex/src/chave.js';
 
 const especie = (n, f) => ESPECIES.find(e => e.n === n && (e.f || undefined) === f);
@@ -13,6 +13,21 @@ const golpe = n => GOLPES.find(m => m.n === n);
 const habilidade = n => HABILIDADES.find(a => a.n === n);
 const item = n => ITENS.find(i => i.n === n);
 const GS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+describe('Pokémon do dia', () => {
+  it('existe na Dex, com o sprite, os tipos e o endereço certos, sem repetir', () => {
+    for (const p of DO_DIA) {
+      const e = ESPECIES.find(x => x.url === p.nome.toLowerCase());
+      expect([e?.n, e?.sp, e?.v.at(-1)[1][0]], p.nome).toEqual([p.nome, p.sprite, p.tipos]);
+    }
+    expect(new Set(DO_DIA.map(p => p.nome)).size).toBe(DO_DIA.length);
+  });
+  it('é o mesmo o dia todo e muda no dia seguinte', () => {
+    const dia = doDia(new Date(2026, 11, 26, 0, 1));
+    expect(doDia(new Date(2026, 11, 26, 23, 59))).toBe(dia);
+    expect(doDia(new Date(2026, 11, 27, 0, 1))).not.toBe(dia);
+  });
+});
 
 describe('Dex nacional', () => {
   it('tem as 1025 espécies, e cada geração tem as que existiam nela', () => {

@@ -326,15 +326,14 @@ suite('Pokédex em inglês', () => {
 });
 
 suite('Pokédex: linha evolutiva com 3+ ramos', () => {
-  it('Eevee: o tronco numa fileira e os ramos em grade; 2 ramos ficam na árvore de sempre', async () => {
-    const { evoFan, evoGridHtml } = await import('../src/ui/dex.js');
-    const eevee = [[133, null], [134, 133], [135, 133], [136, 133], [196, 133]];
-    expect(evoFan(eevee)).toEqual({ trunk: [[133, null]], branches: [[[134, 133]], [[135, 133]], [[136, 133]], [[196, 133]]] });
-    // Applin: Dipplin → Hydrapple ocupa a fileira
+  it('tronco, ramos em grade e o ramo comprido (Applin: Dipplin → Hydrapple) na mesma coluna', async () => {
+    const { evoHtml } = await import('../src/ui/evo-linha.js');
     const applin = [[840, null], [841, 840], [842, 840], [1011, 840], [1019, 1011]];
-    expect(evoFan(applin).branches[2]).toEqual([[1011, 840], [1019, 1011]]);
-    expect(evoGridHtml(applin, n => `<div class="evo-node">${n[0]}</div>`)).toContain('evo-branch wide');
-    expect(evoFan([[60, null], [61, 60], [62, 61], [186, 61]])).toBeNull();
+    const html = evoHtml(applin, n => `[${n[0]}]`, () => '');
+    expect(html.match(/class="evo-ramo"/g)).toHaveLength(3);
+    expect(html).toMatch(/evo-ramo"><div class="evo-linha">\[1011\]<p class="evo-como">.*?<\/p>\[1019\]/);
+    // Poliwag → Poliwhirl → dois ramos
+    expect(evoHtml([[60, null], [61, 60], [62, 61], [186, 61]], n => `[${n[0]}]`, () => '').match(/class="evo-ramo"/g)).toHaveLength(2);
   });
 });
 

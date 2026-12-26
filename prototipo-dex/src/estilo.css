@@ -4,7 +4,7 @@
 .dex-tabs.dex-tabs-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .dex-tabs a {
   min-height: 50px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; color: var(--ink);
-  font: .69rem var(--pixel); letter-spacing: -.03em; text-transform: uppercase; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  clip-path: var(--degrau-p); font: .69rem var(--pixel); letter-spacing: -.03em; text-transform: uppercase; text-decoration: none; -webkit-tap-highlight-color: transparent;
 }
 .dex-tabs a[aria-current] { background: var(--accent); color: var(--accent-ink); }
 .dex-tabs a:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
@@ -18,9 +18,9 @@
 /* Sem isto, uma linha larga (evolução, abas) empurra a página para fora da tela em 320 px */
 .dex-main .mon > *, .dex-main .dsec { min-width: 0; }
 .win-title h1 { font-size: 1.05rem; text-transform: uppercase; }
-a.result, a.sp-chip, a.evo-node, a.pdx-chip { color: var(--ink); text-decoration: none; }
-a.evo-node b { text-decoration: underline dotted; text-underline-offset: 3px; }
-a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
+a.result, a.sp-chip, a.pdx-chip { color: var(--ink); text-decoration: none; }
+a.result:hover, a.sp-chip:hover { background: var(--win-2); }
+a.evo-node:hover { filter: brightness(1.04); }
 .dex-mais { display: grid; gap: 6px; margin-top: 10px; text-align: center; }
 .dex-mais .hint { margin: 0; }
 .dex-sep { grid-column: 1 / -1; }
@@ -59,15 +59,9 @@ a.result:hover, a.sp-chip:hover, a.evo-node:hover { background: var(--win-2); }
 .dex-m { font: .69rem var(--pixel); text-transform: uppercase; color: var(--muted); padding: 3px 4px; box-shadow: inset 0 0 0 1px var(--muted); white-space: nowrap; }
 .dex-ii, .result .dex-ii { width: 30px; height: 30px; margin: 0; object-fit: contain; image-rendering: pixelated; }
 .dex-it { display: flex; align-items: center; gap: 8px; }
-/* Evolução: cada ramo empurra os filhos para a direita */
-.dex-evo { overflow-x: auto; padding: 8px; background: var(--win-2); box-shadow: inset 0 0 0 2px var(--hi); }
-.dex-evo .evo { padding: 0; background: none; box-shadow: none; }
-.dex-ramo { width: max-content; display: flex; align-items: center; gap: 4px; }
-.dex-filhos { display: grid; gap: 6px; }
-.dex-ramo .evo-arrow { flex: none; }
 /* Mega, Primal e Gigantamax */
 .dex-x { display: grid; gap: 10px; margin-top: 16px; }
-.dex-evo + .hint, .pdx-stats + .hint { margin-top: 6px; }
+.pdx-stats + .hint { margin-top: 6px; }
 .dex-xc { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 8px 12px; background: var(--win-2); box-shadow: inset 0 0 0 2px var(--hi); }
 .dex-xc h3 { margin: 0 0 4px; font: .8rem var(--pixel); }
 .dex-xc p { margin: 6px 0 0; font-size: .9rem; }
@@ -141,8 +135,8 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
 @media (max-width: 999px) {
   body:has(.dex-main) { padding-bottom: calc(64px + var(--safe-b)); }
   .dex-main .dex-head { position: fixed; inset: auto 0 0; z-index: 5; margin: 0; padding: 0 4px var(--safe-b); background: var(--top-bg); box-shadow: 0 -4px 0 var(--top-line); }
-  .dex-main .dex-tabs { background: none; box-shadow: none; border: 0; }
-  .dex-main .dex-tabs a { min-height: 56px; color: color-mix(in srgb, var(--top-ink) 70%, transparent); }
+  .dex-main .dex-tabs { background: none; padding: 0; clip-path: none; }
+  .dex-main .dex-tabs a { min-height: 56px; clip-path: none; color: color-mix(in srgb, var(--top-ink) 70%, transparent); }
   .dex-main .dex-tabs a[aria-current] { background: none; color: var(--top-ink); box-shadow: inset 0 4px 0 var(--top-on); }
 }
 /* Lista de Pokémon: busca, uma fileira de filtros e a gaveta dos outros */
@@ -181,3 +175,4 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
 .pdx-detail .dsec .dex-xc { background: var(--win-2); }
 @media (min-width: 760px) { .dex-main .mon-hero.dex-palco { margin: 0; clip-path: var(--degrau); } .pdx-detail .dex-jogo { grid-template-columns: minmax(0, 320px) auto auto !important; } }
 @media (max-width: 379px) { .dex-brilho { font: 1.25rem var(--body); } .dex-brilho span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .dex-foto { width: 176px; } .dex-roda { grid-template-columns: 62px minmax(0, 1fr) 62px; } }
+.dex-filtros > summary { margin-top: 10px; }

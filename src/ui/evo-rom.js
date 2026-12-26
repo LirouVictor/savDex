@@ -9,7 +9,7 @@
 
 import { esc, infoBtn } from './render.js';
 import { t } from '../i18n.js';
-import { SILHOUETTE, iconUrl, spriteUrl } from './sprites.js';
+import { evoHtml, evoCartao } from './evo-linha.js';
 import { makeResolver, moveInfo } from '../parser/describe.js';
 import { unboundSpecies } from '../parser/unbound.js';
 import { soulgoldSpecies } from '../parser/soulgold.js';
@@ -230,34 +230,27 @@ export function soulgoldChain(id, T) {
   return romChain(id, T.soulgold.evolutions, labelOf(species), evo => soulgoldEvoMethod(evo, T));
 }
 
-export function quetzalEvolutionHtml(m, T, grid) {
+export function quetzalEvolutionHtml(m, T) {
   const R = makeResolver(T);
-  return chainHtml(m, quetzalChain(m.speciesId, T, R), R.species, grid, t('Não evolui no Quetzal.'), t('Métodos do próprio Quetzal (tabela do jogo).'));
+  return chainHtml(m, quetzalChain(m.speciesId, T, R), R.species, t('Não evolui no Quetzal.'), t('Métodos do próprio Quetzal (tabela do jogo).'));
 }
 
-export function unboundEvolutionHtml(m, T, grid) {
-  return chainHtml(m, unboundChain(m.speciesId, T), s => unboundSpecies(s, T.unbound, T), grid,
+export function unboundEvolutionHtml(m, T) {
+  return chainHtml(m, unboundChain(m.speciesId, T), s => unboundSpecies(s, T.unbound, T),
     t('Não evolui no Unbound.'), t('Métodos do próprio Unbound (tabela do jogo).'));
 }
 
-export function soulgoldEvolutionHtml(m, T, grid) {
-  return chainHtml(m, soulgoldChain(m.speciesId, T), s => soulgoldSpecies(s, T.soulgold, T), grid,
+export function soulgoldEvolutionHtml(m, T) {
+  return chainHtml(m, soulgoldChain(m.speciesId, T), s => soulgoldSpecies(s, T.soulgold, T),
     t('Não evolui no SoulGold.'), t('Métodos do próprio SoulGold (tabela do jogo).'));
 }
 
-/** `grid(chain, node)`: a árvore em grade (evoGridHtml em ui/dex.js, passada aqui para não importar de volta). */
-function chainHtml(m, chain, species, grid, none, hint) {
+function chainHtml(m, chain, species, none, hint) {
   if (!chain) return `<section class="dsec"><h3>${t('Evolução')}</h3><p class="hint">${none}</p></section>`;
-  const html = grid(chain, ([id, , how, ids]) => {
+  const html = evoHtml(chain, ([id, , , ids], como) => {
     const sp = species(id);
-    const icon = !sp.spriteId ? SILHOUETTE : sp.hasIcon ? iconUrl(sp.spriteId) : spriteUrl(sp.spriteId);
-    const name = sp.form ? `${sp.name} (${sp.form})` : sp.name;
-    return `<div class="evo-node${ids.includes(m.speciesId) ? ' here' : ''}" data-evo-id="${[id, ...ids.filter(x => x !== id)].join(' ')}">
-      <img data-sprite="1" src="${esc(icon)}" data-next="${esc(SILHOUETTE)}" alt="" width="48" height="40" decoding="async" loading="lazy" crossorigin="anonymous"${sp.hasIcon ? ' class="ico"' : ''}>
-      <b>${esc(name)}</b>
-      ${how ? `<small>${esc(how)}</small>` : ''}
-    </div>`;
-  });
+    return evoCartao({ ids: [id, ...ids.filter(x => x !== id)], aqui: ids.includes(m.speciesId), nome: sp.form ? `${sp.name} (${sp.form})` : sp.name, tipo: sp.types[0], sprite: sp.spriteId, como });
+  }, n => n[2]);
   return `<section class="dsec"><h3>${t('Evolução')} ${infoBtn(t('Evolução'), hint)}</h3>
     ${html}</section>`;
 }

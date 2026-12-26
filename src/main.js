@@ -10,7 +10,7 @@ import { rememberSave, loadRememberedSave, forgetSave } from './ui/store.js';
 import { t, getLang, loadLang, saveLang, locale } from './i18n.js';
 import { ligarConfig } from './ui/config.js';
 import { NEWS_LATEST } from './pages/latest.js';
-import { setupInicio } from './inicio.js';
+import { setupInicio, mostrarDia } from './inicio.js';
 
 const $ = s => document.querySelector(s);
 const loadApp = () => import('./app.js');
@@ -59,6 +59,7 @@ function voltaDaDex() {
 }
 const ready = loadLang().catch(e => console.error(e)).then(() => {
   applyStaticTexts();
+  mostrarDia();
   ligarConfig($('#config'), { aoMudarIdioma: trocarIdioma });
   delete root.dataset.langWait;
 });

@@ -89,7 +89,7 @@ typography:
     fontWeight: 700
     lineHeight: 1.1
   body:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontFamily: "VT323, ui-monospace, monospace"
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.55
@@ -127,6 +127,7 @@ A pessoa escolhe nas Configurações (engrenagem no topo), e a escolha vale para
 | | Pixelado (padrão) | Arredondado |
 |---|---|---|
 | Fonte de títulos e botões | Silkscreen, em maiúsculas | Fredoka, sem maiúsculas forçadas |
+| Fonte do texto corrido | VT323 | Fonte do sistema |
 | Cantos | Em degrau | Redondos |
 | Barras | Azul-escuras, com linha vermelha | Da cor do fundo |
 
@@ -156,12 +157,13 @@ Cada cor tem um sentido só:
 ## Typography
 
 - **Silkscreen (pixelada)**: títulos, botões, abas, rótulos, números e nomes de Pokémon.
-- **Fonte do sistema**: todo texto corrido, como descrições, dicas e avisos. É legível e não precisa de download.
+- **VT323 (pixelada com minúsculas)**: no Pixelado, todo o texto corrido, como descrições, dicas, avisos e campos. O autor pediu o estilo inteiro em pixel: a fonte do sistema no meio parecia desorganização. O tamanho é ajustado no `@font-face` (`size-adjust`), não em cada tela.
+- **Fonte do sistema**: o texto corrido do Arredondado (`--body`).
 - **Fredoka**: faz o papel da Silkscreen no estilo Arredondado. Só é baixada por quem escolhe esse estilo ou abre as Configurações.
 - Não entra outra fonte.
 - Títulos de janela em maiúsculas no Pixelado.
 - Letra de 11 px ou mais (`.69rem`). Só as abas encolhem, e apenas em telas de menos de 393 px.
-- Na linha de evolução o nome usa a fonte do sistema: três nomes na pixelada não cabem no celular.
+- Silkscreen em peso 700 só no botão principal; o resto em 400. Texto corrido usa `var(--body)`, nunca uma fonte escrita direto.
 
 ## Layout
 
@@ -177,12 +179,16 @@ Sombra só dura, sem desfoque. A profundidade vem da borda em degrau (`.win`, `-
 
 ## Shapes
 
-No Pixelado, cantos retos, "mordidos" pela borda em degrau. No Arredondado, janelas e cartões com 14 a 22 px e botões em pílula. Só o ícone de categoria do golpe especial é redondo. Sprites com `image-rendering: pixelated`, nos dois estilos: a arte oficial só na página do Pokémon destoava do resto.
+No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, cartão, campo, lista de opções, aba e botão (`--degrau`, e `--degrau-p` nos pequenos). Moldura reta destoa. No Arredondado, janelas e cartões com 14 a 22 px e botões em pílula. Só o ícone de categoria do golpe especial é redondo. Sprites com `image-rendering: pixelated`, nos dois estilos: a arte oficial só na página do Pokémon destoava do resto.
 
 ## Components
 
 - **Botão principal**: fundo `accent` e sombra interna embaixo; ao tocar, desce 2 px.
 - **Botão comum** (`.btn-ghost`): fundo `ctl`. Vira `accent` quando ligado (`aria-pressed` ou `aria-selected`).
+- **Ação é botão, link é link**: o que faz algo ou abre outra tela do app tem cara de botão ou cartão com seta. Sublinhado só em link dentro de texto e no rodapé.
+- **Alternador Save / Dex geral** (`.troca`): trilho com o lado ligado em fundo creme, no topo.
+- **Pokémon do dia** (`.dia`): abre a tela inicial, na cor do tipo e com o sprite grande. Muda com a data, sem servidor.
+- **Linha evolutiva** (`.evo`): um cartão por estágio, na cor do tipo, com o método entre eles. Quem se divide tem os ramos em grade, com o método dentro do cartão. O Pokémon aberto leva moldura `accent`. Nada rola para o lado.
 - **Card da equipe** (`.ptile`): a faixa com a cor do tipo começa no pé do sprite, e nome, nível, tipos e HP ficam dentro dela.
 - **Janela** (`.win`): fundo `win`, borda em degrau, título sem enfeite. A variante `.solta` não tem fundo, para conteúdo que já é cartão.
 - **Etiqueta** (`.chip`): fundo `win-2` e contorno de 2 px. O que não foi lido fica apagado, com "não lido".

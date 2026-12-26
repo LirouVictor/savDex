@@ -31,6 +31,8 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **Fundo que acompanha conteúdo não usa porcentagem da altura.** A faixa do card da equipe era 34% do card: com a barra de HP ou letra maior o card crescia e o nome saía dela. Prenda ao elemento de cima, em px.
 - **Janela e botão desenham a borda com `--b`**, que é a cor do próprio fundo. Mudou o fundo de um `.win`, `.btn` ou `.fold > summary`? Mude `--b` junto, senão sobra um contorno de outra cor.
 - **Medida igual nos dois estilos**: a Fredoka usa `size-adjust` para ocupar perto do espaço da Silkscreen. Mudança de tela é conferida no Pixelado e no Arredondado.
+- **`src/styles/main.css` tem um trecho longo quase repetido** (de `.dex-grid` para baixo aparecem regras duas vezes, e vale a segunda). Mudou uma regra e nada aconteceu? Procure a outra cópia com `grep`.
+- **`clip-path` corta o que fica por fora**: em elemento com `--degrau`, sombra e contorno externos somem. O foco do teclado precisa de `outline-offset` negativo.
 - **Tema claro usa `color-scheme: only light`.** Só `light` deixa o modo escuro forçado do Android repintar o tema: fundo escuro com contorno claro. Para reproduzir, use `Emulation.setAutoDarkModeOverride` do Chromium.
 - **`env(safe-area-inset-*)` só no iPhone** (`--safe-*` em `main.css`, `viewport-fit=cover` em `main.js`). Há navegador de Android que informa a altura das barras mesmo já deixando a página fora delas, e a sobra aparecia em dobro.
 - **Mudou tamanho de letra? Compare com a versão anterior** em 360, 393 e 1280 px, nos dois temas, com nome de 12 letras e Pokémon ferido: é onde o texto corta ou encosta no vizinho.

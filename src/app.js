@@ -908,7 +908,7 @@ async function openSpecies(entry, opener) {
   });
   // Setas do teclado: anterior/próxima (fora dos campos e das listas que rolam para o lado)
   dlg.onkeydown = e => {
-    if (!dlg.querySelector('[data-nav]') || e.target.closest('input, select, textarea, .evo, .wild-map')) return;
+    if (!dlg.querySelector('[data-nav]') || e.target.closest('input, select, textarea, .wild-map')) return;
     if (e.key === 'ArrowLeft') go(-1);
     else if (e.key === 'ArrowRight') go(1);
   };
@@ -928,13 +928,13 @@ function markCurrent(i) {
 
 /**
  * Celular: arrastar o detalhe para o lado passa para a próxima/anterior da lista (como ‹ ›). Não vale começando em algo
- * que rola para o lado (linha evolutiva, mapa, abas) nem num gesto mais vertical que horizontal.
+ * que rola para o lado (mapa, abas) nem num gesto mais vertical que horizontal.
  */
 function swipeNav(el, go) {
   let x0 = null, y0 = 0;
   el.addEventListener('touchstart', e => {
     const tch = e.touches[0];
-    x0 = e.touches.length === 1 && !e.target.closest('.evo, .wild-map, .bt-tabs, input, select, .mu-abs') ? tch.clientX : null;
+    x0 = e.touches.length === 1 && !e.target.closest('.wild-map, .bt-tabs, input, select, .mu-abs') ? tch.clientX : null;
     y0 = tch.clientY;
   }, { passive: true });
   el.addEventListener('touchend', e => {
@@ -1481,9 +1481,6 @@ async function fillDex(dlg, m) {
       slot.innerHTML = D.ui.learnsetHtml(m, D.dex, T, { link: true }) || `<p class="hint">${t('Sem lista de golpes para esta espécie.')}</p>`;
       slot.querySelector('details')?.setAttribute('open', ''); // na aba própria, a primeira lista já aberta
     } else slot.innerHTML = D.ui.evolutionHtml(m, D.dex, T) + D.ui.learnsetHtml(m, D.dex, T);
-    // Linha mais larga que a tela (rola para o lado): começa mostrando o Pokémon aberto, não sempre o primeiro estágio
-    const evo = dlg.querySelector('.evo'), here = evo && evo.querySelector('.here');
-    if (here && evo.scrollWidth > evo.clientWidth) evo.scrollLeft = here.getBoundingClientRect().left - evo.getBoundingClientRect().left - (evo.clientWidth - here.offsetWidth) / 2;
   } catch (e) {
     console.error(e);
     slot.innerHTML = '';

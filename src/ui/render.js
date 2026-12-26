@@ -37,7 +37,7 @@ function portrait(m, size = 96) {
   const tc = sp.types[0] ? ` t-${esc(sp.types[0])}` : '';
   // Sprite shiny com o normal como alternativa, se a versão shiny não existir
   const next = m.shiny && sp.spriteId ? ` data-next="${esc(spriteSrc(sp))}"` : '';
-  return `<div class="portrait${tc}"><img data-sprite="1"${next} src="${esc(spriteSrc(sp, m.shiny))}" width="${size}" height="${size}" alt="" decoding="async" loading="lazy" crossorigin="anonymous"></div>`;
+  return `<div class="portrait${tc}"><img data-sprite="1" data-fit${next} src="${esc(spriteSrc(sp, m.shiny))}" width="${size}" height="${size}" alt="" decoding="async" loading="lazy" crossorigin="anonymous"></div>`;
 }
 
 const CATEGORY = ['Físico', 'Especial', 'Status'];
@@ -155,10 +155,11 @@ export function summaryHtml(s) {
   if (s.dex) {
     const pct = Math.round(Math.min(1, s.dex.owned / s.dex.total) * 100);
     tiles.push(tile('st-dex', 'dex-ico', t('Pokédex (capturados)'), `${num(s.dex.owned)}<small>/${num(s.dex.total)}</small>`, s.dex,
-      `<span class="sum-bar" aria-hidden="true"><span style="width:${pct}%"></span></span><small class="sum-pct">${pct}%</small>`
-      + (s.dex.caught && s.dex.owned < s.dex.total ? `<button class="sum-more" type="button" data-dex>${t('Ver o que falta')} ›</button>` : '')));
+      `<span class="sum-bar" aria-hidden="true"><span style="width:${pct}%"></span></span><small class="sum-pct">${pct}%</small>`));
   }
-  return `<dl class="sum">${tiles.join('')}</dl>`;
+  const falta = s.dex && s.dex.caught && s.dex.owned < s.dex.total
+    ? `<button class="btn btn-ghost btn-small sum-falta" type="button" data-dex><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#dex-ico"/></svg><span>${t('Ver o que falta na Pokédex')}</span></button>` : '';
+  return `<dl class="sum">${tiles.join('')}</dl>${falta}`;
 }
 
 /** Exportar: no fim da página, compacto. */

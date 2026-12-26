@@ -56,7 +56,7 @@ export const ListaGolpes = p => (
         {!so || so === 7 ? <Atalho ligado={f.k === 'z'} onClick={() => alterna(f, mudar, 'k', 'z')}>Z-Moves</Atalho> : null}
         {!so || so === 8 ? <Atalho ligado={f.k === 'max'} onClick={() => alterna(f, mudar, 'k', 'max')}>Dynamax</Atalho> : null}
       </div>
-      <details class="dex-filtros"><summary>Mais filtros e ordem{f.tipo || f.min || f.ordem !== 'nome' ? ' (em uso)' : ''}</summary>
+      <details class="dex-filtros fold"><summary>Mais filtros e ordem{f.tipo || f.min || f.ordem !== 'nome' ? ' (em uso)' : ''}</summary>
         <GradeTipos valores={[f.tipo]} tocar={t => alterna(f, mudar, 'tipo', t)} g={so ?? 9} />
         <div class="dex-campos"><label>Poder mínimo<input type="number" inputmode="numeric" min="0" max="999" placeholder="0" value={f.min} onInput={e => mudar({ min: e.currentTarget.value })} /></label>  <label>Ordem<select id="ordem" value={f.ordem} onChange={e => mudar({ ordem: e.currentTarget.value })}>
           <option value="nome">Nome</option><option value="4">Poder</option><option value="5">Precisão</option><option value="6">PP</option><option value="7">Mais Pokémon aprendem</option>

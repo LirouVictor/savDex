@@ -8,6 +8,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 |---|---|
 | Tela inicial, lista de jogos, textos fixos | `index.html` |
 | Alternador Save / Dex geral (ida e volta) | `index.html` (`.troca`), `src/main.js` (`voltaDaDex`), `prototipo-dex/src/layouts/Dex.astro` |
+| Pokémon do dia | `src/inicio.js` (`DO_DIA`, `mostrarDia`) |
 | Busca da Dex na tela inicial | `src/inicio.js`, `nomesDeTudo` em `prototipo-dex/src/dados/dex.js` |
 | Escolher, arrastar, reabrir e "Atualizar" o save | `src/main.js` (`pickFile`, `refreshSave`) |
 | Receber o save pelo Compartilhar do Android | `public/manifest.webmanifest`, `src/sw-template.js`, `src/main.js` |
@@ -27,7 +28,8 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Resumo: tempo, dinheiro, insígnias, Pokédex | `src/parser/summary.js`, `src/ui/render.js` (`summaryHtml`) |
 | Equipe e análise de fraquezas e cobertura | `src/ui/render.js` (`partyWin`, `analysisWin`), `src/analysis.js` |
 | PC: caixas, busca e filtros | `src/ui/render.js` (`pcWin`), `src/search.js`, `src/app.js` (`runSearch`) |
-| Detalhe do Pokémon | `src/ui/render.js` (`monDetail`), `src/ui/dex.js` (golpes e linha evolutiva) |
+| Detalhe do Pokémon | `src/ui/render.js` (`monDetail`), `src/ui/dex.js` (golpes) |
+| Linha evolutiva em cartões | `src/ui/evo-linha.js` (página do save); `Linha` em `prototipo-dex/src/ilhas/Especie.jsx` (Dex geral). O visual é um só, `.evo` em `src/styles/main.css` |
 | Métodos de evolução dos hacks | `src/ui/evo-rom.js` |
 | O que mudou e histórico | `src/history/` |
 | Equipes salvas | `src/teams/` |

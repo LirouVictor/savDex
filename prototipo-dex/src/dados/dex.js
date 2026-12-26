@@ -170,7 +170,7 @@ const golpePorNome = new Map(GOLPES.map(m => [chave(m.n), m]));
 function linhaEvolutiva(e) {
   let raiz = e;
   while (raiz.evo) raiz = ESPECIES[raiz.evo.de];
-  const no = x => ({ e: etiqueta(x), g: x.g, como: x.evo ? comoEvolui(x.evo) : '', f: (filhos.get(x.i) || []).map(i => no(ESPECIES[i])) });
+  const no = x => ({ e: etiqueta(x), g: x.g, n: x.num, t: soMudancas(desde(g => na(x.v, g)[0][0], x.g)), como: x.evo ? comoEvolui(x.evo) : '', f: (filhos.get(x.i) || []).map(i => no(ESPECIES[i])) });
   return no(raiz);
 }
 

@@ -9,7 +9,9 @@
 
 :root[data-estilo="redondo"] {
   --pixel: "Fredoka savDex", system-ui, sans-serif;
-  --degrau: none; --moldura: none;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --degrau: none; --degrau-p: none; --moldura: none;
+  --seta: polygon(0 0, 100% 50%, 0 100%); --seta-baixo: polygon(0 0, 100% 0, 50% 100%);
   --top-bg: #f6eedf; --top-ink: #22345c; --top-line: transparent; --top-name: #c62a21; --top-on: #22345c; --top-on-ink: #ffffff;
   --top-btn: #f6eedf; --top-edge: transparent;
   --lg-k: #17233f; --lg-c: #22345c; --lg-c2: #17233f;
@@ -39,7 +41,7 @@
   & .dex-main .mon-hero { border-radius: 18px 18px 0 0; }
   & .btn { border-radius: 99px; box-shadow: 0 0 0 3px var(--b); }
   & .fold > summary { border-radius: 16px; box-shadow: 0 0 0 3px var(--b); }
-  & :is(input:not([type="radio"]), select, .home-busca input, .cfg-op span) { border-radius: 22px; }
+  & :is(input:not([type="radio"]), select, .cfg-op span) { border-radius: 22px; }
   & .cfg-op span { border-radius: 18px; }
   & :is(.pdx-qchip, .type, .chip, .badge, .pdx-chip, .pdx-fchip, .cat-chip, .dex-m, .own-pill, .how-tag, .mu-x, .ptile-types i, .learn-count, .games span, .tc-n i, .ab-tag) { border-radius: 99px; }
   & :is(.type, .chip, .pdx-chip, .how-tag, .cat-chip, .dex-m, .learn-count, .games span) { padding-inline: 8px; }
@@ -48,12 +50,19 @@
   & select.pdx-qchip { padding-right: 30px; }
   & .type { box-shadow: none; }
   & .type.t-dark { box-shadow: inset 0 0 0 1px var(--dark-line, transparent); }
-  & :is(.ptile, .pdx-row, .result, .slot, .move, .evo-node, .sp-chip, .usage-mate, .cmp-head, .tcell, .home-atalhos a, .home-achados a, .wild-place, .dex-xc, .dex-mudou li, .dex-tms li, .dex-lado, .facts-grid > div, .dx-stats div) { border-radius: 16px; }
-  & :is(.box-grid, .evo, .dex-evo, .results, .supported, .home-fila, .home-achados, .portrait, .dex-gaveta, .tt-panel, .unread-list, .ai-panel, .ai-hero, .ai-summary, .tip, .error, .wild-map, .pdx-filters) { border-radius: 18px; }
+  & :is(.ptile, .pdx-row, .result, .slot, .move, .sp-chip, .usage-mate, .cmp-head, .tcell, .home-atalhos a, .home-achados a, .wild-place, .dex-xc, .dex-mudou li, .dex-tms li, .dex-lado, .facts-grid > div, .dx-stats div) { border-radius: 16px; }
+  & :is(.box-grid, .results, .home-achados, .portrait, .dex-gaveta, .tt-panel, .unread-list, .ai-panel, .ai-hero, .ai-summary, .tip, .error, .wild-map, .pdx-filters) { border-radius: 18px; }
   & .slot { border-radius: 12px; }
-  & :is(.sp-chip, .evo-node, .result:not(.pdx-row), .ptile, .usage-mate, .cmp-head) { overflow: hidden; }
-  & :is(.sp-chip, .usage-mate, .cmp-head, .result:not(.pdx-row), .slot, .evo-node:not(.here)) { box-shadow: none; }
-  & .evo-node.here { box-shadow: inset 0 0 0 2px var(--accent); }
+  & :is(.sp-chip, .result:not(.pdx-row), .ptile, .usage-mate, .cmp-head) { overflow: hidden; }
+  & :is(.sp-chip, .usage-mate, .cmp-head, .result:not(.pdx-row), .slot) { box-shadow: none; }
+  & .evo-in { border-radius: 16px; overflow: hidden; }
+  & .dex-mon { border-radius: 14px; }
+  & .evo-node { border-radius: 20px; }
+  & :is(.evo-t b, .dia-t > b, .facts-grid dd :is(a, .tip-btn)) { font-weight: 600; }
+  & :is(.evo-como, .dia-t > small, .dia-ver) { font-weight: 500; font-size: .82rem; }
+  & .home-atalhos a { font-size: .8rem; }
+  & .dia { border-radius: 0 0 34px 34px; }
+  & .dia-f { clip-path: none; border-radius: 50%; }
   & .move { overflow: hidden; }
   & :is(.bar, .bar i, .sum-bar, .sum-bar > span, .usage-bar, .usage-bar i, .ptile-hp, .ptile-hp i) { border-radius: 9px; }
   & .pdx-row { overflow: hidden; border-radius: 18px; }
@@ -61,9 +70,9 @@
   & .ptile { background: radial-gradient(120% 94px at 50% 0, var(--soft) 99%, transparent) no-repeat, var(--card); }
   & .pdx-detail .dsec { border-radius: 22px; }
   & .dex-foto::before { inset: 0 auto; width: 172px; height: 172px; border-radius: 50%; clip-path: none; }
-  & .bt-tabs { border-radius: 24px; box-shadow: none; overflow: hidden; }
+  & .bt-tabs { border-radius: 25px; overflow: hidden; }
   & .bt-tabs button { border-radius: 24px; }
-  & .dex-tabs[role="tablist"] { border-radius: 22px; box-shadow: none; overflow: hidden; }
+  & .dex-tabs[role="tablist"] { border-radius: 25px; overflow: hidden; }
   & .dex-tabs[role="tablist"] button { border-radius: 22px; }
   & :is(.pdx-shiny, .info-btn, .pdx-mono) { border-radius: 99px; }
 
@@ -71,7 +80,7 @@
   & .topbar { box-shadow: none; }
   & .topbar.top-tipo { background: var(--card); box-shadow: none; --top-btn: transparent; }
   & .topbar .btn { box-shadow: none; }
-  & .troca { background: var(--win-2); border-radius: 99px; box-shadow: none; }
+  & .troca { background: var(--bar); border-radius: 99px; }
   & .top-tipo .troca { background: color-mix(in srgb, var(--soft) 70%, transparent); }
   & .troca > * { border-radius: 99px; }
   & .dex-main .mon-hero.dex-palco { border-radius: 0 0 34px 34px; }
@@ -86,7 +95,8 @@
   }
 }
 @media (min-width: 1000px) {
-  :root[data-estilo="redondo"] .dex-main .dex-tabs { border-radius: 24px; box-shadow: none; overflow: hidden; }
+  :root[data-estilo="redondo"] .dex-main .dex-tabs { border-radius: 25px; overflow: hidden; }
   :root[data-estilo="redondo"] .dex-main .dex-tabs a { border-radius: 24px; }
 }
+@media (min-width: 768px) { :root[data-estilo="redondo"] .dia { border-radius: 34px; } }
 @media (min-width: 760px) { :root[data-estilo="redondo"] .dex-main .mon-hero.dex-palco { border-radius: 34px; } }
