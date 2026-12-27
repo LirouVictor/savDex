@@ -41,6 +41,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **Tema claro usa `color-scheme: only light`.** Só `light` deixa o modo escuro forçado do Android repintar o tema: fundo escuro com contorno claro. Para reproduzir, use `Emulation.setAutoDarkModeOverride` do Chromium.
 - **`env(safe-area-inset-*)` só no iPhone** (`--safe-*` em `main.css`, `viewport-fit=cover` em `main.js`). Há navegador de Android que informa a altura das barras mesmo já deixando a página fora delas, e a sobra aparecia em dobro.
 - **Mudou tamanho de letra? Compare com a versão anterior** em 360, 393 e 1280 px, nos dois temas, com nome de 12 letras e Pokémon ferido: é onde o texto corta ou encosta no vizinho.
+- **Texto novo? Confira em espanhol a 360 px.** É o idioma mais comprido ("Movimientos", "Potencia", "Dex general"): em colunas de largura igual, ele encosta no vizinho mesmo quando cabe em 393 px. Os ajustes ficam em `:lang(es)`, em `src/styles/main.css` e `site/src/estilo.css`.
 
 - **Script embutido na página precisa da marca dele na CSP**: `site/publicar.mjs` calcula e põe em `_headers` ao gerar. O servidor local não aplica a regra: script que só falha na prévia do Cloudflare costuma ser isso.
 - **Dados novos na página de um Pokémon, golpe, habilidade ou item da Dex geral** precisam entrar também em `site/src/dados/pacotes.js`; senão a página funciona na internet e sai incompleta sem ela.
