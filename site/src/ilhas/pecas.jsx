@@ -56,10 +56,24 @@ export function Vizinhos({ tipo, url, viz }) {
   return <nav class="dex-viz" aria-label={t('Na lista')}>{seta(ant, t('Anterior'), '‹')}<span class="pdx-pos">{t('{i} de {n}', { i, n })}</span>{seta(prox, t('Próximo'), '›')}</nav>;
 }
 
-/** Texto de efeito [frase, origem]: 'q' = tradução do Quetzal, 'en' = ainda sem tradução. */
-export const Texto = ({ texto, falta }) => (
-  <p class="dx-text">{texto ? texto[0] : falta}{texto && texto[1] ? <small class="tip-note">{texto[1] === 'q' ? t('Texto da tradução do Pokémon Quetzal.') : t('Ainda sem tradução para o português.')}</small> : null}</p>
-);
+// O começo do efeito fica à vista; o que passa disso abre no "Ver mais", para não empurrar o resto da página
+const A_VISTA = 300;
+/** Corta em fim de frase: [o que aparece, o que fica recolhido]. A primeira frase aparece sempre inteira. */
+export function dividir(s) {
+  if (s.length <= A_VISTA) return [s, ''];
+  let fim = 0;
+  for (const m of s.matchAll(/(?<!Sp|At|Def)\.(?= [A-ZÀ-Ý0-9])/g)) { if (fim && m.index >= A_VISTA) break; fim = m.index + 1; }
+  // Sobra curta não vale um toque a mais
+  return !fim || s.length - fim < 60 ? [s, ''] : [s.slice(0, fim), s.slice(fim + 1)];
+}
+/** Texto de efeito [frase, 'en' se ainda está sem tradução]. */
+export function Texto({ texto, falta }) {
+  const [visivel, resto] = dividir(texto ? texto[0] : falta);
+  return (<div class="dx-efeito">
+    <p class="dx-text">{visivel}{texto && texto[1] ? <small class="tip-note">{t('Ainda sem tradução para o português.')}</small> : null}</p>
+    {resto ? <details class="dx-mais" key={resto}><summary>{t('Ver mais')}</summary><p class="dx-text">{resto}</p></details> : null}
+  </div>);
+}
 
 const Valor = ({ rot, v }) => (v == null ? <i>{t('nenhuma')}</i> : Array.isArray(v) ? v.map(k => <Tipo key={k} t={k} />) : rot === 'Tipo' ? <Tipo t={v} /> : <>{v}</>);
 /** O que mudou de uma geração para outra. Os rótulos vêm em português dos dados (src/dados/dex.js). A geração escolhida fica marcada. */

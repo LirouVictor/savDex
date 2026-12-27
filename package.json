@@ -23,7 +23,8 @@
     "refteams": "node tools/build-refteams.mjs",
     "tourteams": "node tools/build-tourteams.mjs",
     "diff-saves": "node tools/diff-saves.mjs",
-    "dados": "node site/tools/gerar-dados.mjs",
+    "dados": "node site/tools/gerar-dados.mjs && node site/tools/gerar-textos.mjs",
+    "textos": "node site/tools/gerar-textos.mjs",
     "mundiais": "node site/tools/gerar-mundiais.mjs"
   },
   "dependencies": {

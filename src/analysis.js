@@ -57,20 +57,27 @@ export function defenseMatchups(defTypes, T) {
   return groups;
 }
 
-// Habilidades que mudam o dano recebido por tipo (só as que valem sempre; Multiscale, Fluffy no contato etc. ficam de
-// fora): multiplicador por tipo de ataque, e as que cortam o super efetivo (Filter…) ou só deixam passar ele (Wonder Guard)
+// Habilidades que mudam o dano recebido por tipo de ataque, com o multiplicador de cada um. Entram só as que valem o tempo
+// todo enquanto ele está em campo. Ficam de fora as que dependem do HP cheio (Multiscale, Tera Shell), do contato (Fluffy),
+// da categoria (Ice Scales, Fur Coat) e o clima que outro troca (Drizzle, Drought). Habilidade nova na Dex geral precisa
+// ser classificada em test/dano-habilidades.test.js.
 const ABILITY_DEF = {
-  Levitate: { ground: 0 }, 'Earth Eater': { ground: 0 },
+  Levitate: { ground: 0 }, 'Earth Eater': { ground: 0 }, Eelevate: { ground: 0 },
   'Lightning Rod': { electric: 0 }, 'Volt Absorb': { electric: 0 }, 'Motor Drive': { electric: 0 },
   'Storm Drain': { water: 0 }, 'Water Absorb': { water: 0 }, 'Dry Skin': { water: 0, fire: 1.25 },
   'Flash Fire': { fire: 0 }, 'Well-Baked Body': { fire: 0 }, 'Sap Sipper': { grass: 0 },
   'Thick Fat': { fire: 0.5, ice: 0.5 }, Heatproof: { fire: 0.5 }, 'Water Bubble': { fire: 0.5 }, 'Purifying Salt': { ghost: 0.5 },
   Fluffy: { fire: 2 },
+  // Climas que só acabam quando a habilidade sai de campo, e auras que também fortalecem o golpe de quem ataca
+  'Desolate Land': { water: 0, fire: 1.5 }, 'Primordial Sea': { fire: 0, water: 1.5 },
+  'Dark Aura': { dark: 4 / 3 }, 'Fairy Aura': { fairy: 4 / 3 },
 };
 const SUPER_CUT = new Set(['Filter', 'Solid Rock', 'Prism Armor']);
+// Antes da geração 5 estas duas só atraíam o golpe, sem dar imunidade
+const SO_ATRAIA = new Set(['Lightning Rod', 'Storm Drain']);
 
-/** A habilidade muda o dano recebido de algum tipo? */
-export const abilityChangesDefense = a => !!a && (a in ABILITY_DEF || SUPER_CUT.has(a) || a === 'Wonder Guard');
+/** A habilidade muda o dano recebido de algum tipo? `g` = a geração do jogo. */
+export const abilityChangesDefense = (a, g = 9) => !!a && !(g < 5 && SO_ATRAIA.has(a)) && (Object.hasOwn(ABILITY_DEF, a) || SUPER_CUT.has(a) || a === 'Wonder Guard' || a === 'Delta Stream');
 
 /**
  * Dano recebido por tipo de ataque com a habilidade (sem habilidade, o mesmo de defenseMatchups).
@@ -83,7 +90,10 @@ export function defenseWithAbility(defTypes, T, ability = null) {
   if (!defTypes.length) return [];
   T.types.forEach((t, i) => {
     if (!t || t === 'stellar') return;
-    let x = defTypes.reduce((m, d) => m * (idx.has(d) ? T.chart[i][idx.get(d)] : 1), 1);
+    let x = defTypes.reduce((m, d) => {
+      const v = idx.has(d) ? T.chart[i][idx.get(d)] : 1;
+      return m * (ability === 'Delta Stream' && d === 'flying' ? Math.min(v, 1) : v); // tira só a fraqueza do tipo Flying
+    }, 1);
     if (SUPER_CUT.has(ability) && x > 1) x *= 0.75;
     if (ability === 'Wonder Guard' && x <= 1) x = 0;
     if (t in mod) x *= mod[t];
@@ -101,5 +111,5 @@ export function defenseWithAbility(defTypes, T, ability = null) {
 export function danoPorHabilidade(tipos, habilidades, T) {
   const tab = { types: T.types, chart: T.typechart };
   const emOrdem = l => l.map(([x, ts]) => [x, [...ts].sort((a, b) => TIPOS.indexOf(a) - TIPOS.indexOf(b))]);
-  return Object.fromEntries(['', ...new Set(habilidades.filter(abilityChangesDefense))].map(a => [a, emOrdem(defenseWithAbility(tipos, tab, a || null))]));
+  return Object.fromEntries(['', ...new Set(habilidades.filter(a => abilityChangesDefense(a, T.gen)))].map(a => [a, emOrdem(defenseWithAbility(tipos, tab, a || null))]));
 }

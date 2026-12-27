@@ -47,6 +47,8 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **Lista nova com frases em `/dex/dados/`** precisa entrar em `COM_TEXTO` (`site/src/chave.js`); senão a Dex em inglês baixa a portuguesa.
 - **O `astro preview` manda `Vary: Origin`**, e sem internet o navegador não acha os códigos guardados. Teste o uso sem internet com um servidor de arquivos simples sobre o `dist/`.
 - **Os nomes dos caches da Dex** (`qsv-dex-v1`, `qsv-dex-imagens-v1`, os dois `offline.json`) estão em `src/sw-template.js` e em `src/ui/dex-offline.js`. Mudou num, mude no outro.
+- **Cartão ou linha tocável por inteiro** usa um link com `::after { inset: 0 }`. Não ponha `filter`, `transform` nem `position` no link, nem no estado `:active`: a área do link encolhe para o nome no meio do toque, e o clique se perde. O efeito de pressionado vai na caixa. `test/toque.test.js` confere; um lugar novo entra na regra comum de `src/styles/main.css`.
+- **Habilidade que muda o dano recebido** precisa estar em `ABILITY_DEF` (`src/analysis.js`). `test/dano-habilidades.test.js` falha quando uma habilidade nova fala de dano e ninguém disse se ela entra na conta.
 
 ## Compatibilidade
 

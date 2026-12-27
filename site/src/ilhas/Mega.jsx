@@ -34,7 +34,7 @@ export default function Mega({ json }) {
           </section>
           <DanoRecebido dano={na(d.dano, g)} />
           <section class="dsec"><h2>{t('Stats base')}</h2>
-            <Barras tipo={tipos[0]} lado="muda" total={soma(stats, g)} linhas={stats.map((v, i) => {
+            <Barras tipo={tipos[0]} lado={t('muda')} total={soma(stats, g)} linhas={stats.map((v, i) => {
               const mais = v - base[i];
               return [STAT_NOME[i], v, v, mais ? <b class={mais > 0 ? 'dex-sobe' : 'dex-cai'}>{mais > 0 ? '+' : '−'}{Math.abs(mais)}</b> : t('igual')];
             })} />

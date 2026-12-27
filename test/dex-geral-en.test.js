@@ -1,4 +1,5 @@
 // A Dex geral em inglês (/dex/en/): os textos que vêm dos dados e as telas, sem nada em português.
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
@@ -6,7 +7,10 @@ import EN from '../src/i18n/en.js';
 import { missing, setLang } from '../src/i18n.js';
 import { raiz } from '../src/ui/raiz.js';
 import { achar, enderecoDe } from '../src/busca.js';
+import COMPLETOS from '../site/src/nacional/textos-completos.json';
 import { COM_TEXTO } from '../site/src/chave.js';
+import { na } from '../site/src/geracoes.js';
+import { dividir } from '../site/src/ilhas/pecas.jsx';
 import { nosDoisIdiomas, textosDaDex, usarIdioma } from '../site/src/idioma.js';
 import { ESPECIES, GOLPES, GRUPOS_ITEM, HABILIDADES, ITENS, MEGAS, linhasGolpes, linhasHabilidades, linhasItens, linhasPokemon, nomesDeTudo, paginaGolpe, paginaHabilidade, paginaItem, paginaMega } from '../site/src/dados/dex.js';
 import { dadosDaEspecie } from '../site/src/dados/pacotes.js';
@@ -30,16 +34,42 @@ const semTraducao = () => [...missing].filter(k => !DO_JOGO.test(k));
 // Letras e palavras que só o português tem; os nomes com acento saem antes
 const emPortugues = s => /[ãõçêô]|\b(não|geração|golpes?|habilidades?|quando|nível|uma|dos|pelo)\b/i.exec(s.replace(/<[^>]+>/g, ' '))?.[0];
 
+const INGLES = new Set(Object.values(EN));
+
 describe('Dex geral em inglês', () => {
   beforeAll(() => { usarIdioma({ lang: 'en' }); missing.clear(); });
   afterAll(() => setLang('pt'));
 
-  it('as descrições de golpes, habilidades e itens são as da fonte, sem aviso de tradução', () => {
-    for (const [l, pagina] of [[GOLPES, paginaGolpe], [HABILIDADES, paginaHabilidade], [ITENS, paginaItem]]) for (const x of l) {
-      const p = pagina(x), fonte = x.t.map(y => y[1].replace(/^\(Gen \d\) /, ''));
-      for (const [, [texto, aviso]] of p.t) if (aviso || !fonte.includes(texto)) throw new Error(`${x.n}: ${texto}`);
+  it('as descrições de golpes, habilidades e itens são as da fonte, por extenso e sem aviso de tradução', () => {
+    for (const [tipo, l, pagina] of [['golpes', GOLPES, paginaGolpe], ['habilidades', HABILIDADES, paginaHabilidade], ['itens', ITENS, paginaItem]]) for (const x of l) {
+      const p = pagina(x), fonte = (COMPLETOS[tipo][x.n] || x.t).map(y => y[1].replace(/^\(Gen \d\) /, ''));
+      for (const [, [texto, aviso]] of p.t) if (aviso || !(fonte.includes(texto) || (texto === 'No description in the source.' && /^(N\/A|- - -)$/.test(fonte[0])))) throw new Error(`${x.n}: ${texto}`);
     }
-    expect(paginaGolpe(de(GOLPES, 'Thunderbolt')).t.at(-1)[1]).toEqual(['10% chance to paralyze the target.', '']);
+    expect(paginaGolpe(de(GOLPES, 'Thunderbolt')).t.at(-1)[1]).toEqual(['Has a 10% chance to paralyze the target.', '']);
+    expect(paginaHabilidade(de(HABILIDADES, 'Delta Stream')).t.at(-1)[1][0]).toContain('removes the weaknesses of the Flying type');
+    // O efeito é o da geração: o terreno perdeu força na 8
+    expect([7, 8].map(g => /multiplied by (1\.\d)/.exec(na(paginaGolpe(de(GOLPES, 'Electric Terrain')).t, g)[0])[1])).toEqual(['1.5', '1.3']);
+    // Na lista e em "O que mudou" fica a frase curta
+    expect(linhasHabilidades(9).find(x => x[1] === 'Delta Stream')[3]).toMatch(/^On switch-in, strong winds/);
+  });
+
+  it('o texto comprido mostra o começo, e o resto abre no "Ver mais", sem perder nada', () => {
+    for (const l of Object.values(COMPLETOS).flatMap(x => Object.values(x))) for (const [, s] of l) {
+      const [a, b] = dividir(s);
+      if ((b ? `${a} ${b}` : a) !== s || (b && !/\.$/.test(a))) throw new Error(s);
+    }
+    expect(dividir('Raises Sp. Atk by 1.')).toEqual(['Raises Sp. Atk by 1.', '']);
+    const html = tela(Golpe, paginaGolpe(de(GOLPES, 'Electric Terrain')));
+    expect(html).toContain('Read more');
+    expect(html).toContain('Fails if the current terrain is Electric Terrain.');
+  });
+
+  it('nenhuma peça recebe um texto em português direto, sem passar por t()', () => {
+    const pastas = ['site/src/ilhas', 'site/src/pecas', 'src/pecas'], soltos = [];
+    for (const p of pastas) for (const f of readdirSync(p).filter(x => x.endsWith('.jsx'))) {
+      for (const [, nome, valor] of readFileSync(`${p}/${f}`, 'utf8').matchAll(/\s(lado|titulo|rotulo|vazio|coluna|falta|oque|nome|placeholder|title|alt|aria-label)="([^"]+)"/g)) if (!/^(h[1-6]|[lr]|TM|Pokémon|Surf, Ice Beam|0|Shiny|estilo|tema|idioma)$/.test(valor)) soltos.push(`${f}: ${nome}="${valor}"`);
+    }
+    expect(soltos).toEqual([]);
   });
 
   it('"O que mudou" traz as mesmas gerações nos dois idiomas', () => {
@@ -53,7 +83,9 @@ describe('Dex geral em inglês', () => {
 
   it('todas as páginas se desenham sem texto em português', () => {
     const erros = [];
-    const ver = (nome, html) => { const p = emPortugues(html); if (p) erros.push(`${nome}: ${p}`); };
+    // Um rótulo inteiro igual a uma frase do dicionário também é português, mesmo sem acento ("muda", "supera")
+    const rotulo = html => html.split(/<[^>]+>/).map(x => x.trim()).find(x => Object.hasOwn(EN, x) && EN[x] !== x && !INGLES.has(x) && x !== 'Abra'); // Abra é o Pokémon
+    const ver = (nome, html) => { const p = emPortugues(html) || rotulo(html); if (p) erros.push(`${nome}: ${p}`); };
     for (const e of ESPECIES) ver(e.url, tela(Especie, dadosDaEspecie(e)));
     for (const m of MEGAS) ver(m.url, tela(Mega, paginaMega(m)));
     for (const [l, pagina, Peca] of [[GOLPES, paginaGolpe, Golpe], [HABILIDADES, paginaHabilidade, Habilidade], [ITENS, paginaItem, Item]]) for (const x of l) ver(x.url, tela(Peca, pagina(x)));

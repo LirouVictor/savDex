@@ -44,7 +44,9 @@ As páginas do Smogon não declaram licença, e os sets são dos autores. Só en
 - Três times de 2023 (1º, 12º e 13º) só existem como foto da tela do jogo: foram lidos à mão, em `DA_IMAGEM` no gerador.
 - Atrás de um proxy, rode com `NODE_USE_ENV_PROXY=1`.
 
-`npm run dados` baixa as fontes e refaz `site/src/nacional/`.
+`npm run dados` baixa as fontes e refaz `site/src/nacional/`. `npm run textos` refaz só o `textos-completos.json` (o efeito por extenso, em inglês), sem baixar nada.
+
+Os textos de golpes e habilidades são os do Pokémon Showdown nos dois idiomas; a tradução do Quetzal vale só na Dex do save. O português por extenso é traduzido por frase, em `site/src/dados/textos-completos-pt.json`. Se a fonte mudar uma frase, `npm test` acusa a tradução que sobrou e a página cai na frase curta: traduza a frase nova e apague a antiga.
 
 - **`@pkmn/dex`** (dados do Pokémon Showdown, MIT): tipos, stats, habilidades, valores e efeito dos golpes, itens de batalha, Mega, Z-Move e Dynamax, em cada geração.
 - **PokeAPI** (CSV num commit fixo, no topo do gerador): sprites, golpes aprendidos em cada jogo, número dos TMs e itens fora de batalha.
