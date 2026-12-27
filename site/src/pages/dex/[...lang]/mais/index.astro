@@ -16,7 +16,7 @@ const partes = [
 <Dex titulo={t('Mais')} descricao={t('As outras partes da Dex: habilidades, naturezas, itens e versus.')} aba="mais/">
   <section class="win" aria-labelledby="mais-h">
     <div class="win-title"><h1 id="mais-h">{t('Mais')}</h1></div>
-    <ul class="dex-partes">{partes.map(([url, nome, ico, texto]) => <li><a href={raiz() + url}><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg><span><b>{nome}</b><small>{texto}</small></span></a></li>)}</ul>
+    <ul class="dex-partes">{partes.map(([url, nome, ico, texto]) => <li><a href={raiz() + url}><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href={`#${ico}`}/></svg><span><b>{nome}</b><small>{texto}</small></span></a></li>)}</ul>
   </section>
   <section class="win" aria-labelledby="off-h">
     <div class="win-title"><h2 id="off-h">{t('Sem internet')}</h2></div>

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'preact/hooks';
 import { t } from '../i18n.js';
-import { Abas, Atalho, Busca, Contagem, MenuDaFila, MostrarMais, Parte, useAosPoucos } from '../pecas/base.jsx';
+import { Abas, Atalho, Busca, Contagem, MenuDaFila, MostrarMais, Parte, Sinal, useAosPoucos } from '../pecas/base.jsx';
 import { Efeito } from '../pecas/Efeito.jsx';
 import { LinhaHabilidade } from '../pecas/Linhas.jsx';
 import { montar } from '../pecas/montar.js';
@@ -51,7 +51,7 @@ export function Habilidade({ r, all, entryOf, minhas, free, nav, aba = 'mine', a
     <div class="mon mv-detail">
       <div class="mon-hero">
         <h2 id="detail-title">{r.name}</h2>
-        {soOculta(r) || r.mine.length ? <ul class="pdx-chips">{soOculta(r) ? <li class="pdx-chip">{t('só oculta')}</li> : null}{r.mine.length ? <li class="pdx-chip on">✓ {t('{n} do save têm', { n: r.mine.length })}</li> : null}</ul> : null}
+        {soOculta(r) || r.mine.length ? <ul class="pdx-chips">{soOculta(r) ? <li class="pdx-chip">{t('só oculta')}</li> : null}{r.mine.length ? <li class="pdx-chip on"><Sinal id="check" /> {t('{n} do save têm', { n: r.mine.length })}</li> : null}</ul> : null}
         <Efeito texto={r.text || t('Sem descrição para esta habilidade.')} nota={r.note} />
       </div>
       <Abas abas={[['mine', t('No seu save'), nMeus], ['who', t('Quem tem'), r.species]]} atual={atual} mudar={k => { setAba(k); aoMudarAba(k); }} />

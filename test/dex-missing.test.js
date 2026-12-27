@@ -125,6 +125,6 @@ suite('Pokédex: o que falta, por lugar (Quetzal)', async () => {
     const p = all.find(x => x.mons.some(m => m.nat === 2));
     const aberto = desenhar(h(Lugar, { p, inicio: true, evolui: info.evolve, look: (id, nat) => monLook(id, Q, n => `#${n}`, nat) }));
     expect(aberto).toContain('Capture #1 e evolua');
-    expect(aberto).toContain('↑ Bulbasaur');
+    expect(aberto).toMatch(/#sobe"><\/use><\/svg> Bulbasaur/);
   });
 });

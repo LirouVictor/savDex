@@ -1,19 +1,19 @@
 // O topo da página de um Pokémon: o sprite grande na cor do tipo, com os vizinhos da lista dos lados.
 
 import { t, getLang } from '../i18n.js';
-import { Abre, Sprite, Tipo } from './base.jsx';
+import { Abre, Sinal, Sprite, Tipo } from './base.jsx';
 import { numero } from './Linhas.jsx';
 
 export const decimal = n => { const s = String(Math.round(n * 10) / 10); return getLang() === 'en' ? s : s.replace('.', ','); };
 
 /** Machos e fêmeas. `f` = % de fêmeas; null = sem gênero. */
-export const genero = f => (f === null ? t('Sem gênero') : f === 0 ? t('Só machos') : f === 100 ? t('Só fêmeas') : `♂ ${decimal(100 - f)}% · ♀ ${decimal(f)}%`);
+export const genero = f => (f === null ? t('Sem gênero') : f === 0 ? t('Só machos') : f === 100 ? t('Só fêmeas') : <><Sinal id="male" diz={t('macho')} /> {decimal(100 - f)}% · <Sinal id="female" diz={t('fêmea')} /> {decimal(f)}%</>);
 
 /** `item` = { abre, src, rotulo, nome } ou null na ponta da lista. */
 const Lado = ({ item, antes }) => (item ? (
   <Abre {...item.abre} class="dex-lado" aria-label={`${antes ? t('Anterior') : t('Próximo')}: ${item.nome}`}>
     <Sprite src={item.src} data-next={item['data-next']} data-fit="" width="52" height="46" />
-    <span>{antes ? `‹ ${item.rotulo}` : `${item.rotulo} ›`}</span>
+    <span>{antes ? <><Sinal id="esq-p" /> {item.rotulo}</> : <>{item.rotulo} <Sinal id="dir-p" /></>}</span>
   </Abre>
 ) : <span />);
 
@@ -32,4 +32,4 @@ export const Palco = ({ tipos, foto, reserva, alt, num, nome, marca, forma, mega
   </div>
 );
 
-export const Brilhante = ({ ligado, tocar }) => <button type="button" class="btn btn-ghost dex-brilho" aria-pressed={String(ligado)} onClick={tocar}>✦ <span>{t('Brilhante')}</span></button>;
+export const Brilhante = ({ ligado, tocar }) => <button type="button" class="btn btn-ghost dex-brilho" aria-pressed={String(ligado)} onClick={tocar}><Sinal id="star" /> <span>{t('Brilhante')}</span></button>;

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { t } from '../i18n.js';
 import { STAT_LABEL, SHOWDOWN_ORDER, formName } from '../export.js';
 import { spriteSrc } from '../ui/sprites.js';
-import { Atalho, BotaoFiltros, Busca, Contagem, GradeTipos, Menu, MenuDaFila, MostrarMais, maiuscula, tocarTipo, useAosPoucos } from '../pecas/base.jsx';
+import { Atalho, BotaoFiltros, Busca, Contagem, GradeTipos, Menu, MenuDaFila, MostrarMais, Sinal, maiuscula, tocarTipo, useAosPoucos } from '../pecas/base.jsx';
 import { Info } from '../pecas/Dica.jsx';
 import { LinhaPokemon } from '../pecas/Linhas.jsx';
 import { bst } from './entries.js';
@@ -106,7 +106,7 @@ export function ListaDoSave({ pd, T, jogo, abrir, comparar, baixarGolpes, baixar
         return (
           <li key={`${e.id}|${sp.form || ''}`}><LinhaPokemon abre={{ onClick: ev => tocar(e, i, ev.currentTarget) }} src={spriteSrc(sp)} nome={sp.name} forma={nomeDaForma(sp)} num={e.nat} sub={sub}
             tipos={sp.types} bst={bst(sp)} atual={e === aberta}
-            marca={pd.caught && e.nat != null && pd.caught.has(e.nat) ? <> <span class="pdx-got" title={t('Capturado (Pokédex do save)')}>✓<span class="sr"> {t('capturado')}</span></span></> : null} /></li>
+            marca={pd.caught && e.nat != null && pd.caught.has(e.nat) ? <> <span class="pdx-got" title={t('Capturado (Pokédex do save)')}><Sinal id="check" /><span class="sr"> {t('capturado')}</span></span></> : null} /></li>
         );
       })}
     </ul>

@@ -1,7 +1,7 @@
 // As linhas das listas (Pokémon, golpe e habilidade), iguais na Dex geral e na do save. `abre` = { href } ou { onClick }.
 
 import { t } from '../i18n.js';
-import { Abre, Categoria, Sprite, Tipo } from './base.jsx';
+import { Abre, Categoria, Sinal, Sprite, Tipo } from './base.jsx';
 
 export const numero = n => `#${String(n).padStart(4, '0')}`;
 const num = v => (v > 1 ? v : '—');
@@ -45,6 +45,6 @@ export const MiniPokemon = ({ abre, src, icone, nome, forma, nivel, meu, childre
   const sub = [forma, nivel != null ? (nivel === 0 ? t('Evo.') : `${t('Nv.')} ${nivel}`) : null].filter(Boolean).join(' · ');
   return (
     <Abre {...abre} class={`sp-chip${meu ? ' own' : ''}`}><Sprite src={src} class={icone ? 'ico' : undefined} />
-      <span><b>{nome}{meu ? <> <span class="sp-own" title={t('Você tem')}>✓<span class="sr"> {t('Você tem')}</span></span></> : null}</b>{sub ? <small>{sub}</small> : null}{children}</span></Abre>
+      <span><b>{nome}{meu ? <> <span class="sp-own" title={t('Você tem')}><Sinal id="check" /><span class="sr"> {t('Você tem')}</span></span></> : null}</b>{sub ? <small>{sub}</small> : null}{children}</span></Abre>
   );
 };

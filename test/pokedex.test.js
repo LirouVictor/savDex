@@ -183,7 +183,7 @@ suite('Pokédex: filtros e detalhe', () => {
     expect(html).toContain('BOX1 · 3');
     expect(html).toContain('Capturado na Pokédex do save');
     expect(html).toContain('Geração 3');
-    expect(html).toContain('♂ 50% · ♀ 50%');
+    expect(html).toMatch(/aria-label="macho".*?<\/svg> 50% · <svg[^>]*aria-label="fêmea".*?<\/svg> 50%/);
     const m = speciesMon(e);
     expect(evolutionHtml(m, dex, TQ)).toContain('Wingull');
     expect(learnsetHtml(m, dex, TQ)).toContain('Hurricane');

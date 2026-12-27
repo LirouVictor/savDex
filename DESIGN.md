@@ -129,9 +129,10 @@ A pessoa escolhe nas Configurações (engrenagem no topo), e a escolha vale para
 | Fonte de títulos e botões | Silkscreen, em maiúsculas | Fredoka, sem maiúsculas forçadas |
 | Fonte do texto corrido | VT323 | Fonte do sistema |
 | Cantos | Em degrau | Redondos |
+| Ícones | Em pixel | Lisos, de pontas redondas |
 | Barras | Azul-escuras, com linha vermelha | Da cor do fundo; no computador, a de cima usa `win` com uma linha embaixo, porque da cor da página parecia flutuar |
 
-A estrutura das telas é uma só, em `main.css`. O Arredondado (`src/styles/redondo.css`, com `data-estilo="redondo"` no `<html>`) só troca fonte, cantos e barras. Tela nova é conferida nos dois estilos, no claro e no escuro.
+A estrutura das telas é uma só, em `main.css`. O Arredondado (`src/styles/redondo.css`, com `data-estilo="redondo"` no `<html>`) só troca fonte, cantos, ícones e barras. Tela nova é conferida nos dois estilos, no claro e no escuro.
 
 ## Colors
 
@@ -180,7 +181,7 @@ Sombra só dura, sem desfoque. A profundidade vem da borda em degrau (`.win`, `-
 
 ## Shapes
 
-No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, cartão, campo, lista de opções, aba e botão (`--degrau`, e `--degrau-p` nos pequenos). Moldura reta destoa. No Arredondado, janelas e cartões com 14 a 22 px e botões em pílula. Só o ícone de categoria do golpe especial é redondo. Sprites com `image-rendering: pixelated`, nos dois estilos: a arte oficial só na página do Pokémon destoava do resto.
+No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, cartão, campo, lista de opções, aba e botão (`--degrau`, e `--degrau-p` nos pequenos). Moldura reta destoa. No Arredondado, janelas e cartões com 14 a 22 px e botões em pílula. Sprites com `image-rendering: pixelated`, nos dois estilos: a arte oficial só na página do Pokémon destoava do resto.
 
 ## Components
 
@@ -188,6 +189,7 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Toque**: o que se toca escurece um pouco enquanto o dedo está em cima (`:active`). O destaque azul do navegador fica desligado nas duas partes do site.
 - **Botão comum** (`.btn-ghost`): fundo `ctl`. Vira `accent` quando ligado (`aria-pressed` ou `aria-selected`).
 - **Ação é botão, link é link**: o que faz algo ou abre outra tela do app tem cara de botão ou cartão com seta. Sublinhado só em link dentro de texto e no rodapé.
+- **Ícones**: cada um tem dois desenhos em `site/src/pecas/icones.js`, em pixel no Pixelado e com traço liso e pontas redondas no Arredondado. Use `Desenho`, ou `Sinal` no meio do texto (`src/pecas/base.jsx`). Nunca escreva ícone como letra (✕, ✓, ★, ‹): ela sai na fonte do aparelho. Setas de abrir, menu, marcado e categoria do golpe são variáveis do CSS (`--seta`, `--marca`, `--losango`), também com um valor por estilo. Estrela é shiny; o logo e os sprites são em pixel nos dois estilos.
 - **Menu** (`select`): um molde só, preso ao elemento em `src/styles/main.css`, para o save e a Dex geral. Nada de `appearance` nem seta própria em outra regra. Em Preact, use `Menu` ou `MenuDaFila` (`src/pecas/base.jsx`). A lista aberta segue o estilo escolhido: borda reta no Pixelado, cantos redondos no Arredondado.
 - **Logo**: "sD" em pixel nos dois estilos, com contorno de 1 pixel, sombra na base das letras e a esfera dentro do D, com o botão um pouco fora do meio. O nome é desenho em pixel no Pixelado e texto em Fredoka no Arredondado. No Arredondado claro, as letras são azul-escuras e sem contorno. A aba do navegador usa a versão sem sombra. Tudo sai de `tools/make-icons.mjs`; não edite o SVG à mão.
 - **Alternador Dex geral / Save** (a Dex vem primeiro) (`.troca`): trilho com o lado ligado em fundo creme, no topo.
@@ -204,7 +206,7 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Apagar**: botão comum com o texto na cor de perigo. Equipe e histórico pedem confirmação antes.
 - **Janela** (`.win`): fundo `win`, borda em degrau, título sem enfeite. A variante `.solta` não tem fundo, para conteúdo que já é cartão.
 - **Etiqueta** (`.chip`): fundo `win-2` e contorno de 2 px. O que não foi lido fica apagado, com "não lido".
-- **Diálogo** (`.sheet`): fixo na tela, com botão ✕ de 44 px.
+- **Diálogo** (`.sheet`): fixo na tela, com botão de fechar de 44 px.
 
 ## Do's and Don'ts
 
