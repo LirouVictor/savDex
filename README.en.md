@@ -92,7 +92,7 @@ No save at hand? Tap **See an example save**.
 ## Privacy
 
 - The save file stays on your device. A copy of the last one is kept only in your browser, and the **Forget this save** button deletes it.
-- There are no accounts, ads or cookies. The site counts visits with Cloudflare Web Analytics, which receives nothing from your save.
+- There are no accounts, ads or cookies. The site counts visits with Cloudflare Web Analytics, which receives nothing from your save, and adds up per day which games and features are used, without identifying anyone. You can turn that count off in Settings.
 - **With AI**, in the team builder, is optional. If you use it, the list of your Pokémon (never the file) goes to the service you choose, Google Gemini or Groq, with your own key.
 
 The full text is under [Privacy](https://savdex.pages.dev/#privacidade), on the site.

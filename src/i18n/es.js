@@ -62,6 +62,10 @@ export default {
   'Escuro': 'Oscuro',
   'Idioma': 'Idioma',
   'As escolhas ficam só neste aparelho.': 'Lo que elijas se queda solo en este dispositivo.',
+  'Contagem de uso': 'Recuento de uso',
+  'Ligada': 'Activado',
+  'Desligada': 'Desactivado',
+  'Soma, sem dizer quem é você, quais jogos e funções são usados. Nada de dentro do seu save é enviado.': 'Suma, sin decir quién eres, qué juegos y funciones se usan. No se envía nada de lo que hay dentro de tu partida.',
   'Mostrando a cópia guardada de "{name}" (aberta em {when}). Se você jogou depois disso, abra o .sav de novo para atualizar.':
     'Mostrando la copia guardada de "{name}" (abierta el {when}). Si has jugado después, abre el .sav de nuevo para actualizar.',
   'Abrir save atualizado': 'Abrir partida actualizada',

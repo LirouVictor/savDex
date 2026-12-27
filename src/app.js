@@ -19,8 +19,12 @@ import { Mudancas, PrimeiraVersao, Versoes } from './history/Mudancas.jsx';
 import { listHistory, addHistory, clearHistory, listTeams, addTeam, putTeam, deleteTeam } from './ui/store.js';
 import { installTips, moveText, abilityText } from './ui/tips.js';
 import { freeAbilityMode } from './ai/free.js';
+import { contar } from './uso/contar.js';
 
 let state = null;
+
+/** Conta o uso de uma função (docs/USO.md). No save de exemplo, não. */
+const usou = f => { if (state.persist) contar(`funcao:${f}`); };
 
 // Tabelas do jogo do save aberto (o Quetzal usa as do expansion; a Gen 3 oficial, as da época)
 let T = BASE;
@@ -92,11 +96,15 @@ function render() {
       T, montar: buildTeams, pedir: askAi, abrirJanela: openCard, telas: { abrir: openDetail, abrirCartao: openCard },
       copiarEquipe: mons => copyText(showdownTeam(mons)), salvarEquipe: persist ? saveTeam : null,
     },
-    copiar: async () => t(await copyText(toShowdown({ ...data, pc: { boxes: [] } }, { includePC: false }))
-      ? 'Equipe copiada no formato Showdown.' : 'Não consegui copiar neste navegador. Use "Showdown (TXT)".'),
+    copiar: async () => {
+      usou('copiar-equipe');
+      return t(await copyText(toShowdown({ ...data, pc: { boxes: [] } }, { includePC: false }))
+        ? 'Equipe copiada no formato Showdown.' : 'Não consegui copiar neste navegador. Use "Showdown (TXT)".');
+    },
   });
   out.classList.remove('hidden');
   setupNav(out);
+  out.querySelector('#pc-win').addEventListener('click', () => usou('pc'));
 
   // As janelas da Dex abrem pelas abas (só uma aberta por vez). A parte com IA, dentro do Montar equipe, lembra se
   // ficou aberta
@@ -116,6 +124,7 @@ function render() {
 // endereço diz qual aba está aberta (`#dex`, `#dex-golpes`…): o Voltar do Android fecha a Dex e o link pode ser
 // guardado. A aba escolhida fica para a próxima vez.
 const DEX_HASH = { 'pokedex-win': '#dex', 'moves-win': '#dex-golpes', 'abilities-win': '#dex-habilidades', 'builder-win': '#dex-montar' };
+const DEX_USO = { 'pokedex-win': 'dex-pokemon', 'moves-win': 'dex-golpes', 'abilities-win': 'dex-habilidades' }; // Montar conta ao montar
 const dexFromHash = () => Object.keys(DEX_HASH).find(id => DEX_HASH[id] === location.hash) || null;
 let dexPushed = false, dexScroll = 0, dexGoTo = null;
 // A rolagem ao sair da Dex é do app (volta onde estava ou vai ao bloco tocado na barra), não do navegador
@@ -161,6 +170,7 @@ function applyDex() {
     return;
   }
   if (!was) { dexScroll = window.scrollY; document.body.classList.add('dex-mode'); }
+  if (DEX_USO[id]) usou(DEX_USO[id]);
   try { localStorage.setItem('dex-tab', id); } catch { /* sem armazenamento */ }
   for (const w of DEX_TABS) {
     const det = out.querySelector('#' + w);
@@ -520,6 +530,7 @@ function setFoldOpen(id, on) { try { if (on) localStorage.setItem('open-' + id, 
  * @returns {Promise<{ mod: object, results: Array }>}
  */
 async function buildTeams() {
+  usou('montar');
   const { data, all } = state, game = data.game;
   const mod = await import('./builder/index.js');
   // Quetzal/Unbound/SoulGold: golpes por nível da ROM (o montador conta também os golpes que cada um aprende)
@@ -547,6 +558,7 @@ async function askAi(kind, { livre, avisar, semAviso, espera }, opener) {
   const dex = game && ROM_LEARN.includes(game.id) ? (await loadDex()).dex : null;
   const prep = mod.prepareAi(kind, { all, T, game, dex, free: livre });
   if (avisar && !(await confirmSend(mod, prep, opener, semAviso))) return null;
+  usou('ia');
   espera(1);
   // Montagem: na segunda etapa a IA escreve os pontos e as dicas com as contas do app sobre a equipe escolhida
   return { mod, res: await mod.sendAi(prep, { onStep: espera }) };
@@ -605,6 +617,7 @@ function stickyName(dlg) {
 
 /** O detalhe de um Pokémon do save. `vizinhos` = a equipe, a caixa ou a busca de onde ele foi aberto, para ‹ e ›. */
 function openDetail(m, opener, vizinhos = []) {
+  usou('detalhe');
   const dlg = document.getElementById('detail');
   // Aberto a partir de um card do montador ou da Dex: troca o conteúdo da mesma janela (que já volta para o bloco ao fechar)
   const wasOpen = dlg.open, nav = navOf(vizinhos, m);
@@ -669,6 +682,7 @@ async function showChanges(base) {
 }
 
 function openHistory(opener) {
+  usou('historico');
   const dlg = document.getElementById('history'), cur = state.history, fechar = () => dlg.close();
   montar(dlg, h(Versoes, {
     lista: cur.list, atual: cur.sig, comparando: cur.baseId, fechar,
@@ -687,6 +701,7 @@ function openHistory(opener) {
 // Pokédex: o que falta capturar (pacote carregado só ao abrir; nos jogos oficiais, também o dex.json, pelas evoluções)
 let dexMissing = null;
 async function openDex(opener) {
+  usou('falta');
   const dlg = document.getElementById('dex');
   const official = !T.quetzal && !T.unbound && !T.soulgold;
   if (!dexMissing) {
@@ -722,6 +737,7 @@ async function openDex(opener) {
 
 // Imagem da equipe: gerada no aparelho; Compartilhar (Android) ou Baixar
 async function openTeamImage(opener, opts = {}) {
+  usou('imagem');
   const dlg = document.getElementById('image');
   const desenhar = p => montar(dlg, h(ImagemDaEquipe, { ...p, fechar: () => dlg.close() }));
   desenhar({});
@@ -792,6 +808,7 @@ async function saveTeam(mons, name, source) {
     if (list.length >= V.TEAM_MAX) return t('Limite de {n} equipes por save: apague uma em "Equipes salvas", na página do save.', { n: V.TEAM_MAX });
     const id = await addTeam(team);
     if (id == null) return t('Não consegui salvar neste navegador.');
+    usou('salvar-equipe');
     if (state === cur) { cur.openTeam = id; await refreshTeams(); }
     return t('Pronto: a equipe está em "Equipes salvas", na página do save.');
   } catch (e) {
@@ -802,6 +819,7 @@ async function saveTeam(mons, name, source) {
 
 /** Gera o arquivo e devolve a frase de aviso. */
 function exportAs(kind) {
+  usou(`baixar-${kind}`);
   const { data } = state;
   const base = fileBase(data);
   if (kind === 'csv') download(base + '.csv', toCSV(data), 'text/csv');

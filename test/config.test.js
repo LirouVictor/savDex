@@ -11,8 +11,9 @@ const configHtml = p => desenhar(h(Configuracoes, p));
 const marcados = html => [...html.matchAll(/<input[^>]*name="cfg-(\w+)" value="(\w+)"[^>]*checked/g)].map(m => `${m[1]}=${m[2]}`);
 
 describe('Janela de Configurações', () => {
-  it('no save e na Dex geral, oferece estilo, tema e idioma com a escolha atual marcada', () => {
-    expect(marcados(configHtml({ estilo: 'redondo', tema: 'dark', idioma: 'pt' }))).toEqual(['estilo=redondo', 'tema=dark', 'idioma=pt']);
+  it('no save e na Dex geral, oferece estilo, tema, idioma e a contagem de uso com a escolha atual marcada', () => {
+    expect(marcados(configHtml({ estilo: 'redondo', tema: 'dark', idioma: 'pt', contagem: true }))).toEqual(['estilo=redondo', 'tema=dark', 'idioma=pt', 'contagem=sim']);
+    expect(marcados(configHtml({ estilo: 'redondo', tema: 'dark', idioma: 'pt', contagem: false }))).toContain('contagem=nao');
   });
 });
 

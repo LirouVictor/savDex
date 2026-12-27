@@ -59,6 +59,10 @@ export default {
   'Escuro': 'Dark',
   'Idioma': 'Language',
   'As escolhas ficam só neste aparelho.': 'Your choices stay on this device only.',
+  'Contagem de uso': 'Usage count',
+  'Ligada': 'On',
+  'Desligada': 'Off',
+  'Soma, sem dizer quem é você, quais jogos e funções são usados. Nada de dentro do seu save é enviado.': 'Adds up, without saying who you are, which games and features are used. Nothing inside your save is sent.',
   'Mostrando a cópia guardada de "{name}" (aberta em {when}). Se você jogou depois disso, abra o .sav de novo para atualizar.':
     'Showing the saved copy of "{name}" (opened on {when}). If you played after that, open the .sav again to update it.',
   'Abrir save atualizado': 'Open updated save',

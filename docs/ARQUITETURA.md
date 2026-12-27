@@ -1,6 +1,6 @@
 # Arquitetura
 
-Site estático (a única parte que roda num servidor é a que recebe os pedidos de jogos, [PEDIDOS.md](PEDIDOS.md)), gerado pelo Astro a partir de `site/`, em duas partes que dividem cabeçalho, estilo e peças: a página inicial e do save (`/`), descrita aqui, e a Dex geral (`/dex/`), com uma página pronta para cada Pokémon, golpe, habilidade e item. `site/` tem as páginas; `src/` tem o app do save e as peças em Preact que servem às duas. O Preact é a única dependência de runtime. O alvo é o Chrome do Android em aparelho de entrada (Redmi Note 11), e disso saem duas regras: só carregar o que a pessoa abriu e só desenhar o que está visível.
+Site estático (só duas partes rodam num servidor: a que recebe os pedidos de jogos, [PEDIDOS.md](PEDIDOS.md), e a que soma o uso, [USO.md](USO.md)), gerado pelo Astro a partir de `site/`, em duas partes que dividem cabeçalho, estilo e peças: a página inicial e do save (`/`), descrita aqui, e a Dex geral (`/dex/`), com uma página pronta para cada Pokémon, golpe, habilidade e item. `site/` tem as páginas; `src/` tem o app do save e as peças em Preact que servem às duas. O Preact é a única dependência de runtime. O alvo é o Chrome do Android em aparelho de entrada (Redmi Note 11), e disso saem duas regras: só carregar o que a pessoa abriu e só desenhar o que está visível.
 
 ## Módulos
 

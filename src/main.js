@@ -11,12 +11,14 @@ import { montar } from './pecas/montar.js';
 import { Erro, Pagina } from './Janelas.jsx';
 import { NEWS_LATEST } from './pages/latest.js';
 import { desenharInicio } from './Inicio.jsx';
+import { contar, contarJogo, ligarContagem } from './uso/contar.js';
 
 const $ = s => document.querySelector(s);
 const loadApp = () => import('./app.js');
 
 installImageFallback();
 installIconFit();
+ligarContagem();
 
 // Idioma: fora do português, troca os textos fixos do index.astro (marcados com data-i18n) antes de mostrar a página.
 const root = document.documentElement;
@@ -106,7 +108,8 @@ function showDemoNote() {
 async function openBytes(buf, name, opts = {}) {
   await ready;
   const app = await loadApp();
-  await app.openSave(buf, name, { history: !opts.demo });
+  const data = await app.openSave(buf, name, { history: !opts.demo });
+  if (opts.demo) contar('funcao:exemplo'); else contarJogo(data.game.id);
   showingDemo = !!opts.demo;
   if (!opts.fromCopy && location.hash === FUNCIONA) location.hash = ''; // "Trocar save" com a aba "Seu save funciona?" aberta
   $('#intro').classList.add('hidden');
@@ -131,6 +134,7 @@ async function load(file, handle) {
     rememberSave({ name: file.name, bytes: buf, handle: savedHandle || undefined });
   } catch (e) {
     console.error(e);
+    contar('arquivo:nao-abriu');
     showError(e && e.name === 'SaveError'
       ? e.message
       : t('Não consegui ler este arquivo. Confira se é o .sav (ou .sps) de um jogo suportado e tente de novo.'), () => pedirJogo(file));
@@ -299,6 +303,7 @@ async function mostrarFunciona() {
   try {
     const { Funciona } = await import('./pedido/Tela.jsx');
     if (location.hash !== FUNCIONA) return;
+    contar('funcao:funciona');
     montar(el, h(Funciona, {
       arquivo,
       conferirSave: async buf => (await loadApp()).conferirSave(buf),
