@@ -1563,6 +1563,8 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 .mon-golpes .mv-sub .type, .mon-golpes .mv-sub .cat-chip { padding-inline: 4px; }
 .mon-golpes .mv-row .mv-nums { grid-template-columns: repeat(3, 36px); }
 @media (max-width: 380px) { .mon-golpes .mv-row .mv-nums { grid-template-columns: repeat(3, 32px); gap: 0; } }
+/* "Potencia" é mais larga que "Poder" e encostava em "Prec." */
+.mv-row .mv-nums:lang(es), .mon-golpes .mv-row .mv-nums:lang(es) { grid-template-columns: 46px 34px 20px; }
 /* As listas de golpes que ele aprende: o cartão é o próprio botão que abre, sem uma caixa dentro da outra */
 .pdx-detail .dex-slot { display: grid; gap: 12px; }
 .pdx-detail .dsec.learn.learn.learn { padding: 0; }
