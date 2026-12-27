@@ -1,29 +1,12 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { BASE_ORDER, statRange } from '../../../src/parser/stats.js';
 import { spriteUrl } from '../../../src/ui/sprites.js';
-import { NIVEIS, STAT_NOME } from '../../../src/ui/stats-barra.js';
+import { DanoRecebido } from '../../../src/pecas/DanoRecebido.jsx';
+import { StatsBase } from '../../../src/pecas/StatsBase.jsx';
 import { GERACOES, na } from '../geracoes.js';
 import { useDados, useGeracao } from './estado.js';
-import { Brilhante, Dano, Palco, decimal } from './palco.jsx';
+import { Brilhante, Palco, decimal } from './palco.jsx';
 import Uso from './Uso.jsx';
-import { EscolhaGeracao, Icone, Tipo, Abas, Parte, Mudancas, Ref, link, soma, Barras, BotaoVersus, CATEGORIA, RAIZ } from './pecas.jsx';
-
-function Stats({ stats, g, pos, tipo }) {
-  const [escolhido, setNivel] = useState(0);
-  const nivel = g >= 3 ? escolhido : 0; // antes da geração 3 a conta era outra (DVs e Stat Exp.)
-  const faixa = nivel ? statRange(stats, nivel) : null;
-  const linhas = BASE_ORDER.map((k, i) => [g === 1 && k === 'spa' ? 'Special' : STAT_NOME[i], stats[i], faixa ? faixa[k].join('–') : stats[i], `${pos[i]}%`]).filter((_, i) => g > 1 || BASE_ORDER[i] !== 'spd');
-  return (
-    <section class="dsec">
-      <h2>Stats base</h2>
-      {g >= 3 ? <div class="bt-tabs sb-nv" role="group" aria-label="Nível dos stats">
-        {NIVEIS.map(n => <button key={n} type="button" aria-pressed={String(n === nivel)} onClick={() => setNivel(n)}>{n ? `Nv. ${n}` : 'Base'}</button>)}
-      </div> : null}
-      <Barras tipo={tipo} linhas={linhas} lado="supera" nivel={nivel} total={soma(stats, g)} />
-      <p class="hint">Supera: quantos % dos Pokémon e formas que existiam na geração têm esse stat menor. {faixa ? 'A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).' : g === 1 ? 'Na geração 1, Sp. Atk e Sp. Def eram um stat só, o Special.' : ''}</p>
-    </section>
-  );
-}
+import { EscolhaGeracao, Icone, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, CATEGORIA, RAIZ } from './pecas.jsx';
 
 // Mesmo desenho da linha evolutiva do save (src/ui/evo-linha.js)
 const Como = ({ children }) => <p class="evo-como"><i aria-hidden="true" /><span>{children}</span></p>;
@@ -180,8 +163,9 @@ export default function Especie({ json }) {
             <section class="dsec"><h2>Habilidades</h2>
               {habs ? <dl class="facts-grid">{habs.map(([url, nome, tipo]) => <div key={tipo}><dt>{tipo}</dt><dd><a href={link('habilidades', url)}><b>{nome}</b></a></dd></div>)}</dl>
                 : <p class="hint">Habilidades só existem a partir da geração 3.</p>}</section>
-            <Dano dano={na(d.dano, g)} />
-            <Stats stats={stats} g={g} pos={na(d.pos, g)} tipo={tipos[0]} />
+            <DanoRecebido dano={na(d.dano, g)} />
+            <StatsBase stats={stats} supera={na(d.pos, g)} total={soma(stats, g)} tipo={tipos[0]} comNivel={g >= 3} umEspecial={g === 1}
+              compara="Supera: quantos % dos Pokémon e formas que existiam na geração têm esse stat menor." />
           </div>
           <div class="pdx-r">
             <Evolucao evo={d.evo} g={g} aqui={d.url} />

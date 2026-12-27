@@ -1,6 +1,6 @@
 # Arquitetura
 
-Página única, estática, sem servidor. JS puro em módulos ES, HTML montado por strings, sem framework e sem dependência de runtime (só `vite`, `vitest` e a fonte, em `devDependencies`). O alvo é o Chrome do Android em aparelho de entrada (Redmi Note 11), e disso saem duas regras: só carregar o que a pessoa abriu e só desenhar o que está visível.
+Site estático, sem servidor, em duas partes: a página do save, descrita aqui, e a Dex geral (`prototipo-dex/`, em Astro e Preact). A página do save está passando aos poucos para a mesma base: hoje a maior parte ainda é JS puro com HTML montado por strings, e o que já virou componente fica em `src/pecas/` e serve às duas. O Preact é a única dependência de runtime. O alvo é o Chrome do Android em aparelho de entrada (Redmi Note 11), e disso saem duas regras: só carregar o que a pessoa abriu e só desenhar o que está visível.
 
 ## Módulos
 
@@ -55,6 +55,13 @@ O app só lê: nenhum caminho grava no arquivo do usuário.
 - **Estilo**: tudo em `src/styles/main.css`, com variáveis de cor para claro e escuro. `var(--pixel)` em botões, abas, títulos, rótulos e números; fonte do sistema no texto corrido. O estilo Arredondado é `src/styles/redondo.css`, que só vale com `data-estilo="redondo"` no `<html>` e troca fonte, cantos e barras. Um script no `<head>` aplica estilo e tema salvos antes da primeira pintura; `src/ui/config.js` cuida das trocas. O significado de cada cor está no [DESIGN.md](../DESIGN.md).
 - **Imagens**: sprites por URL do repositório PokeAPI/sprites (`src/ui/sprites.js`), com silhueta quando falta.
 - **Texto**: todo texto passa por `t('texto em português')`. A chave é o próprio texto; a tradução fica em `src/i18n/en.js`. No `index.html`, `data-i18n` e `data-i18n-attr`. Os dados do parser ficam em português e são traduzidos ao mostrar.
+
+## Peças em Preact
+
+- Componente que serve ao save e à Dex geral fica em `src/pecas/` e usa `t()`. Na Dex geral, que só tem português, `t()` devolve o próprio texto.
+- Onde a tela ainda é string, ela deixa um elemento vazio e o `pecas.jsx` do recurso desenha ali com `render` (molde: `src/pokedex/pecas.jsx`). A função que monta devolve a que desfaz: chame-a antes de trocar o conteúdo.
+- Importe o `pecas.jsx` junto do pacote do recurso, para o Preact não pesar em quem só abre o save.
+- No teste, `preact-render-to-string` desenha o componente no Node.
 
 ## Como criar um recurso novo
 

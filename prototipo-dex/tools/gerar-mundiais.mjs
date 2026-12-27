@@ -8,7 +8,7 @@
 //
 // Um nome que a Dex não conhece para a geração das páginas (src/dados/times.js) e o teste.
 //
-// Uso: npm --prefix prototipo-dex run mundiais   (precisa de rede: victoryroad.pro, pokepast.es e vrpaste-backend.vercel.app; o resultado é versionado)
+// Uso: npm run mundiais   (precisa de rede: victoryroad.pro, pokepast.es e vrpaste-backend.vercel.app; o resultado é versionado)
 
 import { writeFileSync } from 'node:fs';
 

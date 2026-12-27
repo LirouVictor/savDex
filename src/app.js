@@ -290,7 +290,8 @@ addEventListener('popstate', () => { if (!dexFromHash()) dexPushed = false; appl
 
 // Pokédex do jogo: o pacote (lista de espécies, filtros e detalhe) só carrega quando a janela abre
 let pokedexMod = null;
-const loadPokedex = () => (pokedexMod ||= import('./pokedex/view.js').catch(e => { pokedexMod = null; throw e; }));
+// O texto (view.js) e as peças em Preact (pecas.jsx) da Pokédex, num objeto só
+const loadPokedex = () => (pokedexMod ||= Promise.all([import('./pokedex/view.js'), import('./pokedex/pecas.jsx')]).then(([v, p]) => ({ ...v, ...p })).catch(e => { pokedexMod = null; throw e; }));
 
 /** A Pokédex do save aberto: as espécies do jogo, montadas uma vez por save. */
 async function pokedexState() {
@@ -818,7 +819,9 @@ async function openSpecies(entry, opener) {
   const owned = pd.P.ownedOf(entry, state.all);
   const i = pd.list.indexOf(entry);
   const ranks = pd.P.statRanks(pd.entries);
-  dlg.innerHTML = pd.P.speciesDetail(entry, T, { caught: pd.caught, owned, nav: i >= 0 ? { i, n: pd.list.length } : null, tab: pd.tab, ranks, level: pd.statLv || 0 });
+  pd.desfazer?.();
+  dlg.innerHTML = pd.P.speciesDetail(entry, T, { caught: pd.caught, owned, nav: i >= 0 ? { i, n: pd.list.length } : null, tab: pd.tab, ranks });
+  pd.desfazer = pd.P.montarPecas(dlg, { sp: entry.species, T, ranks, nivel: pd.statLv || 0, aoMudar: n => { pd.statLv = n; } }); // o nível escolhido vale para as próximas espécies
   markCurrent(i);
   // Abas: a escolhida vale para as próximas espécies (‹ ›); a barra das abas fica presa embaixo da barra do nome
   const tabs = dlg.querySelector('.pdx-tabs');
@@ -878,22 +881,8 @@ async function openSpecies(entry, opener) {
       sh.setAttribute('aria-pressed', String(on));
       return;
     }
-    // Stats base ou a faixa no Nv. 50 ou 100 (vale para as próximas espécies)
-    const lv = e.target.closest('[data-stat-lv]');
-    if (lv) {
-      pd.statLv = +lv.dataset.statLv;
-      mon.querySelector('[data-stats]').outerHTML = pd.P.baseStatsHtml(entry.species, ranks, pd.statLv);
-      mon.querySelector(`[data-stat-lv="${pd.statLv}"]`)?.focus();
-      return;
-    }
     const b = e.target.closest('[data-own]');
     if (b) return openDetail(owned[+b.dataset.own], opener);
-    const ab = e.target.closest('[data-mu-ab]');
-    if (ab) {
-      mon.querySelector('[data-mu]').innerHTML = pd.P.matchupHtml(entry, T, ab.dataset.muAb || null);
-      mon.querySelector(`[data-mu-ab="${CSS.escape(ab.dataset.muAb)}"]`)?.focus();
-      return;
-    }
     const mate = e.target.closest('[data-pdx-entry]');
     if (mate) return openSpecies(pd.entries[+mate.dataset.pdxEntry], opener);
     // Golpe da aba Golpes: abre o detalhe dele na Golpedex

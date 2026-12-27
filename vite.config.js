@@ -61,6 +61,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
   },
+  oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } }, // peças em Preact (src/pecas/)
   plugins: [serviceWorker()],
   test: {
     include: ['test/**/*.test.js'],

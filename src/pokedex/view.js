@@ -3,11 +3,12 @@
 // Pokémon, a evolução e os golpes). Filtro por golpe: os golpes por nível, tutor/TM e ovo do mesmo `dex` do detalhe.
 
 import { t, getLang } from '../i18n.js';
-import { esc, monHeader, matchupTable, tipBtn, muLabel, infoBtn } from '../ui/render.js';
+import { esc, monHeader, tipBtn, infoBtn } from '../ui/render.js';
+import { muLabel } from '../ui/multiplicador.js';
 import { iconSrc, spriteSrc } from '../ui/sprites.js';
 import { SHOWDOWN_ORDER, STAT_LABEL, formName } from '../export.js';
-import { BASE_ORDER, statRange } from '../parser/stats.js';
-import { NIVEIS, STAT_NOME, larguraDaBarra, porcentagem } from '../ui/stats-barra.js';
+import { BASE_ORDER } from '../parser/stats.js';
+import { porcentagem } from '../ui/stats-barra.js';
 import { moveInfo } from '../parser/describe.js';
 import { dexIds } from '../ui/dex.js';
 import { defenseMatchups, defenseWithAbility, abilityChangesDefense } from '../analysis.js';
@@ -206,25 +207,6 @@ export function statRanks(entries) {
   return r;
 }
 
-/**
- * Stats base em barras, com o nome e o valor dentro, e ao lado quantos % das espécies da lista cada um supera (`ranks`).
- * @param {number} level 0 = os stats base; 50 ou 100 = a faixa possível no nível
- */
-export function baseStatsHtml(sp, ranks = null, level = 0) {
-  const range = level ? statRange(sp.baseStats, level) : null;
-  const rows = BASE_ORDER.map((k, i) => {
-    const v = sp.baseStats[i];
-    return `<li><span class="sb-t"><span class="sb-b" style="width:${larguraDaBarra(v, level)}%"><span>${STAT_NOME[i]}</span><b>${range ? range[k].join('–') : v}</b></span></span>${ranks ? `<span class="sb-p"><span class="sr">${t('supera')} </span>${ranks.pct(i, v)}%</span>` : ''}</li>`;
-  }).join('');
-  const btn = lv => `<button type="button" data-stat-lv="${lv}" aria-pressed="${lv === level}">${lv ? `${t('Nv.')} ${lv}` : t('Base')}</button>`;
-  const hint = [ranks && t('Supera: quantos % das {n} espécies e formas desta Pokédex têm esse stat menor.', { n: ranks.n }),
-    range && t('A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).')].filter(Boolean).join(' ');
-  return `<section class="dsec" data-stats><h3>${t('Stats base')}</h3>
-    <div class="bt-tabs sb-nv" role="group" aria-label="${esc(t('Nível dos stats'))}">${NIVEIS.map(btn).join('')}</div>
-    ${ranks ? `<p class="sb-cab" aria-hidden="true">${t('supera')}</p>` : ''}<ul class="sb${sp.types[0] ? ` t-${esc(sp.types[0])}` : ''}">${rows}</ul>
-    <p class="sb-tot"><span>${t('Total')}</span> <b>${bst(sp)}</b></p>${hint ? `<p class="hint">${hint}</p>` : ''}</section>`;
-}
-
 function abilitiesHtml(sp) {
   const [a1, a2, ha] = sp.abilities;
   const row = (k, v) => `<div><dt>${k}</dt><dd>${tipBtn('a', v, `<b>${esc(v)}</b>`)}</dd></div>`;
@@ -268,17 +250,11 @@ function ownedHtml(owned) {
     ${owned.length > 12 ? `<p class="hint">${t('Mostrando 12 de {n}. Use a Buscar para ver todos.', { n: owned.length })}</p>` : ''}</section>`;
 }
 
-/**
- * Dano recebido com a escolha da habilidade: as da espécie que mudam o dano (Levitate, Thick Fat…) viram botões; sem
- * nenhuma, só pelos tipos. @param {string|null} ab a habilidade escolhida (null = só os tipos)
- */
-export function matchupHtml(e, T, ab = null) {
-  const opts = [...new Set(e.species.abilities.filter(abilityChangesDefense))];
-  const table = matchupTable(speciesMon(e), T, opts.includes(ab) ? ab : null);
-  if (!opts.length || !table) return table;
-  const btn = (v, label) => `<button type="button" class="btn btn-ghost btn-small" data-mu-ab="${esc(v)}" aria-pressed="${(v || null) === (ab || null)}">${esc(label)}</button>`;
-  const chips = `<div class="mu-abs" role="group" aria-label="${esc(t('Habilidade'))}">${btn('', t('Só os tipos'))}${opts.map(a => btn(a, a)).join('')}</div>`;
-  return table.replace('</h3>', `</h3>${chips}`);
+/** Dano recebido só pelos tipos ('') e com cada habilidade da espécie que muda a conta (Levitate, Thick Fat…). */
+export function danoDaEspecie(sp, T) {
+  const tab = { types: T.types, chart: T.typechart };
+  const habs = [...new Set(sp.abilities.filter(abilityChangesDefense))];
+  return Object.fromEntries(['', ...habs].map(a => [a, defenseWithAbility(sp.types, tab, a || null)]));
 }
 
 /**
@@ -301,11 +277,11 @@ export const TABS = ['sum', 'wild', 'moves', 'usage'];
 /**
  * Detalhe de uma espécie (na janela do detalhe), em abas: Resumo (habilidades, dano recebido, stats, evolução, os do
  * save), Onde encontrar (`[data-wild]`), Golpes (`[data-dex]`) e Competitivo (`[data-usage]`). A evolução entra no
- * `[data-evo]` e os golpes no `[data-dex]` depois, carregados à parte.
+ * `[data-evo]` e os golpes no `[data-dex]` depois, carregados à parte; `[data-mu]` e `[data-stats]`, em pecas.jsx.
  * @param {{ caught?: Set<number>|null, owned?: Array, nav?: { i: number, n: number }|null, tab?: string }} opts `nav`:
  *   posição na lista filtrada (anterior/próxima); `tab`: a aba aberta (a última escolhida)
  */
-export function speciesDetail(e, T, { caught = null, owned = [], nav = null, tab = 'sum', ranks = null, level = 0 } = {}) {
+export function speciesDetail(e, T, { caught = null, owned = [], nav = null, tab = 'sum', ranks = null } = {}) {
   const sp = e.species;
   const tc = sp.types[0] ? ` t-${esc(sp.types[0])}` : '';
   const arrows = nav && nav.n > 1 ? `<button class="btn btn-ghost btn-icon pdx-arrow" type="button" data-nav="-1" aria-label="${t('Anterior')}"${nav.i <= 0 ? ' disabled' : ''}>‹</button>
@@ -327,7 +303,7 @@ export function speciesDetail(e, T, { caught = null, owned = [], nav = null, tab
     </div>
     <div class="bt-tabs pdx-tabs" role="tablist" aria-label="${esc(t('Partes do detalhe'))}">${tabs.map(tabBtn).join('')}</div>
     ${pane('sum', `<div class="pdx-sum">
-      <div class="pdx-l">${abilitiesHtml(sp)}<div data-mu>${matchupHtml(e, T)}</div>${baseStatsHtml(sp, ranks, level)}</div>
+      <div class="pdx-l">${abilitiesHtml(sp)}<div data-mu></div><div data-stats></div></div>
       <div class="pdx-r"><div class="evo-slot" data-evo></div>${ownedHtml(owned)}</div>
     </div>`)}
     ${T.quetzal ? pane('wild', '<div class="wild-slot" data-wild></div>') : ''}

@@ -3,8 +3,9 @@
 import { spriteSrc, iconSrc, spriteUrl, badgeUrl } from './sprites.js';
 import { SHOWDOWN_ORDER, STAT_LABEL, formName } from '../export.js';
 import { analyzeTeam, defenseWithAbility, abilityChangesDefense } from '../analysis.js';
-import { t, num, getLang } from '../i18n.js';
+import { t, num } from '../i18n.js';
 import { freeAbilityMode } from '../ai/free.js';
+import { muLabel } from './multiplicador.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad5 = n => String(n).padStart(5, '0');
@@ -328,11 +329,6 @@ export function boxGrid(box) {
   }
   return cells;
 }
-
-/** Fraquezas e resistências deste Pokémon (só pelos tipos). */
-const FRACTION = { 0.125: '⅛', 0.25: '¼', 0.5: '½' };
-/** Rótulo do multiplicador de dano (4×, 1,5×, ½, 0). */
-export const muLabel = x => FRACTION[x] || (x === 0 ? '0' : `${getLang() === 'en' ? x : String(x).replace('.', ',')}×`);
 
 /** Dano recebido por tipo; com `ability`, conta a habilidade (Levitate, Thick Fat, Filter…). */
 export function matchupTable(m, T, ability = null) {

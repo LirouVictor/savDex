@@ -1,5 +1,4 @@
-// Barras dos stats base, com o nome e o valor dentro: o que a Dex do save (pokedex/view.js) e a Dex geral (Barras em
-// prototipo-dex/src/ilhas/pecas.jsx) têm em comum. O desenho é o .sb em main.css.
+// As contas das barras dos stats base (a peça é src/pecas/StatsBase.jsx).
 
 /** Os nomes na ordem de BASE_ORDER. */
 export const STAT_NOME = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'];

@@ -37,14 +37,14 @@ As páginas do Smogon não declaram licença, e os sets são dos autores. Só en
 
 ## Dex nacional (protótipo)
 
-`npm --prefix prototipo-dex run mundiais` baixa do Victory Road a fase final do Mundial (Masters) e refaz `prototipo-dex/src/nacional/mundiais.json`. Mundial novo: acrescente o ano e a cidade em `ANOS`. Seniors e Juniors ficam de fora, porque são menores de idade.
+`npm run mundiais` baixa do Victory Road a fase final do Mundial (Masters) e refaz `prototipo-dex/src/nacional/mundiais.json`. Mundial novo: acrescente o ano e a cidade em `ANOS`. Seniors e Juniors ficam de fora, porque são menores de idade.
 
 - Os sets vão para `mundiais-sets.json`, da lista que o torneio abre aos adversários (`vrpastes.com` em 2026, `pokepast.es` antes), com o link dela. São fatos de um campeonato público; a regra "nunca o set copiado" acima vale para os sets do Smogon, que são dos autores.
 - A lista quase nunca traz tudo: 2024 e 2025 não têm natureza nem EVs, 2026 tem natureza, e em 2023 só 12 dos 26 times têm natureza e EVs. O que falta fica vazio e a tela diz que não foi publicado. Nunca complete com o set mais comum.
 - Três times de 2023 (1º, 12º e 13º) só existem como foto da tela do jogo: foram lidos à mão, em `DA_IMAGEM` no gerador.
 - Atrás de um proxy, rode com `NODE_USE_ENV_PROXY=1`.
 
-`npm --prefix prototipo-dex run dados` baixa as fontes e refaz `prototipo-dex/src/nacional/`. Precisa de `npm --prefix prototipo-dex ci` antes.
+`npm run dados` baixa as fontes e refaz `prototipo-dex/src/nacional/`.
 
 - **`@pkmn/dex`** (dados do Pokémon Showdown, MIT): tipos, stats, habilidades, valores e efeito dos golpes, itens de batalha, Mega, Z-Move e Dynamax, em cada geração.
 - **PokeAPI** (CSV num commit fixo, no topo do gerador): sprites, golpes aprendidos em cada jogo, número dos TMs e itens fora de batalha.

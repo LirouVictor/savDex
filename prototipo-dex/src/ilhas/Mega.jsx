@@ -4,8 +4,10 @@ import { useState } from 'preact/hooks';
 import { na } from '../geracoes.js';
 import { useDados, useGeracao } from './estado.js';
 import { STAT_NOME } from '../../../src/ui/stats-barra.js';
-import { Barras, BotaoVersus, EscolhaGeracao, link, soma } from './pecas.jsx';
-import { Brilhante, Dano, Palco, decimal } from './palco.jsx';
+import { DanoRecebido } from '../../../src/pecas/DanoRecebido.jsx';
+import { Barras } from '../../../src/pecas/StatsBase.jsx';
+import { BotaoVersus, EscolhaGeracao, link, soma } from './pecas.jsx';
+import { Brilhante, Palco, decimal } from './palco.jsx';
 
 const Bloco = ({ titulo, r, tipo }) => <div><dt>{titulo}</dt><dd>{r[0] ? <a href={link(tipo, r[0])}><b>{r[1]}</b></a> : <b>{r[1]}</b>}</dd></div>;
 
@@ -29,7 +31,7 @@ export default function Mega({ json }) {
             <dl class="facts-grid"><Bloco titulo="Única" r={hab} tipo="habilidades" /></dl>
             {d.novo ? <p class="hint"><span class="badge">provável</span> Mega nova, ainda não liberada nas batalhas. Tipos e stats são iguais nas duas fontes que usamos; a habilidade está em uma só e pode mudar.</p> : null}
           </section>
-          <Dano dano={na(d.dano, g)} />
+          <DanoRecebido dano={na(d.dano, g)} />
           <section class="dsec"><h2>Stats base</h2>
             <Barras tipo={tipos[0]} lado="muda" total={soma(stats, g)} linhas={stats.map((v, i) => {
               const mais = v - base[i];

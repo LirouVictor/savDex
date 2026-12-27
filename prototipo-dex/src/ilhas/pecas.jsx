@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { iconUrl, spriteUrl, SPRITE_BASE, SILHOUETTE } from '../../../src/ui/sprites.js';
-import { larguraDaBarra } from '../../../src/ui/stats-barra.js';
 import { GERACOES } from '../geracoes.js';
 import { useLista, useVizinhos, escolherGeracao, escolherGeracaoDaLista } from './estado.js';
 
@@ -27,7 +26,6 @@ export const Ref = ({ r, tipo }) => (r[0] ? <a href={link(tipo, r[0])}><b>{r[1]}
 // Na geração 1, Sp. Atk e Sp. Def são um stat só: conta uma vez
 export const soma = (v, g) => v.reduce((a, b, i) => (g === 1 && i === 4 ? a : a + b), 0);
 
-export const vezes = x => ({ 0.5: '½×', 0.25: '¼×', 0.125: '⅛×' })[x] || `${String(x).replace('.', ',')}×`;
 
 /** Abre o versus; `de` = o endereço de quem já entra nele. */
 export const BotaoVersus = ({ de }) => <a class="btn btn-ghost dex-vs-bt" href={`${RAIZ}versus/${de ? `?a=${de}` : ''}`} aria-label={de ? 'Comparar com outro Pokémon' : 'Comparar dois Pokémon'} title="Comparar">VS</a>;
@@ -177,15 +175,3 @@ export function Abas({ abas, atual, mudar }) {
   );
 }
 export const Parte = ({ k, atual, children }) => <div class="pdx-pane" role="tabpanel" id={`parte-${k}`} aria-labelledby={`aba-${k}`} hidden={k !== atual}>{children}</div>;
-
-/**
- * Barras dos stats base (o mesmo desenho da Dex do save, .sb em main.css). `linhas`: [nome, stat base, texto, o que vai
- * ao lado]; `lado`: o título dessa coluna.
- */
-export const Barras = ({ tipo, linhas, lado, nivel, total }) => (<>
-  <p class="sb-cab" aria-hidden="true">{lado}</p>
-  <ul class={`sb t-${tipo}`}>{linhas.map(([nome, v, texto, extra]) => (
-    <li key={nome}><span class="sb-t"><span class="sb-b" style={`width:${larguraDaBarra(v, nivel)}%`}><span>{nome}</span><b>{texto}</b></span></span><span class="sb-p"><span class="sr">{lado} </span>{extra}</span></li>
-  ))}</ul>
-  <p class="sb-tot"><span>Total</span> <b>{total}</b></p>
-</>);

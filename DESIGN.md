@@ -190,7 +190,7 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Alternador Dex geral / Save** (a Dex vem primeiro) (`.troca`): trilho com o lado ligado em fundo creme, no topo.
 - **Pokémon do dia** (`.dia`): abre a tela inicial, na cor do tipo e com o sprite grande. Muda com a data, sem servidor.
 - **Linha evolutiva** (`.evo`): um cartão por estágio, na cor do tipo, com o método entre eles. Quem se divide tem os ramos em grade, com o método dentro do cartão. O Pokémon aberto leva moldura `accent`. Nada rola para o lado.
-- **Stats base** (`.sb`): o nome e o valor dentro da barra, na cor do tipo, e ao lado quantos % dos Pokémon ele supera (na página da Mega, o que muda). A barra não começa do zero, para o texto caber sempre. Na Dex geral, use o componente `Barras`. Na página de um Pokémon, a ordem é habilidades, dano recebido, stats e evolução, na Dex geral e na do save.
+- **Stats base** (`.sb`): o nome e o valor dentro da barra, na cor do tipo, e ao lado quantos % dos Pokémon ele supera (na página da Mega, o que muda). A barra não começa do zero, para o texto caber sempre. Use o componente `StatsBase` (`src/pecas/`), no save e na Dex geral. Na página de um Pokémon, a ordem é habilidades, dano recebido, stats e evolução, na Dex geral e na do save.
 - **Card da equipe** (`.ptile`): a faixa com a cor do tipo começa no pé do sprite, e nome, nível, tipos e HP ficam dentro dela.
 - **Janela** (`.win`): fundo `win`, borda em degrau, título sem enfeite. A variante `.solta` não tem fundo, para conteúdo que já é cartão.
 - **Etiqueta** (`.chip`): fundo `win-2` e contorno de 2 px. O que não foi lido fica apagado, com "não lido".
@@ -209,4 +209,4 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Don't** use gradiente de enfeite, vidro fosco, sombra com desfoque nas janelas ou, no Pixelado, canto arredondado. O fundo com a cor do tipo do Pokémon, que já existe, é a exceção.
 - **Don't** troque a fonte pixelada do estilo padrão por uma "mais elegante": quem prefere outra escolhe o Arredondado.
 - **Don't** use logos, telas ou sons dos jogos. O mapa de região é a exceção descrita no `AGENTS.md`.
-- **Don't** adicione framework, biblioteca de componentes ou fonte externa.
+- **Don't** adicione outro framework, biblioteca de componentes ou fonte externa.
