@@ -8,16 +8,16 @@ import { makeSave } from './helpers/make-save.js';
 import { makeGen3Save } from './helpers/make-gen3.js';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
-import { monTile } from '../src/ui/render.js';
 import { Analise, Pagina } from '../src/save/Pagina.jsx';
 import { Caixa, Pc } from '../src/save/Pc.jsx';
 import { DetalheDoSave } from '../src/save/Detalhe.jsx';
 import { evolutionHtml, learnsetHtml } from '../src/ui/dex.js';
 import { toCSV, toShowdown } from '../src/export.js';
 import { PROVIDERS } from '../src/ai/providers.js';
-import { prepareAi, confirmHtml } from '../src/ai/index.js';
-import { analysisView, buildView } from '../src/ai/view.js';
-import { runBuilder, resultsHtml } from '../src/builder/index.js';
+import { prepareAi } from '../src/ai/index.js';
+import { Avaliacao, CartaoDaOriginal, CartaoDoMembro, Confirmacao, Montada } from '../src/ai/Telas.jsx';
+import { runBuilder } from '../src/builder/index.js';
+import { EscolherEquipe, Resultado } from '../src/builder/Telas.jsx';
 import { refOf } from '../src/ai/prompt.js';
 import T from '../src/data/tables.js';
 import G from '../src/data/gen3.json';
@@ -28,8 +28,8 @@ import { makeUnboundSave } from './helpers/make-unbound.js';
 import N from '../src/data/nds.json';
 import { makeHgssSave, makeGen4Save, makeBwSave } from './helpers/make-nds.js';
 import { diffSaves } from '../src/history/diff.js';
-import { changesWin, historyStartWin, historyList } from '../src/history/view.js';
-import { teamsWin, newTeam, locateTeam } from '../src/teams/view.js';
+import { Mudancas, PrimeiraVersao, Versoes } from '../src/history/Mudancas.jsx';
+import { EquipesSalvas, newTeam, locateTeam } from '../src/teams/Equipes.jsx';
 
 const placeholders = s => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
 
@@ -67,28 +67,38 @@ suite('telas em inglês (nenhum texto sem tradução)', () => {
   function renderAll(data, T2) {
     const all = [...data.party, ...data.pc.boxes.flatMap(b => b.slots)];
     const nada = () => {};
-    let html = desenhar(h(Pagina, { d: data, arquivo: 'x.sav', T: T2, todos: all, servicosIa: Object.values(PROVIDERS), abrir: nada, salvar: nada }))
+    let html = desenhar(h(Pagina, { d: data, arquivo: 'x.sav', T: T2, todos: all, montador: { T: T2 }, abrir: nada, salvar: nada }))
       + desenhar(h(Analise, { equipe: data.party, T: T2, aberto: 'ground' })) + desenhar(h(Pc, { caixas: data.pc.boxes, todos: all, T: T2, abrir: nada, inicio: { sort: 'level' } }));
     // Montador de equipes (sem IA): todas as equipes que o save comporta
     const built = runBuilder([...data.party, ...data.pc.boxes.flatMap(b => b.slots)], T2);
-    built.forEach((x, i) => { html += resultsHtml(built, i, T2); });
+    html += desenhar(h(EscolherEquipe, { results: built, i: 0 }));
+    built.forEach((x, i) => {
+      html += desenhar(h(Resultado, { results: built, i, T: T2, salvar: nada }));
+      x.r.membros.forEach((y, k) => { html += desenhar(h(CartaoDoMembro, { x: y, m: x.team[k], byRef: x.shown, T: T2, cartao: {} })); });
+    });
+    // Com tudo o que um membro pode ter: o save de teste não passa por todos os textos
+    const spread = { nature: 'Timid', natPct: 60, evs: '252 Spe', pct: 14, natureOk: false, now: 'Bold', mint: 'Timid Mint', evsOk: false, evsNow: '4 HP', lowIvs: ['HP 2'] };
+    if (all.length) {
+      const golpes = ['tutor', 'tm', 'now', 'level'].map(src => ({ name: 'Tackle', type: 'normal', src, level: 9 }));
+      for (const s of [spread, { ...spread, mint: null }, { ...spread, natureOk: true, evsOk: true }]) html += desenhar(h(CartaoDoMembro, { x: { ref: 'E1', papel: 'p', motivo: 'm', item: { name: 'Leftovers', give: true }, habilidade: { name: 'Static' }, golpes, spread: s }, m: all[0], byRef: new Map(), T: T2, cartao: {} }));
+      html += desenhar(h(CartaoDaOriginal, { x: { name: 'Pikachu', types: ['electric'], sprite: 25, status: 's', roles: 'r', field: ['f'], attacks: ['Electric'], cat: 'c', usage: { moves: [{ name: 'Tackle', pct: 9 }], item: { name: 'Leftovers', pct: 9 }, ability: { name: 'Static', pct: 9 } } }, tag: 'x', byRef: new Map(), T: T2, cartao: {} }));
+    }
     for (const box of data.pc.boxes) html += desenhar(h(Caixa, { caixa: box, abrir: nada }));
     all.forEach((m, i) => {
-      html += desenhar(h(DetalheDoSave, { m, T: T2, nav: { i, n: all.length }, lados: [all[i - 1], all[i + 1]] })) + monTile(m);
+      html += desenhar(h(DetalheDoSave, { m, T: T2, nav: { i, n: all.length }, lados: [all[i - 1], all[i + 1]] }));
       html += evolutionHtml(m, dex, T2) + learnsetHtml(m, dex, T2);
     });
     html += toCSV(data) + toShowdown(data);
     // Histórico: compara com uma versão sem o primeiro Pokémon e com outro nível, para passar por todas as listas
     const fewer = { ...data, party: data.party.slice(1) };
-    html += changesWin(diffSaves(data, data), { savedAt: 0 }, 2).html + changesWin(diffSaves(fewer, data), { savedAt: 0 }, 2).html
-      + changesWin(diffSaves(data, fewer), { savedAt: 0 }, 2).html + historyStartWin()
-      + historyList([{ id: 1, signature: 'a', savedAt: 0, name: 'x', total: 1, saveIndex: 1 }, { id: 2, signature: 'b', savedAt: 0, name: 'x', total: 1, saveIndex: 1 }], 'a', 2);
+    html += [[data, data], [fewer, data], [data, fewer]].map(([a, b]) => desenhar(h(Mudancas, { d: diffSaves(a, b), base: { savedAt: 0 }, versoes: 2, trocado: a === fewer }))).join('') + desenhar(h(PrimeiraVersao))
+      + desenhar(h(Versoes, { lista: [{ id: 1, signature: 'a', savedAt: 0, name: 'x', total: 1, saveIndex: 1 }, { id: 2, signature: 'b', savedAt: 0, name: 'x', total: 1, saveIndex: 1 }], atual: 'a', comparando: 2 }));
     // Equipes salvas: uma da equipe e uma "da IA" com um Pokémon que não está mais no save
     const teams = [newTeam(all.slice(0, 6), { saveKey: 'k', name: 'a', source: 'party' }), newTeam(all.slice(0, 2), { saveKey: 'k', name: 'b', source: 'ai' })]
       .map((tm, id) => ({ ...tm, id }));
     const located = teams.map(tm => locateTeam(tm, data));
     if (located[1][0]) located[1][0] = { ...located[1][0], now: null };
-    html += teamsWin(teams, located, T2, 0);
+    html += desenhar(h(EquipesSalvas, { equipes: teams, membros: located, T: T2, aberta: 0 }));
     return { html, all };
   }
 
@@ -104,14 +114,14 @@ suite('telas em inglês (nenhum texto sem tradução)', () => {
       for (const kind of ['analyze', 'build']) {
         const prep = prepareAi(kind, { all, T: T2, game: data.game, note: 'x' });
         prep.P = PROVIDERS[id];
-        expect(confirmHtml(prep)).toContain('Not sent');
+        expect(desenhar(h(Confirmacao, { prep }))).toContain('Not sent');
         expect(prep.system).toContain('Write in English');
         expect(JSON.stringify(prep.schema)).toContain(kind === 'analyze' ? 'Party score' : 'Exactly 6 different');
       }
     }
-    analysisView({ nota: 7, resumo: 'E1', pontos_fortes: ['a'], pontos_fracos: ['b'], sinergias: ['c'],
-      trocas: [{ sai: 'E1', entra: 'C1-1', motivo: 'm' }], dicas: [{ ref: 'E2', texto: 't' }], dropped: ['C9-9'] }, byRef, 'Gemini');
-    buildView({ nome: 'X', resumo: 'r', membros: [{ ref: 'E1', papel: 'p', motivo: 'm' }], pontos_fortes: [], pontos_fracos: [], dicas: ['d'], dropped: [] }, byRef, 'Groq', T2);
+    desenhar(h(Avaliacao, { r: { nota: 7, resumo: 'E1', pontos_fortes: ['a'], pontos_fracos: ['b'], sinergias: ['c'],
+      trocas: [{ sai: 'E1', entra: 'C1-1', motivo: 'm' }], dicas: [{ ref: 'E2', texto: 't' }], dropped: ['C9-9'] }, byRef, T: T2, modelo: 'Gemini' }));
+    desenhar(h(Montada, { r: { nome: 'X', resumo: 'r', membros: [{ ref: 'E1', papel: 'p', motivo: 'm' }], pontos_fortes: [], pontos_fracos: [], dicas: ['d'], dropped: [] }, byRef, T: T2, modelo: 'Groq' }));
     expect([...missing]).toEqual([]);
   });
 

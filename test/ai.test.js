@@ -7,8 +7,15 @@ import { rolesOf, synergyWarnings } from '../src/ai/strategy.js';
 import * as groq from '../src/ai/groq.js';
 import { provider, providerId, setProviderId } from '../src/ai/providers.js';
 import { generateJSON, errorMessage, pickModel, listFlashModels, fallbackOrder, setModel, getModel, quotaKind, resetQuota } from '../src/ai/gemini.js';
-import { analysisView, buildView, rich } from '../src/ai/view.js';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
+import { Avaliacao, CartaoDoMembro, Confirmacao, Montada, Resposta, Texto } from '../src/ai/Telas.jsx';
 import T from '../src/data/tables.js';
+
+const rich = (texto, byRef) => desenhar(h(Texto, { byRef }, texto));
+const analysisView = (r, byRef, modelo, p = {}) => desenhar(h(Avaliacao, { r, byRef, T, modelo, ...p }));
+const buildView = (r, byRef, modelo, T2, p = {}) => desenhar(h(Montada, { r, byRef, T: T2, modelo, ...p }));
+const telaDe = res => desenhar(h(Resposta, { res }));
 
 const ivs = n => ({ hp: n, atk: n, def: n, spa: n, spd: n, spe: n });
 const mon = (o) => ({
@@ -190,14 +197,14 @@ suite('IA: conferência da resposta', () => {
     expect(rich('(E1) sozinho', byRef)).toBe(`${L} sozinho`);
     expect(rich('Pelipper e E1', byRef)).toBe(`Pelipper e ${L}`);
     expect(rich('C99-1 não existe', byRef)).toBe('C99-1 não existe');
-    expect(rich('E1 <script>', byRef)).toBe(`${L} &lt;script&gt;`);
+    expect(rich('E1 <script>', byRef)).toBe(`${L} &lt;script>`);
   });
   it('telas: nomes no lugar das referências e texto escapado', () => {
     const a = checkAnalysis({ nota: 7, resumo: 'E1 <b>forte</b>', pontos_fortes: [], pontos_fracos: [], sinergias: [], trocas: [{ sai: 'E2', entra: 'C3-12', motivo: 'C3-12 cobre E2' }], dicas: [] }, byRef);
     const html = analysisView(a, byRef, 'gemini-x');
-    expect(html).toContain('<b>Lucario</b> &lt;b&gt;forte&lt;/b&gt;');
+    expect(html).toContain('<b>Lucario</b> &lt;b>forte&lt;/b>');
     expect(html).toContain('<b>Garchomp</b> cobre <b>Pelipper</b>');
-    expect(html).toContain('data-ref="C3-12"');
+    expect(html.match(/own-row/g)).toHaveLength(2); // quem sai e quem entra abrem o detalhe
     const b = checkBuild({ nome: 'Time', resumo: '', pontos_fortes: [], pontos_fracos: [], dicas: [], membros: [{ ref: 'E1', papel: 'atacante', motivo: 'm' }] }, byRef);
     const bv = buildView(b, byRef, 'gemini-x', T);
     expect(bv).toContain('A IA sugeriu só 1 Pokémon válidos.');
@@ -294,20 +301,20 @@ suite('IA: montagem em duas etapas', () => {
     const res = await sendAi(prep(P), { onStep: n => steps.push(n) });
     expect(steps).toEqual([2]);
     expect(sent[1]).toContain('Esta é a equipe escolhida');
-    expect(res.html).toContain('Ensine Hydro Pump a <b>Swampert</b>.');
-    expect(res.html).toContain('✓ Hydro Pump: <b>Swampert</b> aprende por nível');
-    expect(res.html).not.toContain('dica da primeira');
-    expect(res.html).toContain('Ver o texto do segundo envio');
-    expect(res.html).toContain('veio de um modelo mais leve (gemini-x-lite)');
-    expect(res.html).toContain('Gemini (gemini-x + gemini-x-lite)');
-    expect(res.html).toContain('estava sobrecarregado');
+    expect(telaDe(res)).toContain('Ensine Hydro Pump a <b>Swampert</b>.');
+    expect(telaDe(res)).toContain('✓ Hydro Pump: <b>Swampert</b> aprende por nível');
+    expect(telaDe(res)).not.toContain('dica da primeira');
+    expect(telaDe(res)).toContain('Ver o texto do segundo envio');
+    expect(telaDe(res)).toContain('veio de um modelo mais leve (gemini-x-lite)');
+    expect(telaDe(res)).toContain('Gemini (gemini-x + gemini-x-lite)');
+    expect(telaDe(res)).toContain('estava sobrecarregado');
     // Cota do dia esgotada: o aviso diz isso, não sobrecarga
     let n = 0;
     const Q = { service: 'Gemini', generateJSON: async () => (++n === 1 ? { data: first, model: 'gemini-x-lite', fallback: 'quota' }
       : { data: { pontos_fortes: ['f'], pontos_fracos: ['w'], dicas: ['d'] }, model: 'gemini-x-lite', fallback: 'quota' }) };
     const q = await sendAi(prep(Q));
-    expect(q.html).toContain('A cota grátis de hoje do modelo escolhido acabou: a resposta veio de um modelo mais leve (gemini-x-lite)');
-    expect(q.html).not.toContain('sobrecarregado');
+    expect(telaDe(q)).toContain('A cota grátis de hoje do modelo escolhido acabou: a resposta veio de um modelo mais leve (gemini-x-lite)');
+    expect(telaDe(q)).not.toContain('sobrecarregado');
     expect(res.team.map(refOf)).toEqual(['E1', 'C1-4']);
   });
   it('se a segunda etapa falhar, ficam os pontos e as dicas da primeira', async () => {
@@ -317,9 +324,9 @@ suite('IA: montagem em duas etapas', () => {
     const warn = console.warn; console.warn = () => {};
     const res = await sendAi(prep(P));
     console.warn = warn;
-    expect(res.html).toContain('dica da primeira');
-    expect(res.html).toContain('A segunda etapa (pontos e dicas com as contas do app) não respondeu');
-    expect(res.html).not.toContain('modelo mais leve');
+    expect(telaDe(res)).toContain('dica da primeira');
+    expect(telaDe(res)).toContain('A segunda etapa (pontos e dicas com as contas do app) não respondeu');
+    expect(telaDe(res)).not.toContain('modelo mais leve');
   });
 });
 
@@ -526,15 +533,15 @@ suite('IA: reservas do Gemini', () => {
 
 suite('IA: transparência antes de enviar', () => {
   it('prepara o pedido sem enviar e conta o que vai junto', async () => {
-    const { prepareAi, confirmHtml } = await import('../src/ai/index.js');
+    const { prepareAi } = await import('../src/ai/index.js');
     const prep = prepareAi('build', { all, T, game: { id: 'quetzal', name: 'Pokémon Quetzal' }, note: 'quero o Lucario' });
     expect(prep.counts).toEqual({ party: 2, pc: 2, pcTotal: 4, learn: false, hints: false, learn2: false, free: false });
     expect(prep.prompt).toContain('Pedido do jogador: quero o Lucario');
-    const html = confirmHtml(prep);
+    const html = desenhar(h(Confirmacao, { prep }));
     expect(html).toContain('2 Pokémon da equipe e 2 do PC (de 4: um por espécie;');
     expect(html).toContain('Não vai');
     expect(html).toContain('Seu pedido: “quero o Lucario”');
-    expect(html).toContain('data-send');
+    expect(html).toContain('data-enviar');
     // o texto exato aparece escapado, com as instruções e as linhas dos Pokémon
     expect(html).toContain('E1 | Lucario | Fighting/Steel');
   });
@@ -602,10 +609,10 @@ suite('IA: o app conserta a equipe montada', () => {
         : { data: { resumo: 'Resumo novo.', pontos_fortes: ['f'], pontos_fracos: ['w'], dicas: ['d'] }, model: 'm', fallback: false };
     } };
     const res = await sendAi({ kind: 'build', P, system: 's', prompt: 'p', schema: {}, all: pool, T, dex: null, game: null, note: '', counts: {} });
-    expect(res.html).toContain('Ajuste do app:');
-    expect(res.html).toMatch(/Membros fracos a cada tipo: [^<]*Water 5 → [0-4]/);
-    expect(res.html).toContain('troca do app');
-    expect(res.html).toContain('Resumo novo.');
+    expect(telaDe(res)).toContain('Ajuste do app:');
+    expect(telaDe(res)).toMatch(/Membros fracos a cada tipo: [^<]*Water 5 → [0-4]/);
+    expect(telaDe(res)).toContain('troca do app');
+    expect(telaDe(res)).toContain('Resumo novo.');
     expect(sent[1]).toContain('O app trocou membros da escolha anterior');
     expect(res.team.length).toBe(6);
     expect(res.team).not.toEqual(fire);
@@ -643,11 +650,11 @@ suite('IA: modo livre (habilidade trocável por item)', () => {
   });
 
   it('o modo livre só liga nos jogos que têm o item, e o pedido avisa na confirmação', async () => {
-    const { prepareAi, confirmHtml } = await import('../src/ai/index.js');
+    const { prepareAi } = await import('../src/ai/index.js');
     const on = prepareAi('build', { all: pool, T, game: { id: 'quetzal', name: 'Pokémon Quetzal' }, free: true });
     expect(on.counts.free).toBe(true);
     expect(on.prompt).toContain('troca possível');
-    expect(confirmHtml(on)).toContain('Modo livre: as outras habilidades');
+    expect(desenhar(h(Confirmacao, { prep: on }))).toContain('Modo livre: as outras habilidades');
     const off = prepareAi('build', { all: pool, T, game: { id: 'emerald', gen: 3, name: 'Emerald' }, free: true });
     expect(off.counts.free).toBe(false);
     expect(off.prompt).not.toContain('troca possível');
@@ -744,7 +751,8 @@ suite('IA: plano, papéis e sinergia (strategy.js)', () => {
     const ref = refOf(golett);
     const html = buildView({ nome: 'Sol', resumo: '', pontos_fortes: [], pontos_fracos: [], dicas: [], membros: [{ ref, papel: 'troca do app', motivo: '' }], fix, dropped: [] },
       new Map([[ref, golett]]), 'Gemini', TQ, { evolved: new Map([[ref, inn]]) });
-    expect(html).toContain('Evolua: hoje é Golett (Nv. 10)');
+    const cartao = desenhar(h(CartaoDoMembro, { x: { ref, papel: 'troca do app', motivo: '' }, m: inn, byRef: new Map(), T: TQ, cartao: {} }));
+    expect(cartao).toContain('Evolua: hoje é Golett (Nv. 10)');
     expect(html).toContain('(evolua Golett para Golurk)');
     expect(refinePrompt(fix.team, TQ, '', { swaps: fix.swaps })).toContain('evolua Golett para Golurk');
   });

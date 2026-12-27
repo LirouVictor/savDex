@@ -1,12 +1,13 @@
 // Funções de IA (carregadas sob demanda, só quando o usuário toca num botão do assistente).
 // Em duas etapas: prepareAi monta exatamente o que vai ser enviado (para o usuário ver e confirmar);
-// sendAi envia e desenha a resposta.
+// sendAi envia e devolve a resposta já conferida, que Resposta (Telas.jsx) desenha.
 
 import { provider } from './providers.js';
 import { refOf, freeAbilityMode, systemPrompt, localizedSchema, ANALYSIS_SCHEMA, BUILD_SCHEMA, REFINE_SCHEMA, analysisPrompt, buildPrompt, refinePrompt, buildPool, strategyLines, checkAnalysis, checkBuild, checkRefine } from './prompt.js';
-import { analysisView, buildView, confirmView } from './view.js';
 import { repairTeam } from './repair.js';
 import { t } from '../i18n.js';
+
+export { Resposta, desenharConfirmacao } from './Telas.jsx';
 
 /**
  * Monta o pedido sem enviar nada.
@@ -38,17 +39,12 @@ export function prepareAi(kind, { all, T, game = null, note = '', dex = null, fr
   return { kind, P, system, prompt, schema: localizedSchema(schema), all, T, dex, game, note: note.trim(), counts, free: mode };
 }
 
-/** HTML da janela de confirmação ("o que vai ser enviado"). */
-export function confirmHtml(prep) {
-  return confirmView(prep);
-}
-
 const isLite = m => /lite/i.test(m || '');
 /** Membros que o app contou já evoluídos (conserto da equipe): referência → a forma evoluída. */
 const evolvedRefs = team => new Map(team.filter(m => m && m.evolvedFrom).map(m => [refOf(m), m]));
 
 /**
- * Envia o pedido preparado e devolve a tela do resultado.
+ * Envia o pedido preparado e devolve o resultado, com o que a tela precisa.
  * A montagem tem duas etapas: a IA escolhe os 6; depois, um segundo pedido curto só com essa equipe e as contas
  * do app sobre ela escreve os pontos e as dicas. Se a segunda falhar, ficam os da primeira.
  * @param {object} prep resultado de prepareAi
@@ -63,7 +59,7 @@ export async function sendAi(prep, { onStep = () => {} } = {}) {
   // Por que veio de um Lite: cota do dia (Gemini) ou sobrecarga
   let liteWhy = first.fallback === 'quota' ? 'quota' : 'overload';
   if (kind === 'analyze') {
-    return { html: analysisView(checkAnalysis(first.data, byRef), byRef, `${P.service} (${first.model})`, { dex, T, lite, liteWhy }), byRef, team: null };
+    return { kind, r: checkAnalysis(first.data, byRef), byRef, T, dex, modelo: `${P.service} (${first.model})`, lite, liteWhy };
   }
   const r = checkBuild(first.data, byRef);
   let team = r.membros.map(x => byRef.get(x.ref));
@@ -93,7 +89,7 @@ export async function sendAi(prep, { onStep = () => {} } = {}) {
       console.warn(e); // fica com os pontos e dicas da primeira etapa
     }
   }
-  return { html: buildView(r, byRef, `${P.service} (${models.join(' + ')})`, T, { dex, refine, lite, liteWhy, evolved: evolvedRefs(team) }), byRef, team, name: r.nome };
+  return { kind, r, byRef, T, dex, modelo: `${P.service} (${models.join(' + ')})`, lite, liteWhy, refine, evolved: evolvedRefs(team), team };
 }
 
 /** Prepara e envia direto (sem confirmação). */

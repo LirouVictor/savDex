@@ -6,8 +6,16 @@ import T from '../src/data/tables.js';
 import SG from '../src/data/soulgold.json';
 import { prepareBuild, scoreParts, allowed, planHolds } from '../src/builder/build.js';
 import { referenceTeams, refPlan, normId, fidelity, FID_W, MIN_KEEP, refFormats, GAME_GEN } from '../src/builder/reference.js';
-import { runBuilder, resultsHtml, pickerHtml } from '../src/builder/index.js';
+import { runBuilder } from '../src/builder/index.js';
 import { setRoleKeys, STRATEGIES } from '../src/builder/strategies.js';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
+import { EscolherEquipe, Resultado } from '../src/builder/Telas.jsx';
+import { CartaoDaOriginal } from '../src/ai/Telas.jsx';
+
+/** O resultado do montador, com todas as abas; os cartões dos membros ficam em `cartao`. */
+const resultsHtml = (results, i, T) => desenhar(h(Resultado, { results, i, T, abrirCartao: () => {}, copiar: () => {} }));
+const pickerHtml = (results, i) => desenhar(h(EscolherEquipe, { results, i }));
 
 const ivs = v => ({ hp: v, atk: v, def: v, spa: v, spd: v, spe: v });
 let slot = 0;
@@ -194,14 +202,14 @@ describe('equipes de referência', () => {
       '1 equipes do competitivo combinam com o seu save (0 de finais de torneio).']) expect(html).toContain(s);
     // Abas: a adaptada aberta primeiro; trocas, estratégia e a original nas outras abas (escondidas até o toque);
     // cada membro é um bloco que abre o card dele
-    expect(html.indexOf('Sua equipe adaptada')).toBeLessThan(html.indexOf('data-bt="team"'));
-    for (const id of ['team', 'swaps', 'orig']) expect(html).toContain(`data-bt="${id}"`);
-    expect(html).toMatch(/id="bt-pane-orig"[^>]*hidden>[\s\S]*Equipe original/);
-    expect(html.indexOf('id="bt-pane-team"')).toBeLessThan(html.indexOf('id="bt-pane-swaps"'));
-    expect(html.match(/data-sheet="o\d"/g)).toHaveLength(6);
-    expect(html.match(/data-sheet="a\d"/g)).toHaveLength(6);
-    const card = html.slice(html.indexOf('<template data-sheet-id="o1">'), html.indexOf('</template>', html.indexOf('<template data-sheet-id="o1">')));
-    for (const s of ['Barraskewda', 'No seu save', 'você não tem', 'Na original']) expect(card).toContain(s);
+    expect(html.indexOf('Sua equipe adaptada')).toBeLessThan(html.indexOf('id="aba-equipe"'));
+    for (const id of ['equipe', 'trocas', 'original']) expect(html).toContain(`id="aba-${id}"`);
+    expect(html).toMatch(/id="parte-original"[^>]*hidden>[\s\S]*Equipe original/);
+    expect(html.indexOf('id="parte-equipe"')).toBeLessThan(html.indexOf('id="parte-trocas"'));
+    expect(html.match(/<button class="ptile/g)).toHaveLength(12);
+    const o = res[0].r.referencia.original;
+    const card = desenhar(h(CartaoDaOriginal, { x: o.members[1], tag: o.tag, byRef: res[0].shown, T, cartao: {} }));
+    for (const s of ['Barraskewda', 'No seu save', 'você não tem', 'Na equipe original']) expect(card).toContain(s);
     // Sem contas, interações nem o painel antigo "Para reproduzir"; lista de equipes sem rolar para o lado (os próximos
     // passos só aparecem sem o moveset, como aqui: com ele, o que fazer está no card de cada membro)
     for (const s of ['Contas da equipe', 'Interações', 'Para reproduzir a original', 'builder-tabs']) expect(html).not.toContain(s);
@@ -209,10 +217,10 @@ describe('equipes de referência', () => {
     expect(html).toContain('class="builder-current"');
     expect(html).not.toContain('class="builder-list');
     const pick = pickerHtml(res, 0);
-    for (const s of ['Escolher equipe', 'Primeiro as equipes com mais Pokémon seus', 'data-choose="r0"', 'Você tem 4 dos 6', '4/6']) expect(pick).toContain(s);
+    for (const s of ['Escolher equipe', 'Primeiro as equipes com mais Pokémon seus', 'aria-pressed="true"', 'Você tem 4 dos 6', '4/6']) expect(pick).toContain(s);
     expect(html).toContain('4 dos 6 são seus');
     expect(pick).not.toMatch(/Nota|≈/);
-    expect(html).not.toContain('data-free'); // sem o botão da montagem do zero (só quando nenhuma referência serve)
+    expect(html).not.toContain('Montagem livre'); // sem o botão da montagem do zero (só quando nenhuma referência serve)
     // Equipe de exemplo nunca mostra resultado, nem com um registro na tabela
     const sample = resultsHtml(runBuilder(save(), T, '', null, { saveGame: game, refs: table([team], [{ team: 'rain', player: 'P', event: 'Torneio X', date: '2026', placement: 'champion', url: 'https://example.org/prova' }]) }), 0, T);
     expect(sample).not.toContain('Torneio X');
@@ -241,9 +249,10 @@ describe('equipes de referência', () => {
     expect(res[0].tag).toBe('Campeã');
     const html = resultsHtml(res, 0, T);
     for (const s of ['Adaptada da campeã de Torneio X (P)', 'Equipe de P na final de Torneio X.', 'Campeão de Torneio X (2026-09-01), P: venceu a final por 2-1.',
-      'href="https://replay.pokemonshowdown.com/smogtours-gen9ou-1"', 'href="https://www.smogon.com/forums/threads/torneio-x.1/"', 'não entrou na final',
+      'href="https://replay.pokemonshowdown.com/smogtours-gen9ou-1"', 'href="https://www.smogon.com/forums/threads/torneio-x.1/"',
       '(1 de finais de torneio)', '<span class="builder-tag">Campeã</span>', 'Torneio X · P']) expect(html).toContain(s);
     expect(html).not.toContain('Resultado em torneio: nenhum registrado');
+    expect(res[0].r.referencia.original.members[5].roles).toBe('não entrou na final');
     // Finalista
     const fin = runBuilder(save(), T, '', null, { saveGame: game, refs: tour([{ ...r, placement: 'finalist', series: '1-2' }]) });
     expect(fin[0].tag).toBe('Finalista');

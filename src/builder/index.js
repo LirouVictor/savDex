@@ -1,9 +1,8 @@
 // Montador de equipes (sem IA): pacote carregado só ao tocar em "Montar equipes". Busca as equipes (build.js)
-// e escreve, pelas contas, a função de cada membro, os pontos fortes e fracos e de onde vem a nota. A tela usa
-// o mesmo desenho da equipe montada pela IA (ai/view.js), com os Pokémon reais do save.
+// e escreve, pelas contas, a função de cada membro, os pontos fortes e fracos e de onde vem a nota. As telas ficam em
+// Telas.jsx, com o mesmo desenho da equipe montada pela IA (ai/Telas.jsx).
 
 import { t } from '../i18n.js';
-import { esc } from '../ui/render.js';
 import { prepareBuild, freeTeams, altTeams, scoreParts, shownRoleBits, roleTeach, setPlanFlags, attackTypes, sets, compPairs, finalMoveset, realOf, itemFor, TUTOR, shownCombos, strategyInput } from './build.js';
 import { rolesOfMon, teamStrategies, planText, STRATEGIES, strategiesOf, roleMask } from './strategies.js';
 import { referenceTeams, adaptReference, missingMembers, byOwned, FID_ROLES, MIN_KEEP } from './reference.js';
@@ -14,7 +13,6 @@ import { makeResolver } from '../parser/describe.js';
 import { soulgoldSpecies } from '../parser/soulgold.js';
 import { teamThreats, variantOf } from './threats.js';
 import { idealSwaps } from './ideal.js';
-import { buildView } from '../ai/view.js';
 import { refOf } from '../ai/prompt.js';
 import { FIELD, MEGA_FIELD, FIELD_MOVES, ABUSERS, MOVE_ABUSERS, MEGA_ABUSERS, WEATHER } from '../ai/strategy.js';
 
@@ -22,6 +20,7 @@ import { FIELD, MEGA_FIELD, FIELD_MOVES, ABUSERS, MOVE_ABUSERS, MEGA_ABUSERS, WE
 // antes de montar
 export { loadSmogon } from './smogon.js';
 export { loadReferences } from './reference.js';
+export { Resultado, desenharEscolha } from './Telas.jsx';
 
 const PLAN_NAME = {
   sol: 'Sol', chuva: 'Chuva', 'tempestade de areia': 'Areia', 'neve/granizo': 'Neve', 'Trick Room': 'Trick Room',
@@ -418,7 +417,7 @@ export function freeOptions(results) {
 
 /** Mais referências (as próximas pela estimativa), adaptadas agora. @returns {number} a posição da primeira nova, ou -1 */
 // Nome de uma referência na janela de escolha: o torneio e o jogador, ou o nome e o autor da equipe de exemplo
-function refTitle(ref, tb) {
+export function refTitle(ref, tb) {
   if (tb.kind === 'tournament') return [ref.name, ref.author].filter(Boolean).join(' · ');
   return [ref.name || t('Equipe sem nome'), ref.author].filter(Boolean).join(' · ');
 }
@@ -462,36 +461,6 @@ export function chooseTeam(results, key) {
 }
 
 /**
- * Janela "Escolher equipe": filtro por origem e uma linha por equipe, agrupadas por quantos Pokémon do jogador cada uma
- * tem (6 de 6 primeiro). Sem nota: ela é do app, não do competitivo.
- */
-export function pickerHtml(results, i) {
-  const list = teamChoices(results);
-  const cur = `r${i}`;
-  const n = k => list.filter(x => x.kind === k).length;
-  const refs = list.some(x => x.kind !== 'free');
-  const chip = (k, label, count) => `<button class="btn btn-ghost btn-small" type="button" data-filter="${k}" aria-pressed="${k === 'all'}">${esc(label)} <small>${count}</small></button>`;
-  const filters = refs && n('tour') && n('sample')
-    ? `<div class="picker-filters" role="group" aria-label="${esc(t('Filtrar'))}">${chip('all', t('Todas'), list.length)}${chip('tour', t('Torneios'), n('tour'))}${chip('sample', t('Exemplo'), n('sample'))}</div>` : '';
-  let last;
-  const rows = list.map(x => {
-    // Cabeçalho de cada grupo ("Você tem 5 dos 6"); a montagem livre, no fim, sem grupo
-    const head = x.owned != null && x.owned !== last
-      ? `<li class="picker-group" data-owned="${x.owned}">${esc(x.owned === 6 ? t('Você tem os 6') : t('Você tem {n} dos 6', { n: x.owned }))}</li>` : '';
-    last = x.owned;
-    // O nome inteiro (em até duas linhas: vários torneios começam igual, "Smogon Tour Season 35 (…") e o selo na linha
-    // de baixo, para os nomes ficarem alinhados
-    const sub = [x.tag ? `<span class="builder-tag">${esc(x.tag)}</span>` : '', x.sub ? esc(x.sub) : ''].filter(Boolean).join(' ');
-    return `${head}<li data-kind="${x.kind}" data-owned="${x.owned ?? ''}"><button class="builder-pick" type="button" data-choose="${x.key}" aria-pressed="${x.key === cur}">
-      <span class="builder-pick-name"><b>${esc(x.title)}</b>${sub ? `<small>${sub}</small>` : ''}</span>
-      ${x.owned != null ? `<b class="builder-pick-owned" title="${esc(t('Pokémon seus na equipe'))}">${x.owned}/6</b>` : ''}</button></li>`;
-  }).join('');
-  return `<h2 id="detail-title" class="picker-title">${t('Escolher equipe')}</h2>
-    <p class="hint">${refs ? t('Primeiro as equipes com mais Pokémon seus; com o mesmo número, as que a sua versão adaptada mais aproveita e mais mantém da original. Campeãs não passam na frente.') : t('Uma equipe por plano que o seu save comporta.')}</p>
-    ${filters}<ul class="builder-list picker-list">${rows}</ul>`;
-}
-
-/**
  * Alternativas do plano da equipe results[i] (a busca roda agora). Entram logo depois das equipes do plano.
  * @returns {number} a posição da primeira alternativa nova, ou -1 se não há nenhuma com nota perto da melhor
  */
@@ -530,7 +499,7 @@ function describeTeam(res, types, pool, ctx, { ref = false } = {}) {
     // Sem resumo: a aba e o título já dizem o plano
     nome: res.alt ? t('{plan} · opção {n}', { plan: planName(plan), n: res.alt + 1 }) : planName(plan), resumo: '',
     membros, pontos_fortes: good, pontos_fracos: bad, dicas: teamTips(team, plan, extra, shownSets, items), dropped: [],
-    ameacas: threats ? threatsHtml(res, threats) : null,
+    ameacas: threats ? threatLines(res, threats) : null,
     estrategias: strategyCards(team, plan, shownSets, items),
   };
   // Nas referências, o que falta fica em "Para reproduzir a original" (o ideal do competitivo seria outra sugestão)
@@ -848,7 +817,7 @@ const names = (xs, max) => list(xs.slice(0, max).map(threatName)) + (xs.length >
  * Ameaças do jogo: cobertura, dano e resposta separados (a resposta é entrar no campo e vencer o 1 contra 1, não só
  * ter golpe super efetivo), e o que a estimativa não sabe.
  */
-function threatsHtml(res, c) {
+function threatLines(res, c) {
   // Quem segura a megapedra conta nas duas formas (o jogador escolhe megaevoluir ou não), como na nota
   const team = res.team.flatMap(e => (e.mega && e.base ? [e, e.base] : [e]));
   const tt = teamThreats(team, c.threats, c.mult, variantOf(res.plan));
@@ -866,38 +835,13 @@ function threatsHtml(res, c) {
   return { lines, note };
 }
 
-/**
- * O que a tela diz das equipes de referência: quantas são compatíveis, por que nenhuma é (o app não finge uma
- * correspondência) e os botões para ver mais referências ou a montagem livre.
- */
-function refsHeader(results) {
+/** O que a tela diz das equipes de referência: quantas servem, ou por que nenhuma serve. '' sem referências. */
+export function refsLine(results) {
   const info = results.refs;
   if (!info) return '';
-  const nRefs = results.filter(x => x.kind === 'ref').length;
   // Uma linha só (no celular, o resto da tela é a equipe)
-  const line = !info.tables ? t('Sem conexão para carregar as equipes do competitivo. Abaixo, a montagem livre.')
+  return !info.tables ? t('Sem conexão para carregar as equipes do competitivo. Abaixo, a montagem livre.')
     : !info.tables.length ? t('Este jogo ainda não tem equipes do competitivo. Abaixo, a montagem livre.')
-      : !nRefs ? t('Nenhuma equipe do competitivo tem {min} ou mais Pokémon seus. Abaixo, a montagem livre, que não se baseia em equipe competitiva.', { min: MIN_KEEP })
+      : !results.some(x => x.kind === 'ref') ? t('Nenhuma equipe do competitivo tem {min} ou mais Pokémon seus. Abaixo, a montagem livre, que não se baseia em equipe competitiva.', { min: MIN_KEEP })
         : t('{n} equipes do competitivo combinam com o seu save ({k} de finais de torneio).', { n: info.total - info.rejected, k: info.tourOk });
-  return `<p class="hint builder-head">${esc(line)}</p>`;
 }
-
-/** Abas (as referências e, na montagem livre, uma por plano) e a equipe escolhida. */
-export function resultsHtml(results, i, T) {
-  if (!results.length) return `${refsHeader(results)}<p class="hint">${t('Não deu para montar uma equipe de 6 com os Pokémon deste save.')}</p>`;
-  const cur = results[i] || results[0];
-  // A equipe escolhida numa barra; as outras, na janela "Escolher equipe" (no celular, uma lista com dezenas de equipes
-  // empurrava a equipe para baixo)
-  const total = teamChoices(results).length;
-  const pick = `<div class="builder-current">
-      <span class="builder-current-name">${cur.tag ? `<span class="builder-tag">${esc(cur.tag)}</span>` : ''}<b>${esc(cur.kind === 'ref' ? refTitle(cur.ref.ref, cur.ref.format) : cur.name)}</b>${cur.kind === 'ref' ? `<small>${esc(cur.name)} · ${esc(t('{n} dos 6 são seus', { n: cur.ref.owned }))}</small>` : ''}</span>
-      ${total > 1 ? `<button class="btn btn-ghost btn-small" type="button" data-pick>${t('Trocar equipe ({n})', { n: total })}</button>` : ''}
-    </div>`;
-  // Alternativas sob demanda (montagem livre): o botão fica na melhor equipe do plano até o jogador pedir
-  const more = cur.alt || cur.kind === 'ref' ? '' : !cur.alts
-    ? `<p class="builder-more"><button class="btn btn-ghost btn-small" type="button" data-more>${t('Ver outras opções deste plano')}</button></p>`
-    : !cur.alts.count ? `<p class="hint builder-more">${t('Nenhuma outra opção deste plano chega perto desta.')}</p>` : '';
-  return `${refsHeader(results)}${pick}${more}
-    ${buildView(cur.r, cur.shown, '', T, { app: true, evolved: cur.evolved })}`;
-}
-

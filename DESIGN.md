@@ -184,6 +184,7 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 ## Components
 
 - **Botão principal**: fundo `accent` e sombra interna embaixo; ao tocar, desce 2 px.
+- **Toque**: o que se toca escurece um pouco enquanto o dedo está em cima (`:active`). O destaque azul do navegador fica desligado nas duas partes do site.
 - **Botão comum** (`.btn-ghost`): fundo `ctl`. Vira `accent` quando ligado (`aria-pressed` ou `aria-selected`).
 - **Ação é botão, link é link**: o que faz algo ou abre outra tela do app tem cara de botão ou cartão com seta. Sublinhado só em link dentro de texto e no rodapé.
 - **Menu** (`select`): um molde só, preso ao elemento em `src/styles/main.css`, para o save e a Dex geral. Nada de `appearance` nem seta própria em outra regra. Em Preact, use `Menu` ou `MenuDaFila` (`src/pecas/base.jsx`). A lista aberta segue o estilo escolhido: borda reta no Pixelado, cantos redondos no Arredondado.
@@ -195,6 +196,9 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Topo do Pokémon** (`.dex-palco`): sprite grande no centro, na cor do tipo, com o anterior e o próximo da lista dos lados. Use `Palco` (`src/pecas/`). Embaixo, cada seção é um cartão.
 - **Pokémon do save**: a mesma página do Pokémon da Dex. O anterior e o próximo são os da equipe, da caixa ou da busca de onde ele foi aberto, e as barras de stats têm IV e EV ao lado.
 - **Card da equipe** (`.ptile`): a faixa com a cor do tipo começa no pé do sprite, e nome, nível, tipos e HP ficam dentro dela.
+- **Equipe**: a do save, as salvas, as do montador e as da IA usam o mesmo card (`EquipeEmBlocos`, em `src/save/pecas.jsx`), três por linha no celular, com a função embaixo quando há. Tocar num membro abre a página do Pokémon, com os vizinhos da equipe dos lados.
+- **Lista de Pokémon do save** (O que mudou, trocas): a mesma linha do PC (`LinhaDoSave`).
+- **Apagar**: botão comum com o texto na cor de perigo. Equipe e histórico pedem confirmação antes.
 - **Janela** (`.win`): fundo `win`, borda em degrau, título sem enfeite. A variante `.solta` não tem fundo, para conteúdo que já é cartão.
 - **Etiqueta** (`.chip`): fundo `win-2` e contorno de 2 px. O que não foi lido fica apagado, com "não lido".
 - **Diálogo** (`.sheet`): fixo na tela, com botão ✕ de 44 px.

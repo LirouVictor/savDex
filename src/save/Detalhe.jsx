@@ -30,13 +30,13 @@ function Ficha({ m }) {
   );
 }
 
-/** Tocar num golpe mostra a descrição embaixo dele (app.js preenche `.move-desc` na primeira vez). */
-const Golpes = ({ golpes }) => (
-  <section class="dsec"><h3>{t('Golpes')}</h3>
+/** Tocar num golpe mostra a descrição embaixo dele (app.js preenche `.move-desc` na primeira vez). `marca` = ao lado do nome (montador). */
+export const Golpes = ({ golpes, titulo = t('Golpes'), children }) => (
+  <section class="dsec"><h3>{titulo}</h3>
     {golpes.length ? <ul class="results mon-golpes">{golpes.map(g => (
-      <li key={g.id}><details class="move"><summary class={`result mv-row${g.type ? ` t-${g.type}` : ''}`}><TextoDoGolpe nome={g.name} tipo={g.type} cat={g.category} /><NumerosDoGolpe poder={g.power} precisao={g.accuracy} pp={g.pp} /></summary>
+      <li key={g.id}><details class="move"><summary class={`result mv-row${g.type ? ` t-${g.type}` : ''}`}><TextoDoGolpe nome={g.name} tipo={g.type} cat={g.category} marca={g.marca} /><NumerosDoGolpe poder={g.power} precisao={g.accuracy} pp={g.pp} /></summary>
         <div class="move-info"><p class="move-desc" data-move={g.id} /></div></details></li>
-    ))}</ul> : <p class="hint">{t('Sem golpes.')}</p>}
+    ))}</ul> : <p class="hint">{t('Sem golpes.')}</p>}{children}
   </section>
 );
 

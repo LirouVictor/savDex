@@ -2,8 +2,14 @@ import { describe as suite, it, expect } from 'vitest';
 import T from '../src/data/tables.js';
 import { prepare, buildTeams } from '../src/builder/build.js';
 import { threatList, matchup, typeMult, teamThreats, THREAT_BST } from '../src/builder/threats.js';
-import { runBuilder, resultsHtml } from '../src/builder/index.js';
-import { builderWin } from '../src/ui/render.js';
+import { runBuilder } from '../src/builder/index.js';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
+import { Resultado } from '../src/builder/Telas.jsx';
+import { MontarEquipe } from '../src/builder/Janela.jsx';
+
+/** O resultado do montador, com todas as abas; os cartões dos membros ficam em `cartao`. */
+const resultsHtml = (results, i, T) => desenhar(h(Resultado, { results, i, T, abrirCartao: () => {}, copiar: () => {} }));
 
 const ivs = v => ({ hp: v, atk: v, def: v, spa: v, spd: v, spe: v });
 let slot = 0;
@@ -80,8 +86,8 @@ suite('Ameaças concretas', () => {
   });
 
   it('sem a caixa "Considerar as ameaças do jogo" (tirada da janela): nota e tela sem as ameaças', () => {
-    const html = builderWin({ game: { id: 'quetzal' } });
-    expect(html).not.toContain('builder-threats');
+    const html = desenhar(h(MontarEquipe, { T, jogo: { id: 'quetzal' }, semEquipe: true }));
+    expect(html).not.toContain('meaças');
     slot = 0;
     const all = ['Swampert', 'Lucario', 'Gengar', 'Togekiss', 'Arcanine', 'Scizor'].map(n => mon(n, ['water'], [80, 80, 80, 80, 80, 80], { moves: [atk('Surf', 'water', 1), atk('Ice Beam', 'ice', 1)] }));
     const rs = runBuilder(all, T, '', null, {}); // o app não passa o jogo com a caixa desligada

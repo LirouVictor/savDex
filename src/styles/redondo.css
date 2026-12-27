@@ -77,6 +77,8 @@
   & .ptile { background: radial-gradient(120% 94px at 50% 0, var(--soft) 99%, transparent) no-repeat, var(--card); }
   & .pdx-detail .dsec { border-radius: 22px; }
   & .dex-foto::before { inset: 0 auto; width: 172px; height: 172px; border-radius: 50%; clip-path: none; }
+  & :is(.builder-current, .builder-pick, .ai-fix, .hist-row, .ai-swap, .ai-tip) { border-radius: 18px; }
+  & :is(.ai-role, .builder-tag, .ai-tag) { border-radius: 999px; padding-inline: 8px; }
   & .bt-tabs { border-radius: 25px; overflow: hidden; }
   & .bt-tabs button { border-radius: 24px; }
   & :is(.sb-t, .sb-b) { border-radius: 99px; }

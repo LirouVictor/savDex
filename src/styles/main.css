@@ -150,7 +150,7 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 h1, h2, .mon-name { color: var(--strong); }
 .pixel, h1, h2, .num { font-family: var(--pixel); font-weight: 400; letter-spacing: .02em; }
 /* Elementos "de jogo" continuam na fonte pixel */
-.btn, .fold > summary, .ptile-name, .mon-name, .ch-mon b, .hist-row b { font-family: var(--pixel); }
+.btn, .fold > summary, .ptile-name, .mon-name, .hist-row b { font-family: var(--pixel); }
 .hidden { display: none !important; }
 :focus-visible { outline: 3px solid var(--accent-t); outline-offset: 3px; }
 .skip { position: absolute; left: -999px; top: 8px; }
@@ -233,7 +233,6 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
   font: 700 .95rem/1.1 var(--pixel); cursor: pointer; text-decoration: none;
   /* Cantos em degrau da cor do botão (--b): quem muda o fundo de um .btn muda --b */
   box-shadow: -3px 0 0 var(--b), 3px 0 0 var(--b), 0 -3px 0 var(--b), 0 3px 0 var(--b);
-  -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
 .btn:active { transform: translateY(2px); }
@@ -364,11 +363,10 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
   .export .export-btns .btn { font-size: .74rem; padding-inline: 2px; }
   /* Os outros grupos de botões também numa linha só no celular ("IMAGEM DA / EQUIPE", "COPIAR / (SHOWDOWN)" e o
      "(11)" sozinho embaixo de "Comparar com outra versão" quebravam) */
-  .party-actions .btn, .team-actions .btn, .changes [data-history] { font-size: .74rem; padding-inline: 4px; }
-  .changes [data-history] { width: calc(100% - 6px); }
+  .party-actions .btn, .team-actions .btn, .ch-outra { font-size: .74rem; padding-inline: 4px; }
   /* Equipe salva: "Copiar (Showdown)" não cabe em meia largura; fica inteiro em cima (como no Exportar) e,
      com a imagem, Apagar inteiro embaixo, sem sobra torta */
-  .team-actions [data-team-copy], .team-actions:has([data-team-img]) [data-team-del] { grid-column: 1 / -1; }
+  .team-actions .btn:first-child, .team-actions.com-imagem .btn:last-child { grid-column: 1 / -1; }
 }
 .status { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
 .status:empty { display: none; }
@@ -391,7 +389,7 @@ body:has(#out:not(.hidden)) { padding-bottom: calc(64px + var(--safe-b)); }
 .nav button {
   min-height: 56px; display: grid; justify-items: center; align-content: center; gap: 3px;
   border: 0; background: transparent; color: color-mix(in srgb, var(--top-ink) 70%, transparent);
-  font: .69rem/1 var(--pixel); text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font: .69rem/1 var(--pixel); text-transform: uppercase; cursor: pointer;
 }
 .nav button[aria-current] { color: var(--top-ink); box-shadow: inset 0 4px 0 var(--top-on); }
 /* No computador: Resumo em cima, Equipe e PC lado a lado, Ferramentas embaixo; cabe quase tudo na tela, sem a barra */
@@ -858,60 +856,12 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .ai-steps-list { padding-left: 22px; display: grid; gap: 8px; line-height: 1.45; }
 .ai-steps-list li::marker { font-family: var(--pixel); color: var(--c); }
 .ai-swaps, .ai-tips { list-style: none; padding: 0; display: grid; gap: 10px; }
-.ai-swap, .ai-tip { padding: 8px; background: var(--win); box-shadow: inset 0 -3px 0 var(--hi); }
-.ai-swap p, .ai-tip p { margin: 8px 2px 0; line-height: 1.45; }
-.ai-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: center; }
-.ai-arrow { width: 0; height: 0; border: 8px solid transparent; border-left: 10px solid var(--muted); border-right: 0; }
-@media (max-width: 480px) {
-  .ai-pair { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  .ai-pair .ai-mon { justify-self: stretch; }
-  .ai-arrow { transform: rotate(90deg); }
-}
-.ai-mon {
-  display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 6px; align-items: center; width: 100%; min-height: 56px;
-  padding: 0 8px 0 0; border: 0; font: inherit; text-align: left; color: var(--ink); background: var(--win-2); cursor: pointer;
-  box-shadow: inset 0 0 0 2px var(--edge);
-}
-.ai-mon-art { width: 56px; height: 56px; display: grid; place-items: center; background: color-mix(in srgb, var(--t, var(--bar)) 30%, transparent); }
-.ai-mon img { width: 56px; height: 56px; object-fit: contain; }
-.ai-mon-text { min-width: 0; }
-.ai-mon b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ai-mon small { display: block; color: var(--muted); font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ai-tag { display: inline-block; padding: 1px 4px; font: .69rem var(--pixel); text-transform: uppercase; color: #fff; }
+.ai-swap, .ai-tip { display: grid; gap: 6px; padding: 8px; background: var(--win); box-shadow: inset 0 -3px 0 var(--hi); }
+.ai-swap p, .ai-tip p { margin: 0 2px; line-height: 1.45; }
+.ai-tag { display: inline-block; margin-right: 6px; padding: 1px 4px; font: .69rem var(--pixel); text-transform: uppercase; color: #fff; }
 .ai-tag.out { background: var(--bad); color: var(--bad-ink); }
 .ai-tag.in { background: var(--ok); color: var(--ok-ink); }
-/* Equipe montada: cartões com sprite grande */
-.ai-members { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
-.ai-member {
-  display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: start; width: 100%; height: 100%;
-  padding: 8px; border: 0; font: inherit; text-align: left; color: var(--ink); background: var(--win-2); cursor: pointer;
-  box-shadow: inset 0 0 0 2px var(--edge), inset 0 -5px 0 var(--hi);
-}
-.ai-member:hover, .ai-member:focus-visible, .ai-mon:hover, .ai-mon:focus-visible { background-color: color-mix(in srgb, var(--accent) 14%, var(--win-2)); }
-.ai-member-art {
-  position: relative; width: 96px; height: 96px; display: grid; place-items: center; background: var(--win);
-  background-image: linear-gradient(to top, color-mix(in srgb, var(--t, var(--bar)) 40%, transparent) 0 36%, transparent 36%);
-  box-shadow: inset 0 0 0 2px var(--hi);
-}
-.ai-member-art img { width: 88px; height: 88px; }
-.ai-num { position: absolute; left: 0; top: 0; padding: 2px 5px; font: .69rem var(--pixel); background: var(--muted); color: var(--win); }
-.ai-member-body { display: grid; gap: 3px; min-width: 0; }
-.ai-member-body .types { margin: 2px 0; }
 .ai-role { justify-self: start; padding: 2px 6px; font: .69rem/1.4 var(--pixel); text-transform: uppercase; background: var(--accent); color: var(--accent-ink); }
-.ai-member-name { font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ai-member-body small { color: var(--muted); font-size: .78rem; }
-.ai-member-body .ai-evolve { color: var(--bad-t); font-weight: 600; }
-.ai-why { font-size: .88rem; line-height: 1.4; }
-.ai-moveset { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 3px; margin-top: 4px; }
-/* No card (janela do detalhe), 4 golpes em 2 × 2: com 3 colunas sobrava um golpe sozinho embaixo */
-.sheet .ai-moveset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.ai-mv { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; min-width: 0; padding: 2px 5px 2px 8px; font-size: .78rem; line-height: 1.25; background: var(--win-2); box-shadow: inset 3px 0 0 var(--t, var(--bar)); }
-.ai-mv > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ai-mv small { flex: none; color: var(--accent-t); font-size: .69rem; font-weight: 700; }
-.ai-mv small.train { color: var(--warn-t); }
-.ai-moveset-hint { margin-top: 2px; }
-.ai-gear { color: var(--ink); font-size: .8rem; font-weight: 600; }
-.ai-gear i { font-style: normal; color: var(--accent-t); font-size: .69rem; font-weight: 700; margin-left: 2px; }
 .ai-strats li + li { margin-top: 6px; }
 .ai-strat-tag { color: var(--accent-t); font-size: .69rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
 .ai-foot { font-size: .8rem; }
@@ -983,33 +933,20 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 
 /* O que mudou (histórico) */
 .ch-sum { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
-/* Abas do "O que mudou": os botões pixelados do app, como as abas das regiões em "Onde encontrar" */
-.ch-tab { min-height: 36px; padding: 4px 10px; font-size: .74rem; gap: 6px; }
-.ch-tab.up b { color: var(--ok-t); }
-.ch-tab.down b { color: var(--bad-t); }
-.ch-sum .ch-tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
-.ch-sum .ch-tab[aria-selected="true"] b { color: inherit; }
-.ch-pane > .hint { margin-top: 0; }
-.ch-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 6px; }
-.ch-mon {
-  width: 100%; min-height: 48px; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 2px; text-align: left;
-  font: inherit; color: var(--ink); background: var(--win-2); border: 0; cursor: pointer; box-shadow: inset 0 0 0 2px var(--hi); text-decoration: none;
-}
-.ch-mon img { width: 56px; height: 46px; flex: none; image-rendering: pixelated; object-fit: contain; }
-.ch-mon > span { flex: 1; min-width: 0; display: grid; font-size: .8rem; line-height: 1.3; }
-.ch-mon b { overflow-wrap: anywhere; }
-.ch-mon small { color: var(--muted); font-size: .72rem; overflow-wrap: anywhere; text-wrap: pretty; } /* sem o "1" de "posição 1" sozinho na linha de baixo */
-.changes [data-history] { margin-top: 12px; }
+.ch-sum .up { color: var(--ok-t); }
+.ch-sum .down { color: var(--bad-t); }
+.ch-sum [aria-pressed="true"] b { color: inherit; }
+.ch-outra { width: calc(100% - 6px); margin-top: 12px; }
 .hist { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
 .hist-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--win-2); }
-.hist-row > span { display: grid; min-width: 0; font-size: .85rem; }
+.hist-row > span:first-child { display: grid; justify-items: start; gap: 2px; min-width: 0; font-size: .85rem; }
 .hist-row small { color: var(--muted); font-size: .72rem; overflow-wrap: anywhere; }
 
 /* Imagem da equipe */
 .party-actions { margin-top: 12px; }
 .team-img { display: block; width: 100%; height: auto; margin-bottom: 12px; box-shadow: 0 0 0 3px var(--edge); image-rendering: auto; }
 
-/* Equipes salvas (Ferramentas) */
+/* Equipes salvas */
 .team-msg { margin-top: 8px; }
 .team-msg:empty { display: none; }
 .teams { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
@@ -1019,18 +956,8 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .team-head small { font: 400 .78rem var(--body); opacity: .8; }
 .team-icons { display: flex; flex-wrap: wrap; }
 .team-icons img { width: 34px; height: 28px; image-rendering: pixelated; object-fit: contain; }
-.team-icons img.gone, .team-gone img { opacity: .35; filter: grayscale(1); }
-.team-gone { cursor: default; }
+.team-icons img.gone { opacity: .35; filter: grayscale(1); }
 .team-actions { margin-top: 10px; }
-/* Membros da equipe salva em blocos como os da seção Equipe: 3 por linha no celular, 6 no computador */
-.team-mons { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
-.team-mons .ch-mon { flex-direction: column; justify-content: start; gap: 2px; padding: 4px 4px 6px; text-align: center; height: 100%; }
-.team-mons .ch-mon > span { justify-items: center; }
-.team-mons .ch-mon img { width: 68px; height: 50px; }
-.team-mons .ch-mon { position: relative; }
-.team-mons .ch-mon .shiny { position: absolute; top: 4px; right: 6px; }
-/* Nível como nos blocos da seção Equipe (pixelado, na cor de destaque) */
-.team-mons .tm-lv { font: .72rem var(--pixel); color: var(--accent-t); text-transform: uppercase; }
 /* Ações da equipe salva em grade (como Exportar); Apagar em vermelho */
 .team-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .team-actions .btn { margin: 3px; line-height: 1.25; text-align: center; }
@@ -1076,12 +1003,10 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .builder-current-name > small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .builder-current-name > small { color: var(--muted); font-size: .78rem; }
 .builder-current .btn { flex: 1 1 auto; }
-.picker-title { min-height: 44px; margin: -6px 56px 8px 0; display: flex; align-items: center; font: .9rem var(--pixel); text-transform: uppercase; }
 /* Filtro por origem: três botões iguais numa fileira */
 .picker-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; padding: 3px; }
-.picker-filters .btn { margin: 0; padding: 4px; font-size: .69rem; white-space: nowrap; }
-.picker-filters .btn small { margin-left: 2px; opacity: .8; }
-.picker-list li[hidden] { display: none; }
+.picker-filters .pdx-qchip { padding-inline: 4px; white-space: nowrap; }
+.picker-filters small { margin-left: 2px; opacity: .8; }
 .builder-tag { flex: none; padding: 1px 6px; font: .69rem/1.5 var(--pixel); text-transform: uppercase; background: var(--sel); color: var(--ink); }
 /* Original e adaptada em blocos, como na seção Equipe (3 por linha; 6 em tela larga) */
 #builder-out { container-type: inline-size; }
@@ -1089,31 +1014,17 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .builder-grid { margin: 6px 0; }
 .builder-grid > li { display: grid; gap: 2px; align-content: start; min-width: 0; }
 .ref-tile-status { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: center; font-size: .69rem; line-height: 1.25; font-weight: 700; color: var(--accent-t); } /* até 2 linhas: numa só, "segura Flying, Fa…" */
-.ref-tile.miss .ref-tile-status, .ref-tile.none .ref-tile-status { color: var(--muted); }
-.ref-tile.miss .ptile img, .ref-tile.none .ptile img { opacity: .55; }
+.ref-tile.miss .ref-tile-status { color: var(--muted); }
+.ref-tile.miss .ptile img { opacity: .55; }
 .ref-block { margin: 6px 0 14px; padding-bottom: 12px; border-bottom: 3px dashed var(--hi); }
 .ref-block-head { display: flex; align-items: center; gap: 8px; }
 .ref-block-head h3 { margin: 0; font: .8rem var(--pixel); text-transform: uppercase; }
 .ref-origin { margin: 4px 0 0; font-size: .86rem; }
 .ref-source { margin-top: 6px; }
-/* Card de um membro (montador), na janela do detalhe: o X dentro do bloco colorido, sem faixa em cima */
-.builder-sheet { position: relative; padding-top: 0; }
-.builder-sheet > .mon-hero { margin-top: -16px; padding-top: 18px; padding-right: 64px; }
-.sheet .sheet-x { position: absolute; top: -8px; right: -8px; z-index: 1; }
-.sheet-mon { display: flex; align-items: center; gap: 10px; }
-.sheet-mon img { width: 96px; height: 96px; flex: none; }
-.sheet-mon h2 { margin: 0; font-size: 1.1rem; }
-.sheet-body { gap: 6px; }
-.sheet-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: .88rem; }
-.sheet-facts dt { color: var(--muted); }
-.sheet-facts dd { margin: 0; }
-.sheet-h { margin: 4px 0 0; font: .72rem var(--pixel); text-transform: uppercase; }
-.spread-facts i { color: var(--muted); font-size: .8rem; }
 .spread-ok { color: var(--ok-t); }
 /* Nota e partes em selos: verde soma, vermelho tira */
 .builder-more { margin: 8px 0 0; }
 .builder-more .btn { line-height: 1.5; }
-/* Montar equipe: o mesmo pedido para o app e para a IA; a parte com IA no fim; o comentário da IA embaixo da equipe do app */
 .ai-fold { margin-top: 14px; }
 .ai-fold > summary small { margin-left: auto; font: .69rem var(--pixel); opacity: .8; text-transform: none; }
 .dex-grid { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
@@ -1234,8 +1145,7 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 }
 .bt-tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 .bt-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
-.bt-pane { display: grid; gap: 12px; }
-.bt-pane[hidden] { display: none; }
+.ai-result .pdx-pane:not([hidden]) { display: grid; gap: 12px; }
 
 /* Janela das abas da Dex fechada não aparece */
 #out .tool-win:not([open]) { display: none; }
@@ -1245,7 +1155,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .tip-btn { all: unset; cursor: pointer; text-decoration: underline dotted color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
 .tip-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tip-btn[aria-expanded="true"] { text-decoration-style: solid; color: var(--accent-t); }
-.ai-mv > .tip-btn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tip { position: fixed; inset: auto; margin: 0; padding: 10px 12px; max-height: 50vh; overflow: auto; color: var(--ink); background: var(--win); border: 0; box-shadow: 0 0 0 2px var(--edge), 4px 4px 0 rgba(0, 0, 0, .25); font: .86rem/1.4 var(--body); }
 .tip p { margin: 0; }
 .tip-h { display: grid; gap: 1px; margin-bottom: 4px !important; }
@@ -1449,7 +1358,7 @@ body.dex-mode #out > .grp:not(#grp-dex), body.dex-mode #saved-note { display: no
 }
 .dex-tabs button {
   min-height: 50px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px;
-  border: 0; background: transparent; clip-path: var(--degrau-p); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  border: 0; background: transparent; clip-path: var(--degrau-p); color: var(--ink); cursor: pointer;
   font: min(.69rem, 2.8vw) var(--pixel); text-transform: uppercase;
 }
 .dex-tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1603,7 +1512,6 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 .pdx-sheet-bar:not(.stuck):not(.cmp-bar *) .pdx-arrow { display: none; }
 
 /* Página do save (src/save/) */
-.grp-texto { display: contents; }
 /* Golpe que o Pokémon sabe: a mesma linha das listas, que abre a descrição embaixo */
 .mon-golpes { padding: 0; background: none; }
 .mon-golpes .move { background: var(--win-2); }
@@ -1611,6 +1519,7 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 .mon-golpes .mv-sub { gap: 4px; }
 .mon-golpes .mv-sub .type, .mon-golpes .mv-sub .cat-chip { padding-inline: 4px; }
 .mon-golpes .mv-row .mv-nums { grid-template-columns: repeat(3, 36px); }
+@media (max-width: 380px) { .mon-golpes .mv-row .mv-nums { grid-template-columns: repeat(3, 32px); gap: 0; } }
 /* As listas de golpes que ele aprende: o cartão é o próprio botão que abre, sem uma caixa dentro da outra */
 .pdx-detail .dex-slot { display: grid; gap: 12px; }
 .pdx-detail .dsec.learn.learn.learn { padding: 0; }
@@ -1626,3 +1535,22 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 .sb + .hint { margin-top: 10px; }
 /* No computador não há como arrastar a fileira de filtros: ela quebra em linhas */
 @media (min-width: 1000px) { .dex-fila { flex-wrap: wrap; margin-right: 0; padding-right: 0; } }
+
+/* Janelas com título (Histórico, Escolher equipe) */
+.janela-bar { justify-content: space-between; }
+.janela-bar h2 { margin: 0; font: .95rem var(--pixel); text-transform: uppercase; }
+/* Cartão de um membro da equipe montada: as seções do detalhe do save, em duas colunas no computador */
+.ai-funcao > p { margin: 8px 0 0; }
+.ai-evolve { color: var(--warn-t); font-weight: 600; }
+.facts-grid dd small { display: block; color: var(--muted); font-size: .78rem; }
+/* Número ímpar de campos: o último ocupa a linha, sem buraco ao lado */
+.facts-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.facts-grid + .hint, .results + .facts-grid, .results + .hint { margin-top: 10px; }
+/* Linha de um Pokémon dentro de um painel: sem outra moldura em volta */
+.ai-panel .results { padding: 0; background: none; }
+.ai-panel .own-row { background: var(--win-2); }
+.how-tag.treino { color: var(--warn-t); }
+
+/* O toque: sem o azul do navegador, com uma resposta igual em tudo o que se toca */
+html { -webkit-tap-highlight-color: transparent; }
+:is(a, button, summary, label):active { filter: brightness(.93); }

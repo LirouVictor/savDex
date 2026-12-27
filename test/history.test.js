@@ -3,7 +3,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { loadSave } from '../src/parser/load.js';
 import { diffSaves, saveKey, signature, orderSaves, evolutionCheck, matchMons } from '../src/history/diff.js';
 import { locateTeam } from '../src/teams/teams.js';
-import { changesWin, historyList } from '../src/history/view.js';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
+import { Mudancas, Versoes } from '../src/history/Mudancas.jsx';
 import { mediumSlow } from '../src/parser/describe.js';
 import { makeSave } from './helpers/make-save.js';
 import { makeGen3Save } from './helpers/make-gen3.js';
@@ -84,7 +86,7 @@ suite('histórico: comparação entre versões do save', () => {
     expect(orderSaves(older, newer)).toMatchObject({ older, newer, swapped: false });
     const d = diffSaves(...Object.values(orderSaves(newer, older)).slice(0, 2));
     expect(d.added.map(m => m.species.name)).toEqual(['Squirtle']);
-    expect(changesWin(d, { savedAt: 0 }, 2, { swapped: true }).html).toContain('mais antigo que o comparado');
+    expect(desenhar(h(Mudancas, { d, base: { savedAt: 0 }, versoes: 2, trocado: true }))).toContain('mais antigo que o comparado');
   });
 
   it('Quetzal: novos, saíram, evoluíram, subiram de nível e golpes novos', () => {
@@ -121,12 +123,14 @@ suite('histórico: comparação entre versões do save', () => {
   });
 
   it('desenha a janela e a lista de versões', () => {
-    const { html, mons } = changesWin(diffSaves(before, after), { savedAt: 0 }, 3);
-    expect(html).toContain('Charmeleon');
-    expect(html).toContain('data-history');
-    expect(mons.length).toBe(1 + 1 + 2 + 2 + 1);
-    const list = historyList([{ id: 1, signature: 'a', savedAt: 0, name: 'x.sav', total: 4, saveIndex: 3 }, { id: 2, signature: 'b', savedAt: 0, name: 'x.sav', total: 4, saveIndex: 2 }], 'a', 2);
-    expect(list.match(/data-compare/g)).toHaveLength(1);
+    // Um botão por grupo; a lista embaixo é a do grupo escolhido
+    const mudancas = inicio => desenhar(h(Mudancas, { d: diffSaves(before, after), base: { savedAt: 0 }, versoes: 3, inicio }));
+    const grupos = mudancas(0).match(/aria-pressed/g).length, telas = Array.from({ length: grupos }, (_, i) => mudancas(i));
+    expect(telas.join('')).toContain('Charmeleon');
+    expect(telas[0]).toContain('Comparar com outra versão (2)');
+    expect(telas.reduce((n, html) => n + html.match(/own-row/g).length, 0)).toBe(1 + 1 + 2 + 2 + 1);
+    const list = desenhar(h(Versoes, { lista: [{ id: 1, signature: 'a', savedAt: 0, name: 'x.sav', total: 4, saveIndex: 3 }, { id: 2, signature: 'b', savedAt: 0, name: 'x.sav', total: 4, saveIndex: 2 }, { id: 3, signature: 'c', savedAt: 0, name: 'x.sav', total: 4, saveIndex: 1 }], atual: 'a', comparando: 2 }));
+    expect(list.match(/>Comparar</g)).toHaveLength(1); // nem a aberta nem a que já está em comparação
   });
 });
 

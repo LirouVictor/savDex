@@ -6,7 +6,7 @@
 @media (min-width: 1000px) { .dex-tabs.dex-tabs-n { grid-template-columns: repeat(7, minmax(0, 1fr)); } .dex-tabs a.so-largo { display: grid; } .dex-tabs a.so-estreito { display: none; } }
 .dex-tabs a {
   min-height: 50px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; color: var(--ink);
-  clip-path: var(--degrau-p); font: .69rem var(--pixel); letter-spacing: -.03em; text-transform: uppercase; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  clip-path: var(--degrau-p); font: .69rem var(--pixel); letter-spacing: -.03em; text-transform: uppercase; text-decoration: none;
 }
 .dex-tabs a[aria-current] { background: var(--accent); color: var(--accent-ink); }
 .dex-tabs a:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }

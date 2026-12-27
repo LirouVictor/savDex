@@ -10,7 +10,7 @@ Site estático, sem servidor, em duas partes: a página do save, descrita aqui, 
 | Aplicação | `src/app.js` | Estado do save aberto (`state`), eventos, carga sob demanda dos pacotes |
 | Leitura | `src/parser/` | Bytes → objeto. Não conhece a tela |
 | Dados | `src/data/` | Tabelas geradas (ver [DADOS.md](DADOS.md)); `src/data/tables.js` junta as comuns |
-| Telas | `src/save/`, os `pecas.jsx` de cada pasta e `src/pecas/` | Componentes em Preact, testáveis no Node. O montador, a IA, o histórico e as equipes salvas ainda são string de HTML (`src/ui/render.js` e os `view.js` deles) |
+| Telas | `src/save/`, os `pecas.jsx` de cada pasta e `src/pecas/` | Componentes em Preact, testáveis no Node. Ainda em string de HTML: a evolução, os golpes que aprende, onde encontrar e o competitivo na página do Pokémon, e a tela inicial |
 | Recursos | `src/pokedex/`, `src/movedex/`, `src/abilitydex/`, `src/dex/`, `src/builder/`, `src/ai/`, `src/history/`, `src/teams/`, `src/pages/` | Cada um é um pacote carregado ao abrir |
 | Aparelho | `src/ui/store.js` | IndexedDB: cópia do último save, histórico (30 versões por save) e equipes salvas (20 por save) |
 | Offline | `src/sw-template.js` + `vite.config.js` | O build gera `dist/sw.js`: `PRECACHE` (o essencial) na instalação e `LAZY` (o resto) no primeiro uso |
@@ -60,8 +60,8 @@ O app só lê: nenhum caminho grava no arquivo do usuário.
 
 - Componente que serve ao save e à Dex geral fica em `src/pecas/` e usa `t()`. Na Dex geral, que só tem português, `t()` devolve o próprio texto.
 - O que se toca recebe `abre`: `{ href }` na Dex geral, onde cada Pokémon tem página, e `{ onClick }` no save, onde abre a janela do detalhe.
-- `src/app.js` ainda é JS puro: chama as funções `desenhar…` do `pecas.jsx` de cada recurso, que usam `montar` (`src/pecas/montar.js`). A janela `#detail` também recebe telas em texto por `innerHTML`, e `montar` limpa o que ficou da anterior.
-- A página do save (`Pagina`, em `src/save/Pagina.jsx`) é desenhada uma vez por save aberto; o que muda depois (caixa, busca, tipo tocado) é estado do componente. O que mudou, as equipes salvas e o Montar equipe são os elementos que `src/app.js` preenche nela.
+- `src/app.js` ainda é JS puro: chama as funções `desenhar…` do `pecas.jsx` de cada recurso, que usam `montar` (`src/pecas/montar.js`). Uma janela pode ter recebido outra tela antes, e `montar` limpa o que ficou.
+- A página do save (`Pagina`, em `src/save/Pagina.jsx`) é desenhada uma vez por save aberto; o que muda depois (caixa, busca, tipo tocado) é estado do componente. O que mudou e as equipes salvas são elementos que `src/app.js` preenche nela. O Montar equipe recebe de `src/app.js` as funções que carregam o montador e a IA (`montador`), porque os dois são pacotes à parte.
 - Parte que ainda é texto dentro de uma tela em Preact (evolução, golpes, onde encontrar, competitivo) fica num elemento sem filhos, que o Preact não toca e `src/app.js` preenche depois.
 - Importe o `pecas.jsx` junto do pacote do recurso, para o Preact não pesar em quem só abre o save.
 - No teste, `preact-render-to-string` desenha o componente no Node.

@@ -1,12 +1,12 @@
-// A página do save: resumo do treinador, equipe, análise, PC e exportar, e a área da Dex. As partes que ainda são texto
-// (o que mudou, equipes salvas, Montar equipe) ficam em elementos que o Preact desenha vazios e app.js preenche.
+// A página do save: resumo do treinador, equipe, análise, PC e exportar, e a área da Dex. "O que mudou" e
+// "Equipes salvas" chegam depois (dependem do que está guardado no aparelho): app.js desenha nos elementos vazios daqui.
 
 import { useState } from 'preact/hooks';
 import { num, t } from '../i18n.js';
 import { analyzeTeam } from '../analysis.js';
 import { Tipo } from '../pecas/base.jsx';
 import { montar } from '../pecas/montar.js';
-import { builderWin } from '../ui/render.js';
+import { MontarEquipe } from '../builder/Janela.jsx';
 import { badgeUrl } from '../ui/sprites.js';
 import { Pc } from './Pc.jsx';
 import { CartaoDaEquipe, Desenho, Icone, Selo, nomeDe } from './pecas.jsx';
@@ -61,19 +61,20 @@ export const Avisos = ({ avisos }) => (avisos.length ? (
   <section class="win warnings" aria-labelledby="warn-h"><div class="win-title"><h2 id="warn-h">{t('Avisos')}</h2></div>
     <ul>{avisos.map((a, i) => <li key={i}>{a}</li>)}</ul></section>) : null);
 
-/** `salvar` só existe no save da pessoa: no de exemplo, nada é guardado. */
-export const Equipe = ({ equipe, abrir, verImagem, salvar }) => (
-  <section class="win solta" id="party-win" aria-labelledby="party-h">
+/** `salvar` só existe no save da pessoa: no de exemplo, nada é guardado. Devolve a frase que aparece embaixo. */
+export function Equipe({ equipe, abrir, verImagem, salvar }) {
+  const [diz, setDiz] = useState('');
+  return (<section class="win solta" id="party-win" aria-labelledby="party-h">
     <div class="win-title"><h2 id="party-h">{t('Equipe')}</h2><small>{t('{n} de 6 · toque para ver detalhes', { n: equipe.length })}</small></div>
     {equipe.length ? <>
       <ul class="party-grid">{equipe.map(m => <li key={m.slot}><CartaoDaEquipe m={m} abrir={(x, b) => abrir(x, b, equipe)} /></li>)}
         {Array.from({ length: Math.max(0, 6 - equipe.length) }, (_, i) => <li key={`v${i}`} class="ptile-empty" aria-hidden="true" />)}</ul>
       <div class="export-btns party-actions"><button class="btn btn-ghost btn-small" type="button" onClick={e => verImagem(e.currentTarget)}>{t('Imagem da equipe')}</button>
-        {salvar ? <button class="btn btn-ghost btn-small" type="button" onClick={e => salvar(e.currentTarget)}>{t('Salvar equipe')}</button> : null}</div>
-      {salvar ? <p class="hint team-msg" role="status" /> : null}
+        {salvar ? <button class="btn btn-ghost btn-small" type="button" onClick={async () => setDiz(await salvar())}>{t('Salvar equipe')}</button> : null}</div>
+      {salvar ? <p class="hint team-msg" role="status">{diz}</p> : null}
     </> : <p class="hint">{t('Nenhum Pokémon na equipe.')}</p>}
-  </section>
-);
+  </section>);
+}
 
 const VEZES = { 4: '4×', 2: '2×', 0.5: '½', 0.25: '¼', 0: '0' };
 /** Fraquezas e resistências por tipo de ataque e cobertura dos golpes. `aberto` = o tipo já tocado (testes). */
@@ -151,13 +152,13 @@ export const Navegacao = () => (
  * Três blocos (a barra de baixo leva a cada um; no computador, Equipe e PC ficam lado a lado) e a Dex, com as dex do jogo
  * e as ferramentas, que ocupa a tela no lugar deles (`#dex` no endereço). Desenhada uma vez por save aberto.
  */
-export const Pagina = ({ d, arquivo, T, todos, servicosIa, abrir, verFalta, verImagem, salvar, exportar, copiar }) => (<>
+export const Pagina = ({ d, arquivo, T, todos, montador, abrir, verFalta, verImagem, salvar, exportar, copiar }) => (<>
   <div class="grp" id="grp-summary"><Treinador d={d} arquivo={arquivo} verFalta={verFalta} /><Avisos avisos={d.warnings} /><div id="changes-slot" /></div>
   <div class="grp" id="grp-party"><Equipe equipe={d.party} abrir={abrir} verImagem={verImagem} salvar={salvar} /><Analise equipe={d.party} T={T} /><div id="teams-slot" /></div>
   <div class="grp" id="grp-pc"><Pc caixas={d.pc.boxes} todos={todos} T={T} abrir={abrir} /><Exportar exportar={exportar} copiar={copiar} /></div>
   <div class="grp" id="grp-dex"><AbasDaDex />
     <ParteDaDex id="pokedex-win" nome={t('Pokédex')} solta /><ParteDaDex id="moves-win" nome={t('Golpes')} /><ParteDaDex id="abilities-win" nome={t('Habilidades')} />
-    <div class="grp-texto" dangerouslySetInnerHTML={{ __html: builderWin(d, servicosIa) }} /></div>
+    <MontarEquipe {...montador} jogo={d.game} semEquipe={!d.party.length} /></div>
   <Navegacao />
 </>);
 
