@@ -1823,8 +1823,11 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 .cmp { display: grid; gap: 16px; }
 .cmp-head { align-self: stretch; align-content: center; }
 .mv-detail .pdx-pane:not([hidden]) { display: grid; gap: 16px; }
-.dex-botoes { display: flex; justify-content: flex-end; gap: 8px; }
-.dex-botoes .btn { min-height: 44px; }
+/* Sem o menu de geração da Dex geral ao lado, os botões dividem a fileira inteira e o nome cabe até na tela estreita */
+.dex-botoes { display: flex; gap: 8px; }
+.sheet .dex-botoes + .pdx-tabs { max-width: none; }
+.dex-botoes .btn { flex: 1; min-height: 44px; font: .75rem var(--pixel); }
+.dex-botoes .dex-brilho span { position: static; width: auto; height: auto; clip-path: none; }
 /* Na janela do save: fundo da página, para as seções aparecerem como cartões, e as setas da barra só quando os vizinhos do topo saem da tela */
 .sheet:has(.dex-palco) { background: var(--bg); --ctl: var(--win); }
 .sheet .mon-hero.dex-palco { margin: 0 -16px; padding-top: 0; clip-path: none; border-radius: 0; }
