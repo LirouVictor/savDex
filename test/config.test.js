@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
 import { Configuracoes } from '../src/pecas/Config.jsx';
-import { estiloSalvo, temaSalvo, mudarEstilo, mudarTema } from '../src/ui/config.js';
+import { estiloSalvo, temaSalvo, mudarEstilo, mudarTema, reaplicar } from '../src/ui/config.js';
 
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const configHtml = p => desenhar(h(Configuracoes, p));
@@ -32,6 +32,14 @@ describe('Escolha guardada no aparelho', () => {
     expect([html.dataset, estiloSalvo(), temaSalvo()]).toEqual([{ estilo: 'redondo', theme: 'dark' }, 'redondo', 'dark']);
     mudarEstilo('pixelado'); mudarTema('sistema');
     expect([html.dataset, guardado.size]).toEqual([{}, 0]);
+  });
+  it('ao voltar para uma tela que ficou guardada, entra o que foi trocado em outra', () => {
+    html.dataset = { estilo: 'redondo', theme: 'dark' };
+    reaplicar();
+    expect(html.dataset).toEqual({});
+    guardado.set('estilo', 'redondo'); guardado.set('theme', 'light');
+    reaplicar();
+    expect(html.dataset).toEqual({ estilo: 'redondo', theme: 'light' });
   });
   it('valor desconhecido vale como o padrão', () => {
     guardado.set('estilo', 'xis'); guardado.set('theme', 'xis');

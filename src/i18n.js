@@ -41,6 +41,11 @@ export function saveLang(l) {
   try { localStorage.setItem(KEY, l); } catch { /* armazenamento indisponível */ }
 }
 
+/** A escolha guardada é outra que não a desta página (trocada em outra tela). */
+export function trocouIdioma() {
+  try { const l = localStorage.getItem(KEY); return LANGS.includes(l) && l !== lang; } catch { return false; }
+}
+
 /** Textos pedidos sem tradução no dicionário (para os testes acharem o que falta traduzir). */
 export const missing = new Set();
 

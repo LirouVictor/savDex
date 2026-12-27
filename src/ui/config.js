@@ -31,3 +31,11 @@ export function corDaBarra() {
   const cor = getComputedStyle(document.documentElement).getPropertyValue('--top-bg').trim();
   if (cor) document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = cor; });
 }
+
+/** Ao voltar, o navegador mostra a página de antes como ela estava, sem passar pelo script do <head>: o que foi trocado em
+ *  outra tela entra aqui. */
+export function reaplicar() {
+  marcar('estilo', estiloSalvo(), ESTILOS);
+  marcar('theme', temaSalvo(), TEMAS);
+  corDaBarra();
+}

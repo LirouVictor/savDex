@@ -2,8 +2,8 @@
 // a escolha fica neste aparelho.
 
 import { useState } from 'preact/hooks';
-import { t, getLang } from '../i18n.js';
-import { corDaBarra, estiloSalvo, mudarEstilo, mudarTema, temaSalvo } from '../ui/config.js';
+import { t, getLang, trocouIdioma } from '../i18n.js';
+import { corDaBarra, estiloSalvo, mudarEstilo, mudarTema, reaplicar, temaSalvo } from '../ui/config.js';
 import { DexOffline } from './DexOffline.jsx';
 import { montar } from './montar.js';
 
@@ -33,6 +33,12 @@ export function Configuracoes({ estilo, tema, idioma, mudarIdioma, fechar }) {
 export function ligarConfig(botao, { aoMudarIdioma }) {
   corDaBarra();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', corDaBarra);
+  // O idioma vem no texto da página: só recarregando. Sem internet ela pode não estar guardada, e fica como estava
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    reaplicar();
+    if (trocouIdioma() && navigator.onLine !== false) location.reload();
+  });
   let dlg = null;
   botao.addEventListener('click', () => {
     if (!dlg) {

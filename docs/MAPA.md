@@ -63,7 +63,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 |---|---|
 | Tabelas por geração (geradas, não editar) | `site/src/nacional/` |
 | Gerador das tabelas (`npm run dados`) | `site/tools/gerar-dados.mjs` |
-| Efeito por extenso em inglês, do Showdown (`npm run textos`) | `site/tools/gerar-textos.mjs` → `site/src/nacional/textos-completos.json`; o que fica à vista e o "Ver mais", `Texto` em `site/src/ilhas/pecas.jsx` |
+| Efeito por extenso em inglês, do Showdown (`npm run textos`) | `site/tools/gerar-textos.mjs` → `site/src/nacional/textos-completos.json`; o que fica à vista e o "Ver mais", `src/pecas/Efeito.jsx` |
 | Montagem das páginas, listas e "O que mudou" | `site/src/dados/dex.js` |
 | Tradução do efeito por extenso, frase por frase | `site/src/dados/textos-completos-pt.json`, lido por `textos-completos-pt.js` |
 | Tradução da frase curta (listas e "O que mudou") e dos métodos de evolução | `site/src/dados/textos-pt.js`, `site/src/dados/evolucao.js` |
@@ -114,7 +114,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Funcionalidade | Onde fica |
 |---|---|
 | Português e inglês | `src/i18n.js`, `src/i18n/en.js` |
-| Descrição de golpe e habilidade ao tocar | `src/ui/tips.js` |
+| Descrição de golpe e habilidade no save: qual texto vale em cada jogo | `src/ui/tips.js`; as tabelas, `src/data/textos/` (`site/tools/gerar-textos-do-save.mjs`) |
 | Sprites, ícones e o que mostrar quando faltam | `src/ui/sprites.js` |
 | Estilo Pixelado (base), claro e escuro | `src/styles/main.css` |
 | Estilo Arredondado (só as diferenças) | `src/styles/redondo.css` |

@@ -10,7 +10,7 @@ import { achar, enderecoDe } from '../src/inicio.js';
 import COMPLETOS from '../site/src/nacional/textos-completos.json';
 import { COM_TEXTO } from '../site/src/chave.js';
 import { na } from '../site/src/geracoes.js';
-import { dividir } from '../site/src/ilhas/pecas.jsx';
+import { dividir } from '../src/pecas/Efeito.jsx';
 import { nosDoisIdiomas, textosDaDex, usarIdioma } from '../site/src/idioma.js';
 import { ESPECIES, GOLPES, GRUPOS_ITEM, HABILIDADES, ITENS, MEGAS, linhasGolpes, linhasHabilidades, linhasItens, linhasPokemon, nomesDeTudo, paginaGolpe, paginaHabilidade, paginaItem, paginaMega } from '../site/src/dados/dex.js';
 import { dadosDaEspecie } from '../site/src/dados/pacotes.js';
