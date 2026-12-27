@@ -18,6 +18,14 @@ describe('DESIGN.md', () => {
   });
 });
 
+describe('Topo do Pokémon na Dex geral', () => {
+  it('as regras do topo largo não pegam na janela do save, que usa a mesma peça', () => {
+    const linhas = read('site/src/estilo.css').split('\n').filter(l => /^\s*[^/]*\.dex-(palco|roda|foto|nome)\b[^{]*\{/.test(l));
+    expect(linhas.length).toBeGreaterThan(10);
+    expect(linhas.filter(l => !l.trim().startsWith('.dex-main '))).toEqual([]);
+  });
+});
+
 describe('Legibilidade no main.css', () => {
   it('nenhuma letra em rem fica abaixo de 11 px', () => {
     const small = [...css.matchAll(/font(?:-size)?:\s*[^;}]*?(?<![\d.])(\d*\.\d+)rem/g)].filter(m => Number(m[1]) * 16 < 11).map(m => m[0]);

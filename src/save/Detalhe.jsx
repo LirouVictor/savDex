@@ -79,7 +79,7 @@ export function DetalheDoSave({ m, T, nav = null, lados = [], ir, copiar, fechar
   const dex = useCarregar(baixarDex);
   const dano = T ? danoPorHabilidade(sp.types, m.ability ? [m.ability.name] : [], T) : null;
   return (<>
-    <BarraDoDetalhe nome={nomeDe(m)} sp={sp} tipo={sp.types[0]} nav={nav} ir={ir} fechar={fechar}><Copiar copiar={copiar} /></BarraDoDetalhe>
+    <BarraDoDetalhe nome={m.hasNickname ? m.nickname : especieDe(sp)} sp={sp} tipo={sp.types[0]} nav={nav} ir={ir} fechar={fechar}><Copiar copiar={copiar} /></BarraDoDetalhe>
     <div class="mon pdx-detail">
       <Palco tipos={sp.types} foto={spriteDe(m).src} reserva={spriteDe(m)['data-next']} alt={sp.name} num={m.dexNo ?? m.speciesId} nome={m.hasNickname ? m.nickname : sp.name}
         marca={<><Genero g={m.gender} /><Estrela m={m} />{m.hasNickname ? null : <Selo conf={sp.confidence} />}</>}

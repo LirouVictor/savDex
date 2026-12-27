@@ -15,7 +15,7 @@ import { numero } from '../pecas/Linhas.jsx';
 import { montar } from '../pecas/montar.js';
 import { Brilhante, Palco, genero } from '../pecas/Palco.jsx';
 import { StatsBase } from '../pecas/StatsBase.jsx';
-import { BarraDoDetalhe, LinhaDoSave } from '../save/pecas.jsx';
+import { BarraDoDetalhe, LinhaDoSave, especieDe } from '../save/pecas.jsx';
 import { bst } from './entries.js';
 import { ListaDoSave, nomeDaForma } from './Lista.jsx';
 import { categoriaDaEspecie, danoDaEspecie, femalePct, genOf, speciesMon, tiposDoJogo } from './view.js';
@@ -74,11 +74,11 @@ export function Especie({ e, T, caught = null, donos = [], nav = null, lados = [
   const abas = [['sum', t('Resumo')], T.quetzal && ['wild', t('Onde encontrar')], ['moves', t('Golpes')], uso.dados && ['usage', t('Competitivo')]].filter(Boolean);
   const atual = abas.some(([k]) => k === escolhida) ? escolhida : 'sum';
   const lado = (x, d) => x && {
-    abre: { onClick: () => ir(d) }, src: spriteSrc(x.species), nome: x.species.name,
+    abre: { onClick: () => ir(d) }, src: spriteSrc(x.species), nome: especieDe(x.species),
     rotulo: x.nat != null && x.nat !== e.nat ? numero(x.nat) : nomeDaForma(x.species) || (x.nat != null ? 'Normal' : x.species.name),
   };
   return (<>
-    <BarraDoDetalhe nome={sp.name} sp={sp} tipo={sp.types[0]} nav={nav} ir={ir} fechar={fechar} />
+    <BarraDoDetalhe nome={especieDe(sp)} sp={sp} tipo={sp.types[0]} nav={nav} ir={ir} fechar={fechar} />
     <div class="mon pdx-detail">
       <Palco tipos={sp.types} foto={spriteSrc(sp, brilhante)} alt={sp.name} num={e.nat} nome={sp.name} forma={forma} titulo={['h2', 'detail-title']} anterior={lado(lados[0], -1)} proximo={lado(lados[1], 1)}>
         <Fatos e={e} caught={caught} ranks={ranks} />
