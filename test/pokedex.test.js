@@ -47,6 +47,12 @@ const lista = p => desenhar(h(ListaDoSave, { T: TQ, jogo: { id: 'quetzal' }, pd:
 const names = list => list.map(e => e.species.name + (e.species.form ? '-' + e.species.form : ''));
 
 suite('Pokédex: espécies de cada jogo', () => {
+  it('a barra que gruda ao rolar diz a forma, e não só o nome da espécie', () => {
+    const barra = forma => detalhe(TODAS.find(e => e.species.name === 'Beedrill' && (e.species.form || '') === forma)).match(/sheet-bar-name[\s\S]*?<span>(.*?)<\/span>/)[1];
+    expect(barra('Mega')).toBe('Beedrill (Mega)');
+    expect(barra('')).toBe('Beedrill');
+  });
+
   it('Quetzal: Dex Nacional, formas da ROM e as espécies próprias; sem formas só de aparência', () => {
     const e = pokedexEntries(TQ, { id: 'quetzal' });
     const n = names(e);
@@ -177,7 +183,7 @@ suite('Pokédex: filtros e detalhe', () => {
     expect(html).toContain('BOX1 · 3');
     expect(html).toContain('Capturado na Pokédex do save');
     expect(html).toContain('Geração 3');
-    expect(html).toContain('♂ 50% · ♀ 50%');
+    expect(html).toMatch(/aria-label="macho".*?<\/svg> 50% · <svg[^>]*aria-label="fêmea".*?<\/svg> 50%/);
     const m = speciesMon(e);
     expect(evolutionHtml(m, dex, TQ)).toContain('Wingull');
     expect(learnsetHtml(m, dex, TQ)).toContain('Hurricane');

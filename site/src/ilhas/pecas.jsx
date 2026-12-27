@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { iconUrl, spriteUrl, SPRITE_BASE, SILHOUETTE } from '../../../src/ui/sprites.js';
 import { t } from '../../../src/i18n.js';
 import { raiz } from '../../../src/ui/raiz.js';
-import { TIPOS, GradeTipos as Grade, Menu, MenuDaFila, Sprite, Tipo } from '../../../src/pecas/base.jsx';
+import { TIPOS, Desenho, GradeTipos as Grade, Menu, MenuDaFila, Sprite, Tipo } from '../../../src/pecas/base.jsx';
 import { Efeito } from '../../../src/pecas/Efeito.jsx';
 import { MiniPokemon } from '../../../src/pecas/Linhas.jsx';
 import { GERACOES } from '../geracoes.js';
@@ -53,8 +53,8 @@ export const FiltroGeracao = ({ so }) => <MenuDaFila id="geracao" aria-label={t(
 /** Anterior e próximo, na ordem da lista de onde a pessoa veio. `onde`: "estreito" = em cima da página, no celular; "largo" = na linha da geração, no computador. */
 export function Vizinhos({ tipo, url, viz, onde }) {
   const [ant, prox, i, n] = useVizinhos(tipo, url, viz);
-  const seta = (u, nome, s) => (u ? <a class="btn btn-ghost btn-icon" href={link(tipo, u)} aria-label={nome}>{s}</a> : <span class="btn btn-ghost btn-icon" aria-hidden="true" data-fim>{s}</span>);
-  return <nav class={`dex-viz so-${onde}`} aria-label={t('Na lista')}>{seta(ant, t('Anterior'), '‹')}<span class="pdx-pos">{t('{i} de {n}', { i, n })}</span>{seta(prox, t('Próximo'), '›')}</nav>;
+  const seta = (u, nome, ico) => (u ? <a class="btn btn-ghost btn-icon" href={link(tipo, u)} aria-label={nome}><Desenho id={ico} /></a> : <span class="btn btn-ghost btn-icon" aria-hidden="true" data-fim><Desenho id={ico} /></span>);
+  return <nav class={`dex-viz so-${onde}`} aria-label={t('Na lista')}>{seta(ant, t('Anterior'), 'esq')}<span class="pdx-pos">{t('{i} de {n}', { i, n })}</span>{seta(prox, t('Próximo'), 'dir')}</nav>;
 }
 
 /** Texto de efeito [frase, 'en' se ainda está sem tradução]. */

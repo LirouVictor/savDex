@@ -4,6 +4,7 @@
 import { useState } from 'preact/hooks';
 import { t, getLang } from '../i18n.js';
 import { acompanharEscolhas, corDaBarra, estiloSalvo, mudarEstilo, mudarTema, temaSalvo } from '../ui/config.js';
+import { Desenho } from './base.jsx';
 import { DexOffline } from './DexOffline.jsx';
 import { montar } from './montar.js';
 
@@ -19,7 +20,7 @@ const Grupo = ({ nome, titulo, opcoes = [], atual, mudar, dica }) => (
 export function Configuracoes({ estilo, tema, idioma, mudarIdioma, fechar }) {
   const [e, setE] = useState(estilo), [m, setM] = useState(tema);
   return (<>
-    <button class="btn btn-ghost btn-icon close" type="button" aria-label={t('Fechar')} onClick={fechar}>✕</button>
+    <button class="btn btn-ghost btn-icon close" type="button" aria-label={t('Fechar')} onClick={fechar}><Desenho id="x" /></button>
     <h2 class="pixel" id="cfg-title">{t('Configurações')}</h2>
     <Grupo nome="estilo" titulo={t('Estilo')} opcoes={[['pixelado', t('Pixelado'), 'cfg-px'], ['redondo', t('Arredondado'), 'cfg-rd']]} atual={e} mudar={v => { setE(v); mudarEstilo(v); }} />
     <Grupo nome="tema" titulo={t('Tema')} opcoes={[['sistema', t('Do aparelho')], ['light', t('Claro')], ['dark', t('Escuro')]]} atual={m} mudar={v => { setM(v); mudarTema(v); }} />

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'preact/hooks';
 import { t } from '../i18n.js';
-import { Abas, Atalho, Busca, Contagem, MenuDaFila, MostrarMais, Parte, maiuscula, nomeDaCategoria, useAosPoucos } from '../pecas/base.jsx';
+import { Abas, Atalho, Busca, Contagem, MenuDaFila, MostrarMais, Parte, Sinal, maiuscula, nomeDaCategoria, useAosPoucos } from '../pecas/base.jsx';
 import { Info } from '../pecas/Dica.jsx';
 import { LinhaGolpe } from '../pecas/Linhas.jsx';
 import { Efeito } from '../pecas/Efeito.jsx';
@@ -63,7 +63,7 @@ export function Golpe({ r, dex, learners, all, entryOf, minhas, texto, nav, aba 
     <BarraDoDetalhe nome={x.name} tipo={x.type} nav={nav} ir={ir} fechar={fechar} />
     <div class="mon mv-detail">
       <TopoGolpe titulo={['h2', 'detail-title']} nome={x.name} tipo={x.type} cat={x.category} poder={x.power} precisao={x.accuracy} pp={x.pp}
-        etiquetas={r.know ? <li class="pdx-chip on">✓ {t('{n} do save sabem', { n: r.know })}</li> : null}>
+        etiquetas={r.know ? <li class="pdx-chip on"><Sinal id="check" /> {t('{n} do save sabem', { n: r.know })}</li> : null}>
         <Efeito texto={texto.text || t('Sem descrição para este golpe.')} nota={texto.note} />
       </TopoGolpe>
       <Abas abas={[['mine', t('No seu save'), nMeus], ['who', t('Quem aprende'), r.species]]} atual={atual} mudar={k => { setAba(k); aoMudarAba(k); }} />

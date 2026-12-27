@@ -4,11 +4,12 @@ import { useState } from 'preact/hooks';
 import { t } from '../i18n.js';
 import { iconSrc } from '../ui/sprites.js';
 import { MiniPokemon } from '../pecas/Linhas.jsx';
+import { Sinal } from '../pecas/base.jsx';
 import { LinhaDoSave } from '../save/pecas.jsx';
 
 /** Quantos do save já têm (✓ N) ou podem ter (+N), nas listas de golpes e de habilidades. */
 export function TemNoSave({ tem, pode, dizTem, dizPode }) {
-  if (tem) return <span class="own-pill on" title={dizTem}>✓ {tem}<span class="sr"> {dizTem}</span></span>;
+  if (tem) return <span class="own-pill on" title={dizTem}><Sinal id="check" /> {tem}<span class="sr"> {dizTem}</span></span>;
   return pode ? <span class="own-pill" title={dizPode}>+{pode}<span class="sr"> {dizPode}</span></span> : null;
 }
 

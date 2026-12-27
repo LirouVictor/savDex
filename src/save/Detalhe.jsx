@@ -7,14 +7,14 @@ import { danoPorHabilidade } from '../analysis.js';
 import { SHOWDOWN_ORDER, STAT_LABEL } from '../export.js';
 import { BASE_ORDER } from '../parser/stats.js';
 import { STAT_NOME } from '../ui/stats-barra.js';
-import { Tipo } from '../pecas/base.jsx';
+import { Desenho, Sinal, Tipo } from '../pecas/base.jsx';
 import { useCarregar } from '../pecas/carregar.js';
 import { DanoRecebido } from '../pecas/DanoRecebido.jsx';
 import { DicaHabilidade } from '../pecas/Dica.jsx';
 import { NumerosDoGolpe, TextoDoGolpe } from '../pecas/Linhas.jsx';
 import { montar } from '../pecas/montar.js';
 import { Palco } from '../pecas/Palco.jsx';
-import { BarraDoDetalhe, Desenho, Estrela, Genero, Selo, especieDe, nomeDe, spriteDe } from './pecas.jsx';
+import { BarraDoDetalhe, Estrela, Genero, Selo, especieDe, nomeDe, spriteDe } from './pecas.jsx';
 
 /** Natureza, item, habilidade, bola e Hidden Power. */
 function Ficha({ m }) {
@@ -62,11 +62,11 @@ function Stats({ m }) {
   );
 }
 
-/** Copia no formato Showdown; o ícone vira ✓ ou ! */
+/** Copia no formato Showdown; o ícone vira o ✓ ou o aviso */
 function Copiar({ copiar }) {
   const [ok, setOk] = useState(null);
   const diz = ok == null ? t('Copiar (Showdown)') : ok ? t('Copiado!') : t('Não foi possível copiar');
-  return <button class="btn btn-ghost btn-icon" type="button" aria-label={diz} title={diz} onClick={async () => setOk(await copiar())}>{ok == null ? <Desenho id="copy" px={18} /> : ok ? '✓' : '!'}</button>;
+  return <button class="btn btn-ghost btn-icon" type="button" aria-label={diz} title={diz} onClick={async () => setOk(await copiar())}>{ok == null ? <Desenho id="copy" /> : <Sinal id={ok ? 'check' : 'aviso'} />}</button>;
 }
 
 /**
@@ -79,7 +79,7 @@ export function DetalheDoSave({ m, T, nav = null, lados = [], ir, copiar, fechar
   const dex = useCarregar(baixarDex);
   const dano = T ? danoPorHabilidade(sp.types, m.ability ? [m.ability.name] : [], T) : null;
   return (<>
-    <BarraDoDetalhe nome={nomeDe(m)} sp={sp} tipo={sp.types[0]} nav={nav} ir={ir} fechar={fechar}><Copiar copiar={copiar} /></BarraDoDetalhe>
+    <BarraDoDetalhe nome={m.hasNickname ? m.nickname : especieDe(sp)} sp={sp} tipo={sp.types[0]} nav={nav} ir={ir} fechar={fechar}><Copiar copiar={copiar} /></BarraDoDetalhe>
     <div class="mon pdx-detail">
       <Palco tipos={sp.types} foto={spriteDe(m).src} reserva={spriteDe(m)['data-next']} alt={sp.name} num={m.dexNo ?? m.speciesId} nome={m.hasNickname ? m.nickname : sp.name}
         marca={<><Genero g={m.gender} /><Estrela m={m} />{m.hasNickname ? null : <Selo conf={sp.confidence} />}</>}

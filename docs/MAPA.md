@@ -7,7 +7,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Funcionalidade | Onde fica |
 |---|---|
 | Tela inicial, lista de jogos, textos fixos | `site/src/pages/index.astro` |
-| Cabeçalho, `<head>` e ícones, iguais no save e na Dex geral | `site/src/layouts/Base.astro`, `site/src/pecas/Icones.astro` |
+| Cabeçalho, `<head>` e ícones, iguais no save e na Dex geral | `site/src/layouts/Base.astro`, `site/src/pecas/Icones.astro`; os desenhos, um por estilo, em `site/src/pecas/icones.js` |
 | Alternador Save / Dex geral (ida e volta) | `site/src/layouts/Base.astro` (`.troca`), `src/main.js` (`voltaDaDex`) |
 | Pokémon do dia | `src/Inicio.jsx`; a lista, em `src/inicio.js` (`DO_DIA`) |
 | Busca geral da Dex (lupa no topo da Dex geral e campo da tela inicial) | `src/pecas/BuscaGeral.jsx`; as contas, em `src/busca.js`; os nomes, em `nomesDeTudo` (`site/src/dados/dex.js`) e `jogadores` (`site/src/dados/times.js`) |
@@ -93,7 +93,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 |---|---|
 | Stats base em barras | `src/pecas/StatsBase.jsx`; as contas, em `src/ui/stats-barra.js` |
 | Dano recebido, com a escolha da habilidade | `src/pecas/DanoRecebido.jsx` |
-| Tipo, categoria, menu, busca, atalho, grade de tipos, abas, "Mostrar mais" | `src/pecas/base.jsx` |
+| Ícone (`Desenho`, `Sinal`), tipo, categoria, menu, busca, atalho, grade de tipos, abas, "Mostrar mais" | `src/pecas/base.jsx` |
 | Linhas das listas (Pokémon, golpe, habilidade) e a miniatura de Pokémon | `src/pecas/Linhas.jsx` |
 | Topo da página de um Pokémon (sprite, vizinhos, nome) e o botão Brilhante | `src/pecas/Palco.jsx` |
 | Topo da página de um golpe | `src/pecas/TopoGolpe.jsx` |

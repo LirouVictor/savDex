@@ -3,11 +3,10 @@
 import { useState } from 'preact/hooks';
 import { t } from '../i18n.js';
 import { formName } from '../export.js';
-import { Abre, Sprite } from '../pecas/base.jsx';
+import { Abre, Desenho, Sinal, Sprite, comSinais } from '../pecas/base.jsx';
 import { TYPE_ABBR, monLabel } from '../ui/render.js';
 import { iconSrc, spriteSrc } from '../ui/sprites.js';
 
-export const Desenho = ({ id, px = 16, ...resto }) => <svg viewBox="0 0 16 16" width={px} height={px} aria-hidden="true" shape-rendering="crispEdges" {...resto}><use href={`#${id}`} /></svg>;
 /** Atributos do sprite: o normal entra no lugar se não houver versão shiny. */
 export const spriteDe = m => ({ src: spriteSrc(m.species, m.shiny), 'data-next': m.shiny && m.species.spriteId ? spriteSrc(m.species) : undefined });
 export const Icone = ({ sp, ...resto }) => <Sprite src={iconSrc(sp)} class={sp.hasIcon ? 'ico' : undefined} {...resto} />;
@@ -18,9 +17,9 @@ export const ondeEsta = m => (m.location === 'party' ? `${t('Equipe')} ${m.slot}
 export function Genero({ g }) {
   if (!g || !g.symbol) return null;
   const f = g.symbol === '♀';
-  return <> <svg class={`gender ${f ? 'f' : 'm'}`} viewBox="0 0 12 12" width="12" height="12" role="img" aria-label={t(g.name)} shape-rendering="crispEdges"><title>{t(g.name)}</title><use href={f ? '#female' : '#male'} /></svg></>;
+  return <> <svg class={`gender ${f ? 'f' : 'm'}`} viewBox="0 0 12 12" width="12" height="12" role="img" aria-label={t(g.name)}><title>{t(g.name)}</title><use href={f ? '#female' : '#male'} /></svg></>;
 }
-export const Estrela = ({ m }) => (m.shiny ? <> <span class="shiny" title="Shiny">★<span class="sr"> shiny</span></span></> : null);
+export const Estrela = ({ m }) => (m.shiny ? <> <span class="shiny" title="Shiny"><Sinal id="star" /><span class="sr"> shiny</span></span></> : null);
 
 /** Quanto se sabe do que foi lido: nada a dizer do que está confirmado. */
 export const Selo = ({ conf }) => (conf === 'provável' ? <> <span class="badge" title={t('Identificação provável, ainda não confirmada')}>{t('provável')}</span></>
@@ -33,7 +32,7 @@ export function CartaoDaEquipe({ m, abrir }) {
   return (
     <Caixa class={`ptile${sp.types[0] ? ` t-${sp.types[0]}` : ''}`} {...toque}>
       <Sprite {...spriteDe(m)} width="96" height="96" />
-      <span class="ptile-marks">{m.shiny ? <span class="shiny" aria-hidden="true">★</span> : null}<Genero g={m.gender} /></span>
+      <span class="ptile-marks">{m.shiny ? <span class="shiny" aria-hidden="true"><Sinal id="star" /></span> : null}<Genero g={m.gender} /></span>
       <span class={`ptile-name${nomeDe(m).length > 10 ? ' ptile-long' : ''}`}>{nomeDe(m)}</span>
       {m.level ? <span class="ptile-lv">{t('Nv.')} {m.level}</span> : null}
       {sp.types.length ? <span class="ptile-types" aria-hidden="true">{sp.types.map(k => <i key={k} class={`t-${k}`} title={k}>{TYPE_ABBR[k] || k.slice(0, 3)}</i>)}</span> : null}
@@ -57,31 +56,31 @@ export const LinhaDoSave = ({ m, abrir, etiquetas = [], texto, tag }) => (
   <li><Abre class="result own-row" onClick={e => abrir(m, e.currentTarget)}>
     <Icone sp={m.species} />
     <span class="r-main">{tag}<b>{nomeDe(m)}</b><Genero g={m.gender} /><Estrela m={m} />
-      <span class="r-sub own-sub"><span>{texto ?? `${m.hasNickname ? `${m.species.name} · ` : ''}${ondeEsta(m)}`}</span>{etiquetas.map(([curta, diz]) => <span key={curta} class="how-tag" title={diz}>{curta}<span class="sr"> ({diz})</span></span>)}</span></span>
+      <span class="r-sub own-sub"><span>{texto ?? `${m.hasNickname ? `${m.species.name} · ` : ''}${ondeEsta(m)}`}</span>{etiquetas.map(([curta, diz]) => <span key={curta} class="how-tag" title={diz}>{comSinais(curta)}<span class="sr"> ({diz})</span></span>)}</span></span>
     <span class="r-lv">{t('Nv.')} {m.level ?? '?'}</span>
   </Abre></li>
 );
 
 /** A barra de cima da janela: o nome (quando o topo sai da tela), ‹ posição na lista › e fechar. `nav` = { i, n } ou null; `children` = botões a mais. */
 export function BarraDoDetalhe({ nome, sp, tipo, nav, ir, fechar, children }) {
-  const seta = (d, s, rotulo, fim) => <button class="btn btn-ghost btn-icon pdx-arrow" type="button" aria-label={rotulo} disabled={fim} onClick={() => ir(d)}>{s}</button>;
+  const seta = (d, ico, rotulo, fim) => <button class="btn btn-ghost btn-icon pdx-arrow" type="button" aria-label={rotulo} disabled={fim} onClick={() => ir(d)}><Desenho id={ico} /></button>;
   return (
     <div class={`sheet-bar pdx-sheet-bar${tipo ? ` t-${tipo}` : ''}`}>
       <b class="sheet-bar-name" aria-hidden="true">{sp ? <Icone sp={sp} data-fit="" loading={undefined} /> : null}<span>{nome}</span></b>
       {nav && nav.n > 1 ? <>
-        {seta(-1, '‹', t('Anterior'), nav.i <= 0)}
+        {seta(-1, 'esq', t('Anterior'), nav.i <= 0)}
         <span class="pdx-pos" title={t('{i} de {n} na lista', { i: nav.i + 1, n: nav.n })}>{nav.i + 1}/{nav.n}</span>
-        {seta(1, '›', t('Próximo'), nav.i >= nav.n - 1)}
+        {seta(1, 'dir', t('Próximo'), nav.i >= nav.n - 1)}
       </> : null}
       {children}
-      <button class="btn btn-ghost btn-icon close" type="button" aria-label={t('Fechar')} onClick={fechar}>✕</button>
+      <button class="btn btn-ghost btn-icon close" type="button" aria-label={t('Fechar')} onClick={fechar}><Desenho id="x" /></button>
     </div>
   );
 }
 
 /** O título e o fechar das janelas que não são de um Pokémon (histórico, escolher equipe). */
 export const BarraDaJanela = ({ id, titulo, fechar }) => (
-  <div class="sheet-bar janela-bar"><h2 id={id}>{titulo}</h2><button class="btn btn-ghost btn-icon close" type="button" aria-label={t('Fechar')} onClick={fechar}>✕</button></div>
+  <div class="sheet-bar janela-bar"><h2 id={id}>{titulo}</h2><button class="btn btn-ghost btn-icon close" type="button" aria-label={t('Fechar')} onClick={fechar}><Desenho id="x" /></button></div>
 );
 
 /** `copiar()` devolve se deu certo; o botão diz o resultado. */

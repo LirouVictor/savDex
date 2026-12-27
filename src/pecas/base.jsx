@@ -13,6 +13,13 @@ export const Tipo = ({ t: tipo }) => <span class={`type t-${tipo}`}>{tipo}</span
 export const Categoria = ({ c }) => (c == null ? null : <span class={`cat-chip cat-${c}`}><i aria-hidden="true" />{nomeDaCategoria(c)}</span>);
 export const Sprite = ({ src, ...resto }) => <img data-sprite="1" src={src} alt="" decoding="async" loading="lazy" crossorigin="anonymous" {...resto} />;
 
+/** Ícone de site/src/pecas/icones.js, no desenho do estilo ligado. `diz` = o que o leitor de tela fala; sem ele, o ícone é só enfeite. */
+export const Desenho = ({ id, px = 16, diz, ...resto }) => <svg viewBox="0 0 16 16" width={px} height={px} {...(diz ? { role: 'img', 'aria-label': diz } : { 'aria-hidden': 'true' })} {...resto}><use href={`#${id}`} /></svg>;
+/** O ícone pequeno que vai no meio do texto (✓, ★, ♂…). */
+export const Sinal = ({ id, ...resto }) => <Desenho id={id} px={12} class="sinal" {...resto} />;
+/** Troca os sinais de uma frase pelos ícones: como letra, eles sairiam na fonte do aparelho. */
+export const comSinais = texto => texto.split(/([✓↑])/).map((x, i) => (i % 2 ? <Sinal key={i} id={x === '✓' ? 'check' : 'sobe'} diz={x} /> : x));
+
 /** O que se toca para abrir algo: link na Dex geral (cada Pokémon tem página), botão no save (abre a janela do detalhe). */
 export const Abre = ({ href, onClick, children, ...resto }) => (href ? <a href={href} {...resto}>{children}</a> : <button type="button" onClick={onClick} {...resto}>{children}</button>);
 

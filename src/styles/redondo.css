@@ -11,6 +11,9 @@
   --pixel: "Fredoka savDex", system-ui, sans-serif;
   --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --degrau: none; --degrau-p: none; --moldura: none;
+  --ico-px: none; --ico-rd: inline;
+  --marca: polygon(0 55%, 18% 37%, 40% 59%, 82% 12%, 100% 30%, 40% 92%); --losango: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); --anel: 2px; --anel-r: 50%;
+  --seta-menu: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 16px) 50% / 6px 6px no-repeat, linear-gradient(135deg, currentColor 50%, transparent 50%) calc(100% - 10px) 50% / 6px 6px no-repeat;
   --seta: polygon(0 0, 100% 50%, 0 100%); --seta-baixo: polygon(0 0, 100% 0, 50% 100%);
   --top-bg: #f6eedf; --top-ink: #22345c; --top-line: transparent; --top-name: #c62a21; --top-on: #22345c; --top-on-ink: #ffffff;
   --top-btn: #f6eedf; --top-edge: transparent;

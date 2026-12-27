@@ -5,17 +5,15 @@ import { t } from '../i18n.js';
 import { achar, enderecoDe } from '../busca.js';
 import { raiz } from '../ui/raiz.js';
 import { spriteUrl } from '../ui/sprites.js';
-import { MostrarMais, Sprite, Tipo, useAosPoucos } from './base.jsx';
+import { Desenho, MostrarMais, Sprite, Tipo, useAosPoucos } from './base.jsx';
 
 const ICONE = { tipos: 'tipos', golpes: 'bolt', habilidades: 'spark', itens: 'bolsa', naturezas: 'folha', times: 'trofeu' };
 const POUCOS = 3, PASSO = 24;
 const titulo = tipo => ({ pokemon: 'Pokémon', tipos: t('Tipos'), golpes: t('Golpes'), habilidades: t('Habilidades'), itens: t('Itens'), naturezas: t('Naturezas'), times: t('Times') })[tipo];
 
-export const Simbolo = ({ id, tamanho = 16 }) => <svg viewBox="0 0 16 16" width={tamanho} height={tamanho} aria-hidden="true" shape-rendering="crispEdges"><use href={`#${id}`} /></svg>;
-
 const detalhe = x => (x.tipo === 'times' ? (x.url.includes('de=smogon') ? t('Smogon (individual)') : t('Mundial (duplas)')) : x.forma);
 const Linha = ({ href, icone, nome, sub }) => <li><a href={href}>{icone}<span><b>{nome}</b>{sub ? <> <small>{sub}</small></> : null}</span><i class="seta" aria-hidden="true" /></a></li>;
-const iconeDe = x => (x.tipo === 'pokemon' ? <Sprite src={spriteUrl(x.sprite)} loading={undefined} /> : <Simbolo id={ICONE[x.tipo]} />);
+const iconeDe = x => (x.tipo === 'pokemon' ? <Sprite src={spriteUrl(x.sprite)} loading={undefined} /> : <Desenho id={ICONE[x.tipo]} />);
 
 function Grupo({ tipo, lista }) {
   const [aberto, setAberto] = useState(false);
@@ -28,8 +26,8 @@ function Grupo({ tipo, lista }) {
         {mostra.map(x => <Linha key={x.url + x.nome} href={enderecoDe(x)} icone={iconeDe(x)} nome={tipo === 'tipos' ? <Tipo t={x.url} /> : x.nome} sub={detalhe(x)} />)}
         {/* Um tipo só: a pessoa pode querer quem é dele, e não a tabela */}
         {tipo === 'tipos' && lista.length === 1 ? <>
-          <Linha href={`${raiz()}?tipo=${lista[0].url}`} icone={<Simbolo id="dex-ico" />} nome={t('Pokémon do tipo {tipo}', { tipo: lista[0].nome })} />
-          <Linha href={`${raiz()}golpes/?tipo=${lista[0].url}`} icone={<Simbolo id="bolt" />} nome={t('Golpes do tipo {tipo}', { tipo: lista[0].nome })} />
+          <Linha href={`${raiz()}?tipo=${lista[0].url}`} icone={<Desenho id="dex-ico" />} nome={t('Pokémon do tipo {tipo}', { tipo: lista[0].nome })} />
+          <Linha href={`${raiz()}golpes/?tipo=${lista[0].url}`} icone={<Desenho id="bolt" />} nome={t('Golpes do tipo {tipo}', { tipo: lista[0].nome })} />
         </> : null}
       </ul>
       {aberto ? <MostrarMais n={n} total={lista.length} mais={mais} passo={PASSO} /> : null}
@@ -89,11 +87,11 @@ export default function BuscaGeral() {
   // No campo de busca, o primeiro Esc só apagaria o texto
   const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); janela.current.close(); } };
   return (<>
-    <button type="button" class="btn btn-small btn-ghost btn-icon busca-abre" aria-haspopup="dialog" aria-label={t('Buscar em toda a Dex')} title={t('Buscar em toda a Dex')} onClick={abrir}><Simbolo id="lupa" tamanho={24} /><span>{t('Buscar em toda a Dex')}</span></button>
+    <button type="button" class="btn btn-small btn-ghost btn-icon busca-abre" aria-haspopup="dialog" aria-label={t('Buscar em toda a Dex')} title={t('Buscar em toda a Dex')} onClick={abrir}><Desenho id="lupa" px={24} /><span>{t('Buscar em toda a Dex')}</span></button>
     <dialog class="busca-tela" ref={janela} onKeyDown={tecla} aria-label={t('Buscar em toda a Dex')} onClick={e => { if (e.target === janela.current) janela.current.close(); }}>
       <form class="busca-topo" role="search" onSubmit={b.ir}>
-        <label><Simbolo id="lupa" /><input type="search" aria-label={t('Buscar em toda a Dex')} placeholder={t('Buscar em toda a Dex')} autocomplete="off" enterkeyhint="go" autofocus value={b.q} onInput={e => b.setQ(e.currentTarget.value)} /></label>
-        <button type="button" class="btn btn-small btn-ghost btn-icon" aria-label={t('Fechar')} onClick={() => janela.current.close()}>✕</button>
+        <label><Desenho id="lupa" /><input type="search" aria-label={t('Buscar em toda a Dex')} placeholder={t('Buscar em toda a Dex')} autocomplete="off" enterkeyhint="go" autofocus value={b.q} onInput={e => b.setQ(e.currentTarget.value)} /></label>
+        <button type="button" class="btn btn-small btn-ghost btn-icon" aria-label={t('Fechar')} onClick={() => janela.current.close()}><Desenho id="x" /></button>
       </form>
       <Achados busca={b} vazio={<p class="hint">{t('Pokémon, tipos, golpes, habilidades, itens, naturezas e times, pelo nome.')}</p>} />
     </dialog>
