@@ -50,22 +50,23 @@ export function installImageFallback(root = document) {
 }
 
 /**
- * A janela da imagem que centraliza o desenho: [esquerda, topo, largura, altura], na proporção `ratio`. O centro fica a
- * meio caminho entre o do contorno e o do peso do desenho: só pelo contorno, um rabo ou uma asa fina empurra o corpo
- * para o lado (Rayquaza). O desenho cabe sempre inteiro. `null` se a imagem está vazia.
+ * A janela da imagem que centraliza o desenho: [esquerda, topo, largura, altura], na proporção `ratio`. Na
+ * horizontal, o centro fica a meio caminho entre o do contorno e o do peso do desenho: só pelo contorno, um rabo ou uma
+ * asa fina empurra o corpo para o lado (Rayquaza). Na vertical vale só o contorno: pelo peso, uma cabeça grande empurra os
+ * pés para fora da moldura (Calyrex). O desenho cabe sempre inteiro. `null` se a imagem está vazia.
  * @param {Uint8ClampedArray} px pixels RGBA
  */
 export function fitWindow(px, W, H, ratio, minW, minH) {
-  let x0 = W, y0 = H, x1 = -1, y1 = -1, n = 0, sx = 0, sy = 0;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1, n = 0, sx = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (px[(y * W + x) * 4 + 3] < 16) continue;
     if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-    n++; sx += x + 0.5; sy += y + 0.5;
+    n++; sx += x + 0.5;
   }
   if (!n) return null;
   x1++; y1++;
-  const cx = ((x0 + x1) / 2 + sx / n) / 2, cy = ((y0 + y1) / 2 + sy / n) / 2;
-  let w = Math.max(minW, 2 * Math.max(cx - x0, x1 - cx) + 2), h = Math.max(minH, 2 * Math.max(cy - y0, y1 - cy) + 2);
+  const cx = ((x0 + x1) / 2 + sx / n) / 2, cy = (y0 + y1) / 2;
+  let w = Math.max(minW, 2 * Math.max(cx - x0, x1 - cx) + 2), h = Math.max(minH, y1 - y0 + 2);
   if (w / h > ratio) h = w / ratio; else w = h * ratio;
   return [cx - w / 2, cy - h / 2, w, h];
 }

@@ -26,6 +26,10 @@ describe('fitWindow', () => {
     expect(l + w).toBeGreaterThanOrEqual(92);
     expect(t <= 20 && t + h >= 70).toBe(true);
   });
+  it('cabeça grande não empurra os pés para baixo', () => {
+    const [, t, , h] = janela(desenho([20, 10, 76, 50], [44, 50, 52, 90]));
+    expect(t + h / 2).toBe(50); // a mesma folga em cima e embaixo
+  });
   it('Pokémon pequeno não é ampliado além do mínimo, e imagem vazia não tem janela', () => {
     expect(janela(desenho([40, 40, 50, 50]))[2]).toBeGreaterThanOrEqual(50);
     expect(janela(desenho())).toBeNull();

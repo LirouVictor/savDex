@@ -145,7 +145,7 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
 /* Página do Pokémon: o topo vai de borda a borda, com a cor do tipo, e cada seção é um cartão */
 .dex-main .mon-hero.dex-palco { margin: -16px -16px 0; padding: 10px 16px 14px; display: grid; justify-items: center; color: var(--strong); text-align: center; }
 .dex-roda { width: 100%; max-width: 520px; display: grid; grid-template-columns: 68px minmax(0, 1fr) 68px; align-items: center; }
-.dex-foto { position: relative; justify-self: center; width: 200px; height: 176px; display: grid; place-items: center; }
+.dex-foto { position: relative; margin: 6px 0; justify-self: center; width: 200px; height: 176px; display: grid; grid-template: 100% / 100%; place-items: center; } /* sem o 100%, a imagem de 192px estica a linha e o Pokémon desce 8px */
 .dex-foto::before { content: ""; position: absolute; inset: 2px 14px; background: var(--soft); clip-path: polygon(24% 0, 76% 0, 76% 6%, 88% 6%, 88% 14%, 95% 14%, 95% 26%, 100% 26%, 100% 74%, 95% 74%, 95% 86%, 88% 86%, 88% 94%, 76% 94%, 76% 100%, 24% 100%, 24% 94%, 12% 94%, 12% 86%, 5% 86%, 5% 74%, 0 74%, 0 26%, 5% 26%, 5% 14%, 12% 14%, 12% 6%, 24% 6%); }
 .dex-foto img { position: relative; width: 192px; height: 192px; max-width: none; }
 .dex-lado { min-height: 84px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; background: var(--soft); color: var(--strong); font: .69rem var(--pixel); white-space: nowrap; text-decoration: none; clip-path: var(--degrau); }
