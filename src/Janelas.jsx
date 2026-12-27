@@ -1,0 +1,23 @@
+// As janelas da entrada do site: o aviso de erro e os textos do rodapé. Leves, porque vêm antes de qualquer save.
+
+import { t } from './i18n.js';
+
+const Fechar = ({ fechar }) => <button class="btn btn-ghost btn-icon close" type="button" aria-label={t('Fechar')} onClick={fechar}>✕</button>;
+
+/** Erro ao abrir o save: janela no meio da tela, porque a mensagem no fim da página passava despercebida. */
+export const Erro = ({ texto, fechar }) => (<>
+  <Fechar fechar={fechar} />
+  <h2 class="pixel" id="err-title">{t('Não consegui abrir o save')}</h2>
+  <p class="err-msg" role="alert">{texto}</p>
+  <div class="export-btns">
+    <label class="btn" for="file" onClick={fechar}>{t('Escolher outro arquivo')}</label>
+    <button class="btn btn-ghost" type="button" onClick={fechar}>{t('Fechar')}</button>
+  </div>
+</>);
+
+/** Privacidade, Termos e Novidades: `html` é texto nosso, de src/pages/content.js. */
+export const Pagina = ({ titulo, html, fechar }) => (<>
+  <Fechar fechar={fechar} />
+  <h2 class="pixel" id="page-title">{titulo}</h2>
+  <div class="page-body" dangerouslySetInnerHTML={{ __html: html }} />
+</>);

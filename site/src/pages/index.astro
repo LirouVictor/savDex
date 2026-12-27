@@ -1,0 +1,106 @@
+---
+// Tela inicial e página do save. O que é fixo sai pronto daqui, em português; src/main.js troca o idioma (data-i18n), abre
+// o save e desenha o resto.
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="savDex" lado="save"
+  descricao="savDex: veja a equipe e o PC do seu save de Pokémon (Quetzal, Unbound, SoulGold, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) e exporte em CSV, Showdown ou JSON. Tudo roda no navegador.">
+  <Fragment slot="acoes">
+      <button class="btn btn-small btn-ghost" id="dex-open" type="button" aria-pressed="false" hidden title="Pokédex, golpes, habilidades e ferramentas do jogo do save" data-i18n-attr="title">
+        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><use href="#dex-ico"/></svg>
+        <span data-i18n>Dex do jogo</span>
+      </button>
+      <label class="btn btn-small btn-ghost hidden" id="reopen" for="file" title="Trocar save" data-i18n-attr="title">
+        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><use href="#folder"/></svg>
+        <span class="reopen-text" data-i18n>Trocar save</span>
+      </label>
+  </Fragment>
+  <main id="main">
+    <section class="intro" id="intro">
+      <a class="dia" id="dia" href="/dex/"></a>
+      <div class="win home-dex">
+        <h1 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href="#dex-ico"/></svg><span>Pokédex</span></h1>
+        <p data-i18n>Da geração 1 à 9. Não precisa de save.</p>
+        <div id="busca-dex">
+          <form class="home-busca" role="search">
+            <input type="search" id="busca-q" aria-label="Buscar na Dex" placeholder="Buscar na Dex" autocomplete="off" enterkeyhint="go">
+            <button class="btn" type="submit">Ir</button>
+          </form>
+          <div id="busca-lista" aria-live="polite"></div>
+        </div>
+        <nav class="home-atalhos" aria-label="Partes da Dex" data-i18n-attr="aria-label">
+          <a href="/dex/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#dex-ico"/></svg><span>Pokémon</span></a>
+          <a href="/dex/golpes/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#bolt"/></svg><span data-i18n>Golpes</span></a>
+          <a href="/dex/tipos/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#tipos"/></svg><span data-i18n>Tipos</span></a>
+          <a href="/dex/times/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#trofeu"/></svg><span data-i18n>Times</span></a>
+          <a href="/dex/itens/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#bolsa"/></svg><span data-i18n>Itens</span></a>
+          <a href="/dex/mais/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#mais"/></svg><span data-i18n>Mais</span></a>
+        </nav>
+      </div>
+      <div class="win home-save" id="drop">
+        <h2 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href="#folder"/></svg><span data-i18n>Tem um save?</span></h2>
+        <p data-i18n>Veja a equipe e o PC, monte times e exporte. O arquivo não sai do seu aparelho.</p>
+        <div class="home-acoes">
+          <label class="btn btn-big" for="file"><span data-i18n>Abrir meu save</span></label>
+          {/* Sem "accept": no Android, filtrar por .sav costuma deixar o arquivo acinzentado no seletor. O conteúdo é validado ao abrir. */}
+          <input type="file" id="file">
+          <button class="btn btn-ghost" type="button" id="demo" data-i18n>Ver um save de exemplo</button>
+        </div>
+        <p class="hint" data-i18n>O exemplo é um save do Quetzal com Pokémon fictícios. Uma cópia do último save aberto fica neste navegador para abrir sozinha na próxima visita.</p>
+      </div>
+      <div class="supported">
+        <h2 class="pixel" data-i18n>Jogos suportados</h2>
+        <p class="games"><span class="games-k">GBA</span><span>Quetzal</span><span>Unbound</span><span>SoulGold</span><span>Emerald</span><span>FireRed / LeafGreen</span><span>Ruby / Sapphire</span></p>
+        <p class="games"><span class="games-k">DS</span><span>Diamond / Pearl</span><span>Platinum</span><span>HeartGold / SoulSilver</span><span>Black / White</span><span>Black 2 / White 2</span></p>
+        <details class="games-more fold">
+          <summary data-i18n>Onde fica o save</summary>
+          <p class="hint" data-i18n>No Android, procure na pasta de saves do emulador (My Boy!, Pizza Boy, RetroArch…). No computador, dá para arrastar o arquivo até aqui. Aceita .sav, o .dsv do DeSmuME e exports do GameShark (.sps) e do Action Replay DS (.duc).</p>
+        </details>
+        <details class="games-more fold">
+          <summary data-i18n>Versões testadas e observações</summary>
+        <ul>
+          <li data-i18n>Pokémon Quetzal <small>(testado na Alpha 9 PT-BR e inglês)</small></li>
+          <li>Pokémon Emerald</li>
+          <li>Pokémon FireRed / LeafGreen</li>
+          <li>Pokémon Ruby / Sapphire</li>
+          <li data-i18n>Pokémon Unbound <small>(versão 2.1 em diante)</small></li>
+          <li data-i18n>Pokémon SoulGold <small>(hack de Emerald; conferido no próprio jogo)</small></li>
+          <li data-i18n>Pokémon Diamond / Pearl e Platinum <small>(DS)</small></li>
+          <li data-i18n>Pokémon HeartGold / SoulSilver <small>(DS)</small></li>
+          <li data-i18n>Pokémon Black / White e Black 2 / White 2 <small>(DS)</small></li>
+        </ul>
+        <p class="hint" data-i18n>Hacks que mantêm o formato desses jogos também abrem, mas nomes de espécies, golpes e itens podem não bater se o hack os mudou. Save de outro jogo mostra um aviso em vez de dados errados.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="win saved-note hidden" id="saved-note" aria-label="Save guardado" data-i18n-attr="aria-label">
+      <p id="saved-text" role="status"></p>
+      <div class="export-btns">
+        <label class="btn btn-small" for="file" id="saved-open">Abrir save atualizado</label>
+        <button class="btn btn-small btn-ghost" type="button" id="forget" data-i18n>Esquecer este save</button>
+      </div>
+    </section>
+
+    <div id="out" class="hidden" aria-live="polite"></div>
+  </main>
+
+  <footer class="foot">
+    <nav class="foot-links" aria-label="Sobre o savDex" data-i18n-attr="aria-label">
+      <a href="#novidades" class="news-link"><span data-i18n>Novidades</span></a>
+      <a href="#privacidade" data-i18n>Privacidade</a>
+      <a href="#termos" data-i18n>Termos de uso</a>
+    </nav>
+    <p data-i18n>Projeto de fã, sem vínculo com Nintendo, Game Freak, The Pokémon Company ou com os autores dos hacks (como o Quetzal). Sprites do repositório <a href="https://github.com/PokeAPI/sprites" rel="noopener">PokeAPI/sprites</a>.</p>
+  </footer>
+
+  <dialog id="detail" class="win sheet" aria-labelledby="detail-title"></dialog>
+  <dialog id="ai-confirm" class="win sheet ai-confirm" aria-labelledby="ai-confirm-title"></dialog>
+  <dialog id="page" class="win sheet page-sheet" aria-labelledby="page-title"></dialog>
+  <dialog id="history" class="win sheet page-sheet" aria-labelledby="history-title"></dialog>
+  <dialog id="dex" class="win sheet dex-sheet" aria-labelledby="dex-title"></dialog>
+  <dialog id="image" class="win sheet page-sheet" aria-labelledby="image-title"></dialog>
+  <dialog id="err" class="win sheet page-sheet err-sheet" aria-labelledby="err-title"></dialog>
+
+  <script>import '../../../src/main.js';</script>
+</Base>

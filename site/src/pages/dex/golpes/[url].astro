@@ -1,0 +1,11 @@
+---
+import Dex from '../../../layouts/Dex.astro';
+import { Golpe } from '../../../ilhas/Detalhes.jsx';
+import { GOLPES, paginaGolpe } from '../../../dados/dex.js';
+export const getStaticPaths = () => GOLPES.map(x => ({ params: { url: x.url }, props: { i: x.i } }));
+const dados = paginaGolpe(GOLPES[Astro.props.i]);
+const nome = dados.nome;
+---
+<Dex titulo={nome} descricao={`${nome}: tipo, poder, precisão, efeito, quem aprende e o que mudou em cada geração.`} aba="golpes/" voltar>
+  <Golpe client:load json={JSON.stringify(dados)} />
+</Dex>

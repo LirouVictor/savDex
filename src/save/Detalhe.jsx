@@ -8,12 +8,13 @@ import { SHOWDOWN_ORDER, STAT_LABEL } from '../export.js';
 import { BASE_ORDER } from '../parser/stats.js';
 import { STAT_NOME } from '../ui/stats-barra.js';
 import { Tipo } from '../pecas/base.jsx';
+import { useCarregar } from '../pecas/carregar.js';
 import { DanoRecebido } from '../pecas/DanoRecebido.jsx';
 import { DicaHabilidade } from '../pecas/Dica.jsx';
 import { NumerosDoGolpe, TextoDoGolpe } from '../pecas/Linhas.jsx';
 import { montar } from '../pecas/montar.js';
 import { Palco } from '../pecas/Palco.jsx';
-import { BarraDoDetalhe, Desenho, Estrela, Genero, Selo, especieDe, nomeDe, ondeEsta, spriteDe } from './pecas.jsx';
+import { BarraDoDetalhe, Desenho, Estrela, Genero, Selo, especieDe, nomeDe, spriteDe } from './pecas.jsx';
 
 /** Natureza, item, habilidade, bola e Hidden Power. */
 function Ficha({ m }) {
@@ -69,13 +70,13 @@ function Copiar({ copiar }) {
 }
 
 /**
- * A evolução e os golpes que ele pode aprender (`[data-dex]`) ainda são texto: app.js preenche depois.
- * @param {{ m: object, T: object, nav: { i: number, n: number }|null, lados: Array, ir: (d: number) => void, copiar: () => Promise<boolean>, fechar: () => void }} p
- *   `lados` = o anterior e o próximo da equipe, da caixa ou da busca
+ * @param {{ m: object, T: object, nav: { i: number, n: number }|null, lados: Array, ir: (d: number) => void, copiar: () => Promise<boolean>, fechar: () => void, baixarDex: () => Promise }} p
+ *   `lados` = o anterior e o próximo da equipe, da caixa ou da busca; `baixarDex` traz a evolução e os golpes que ele pode aprender
  */
-export function DetalheDoSave({ m, T, nav = null, lados = [], ir, copiar, fechar }) {
+export function DetalheDoSave({ m, T, nav = null, lados = [], ir, copiar, fechar, baixarDex }) {
   const sp = m.species, onde = `${m.location === 'party' ? t('Equipe') : m.where}, ${t('posição {n}', { n: m.slot })}`;
   const lado = (x, d) => x && { abre: { onClick: () => ir(d) }, ...spriteDe(x), nome: nomeDe(x), rotulo: `${t('Nv.')} ${x.level ?? '?'}` };
+  const dex = useCarregar(baixarDex);
   const dano = T ? danoPorHabilidade(sp.types, m.ability ? [m.ability.name] : [], T) : null;
   return (<>
     <BarraDoDetalhe nome={nomeDe(m)} sp={sp} tipo={sp.types[0]} nav={nav} ir={ir} fechar={fechar}><Copiar copiar={copiar} /></BarraDoDetalhe>
@@ -90,7 +91,8 @@ export function DetalheDoSave({ m, T, nav = null, lados = [], ir, copiar, fechar
         <div class="pdx-l"><Ficha m={m} /><Golpes golpes={m.moves} /></div>
         <div class="pdx-r"><Stats m={m} />{dano ? <DanoRecebido dano={dano} inicial={m.ability ? m.ability.name : ''} titulo="h3" /> : null}</div>
       </div>
-      <div class="dex-slot" data-dex />
+      <div class="dex-slot">{dex.dados ? <><dex.dados.Evolucao m={m} dex={dex.dados.dex} T={T} /><dex.dados.GolpesQueAprende m={m} dex={dex.dados.dex} T={T} /></>
+        : dex.demora ? <p class="hint" role="status">{t('Carregando evolução e golpes…')}</p> : null}</div>
       <details class="fold adv"><summary>{t('Avançado')}</summary>
         {sp.evidence ? <p class="evidence"><span class="k">{t('Como a espécie foi identificada')}</span> {t(sp.evidence)}</p> : null}
         <p class="raw"><span class="k">{t('Bytes do registro')}</span> {m.raw}</p>

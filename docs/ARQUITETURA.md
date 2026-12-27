@@ -1,19 +1,19 @@
 # Arquitetura
 
-Site estático, sem servidor, em duas partes: a página do save, descrita aqui, e a Dex geral (`prototipo-dex/`, em Astro e Preact). A página do save está passando aos poucos para a mesma base: hoje a maior parte ainda é JS puro com HTML montado por strings, e o que já virou componente fica em `src/pecas/` e serve às duas. O Preact é a única dependência de runtime. O alvo é o Chrome do Android em aparelho de entrada (Redmi Note 11), e disso saem duas regras: só carregar o que a pessoa abriu e só desenhar o que está visível.
+Site estático, sem servidor, gerado pelo Astro a partir de `site/`, em duas partes que dividem cabeçalho, estilo e peças: a página inicial e do save (`/`), descrita aqui, e a Dex geral (`/dex/`), com uma página pronta para cada Pokémon, golpe, habilidade e item. `site/` tem as páginas; `src/` tem o app do save e as peças em Preact que servem às duas. O Preact é a única dependência de runtime. O alvo é o Chrome do Android em aparelho de entrada (Redmi Note 11), e disso saem duas regras: só carregar o que a pessoa abriu e só desenhar o que está visível.
 
 ## Módulos
 
 | Camada | Onde | Papel |
 |---|---|---|
-| Entrada | `src/main.js` | Leve: tema, idioma, escolha do arquivo, compartilhamento do Android, páginas do rodapé, service worker. Importa `src/app.js` só quando há um save |
+| Entrada | `site/src/pages/index.astro` + `src/main.js` | A página sai pronta em português; o script é leve: tema, idioma, escolha do arquivo, compartilhamento do Android, páginas do rodapé, service worker. Importa `src/app.js` só quando há um save |
 | Aplicação | `src/app.js` | Estado do save aberto (`state`), eventos, carga sob demanda dos pacotes |
 | Leitura | `src/parser/` | Bytes → objeto. Não conhece a tela |
 | Dados | `src/data/` | Tabelas geradas (ver [DADOS.md](DADOS.md)); `src/data/tables.js` junta as comuns |
-| Telas | `src/save/`, os `pecas.jsx` de cada pasta e `src/pecas/` | Componentes em Preact, testáveis no Node. Ainda em string de HTML: a evolução, os golpes que aprende, onde encontrar e o competitivo na página do Pokémon, e a tela inicial |
+| Telas | `src/save/`, os `.jsx` de cada pasta e `src/pecas/` | Componentes em Preact, testáveis no Node |
 | Recursos | `src/pokedex/`, `src/movedex/`, `src/abilitydex/`, `src/dex/`, `src/builder/`, `src/ai/`, `src/history/`, `src/teams/`, `src/pages/` | Cada um é um pacote carregado ao abrir |
 | Aparelho | `src/ui/store.js` | IndexedDB: cópia do último save, histórico (30 versões por save) e equipes salvas (20 por save) |
-| Offline | `src/sw-template.js` + `vite.config.js` | O build gera `dist/sw.js`: `PRECACHE` (o essencial) na instalação e `LAZY` (o resto) no primeiro uso |
+| Offline | `src/sw-template.js` + `site/publicar.mjs` | A geração faz `dist/sw.js`: `PRECACHE` (o essencial) na instalação e `LAZY` (o resto) no primeiro uso. A Dex geral está abaixo |
 
 ## Fluxo típico: abrir um save
 
@@ -51,18 +51,25 @@ O app só lê: nenhum caminho grava no arquivo do usuário.
 
 - **Dex**: Pokédex, Golpes, Habilidades e Montar são abas de uma área de tela inteira (`#grp-dex`). O endereço diz a aba (`DEX_HASH`): entrar cria um passo no histórico, trocar de aba não, e o Voltar do Android sai.
 - **Detalhes**: um único `<dialog id="detail">` serve ao Pokémon do save, à espécie, ao golpe, à habilidade e aos cards do montador. A partir de 1100 px, o detalhe da Pokédex abre como painel ao lado (`openSide`).
-- **Descrições ao tocar**: `tipBtn` em `render.js` gera o botão e `src/ui/tips.js` mostra o balão. Explicação longa vai num `infoBtn` (ⓘ).
+- **Descrições ao tocar**: as peças de `src/pecas/Dica.jsx` marcam o que se toca e `src/ui/tips.js` mostra o balão. Explicação longa vai num `Info` (ⓘ).
 - **Estilo**: tudo em `src/styles/main.css`, com variáveis de cor para claro e escuro. `var(--pixel)` em botões, abas, títulos, rótulos e números; fonte do sistema no texto corrido. O estilo Arredondado é `src/styles/redondo.css`, que só vale com `data-estilo="redondo"` no `<html>` e troca fonte, cantos e barras. Um script no `<head>` aplica estilo e tema salvos antes da primeira pintura; `src/ui/config.js` cuida das trocas. O significado de cada cor está no [DESIGN.md](../DESIGN.md).
 - **Imagens**: sprites por URL do repositório PokeAPI/sprites (`src/ui/sprites.js`), com silhueta quando falta.
-- **Texto**: todo texto passa por `t('texto em português')`. A chave é o próprio texto; a tradução fica em `src/i18n/en.js`. No `index.html`, `data-i18n` e `data-i18n-attr`. Os dados do parser ficam em português e são traduzidos ao mostrar.
+- **Texto**: todo texto passa por `t('texto em português')`. A chave é o próprio texto; a tradução fica em `src/i18n/en.js`. No texto fixo da página inicial, `data-i18n` e `data-i18n-attr`. Os dados do parser ficam em português e são traduzidos ao mostrar.
+
+## Dex geral sem internet
+
+- Página da Dex vem da internet; sem ela, ou se passar de 4 segundos, abre a cópia da que já foi vista (até 80, só da versão atual do site).
+- "Guardar a Dex" (Configurações e página Mais) pede ao service worker os arquivos de `dist/dex/offline.json`, feito por `site/publicar.mjs`: listas, dados e códigos. São cerca de 100 arquivos, e não as mais de 4 mil páginas: a página de um Pokémon, golpe, habilidade ou item é montada na hora por `/dex/avulsa/`, com os dados dos pacotes de `site/src/dados/pacotes.js`.
+- Quem guardou recebe só o que mudou quando o site muda. Sprite só aparece se já foi visto.
+- Sem nenhuma das duas, abre `/dex/sem-internet/`.
 
 ## Peças em Preact
 
 - Componente que serve ao save e à Dex geral fica em `src/pecas/` e usa `t()`. Na Dex geral, que só tem português, `t()` devolve o próprio texto.
 - O que se toca recebe `abre`: `{ href }` na Dex geral, onde cada Pokémon tem página, e `{ onClick }` no save, onde abre a janela do detalhe.
-- `src/app.js` ainda é JS puro: chama as funções `desenhar…` do `pecas.jsx` de cada recurso, que usam `montar` (`src/pecas/montar.js`). Uma janela pode ter recebido outra tela antes, e `montar` limpa o que ficou.
+- `src/app.js` guarda o estado e carrega os pacotes; não monta HTML. Ele chama as funções `desenhar…` de cada recurso, que usam `montar` (`src/pecas/montar.js`). A mesma janela recebe telas diferentes, e `montar` limpa a anterior.
 - A página do save (`Pagina`, em `src/save/Pagina.jsx`) é desenhada uma vez por save aberto; o que muda depois (caixa, busca, tipo tocado) é estado do componente. O que mudou e as equipes salvas são elementos que `src/app.js` preenche nela. O Montar equipe recebe de `src/app.js` as funções que carregam o montador e a IA (`montador`), porque os dois são pacotes à parte.
-- Parte que ainda é texto dentro de uma tela em Preact (evolução, golpes, onde encontrar, competitivo) fica num elemento sem filhos, que o Preact não toca e `src/app.js` preenche depois.
+- O que se baixa só ao abrir (evolução, golpes, lugares, competitivo) entra com `useCarregar` (`src/pecas/carregar.js`), que dá os dados, o erro e o aviso de espera.
 - Importe o `pecas.jsx` junto do pacote do recurso, para o Preact não pesar em quem só abre o save.
 - No teste, `preact-render-to-string` desenha o componente no Node.
 
@@ -70,7 +77,7 @@ O app só lê: nenhum caminho grava no arquivo do usuário.
 
 Molde: a Dex de habilidades (`src/abilitydex/` e `DEX_LISTS` em `src/app.js`).
 
-1. Crie a pasta com um `view.js` de funções puras (uma monta as linhas a partir de `data` e `T`, outra filtra) e um `pecas.jsx` com as telas em Preact, que já escapa o texto. Onde a tela ainda for string, escape com `esc` tudo o que vem do save.
+1. Crie a pasta com um `view.js` de funções puras (uma monta as linhas a partir de `data` e `T`, outra filtra) e um `pecas.jsx` com as telas em Preact, que já escapa o texto.
 2. Desenhe a janela vazia em `src/save/Pagina.jsx` e ligue os eventos em `src/app.js`, com o pacote carregado ao abrir:
    ```js
    let mod = null;
@@ -87,7 +94,7 @@ Molde: a Dex de habilidades (`src/abilitydex/` e `DEX_LISTS` em `src/app.js`).
 
 O jogo é decidido em vários pontos. Passe por todos:
 
-- **Leitura**: um leitor em `src/parser/` com a função `describe*`, a detecção e o `SUPPORTED` em `src/parser/load.js`, `extraTables` em `src/app.js` e a lista de jogos do `index.html`.
+- **Leitura**: um leitor em `src/parser/` com a função `describe*`, a detecção e o `SUPPORTED` em `src/parser/load.js`, `extraTables` em `src/app.js` e a lista de jogos de `site/src/pages/index.astro`.
 - **Golpes e evoluções**: `loadDex`, `dexKey` e `ROM_LEARN` em `src/app.js`; `src/ui/dex.js`; `src/ui/evo-rom.js`; `evolutionCheck` em `src/history/diff.js`.
 - **Dex**: `src/pokedex/entries.js`, `gameMoves` em `src/movedex/view.js`, `src/dex/missing.js`, `ERA` em `src/ui/tips.js`.
 - **Montador e IA**: `gameSpecies` em `src/builder/threats.js`; `FORMATS` em `src/builder/smogon.js` e em `src/builder/reference.js`; `GAME_GEN`; `MEGA_GAMES` em `src/ui/render.js`; `src/ai/evolve.js`; `src/ai/free.js`; `GAME_CONTEXT` em `src/ai/prompt.js`; a lista de jogos em `src/ai/index.js`.

@@ -204,7 +204,7 @@ body:has(#out.hidden) .troca { display: none; }
 }
 @media (max-width: 379px) { .troca { margin-left: 4px; } .troca > * { padding: 0 9px; } }
 @media (max-width: 349px) { .troca-extra { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-/* Em inglês, a página fica escondida até os textos serem trocados (ver index.html e main.js) */
+/* Em inglês, a página fica escondida até os textos serem trocados (ver Base.astro e main.js) */
 html[data-lang-wait] body { visibility: hidden; }
 
 main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid; gap: 20px; }
@@ -256,6 +256,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
 .home-busca { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
 .home-busca input { width: 100%; min-height: 50px; margin: 0; padding: 0 12px; font: 1rem var(--body); color: var(--ink); background: var(--win-2); border: 0; border-radius: 0; clip-path: var(--degrau); }
 .home-busca .btn { margin: 3px; }
+#busca-dex { display: contents; }
 #busca-lista:empty { display: none; }
 .home-achados { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; background: var(--hi); border: 3px solid var(--hi); }
 .home-achados a { min-height: 44px; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 2px 10px 2px 6px; background: var(--win); color: var(--ink); text-decoration: none; }
@@ -382,7 +383,7 @@ body:has(#out:not(.hidden)) { padding-bottom: calc(64px + var(--safe-b)); }
 /* Barra de navegação fixa embaixo */
 .nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid;
   padding: 0 4px var(--safe-b); background: var(--top-bg);
   box-shadow: 0 -4px 0 var(--top-line);
 }
@@ -944,7 +945,7 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 
 /* Imagem da equipe */
 .party-actions { margin-top: 12px; }
-.team-img { display: block; width: 100%; height: auto; margin-bottom: 12px; box-shadow: 0 0 0 3px var(--edge); image-rendering: auto; }
+.team-img { display: block; width: 100%; height: auto; margin-block: 8px 12px; box-shadow: 0 0 0 3px var(--edge); image-rendering: auto; }
 
 /* Equipes salvas */
 .team-msg { margin-top: 8px; }
@@ -1056,16 +1057,12 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .hunt-via { font-size: .78rem; font-weight: 700; }
 .hunt-txt .dex-tag { justify-self: start; }
 /* Montador: as contas detalhadas da equipe, recolhidas no fim */
-.ai-facts { margin: 12px 0; }
 
 /* Golpedex e Dex de habilidades: o mesmo visual da Pokédex (lista densa, detalhe com chips e abas) */
-.mv-row { grid-template-columns: minmax(0, 1fr) auto; min-height: 50px; padding: 5px 10px; }
+.mv-row { padding: 5px 10px; }
 .dx-name { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
 .dx-name b { font-weight: 650; }
-.mv-sub { display: flex; gap: 5px; align-items: center; margin-top: 3px; }
-.mv-sub .type { font-size: .69rem; }
-.mv-row .mv-nums { grid-row: auto; grid-column: auto; display: grid; grid-template-columns: repeat(3, 40px); gap: 0; text-align: right; font: .72rem var(--pixel); }
-.mv-nums small { display: block; font: .69rem var(--body); color: var(--muted); text-transform: uppercase; }
+.mv-sub { margin-top: 3px; }
 /* Quantos do save têm: ✓ N (ligado, mostarda) ou +N (podem ter) */
 .own-pill { padding: 0 5px; font: .69rem/1.7 var(--pixel); color: var(--muted); white-space: nowrap; box-shadow: inset 0 0 0 2px var(--hi); }
 .own-pill.on { color: var(--accent-t); box-shadow: inset 0 0 0 2px var(--accent); }
@@ -1095,7 +1092,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .dx-text .tip-note { display: block; margin-top: 4px; color: var(--muted); font-size: .78rem; }
 .tab-n { margin-left: 2px; }
 .sheet:has(.mv-detail) { height: calc(100dvh - 24px); }
-.mv-detail h4 { margin: 12px 0 6px; font: .69rem var(--pixel); text-transform: uppercase; color: var(--muted); }
 .mv-detail .pdx-pane > h4:first-child, .mv-detail .pdx-pane > .hint:first-child + h4 { margin-top: 0; }
 .mv-detail .pdx-pane > .hint:first-child { margin-top: 0; }
 .own-note { margin: -2px 0 6px; font-size: .8rem; }
@@ -1119,7 +1115,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .sp-own { color: var(--accent-t); }
 .sp-more { margin-top: 6px; }
 @media (min-width: 960px) {
-  .sheet:has(.mv-detail) { width: min(960px, calc(100vw - 48px)); }
   .mv-detail .pdx-tabs { max-width: 420px; }
   /* Os números à direita do nome e da descrição (no celular, entre os dois) */
   .dx-hero { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "name stats" "chips stats" "text stats"; column-gap: 24px; align-items: start; }
@@ -1164,8 +1159,8 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .move-desc .tip-note { margin-top: 2px !important; }
 
 /* Pokédex: estágio da linha evolutiva que abre o detalhe dele */
-.evo-link { cursor: pointer; }
-.evo-link:hover { filter: brightness(1.04); }
+button.evo-node { width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+:is(a, button).evo-node:hover { filter: brightness(1.04); }
 /* Dano recebido com a habilidade escolhida */
 .mu-abs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .mu-abs .btn { min-height: 40px; padding: 2px 10px; font-size: .69rem; }
@@ -1296,7 +1291,7 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 /* Pokédex (3ª rodada, 2026-10): atalhos, tipos em grade, ícones maiores, stats com faixa, brilhante, painel do lado */
 .pdx-quick { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
 .pdx-quick::-webkit-scrollbar { display: none; }
-.pdx-qchip { flex: none; min-height: 44px; padding: 6px 10px 5px; font: .69rem var(--pixel); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); background: var(--ctl); border: 0; box-shadow: inset 0 0 0 2px var(--edge), 0 3px 0 var(--hi); cursor: pointer; }
+.pdx-qchip { flex: none; min-height: 44px; padding: 6px 10px 5px; font: .69rem var(--pixel); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); background: var(--ctl); border: 0; cursor: pointer; }
 .pdx-qchip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .pdx-tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 @media (min-width: 400px) { .pdx-tgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -1554,3 +1549,7 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 /* O toque: sem o azul do navegador, com uma resposta igual em tudo o que se toca */
 html { -webkit-tap-highlight-color: transparent; }
 :is(a, button, summary, label):active { filter: brightness(.93); }
+/* Guardar a Dex geral para usar sem internet */
+.off { display: grid; justify-items: start; gap: 10px; }
+.off > * { margin: 0; }
+.off-barra { width: 100%; height: 14px; accent-color: var(--accent); }

@@ -89,7 +89,7 @@ suite('detalhe de um Pokémon do save', () => {
     expect(html).toMatch(/Speed<b class="sb-nat" title="A natureza aumenta"> \+/);
     expect(html).toMatch(/Attack<b class="sb-nat" title="A natureza diminui"> −/);
     expect(html).toContain('<span class="sr">EV </span>252');
-    expect(html).toContain('data-dex');
+    expect(html).toContain('dex-slot');
   });
 
   it('anterior e próximo vêm de onde ele foi aberto; sem lista, não há vizinhos', () => {

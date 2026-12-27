@@ -1,0 +1,9 @@
+---
+// Qualquer página de Pokémon, golpe, habilidade ou item, desenhada no aparelho a partir do pacote guardado. O service
+// worker responde com ela sem internet; ninguém chega aqui por link.
+import Dex from '../../../layouts/Dex.astro';
+import Avulsa from '../../../ilhas/Avulsa.jsx';
+---
+<Dex titulo="Dex geral" descricao="Página da Dex geral guardada neste aparelho." aba="" voltar>
+  <Avulsa client:only="preact" />
+</Dex>

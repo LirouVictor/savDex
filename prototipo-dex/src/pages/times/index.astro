@@ -1,8 +1,0 @@
----
-import Dex from '../../layouts/Dex.astro';
-import Times from '../../ilhas/Times.jsx';
-import { mundiais } from '../../dados/times.js';
----
-<Dex titulo="Times" descricao="Times de Pokémon que chegaram à fase final do Mundial e campeões de torneios do Smogon, com filtro por Pokémon." aba="times/">
-  <Times client:load mundial={JSON.stringify(mundiais())} />
-</Dex>

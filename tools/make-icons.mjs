@@ -134,7 +134,7 @@ writeFileSync(path.join(OUT, 'icon-192.png'), png(192, 0.84));
 writeFileSync(path.join(OUT, 'icon-512.png'), png(512, 0.84));
 writeFileSync(path.join(OUT, 'maskable-512.png'), png(512, 0.66));
 writeFileSync(path.join(OUT, 'icon.svg'), svg());
-// Símbolo do cabeçalho (mesmo desenho, sem fundo): impresso para colar no <symbol id="logo"> do index.html
+// Símbolo do cabeçalho (mesmo desenho, sem fundo): impresso para colar no <symbol id="logo"> de site/src/pecas/Icones.astro
 const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
 const VAR = { K: '--lg-k', C: '--lg-c', c: '--lg-c2', G: '--lg-g', H: '--lg-h', L: '--lg-l' };
 console.log(Object.keys(COLORS).map(k => `<path ${VAR[k] ? `style="fill:var(${VAR[k]})"` : `fill="${hex(COLORS[k])}"`} d="${pathFor(k)}"/>`).join('\n      '));

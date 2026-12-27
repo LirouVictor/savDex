@@ -1,9 +1,15 @@
 import { describe as suite, it, expect } from 'vitest';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
 import { defenseMatchups } from '../src/analysis.js';
-import { dexIds, evolutionHtml, learnsetHtml } from '../src/ui/dex.js';
-import { evoArvore, evoHtml } from '../src/ui/evo-linha.js';
+import { dexIds } from '../src/ui/dex.js';
+import { Evolucao, GolpesQueAprende, evoArvore } from '../src/pokedex/Aprende.jsx';
+import { LinhaEvolutiva } from '../src/pecas/Evolucao.jsx';
 import T from '../src/data/tables.js';
 import dex from '../src/data/dex.json';
+
+const evolutionHtml = (m, dex, T) => desenhar(h(Evolucao, { m, dex, T }));
+const learnsetHtml = (m, dex, T, abrir) => desenhar(h(GolpesQueAprende, { m, dex, T, abrir }));
 
 const TT = { types: T.types, chart: T.typechart };
 const mon = (o) => ({ species: { name: o.name, types: o.types || [], dexId: o.dexId }, level: o.lv ?? 50, moves: (o.moves || []).map(id => ({ id })) });
@@ -23,9 +29,9 @@ suite('Detalhe: dano recebido', () => {
 
 suite('Detalhe: evolução e golpes (dados dos jogos oficiais)', () => {
   // Desenho mínimo: "id" ou "id:método", para conferir a ordem e o lugar do método
-  const cartao = (n, como) => `[${n[0]}${como ? `:${como}` : ''}]`;
+  const cartao = ({ n }, como) => `[${n[0]}${como ? `:${como}` : ''}]`;
   const como = n => n[2] || '';
-  const texto = chain => evoHtml(chain, cartao, como).replace(/<i aria-hidden="true"><\/i>/g, '');
+  const texto = chain => desenhar(h(LinhaEvolutiva, { raizes: evoArvore(chain, como), cartao })).replace(/<i aria-hidden="true"><\/i>/g, '');
   it('linha reta: um cartão por estágio, com o método entre eles', () => {
     const html = texto([[4, 0, ''], [5, 4, 'Nv. 16'], [6, 5, 'Nv. 36']]);
     expect(html.replace(/<[^>]+>/g, ' ').trim().split(/\s{2,}/).join(' ')).toBe('[4] Nv. 16 [5] Nv. 36 [6]');
@@ -64,7 +70,7 @@ suite('Detalhe: evolução e golpes (dados dos jogos oficiais)', () => {
     const html = evolutionHtml(mon({ name: 'Raichu', dexId: 10100 }), dex, T);
     expect(html).toContain('Pichu');
     expect(html).toContain('Usar Thunder Stone');
-    expect(html).toMatch(/t-electric here" data-evo-id="26"/);
+    expect(html).toMatch(/t-electric here" aria-current="true">/);
   });
   it('linha com espécie acima de 905 (Annihilape)', () => {
     const html = evolutionHtml(mon({ name: 'Primeape', dexId: 57 }), dex, T);

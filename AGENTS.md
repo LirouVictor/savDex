@@ -1,6 +1,6 @@
 # savDex
 
-Site estático que abre saves de Pokémon no navegador (Quetzal, Unbound, SoulGold, Gen 3 oficial e DS), mostra treinador, equipe e PC, tem uma Dex do jogo e monta equipes a partir das do competitivo. Vite, Astro e Preact (a página do save ainda é em boa parte JS puro, passando aos poucos), publicado em <https://savdex.pages.dev/>. O autor (Victor) escreve em português: converse, comente o código e faça commits em português.
+Site estático que abre saves de Pokémon no navegador (Quetzal, Unbound, SoulGold, Gen 3 oficial e DS), mostra treinador, equipe e PC, tem uma Dex do jogo e monta equipes a partir das do competitivo. Astro e Preact, publicado em <https://savdex.pages.dev/>. O autor (Victor) escreve em português: converse, comente o código e faça commits em português.
 
 ## Antes de mexer
 
@@ -10,7 +10,7 @@ Leia [docs/RESTRICOES.md](docs/RESTRICOES.md) sempre. Para o resto, [docs/INDEX.
 
 ```
 npm ci             # Node 22 (.node-version)
-npm run dev        # servidor local
+npm run dev        # servidor local, com o save e a Dex geral (/dex/)
 npm test           # Vitest; sem saves reais em fixtures/, parte é pulada
 npx vitest run test/dex.test.js   # um arquivo só
 npm run build      # gera dist/
@@ -47,7 +47,7 @@ Para ver o app com dados, toque em "Ver um save de exemplo" (`#demo`). No Playwr
 | Gerador de tabela a partir da ROM | `tools/build-soulgold.mjs` (acha por assinatura, confere e para se não bater) |
 | Gerador de save sintético | `test/helpers/make-soulgold.js` |
 
-- Funções que montam HTML devolvem string e escapam com `esc` o que vem do save.
+- Telas são componentes em Preact, que já escapa o texto. A mesma coisa no save e na Dex geral é uma peça só, em `src/pecas/`.
 - Todo texto da interface passa por `t()` e ganha tradução em `src/i18n/en.js`; `npm test` falha se faltar.
 - Nomes de espécies, golpes, itens e habilidades ficam em inglês; as descrições, em português.
 - Comentário explica o motivo, não o que a linha faz.
