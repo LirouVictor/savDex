@@ -36,9 +36,9 @@
       <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg>
       <span class="brand-name">sav<b>Dex</b></span>
     </div>
-    <nav class="troca" aria-label="Save ou Dex geral" data-i18n-attr="aria-label">
-      <span aria-current="page">Save</span>
+    <nav class="troca" aria-label="Dex geral ou save" data-i18n-attr="aria-label">
       <a href="./dex/" id="ir-dex" data-i18n>Dex<span class="troca-extra"> geral</span></a>
+      <span aria-current="page">Save</span>
     </nav>
     <div class="topbar-actions">
       <button class="btn btn-small btn-ghost" id="dex-open" type="button" aria-pressed="false" hidden title="Pokédex, golpes, habilidades e ferramentas do jogo do save" data-i18n-attr="title">
@@ -57,9 +57,10 @@
 
   <main id="main">
     <section class="intro" id="intro">
+      <a class="dia" id="dia" href="./dex/"></a>
       <div class="win home-dex">
         <h1 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href="#dex-ico"/></svg><span>Pokédex</span></h1>
-        <p data-i18n>Pokémon, golpes, habilidades, naturezas e itens, da geração 1 à 9. Não precisa de save.</p>
+        <p data-i18n>Da geração 1 à 9. Não precisa de save.</p>
         <form class="home-busca" id="busca-dex" role="search">
           <input type="search" id="busca-q" aria-label="Buscar na Dex" placeholder="Buscar na Dex" data-i18n-attr="aria-label,placeholder" autocomplete="off" enterkeyhint="go">
           <button class="btn" type="submit" data-i18n>Ir</button>
@@ -68,18 +69,17 @@
         <nav class="home-atalhos" aria-label="Partes da Dex" data-i18n-attr="aria-label">
           <a href="./dex/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#dex-ico"/></svg><span>Pokémon</span></a>
           <a href="./dex/golpes/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#bolt"/></svg><span data-i18n>Golpes</span></a>
-          <a href="./dex/habilidades/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#spark"/></svg><span data-i18n>Habilidades</span></a>
-          <a href="./dex/naturezas/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#folha"/></svg><span data-i18n>Naturezas</span></a>
+          <a href="./dex/tipos/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#tipos"/></svg><span data-i18n>Tipos</span></a>
+          <a href="./dex/times/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#trofeu"/></svg><span data-i18n>Times</span></a>
           <a href="./dex/itens/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#bolsa"/></svg><span data-i18n>Itens</span></a>
-          <a href="./dex/versus/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#party"/></svg><span>Versus</span></a>
+          <a href="./dex/mais/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#mais"/></svg><span data-i18n>Mais</span></a>
         </nav>
-        <div class="home-fila" aria-hidden="true"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/6.png" alt="" width="72" height="72" decoding="async" loading="lazy" crossorigin="anonymous"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png" alt="" width="72" height="72" decoding="async" loading="lazy" crossorigin="anonymous"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/94.png" alt="" width="72" height="72" decoding="async" loading="lazy" crossorigin="anonymous"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/448.png" alt="" width="72" height="72" decoding="async" loading="lazy" crossorigin="anonymous"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1007.png" alt="" width="72" height="72" decoding="async" loading="lazy" crossorigin="anonymous"></div>
       </div>
       <div class="win home-save" id="drop">
         <h2 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href="#folder"/></svg><span data-i18n>Tem um save?</span></h2>
-        <p data-i18n>Veja a equipe e o PC do seu jogo, monte times e exporte para planilha, Showdown ou JSON. O arquivo é lido no seu aparelho e não é enviado para lugar nenhum.</p>
+        <p data-i18n>Veja a equipe e o PC, monte times e exporte. O arquivo não sai do seu aparelho.</p>
         <div class="home-acoes">
-          <label class="btn btn-big" for="file"><span data-i18n>Abrir arquivo .sav</span></label>
+          <label class="btn btn-big" for="file"><span data-i18n>Abrir meu save</span></label>
           <!-- Sem "accept": no Android, filtrar por .sav costuma deixar o arquivo acinzentado no seletor. O conteúdo é validado ao abrir. -->
           <input type="file" id="file">
           <button class="btn btn-ghost" type="button" id="demo" data-i18n>Ver um save de exemplo</button>
@@ -90,11 +90,11 @@
         <h2 class="pixel" data-i18n>Jogos suportados</h2>
         <p class="games"><span class="games-k">GBA</span><span>Quetzal</span><span>Unbound</span><span>SoulGold</span><span>Emerald</span><span>FireRed / LeafGreen</span><span>Ruby / Sapphire</span></p>
         <p class="games"><span class="games-k">DS</span><span>Diamond / Pearl</span><span>Platinum</span><span>HeartGold / SoulSilver</span><span>Black / White</span><span>Black 2 / White 2</span></p>
-        <details class="games-more">
+        <details class="games-more fold">
           <summary data-i18n>Onde fica o save</summary>
           <p class="hint" data-i18n>No Android, procure na pasta de saves do emulador (My Boy!, Pizza Boy, RetroArch…). No computador, dá para arrastar o arquivo até aqui. Aceita .sav, o .dsv do DeSmuME e exports do GameShark (.sps) e do Action Replay DS (.duc).</p>
         </details>
-        <details class="games-more">
+        <details class="games-more fold">
           <summary data-i18n>Versões testadas e observações</summary>
         <ul>
           <li data-i18n>Pokémon Quetzal <small>(testado na Alpha 9 PT-BR e inglês)</small></li>
@@ -170,7 +170,6 @@
     <symbol id="dex-ico" viewBox="0 0 16 16">
       <path fill="currentColor" fill-rule="evenodd" d="M2 1h12v1h1v12h-1v1H2v-1H1V2h1zM3 3v6h10V3zM3 11v2h3v-2zM9 11v2h4v-2z"/>
     </symbol>
-    <symbol id="folha" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M7 1h8v7h-1v2h-1v1h-1v1H6v1H5v1H4v1H1v-2h1v-1h1v-1h1V6h1V4h1V3h1zM11 4v1h-1v1H9v1H8v1H7v1H6v1h1V9h1V8h1V7h1V6h1V5h1V4z"/></symbol>
     <symbol id="bolsa" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M5 1h6v3h2v2h1v8h-1v1H3v-1H2V6h1V4h2zM7 3v1h2V3zM5 8v2h6V8z"/></symbol>
     <symbol id="bolt" viewBox="0 0 16 16">
       <path fill="currentColor" d="M7 1h6l-3 5h4l-8 9 2-6H4z"/>
@@ -186,6 +185,9 @@
       <path fill="currentColor" fill-rule="evenodd" d="M1 3h14v10H1zM2 4v8h12V4z"/>
       <path fill="currentColor" d="M3 6h5v1H3zM3 9h6v1H3zM10 6h3v4h-3z"/>
     </symbol>
+    <symbol id="tipos" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1h1v2h1v1h1v1h1v2h1v5h-1v2h-2v1H6v-1H4v-2H3V8h1V6h1v1h1V5h1V3h1zM8 9H7v1H6v3h4v-2H9v-1H8z"/></symbol>
+    <symbol id="trofeu" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 1h8v1h3v4h-1v1h-2v2h-1v1H9v2h2v1h1v2H4v-2h1v-1h2v-2H5V9H4V7H2V6H1V2h3zM2 3v2h1v1h1V3zM12 3v3h1V5h1V3z"/></symbol>
+    <symbol id="mais" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"/></symbol>
     <symbol id="party" viewBox="0 0 16 16">
       <path fill="currentColor" d="M1 2h6v3H1zM9 2h6v3H9zM1 7h6v3H1zM9 7h6v3H9zM1 12h6v3H1zM9 12h6v3H9z"/>
     </symbol>

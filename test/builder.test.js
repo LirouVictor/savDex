@@ -444,16 +444,20 @@ suite('Montador de equipes (sem IA)', () => {
     expect(idealSwaps(r2.team, r2.plan, asked.pool, asked.ctx, T, { id: 'quetzal' })).toEqual([]);
     // Tela: o painel com o ideal, o porquê e a alternativa (ou que ninguém faz o papel); a IA recebe as linhas
     const comp = smogonIndex([G9, G9U]);
-    // (com um Floatzel no PC: entra na chuva, e o Venusaur vira a alternativa do Ludicolo)
+    // (com um Floatzel no PC: entra na chuva)
     const pc = [...pool(), mon('Floatzel', ['water'], [85, 105, 55, 85, 50, 115], { ab: 'Swift Swim', moves: [atk('Liquidation', 'water'), ['Aqua Jet', 'water', 0, 40]] })];
     const ui = runBuilder(pc, T, '', null, { comp, saveGame: { id: 'quetzal' } });
     const k = ui.findIndex(r => r.plan.field === 'chuva');
     const html = resultsHtml(ui, k, T);
     expect(html).toContain('Ideal do competitivo × o que você tem');
-    expect(html).toMatch(/<b>[^<]+<\/b> → Basculegion \(Water\/Ghost\), que você não tem: joga com <b>Pelipper<\/b> \(9×\)[^.]* no competitivo\./);
-    expect(html).toMatch(/<b>Raichu<\/b> → Ludicolo [^<]*<b>Pelipper<\/b>[^<]*No seu save: <b>Venusaur<\/b> \(Grass\)\./);
+    expect(html).toMatch(/<b>[^<]+<\/b> → Basculegion \(Water\/Ghost\), que você não tem: joga com <b>Pelipper<\/b> \(8×\)[^.]* no competitivo\./);
+    expect(html).toMatch(/<b>Raichu<\/b> → Overqwil [^<]*<b>Pelipper<\/b>[^<]*no competitivo\. Ninguém do seu save faz esse papel\./);
+    // A alternativa do save, com duplas fixas: o uso real muda todo mês (Ludicolo → Venusaur)
+    const ludi = smogonIndex([{ format: 'gen9nationaldex', ids: ['pelipper', 'ludicolo'], pairs: [[0, 1, 6]] }]);
+    const ui2 = runBuilder(pc, T, '', null, { comp: ludi, saveGame: { id: 'quetzal' } });
+    expect(resultsHtml(ui2, ui2.findIndex(r => r.plan.field === 'chuva'), T)).toMatch(/→ Ludicolo [^<]*<b>Pelipper<\/b>[^<]*No seu save: <b>Venusaur<\/b> \(Grass\)\./);
     expect(html).not.toMatch(/No seu save: C\d/); // a alternativa aparece pelo nome
-    expect(ui[k].r.ideal.lines[0]).toMatch(/^C\d+-\d+ → Basculegion/); // referências, para a IA
+    expect(ui[k].r.ideal.lines[0]).toMatch(/^C\d+-\d+ → Overqwil/); // referências, para a IA
     // Sem a referência competitiva (ou sem o jogo), sem o painel
     expect(resultsHtml(runBuilder(pool(), T, '', null, { saveGame: { id: 'quetzal' } }), 0, T)).not.toContain('Ideal do competitivo');
     expect(resultsHtml(runBuilder(pool(), T, '', null, { comp }), 0, T)).not.toContain('Ideal do competitivo');

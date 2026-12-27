@@ -4,6 +4,7 @@
 //
 // Fontes: @pkmn/dex (dados do Pokémon Showdown, MIT) para os valores de cada geração, e os CSV do PokeAPI, num commit
 // fixo, para sprites, itens fora de batalha, número dos TMs e golpes aprendidos em cada jogo. Nada de sets do Smogon.
+// A lista de quem já pode ser usado no jogo de batalhas atual, no repositório do Showdown, diz quais megas novas já saíram.
 // Confere as duas fontes entre si e para se não baterem.
 
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -12,6 +13,8 @@ import { chave } from '../src/chave.js';
 
 const COMMIT = 'acf7a9d3a061c6865648e8dc6ce970ae664962fc';
 const CSV = `https://raw.githubusercontent.com/PokeAPI/pokeapi/${COMMIT}/data/v2/csv`;
+const SHOWDOWN = '3d8b6ce765e3545403a6f0e69b916681716b59ee';
+const LIBERADOS = `https://raw.githubusercontent.com/smogon/pokemon-showdown/${SHOWDOWN}/data/mods/champions/formats-data.ts`;
 const SAIDA = new URL('../src/nacional/', import.meta.url);
 const GERACOES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const INGLES = '9';
@@ -37,9 +40,12 @@ const baixar = async nome => {
   if (!r.ok) parar(`${nome}: HTTP ${r.status}`);
   return lerCsv(await r.text());
 };
-const NOMES = ['pokemon', 'pokemon_species', 'pokemon_stats', 'pokemon_types', 'types', 'moves', 'move_names', 'pokemon_moves', 'version_groups', 'machines',
+const NOMES = ['pokemon', 'pokemon_abilities', 'abilities', 'pokemon_species', 'pokemon_stats', 'pokemon_types', 'types', 'moves', 'move_names', 'pokemon_moves', 'version_groups', 'machines',
   'items', 'item_names', 'item_prose', 'item_flavor_text', 'item_game_indices', 'item_categories'];
 const T = Object.fromEntries(await Promise.all(NOMES.map(async n => [n, await baixar(n)])));
+const liberados = await fetch(LIBERADOS).then(r => (r.ok ? r.text() : parar(`lista do Showdown: HTTP ${r.status}`)));
+/** A mega nova já pode ser usada em jogo? Sem a linha dela na lista, o formato do arquivo mudou. */
+const liberada = id => { const b = new RegExp(`\\n\\t${id}: \\{([\\s\\S]*?)\\n\\t\\}`).exec(liberados) || parar(`${id}: fora da lista do Showdown`); return !b[1].includes('isNonstandard'); };
 const agrupar = (l, k) => { const m = new Map(); for (const x of l) (m.get(x[k]) || m.set(x[k], []).get(x[k])).push(x); return m; };
 
 const D = Object.fromEntries(GERACOES.map(g => [g, Dex.forGen(g)]));
@@ -147,14 +153,29 @@ const especies = escolhidas.map(s => {
   return e;
 });
 
+const nomeHabApi = new Map(T.abilities.map(x => [x.id, chave(x.identifier)]));
+const habApi = new Map(T.pokemon_abilities.filter(x => x.slot === '1').map(x => [x.pokemon_id, nomeHabApi.get(x.ability_id)]));
+const pedrasEmJogo = new Set();
 // Mega, Primal e Gigantamax entram na página de quem se transforma
+// A forma que vira mega, quando não é a normal
+const DE_FORMA = { 'Floette-Mega': 'Floette-Eternal', 'Zygarde-Mega': 'Zygarde-Complete' };
 for (const s of todas.filter(x => EMBUTIDA.test(x.name))) {
-  const dono = posEsp.get(s.name.replace(EMBUTIDA, '')) ?? (/^(Meowstic-M|Tatsugiri-Curly)-Mega$/.test(s.name) ? posEsp.get(s.baseSpecies) : undefined);
+  const dono = posEsp.get(DE_FORMA[s.name]) ?? posEsp.get(s.name.replace(EMBUTIDA, '')) ?? (/^(Meowstic-M|Tatsugiri-Curly)-Mega$/.test(s.name) ? posEsp.get(s.baseSpecies) : undefined);
   if (dono == null) continue; // a mesma mega em outra cor
   const [, tipo] = EMBUTIDA.exec(s.name), gmax = tipo === 'Gmax';
   const de = gmax ? 8 : s.gen;
   const x = { k: gmax ? 'gmax' : tipo === 'Primal' ? 'primal' : 'mega', n: tipo, g: de, sp: spriteDe(s), v: retrato(s, de), item: s.requiredItem || undefined };
-  if (s.isNonstandard === 'Future') x.novo = 1;
+  if (!gmax) {
+    x.kg = s.weightkg; x.m = +naApi(s).height / 10;
+    // A mega nunca muda o HP: se mudou, a forma de origem está errada
+    if (x.v.at(-1)[1][1][0] !== especies[dono].v.at(-1)[1][1][0]) parar(`${s.name}: HP diferente do de ${especies[dono].n}`);
+  }
+  if (s.isNonstandard === 'Future') {
+    // Já em jogo e com a mesma habilidade no PokeAPI: confirmada. Senão, a tela diz "provável".
+    if (!liberada(s.id)) x.novo = 1;
+    else if (habApi.get(String(x.sp)) !== chave(s.abilities[0])) parar(`${s.name}: habilidade ${s.abilities[0]} no Showdown e ${habApi.get(String(x.sp))} no PokeAPI`);
+    else { delete habilidades[posHab.get(s.abilities[0])].novo; pedrasEmJogo.add(s.requiredItem); }
+  }
   if (s.requiredMove) x.golpe = s.requiredMove;
   if (gmax) x.golpe = s.canGigantamax || golpes.find(m => m.de === s.name.replace(/-Gmax$/, ''))?.n || golpes.find(m => m.de === s.baseSpecies)?.n;
   (especies[dono].x ||= []).push(x);
@@ -261,8 +282,7 @@ const listaItens = [...itens].map(([k, it]) => {
   if (Object.keys(it.tm).length) out.tm = it.tm;
   out.t = s ? versoes(gs[0] ?? s.gen, g => { const x = D[g].items.get(s.name); return x.exists && x.gen <= g ? x.shortDesc || x.desc || null : null; }) : [];
   if (!out.t.length) { const t = it.api.find(Boolean); if (t) out.t = [[gs[0] ?? 9, t]]; }
-  if (s?.isNonstandard === 'Future') out.novo = 1;
-  if (s?.megaStone) out.mega = Object.entries(s.megaStone).flat().filter((n, i) => i % 2 === 0 && posEsp.has(n)).map(n => posEsp.get(n));
+  if (s?.isNonstandard === 'Future' && !pedrasEmJogo.has(s.name)) out.novo = 1;
   if (typeof s?.zMove === 'string') out.z = [posGolpe.get(chave(s.zMove)), posGolpe.get(chave(s.zMoveFrom))];
   else if (s?.zMove) out.z = [golpes.findIndex(m => m.k === 'z' && m.v[0][1][0] === s.zMoveType.toLowerCase() && D[9].moves.get(m.n).isZ === s.id)];
   return out;
@@ -288,7 +308,7 @@ await Promise.all([
   writeFile(new URL('habilidades.json', SAIDA), linhas(habilidades)),
   writeFile(new URL('itens.json', SAIDA), linhas(listaItens)),
   writeFile(new URL('tipos.json', SAIDA), `${JSON.stringify({ tipos: TIPOS, tabelas: tipos })}\n`),
-  writeFile(new URL('fonte.json', SAIDA), `${JSON.stringify({ pokeapi: COMMIT, jogos: NOME_JOGO }, null, 1)}\n`),
+  writeFile(new URL('fonte.json', SAIDA), `${JSON.stringify({ pokeapi: COMMIT, showdown: SHOWDOWN, jogos: NOME_JOGO }, null, 1)}\n`),
 ]);
 const conta = k => especies.flatMap(e => e.x || []).filter(x => x.k === k).length;
 console.log(`${especies.length} páginas de Pokémon (${especies.filter(e => e.f).length} formas), ${conta('mega')} megas, ${conta('primal')} primais, ${conta('gmax')} Gigantamax`);

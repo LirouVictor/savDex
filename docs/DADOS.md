@@ -18,7 +18,7 @@ Os JSON de `src/data/` são gerados por `tools/` e versionados; o build não ace
 | `npm run unbound` | `unbound.json`, `unbound-learn.json` | ROM do Unbound e rede |
 | `npm run soulgold` | `soulgold.json`, `soulgold-learn.json`, `soulgold-teach.json`, `soulgold-ability-text.json` | ROM do SoulGold e rede |
 | `npm run smogon` | `smogon/` | rede (`www.smogon.com`) |
-| `node tools/build-spreads.mjs` | só `natures` e `spreads` nas tabelas de `smogon/` | rede (GitHub) |
+| `node tools/build-spreads.mjs` | só `natures` e `spreads` nas tabelas de `smogon/`; reserva, com outro nível de corte | rede (GitHub) |
 | `npm run refteams` | `refteams/` | rede |
 | `npm run tourteams` | `tourteams/` | rede; `TOUR_DEBUG` mostra os tópicos recusados |
 
@@ -33,17 +33,27 @@ As páginas do Smogon não declaram licença, e os sets são dos autores. Só en
 - Formato por jogo: `FORMATS` em `src/builder/smogon.js` (estatísticas) e em `src/builder/reference.js` (equipes).
 - `gen8nationaldex` (Unbound) fica fixo em 2022-10, o último mês completo da Gen 8; a tabela de naturezas e EVs é do mês atual.
 - Equipe de torneio só entra com prova: o replay da final mostra as 6 espécies e quem venceu. Quem não apareceu no jogo fica `hidden`, sem papéis inventados.
-- Victory Road é só Doubles, e o app é Singles; os pokepastes dos tópicos não dizem a colocação. Por isso não são usados.
+- Victory Road é só Doubles, e o montador é Singles: ele não usa esses times. Eles aparecem só na vitrine da Dex geral (abaixo). Os pokepastes dos tópicos não dizem a colocação e não são usados.
 
 ## Dex nacional (protótipo)
+
+`npm --prefix prototipo-dex run mundiais` baixa do Victory Road a fase final do Mundial (Masters) e refaz `prototipo-dex/src/nacional/mundiais.json`. Mundial novo: acrescente o ano e a cidade em `ANOS`. Seniors e Juniors ficam de fora, porque são menores de idade.
+
+- Os sets vão para `mundiais-sets.json`, da lista que o torneio abre aos adversários (`vrpastes.com` em 2026, `pokepast.es` antes), com o link dela. São fatos de um campeonato público; a regra "nunca o set copiado" acima vale para os sets do Smogon, que são dos autores.
+- A lista quase nunca traz tudo: 2024 e 2025 não têm natureza nem EVs, 2026 tem natureza, e em 2023 só 12 dos 26 times têm natureza e EVs. O que falta fica vazio e a tela diz que não foi publicado. Nunca complete com o set mais comum.
+- Três times de 2023 (1º, 12º e 13º) só existem como foto da tela do jogo: foram lidos à mão, em `DA_IMAGEM` no gerador.
+- Atrás de um proxy, rode com `NODE_USE_ENV_PROXY=1`.
 
 `npm --prefix prototipo-dex run dados` baixa as fontes e refaz `prototipo-dex/src/nacional/`. Precisa de `npm --prefix prototipo-dex ci` antes.
 
 - **`@pkmn/dex`** (dados do Pokémon Showdown, MIT): tipos, stats, habilidades, valores e efeito dos golpes, itens de batalha, Mega, Z-Move e Dynamax, em cada geração.
 - **PokeAPI** (CSV num commit fixo, no topo do gerador): sprites, golpes aprendidos em cada jogo, número dos TMs e itens fora de batalha.
+- **Mega nova**: o `@pkmn/dex` marca todas como futuras. A lista de liberados do Showdown (commit fixo, `SHOWDOWN` no gerador) diz quais já se usam em batalha: essas são confirmadas, e a habilidade tem de ser a mesma no PokeAPI. As outras ficam com `novo` e aparecem como "provável". Saiu mega nova? Atualize o commit e rode de novo.
+- **Mega que vem de uma forma** (Floette, Zygarde): o `@pkmn/dex` liga a mega ao Pokémon comum. `DE_FORMA`, no gerador, aponta a forma certa, e ele para se o HP da mega for diferente do HP de quem se transforma.
 - O gerador para se as duas discordarem em tipos ou stats, ou se faltar alguma das 1025 espécies.
 - Golpes aprendidos vêm de um jogo por geração (`JOGOS`, no gerador); o seguinte da lista só vale para quem não está no primeiro.
-- O competitivo usa as tabelas de `src/data/smogon/`, que existem para as gerações 3, 4, 5, 8 e 9; nas outras a aba não aparece.
+- O competitivo usa as tabelas de `src/data/smogon/`, que existem para as gerações 3, 4, 5, 8 e 9; nas outras a aba não aparece. Na 9, o formato oficial de duplas vem primeiro e o National Dex é a segunda opção; o montador usa só o National Dex, porque os hacks misturam gerações.
+- O formato oficial muda de nome a cada regulamento: troque em `tools/build-smogon.mjs` e em `prototipo-dex/src/dados/uso.js`. Nele os EVs são pontos, de 0 a 32 por stat e até 66 no total.
 - O site não cita os jogos, só as gerações (pedido do autor): dentro da mesma geração, o nível de um golpe pode ser outro em outro jogo.
 - Os métodos de evolução são só os dos jogos mais recentes: a fonte não guarda os antigos.
 

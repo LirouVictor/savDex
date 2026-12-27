@@ -10,13 +10,14 @@ import ITE from '../nacional/itens.json';
 import golpesDoApp from '../../../src/data/moves.json';
 import golpesPt from '../../../src/data/move-text-pt.json';
 import habilidadesPt from '../../../src/data/ability-text-pt.json';
-import { chave, endereco } from '../chave.js';
+import { chave, endereco, vizinhoDaLista } from '../chave.js';
 import { ATUAL, COM_HABILIDADE, GERACOES, MARCA, na } from '../geracoes.js';
 import { emPortugues } from './textos-pt.js';
 import { itemEmPortugues } from './itens-pt.js';
 import { comoEvolui } from './evolucao.js';
 import { danoRecebido } from './dano.js';
 import { montarUso } from './uso.js';
+import { porcentagem } from '../../../src/ui/stats-barra.js';
 
 const GS = GERACOES.map(x => x.g).sort((a, b) => a - b);
 const b36 = n => n.toString(36);
@@ -39,13 +40,26 @@ export const HABILIDADES = comEndereco(HAB, a => a.n);
 export const ITENS = comEndereco(ITE, i => i.n);
 const itemPorNome = new Map(ITENS.map(i => [chave(i.n), i]));
 
+/** Mega e Primal existem nas gerações 6 e 7 e voltam na 9 (Legends: Z-A), menos Primal; Gigantamax, só na 8. */
+export const transformacaoEm = (x, g) => (x.k === 'gmax' ? g === 8 : g >= x.g && g !== 8 && !(x.k === 'primal' && g === 9));
+/** Mega e Primal têm página própria: { url, e: o Pokémon que se transforma, x: a transformação }. Gigantamax não, porque os stats base não mudam. */
+export const MEGAS = ESPECIES.flatMap(e => (e.x || []).filter(x => x.k !== 'gmax').map(x => ({ url: `${e.url}-${endereco(x.n)}`, e, x })));
+for (const m of MEGAS) if (ESPECIES.some(e => e.url === m.url)) throw new Error(`endereço repetido: ${m.url}`);
+const megasDe = e => MEGAS.filter(m => m.e === e);
+
 /** O PokeAPI/sprites tem ícone de menu até a Gen 8 (src/ui/sprites.js); o que falhar cai no sprite grande. */
 const temIcone = id => (id > 0 && id <= 898) || (id > 10000 && id <= 10228);
 /** [endereço, nome, forma, sprite, tem ícone] */
 export const etiqueta = e => [e.url, e.n, e.f || null, e.sp, temIcone(e.sp) ? 1 : 0];
+// Meowstic: a mega do macho e a da fêmea têm o mesmo nome, e só a forma separa as duas
+const qual = ({ e, x }) => (e.f && MEGAS.some(m => m.e !== e && m.e.num === e.num && m.x.n === x.n) ? ` ${e.f}` : '');
+const NOME_X = { Mega: 'Mega', 'Mega-X': 'Mega X', 'Mega-Y': 'Mega Y', 'Mega-Z': 'Mega Z', Gmax: 'Gigantamax', Primal: 'Primal' };
+/** "Mega Charizard X" */
+const nomeDaMega = m => { const [antes, depois] = NOME_X[m.x.n].split(' '); return `${antes} ${m.e.n}${depois ? ` ${depois}` : ''}${qual(m)}`; };
+export const etiquetaMega = m => [m.url, m.e.n, NOME_X[m.x.n] + qual(m), m.x.sp, 0];
 export const nomes = () => ESPECIES.map(etiqueta);
 /** Tudo o que tem página, para a busca da tela inicial. */
-export const nomesDeTudo = () => ({ pokemon: nomes(), ...Object.fromEntries(Object.entries({ golpes: GOLPES, habilidades: HABILIDADES, itens: ITENS }).map(([k, l]) => [k, l.map(x => [x.url, x.n])])) });
+export const nomesDeTudo = () => ({ pokemon: [...nomes(), ...MEGAS.map(etiquetaMega)], ...Object.fromEntries(Object.entries({ golpes: GOLPES, habilidades: HABILIDADES, itens: ITENS }).map(([k, l]) => [k, l.map(x => [x.url, x.n])])) });
 
 // ---------- Textos ----------
 
@@ -69,21 +83,21 @@ const textoItem = i => textos(i.t, null, en => itemEmPortugues(i.n, en));
 
 const filhos = new Map();
 for (const e of ESPECIES) if (e.evo) filhos.set(e.evo.de, [...(filhos.get(e.evo.de) || []), e.i]);
-/** Mega e Primal existem nas gerações 6 e 7 e voltam na 9 (Legends: Z-A); Gigantamax, só na 8. */
-export const transformacaoEm = (x, g) => (x.k === 'gmax' ? g === 8 : g >= x.g && g !== 8 && !(x.k === 'primal' && g === 9));
-
 /** A lista da geração atual também é a de "Todas": nela, Gigantamax fica marcado mesmo sendo só da geração 8. */
 const marcas = (e, g) => (e.lend ? MARCA.lendario : 0) | ((filhos.get(e.i) || []).some(i => ESPECIES[i].g <= g) ? MARCA.evolui : 0)
-  | ((e.x || []).some(x => x.k !== 'gmax' && transformacaoEm(x, g)) ? MARCA.mega : 0) | ((e.x || []).some(x => x.k === 'gmax' && (g === ATUAL || transformacaoEm(x, g))) ? MARCA.gmax : 0)
+  | ((e.x || []).some(x => x.k === 'gmax' && (g === ATUAL || transformacaoEm(x, g))) ? MARCA.gmax : 0)
   | (e.fora?.includes(g) ? MARCA.fora : 0);
 
 export function linhasPokemon(g) {
   const habs = [], idHab = new Map();
   const hab = a => { if (!idHab.has(a)) { idHab.set(a, habs.length); habs.push(HABILIDADES[a].n); } return idHab.get(a); };
-  const linhas = ESPECIES.filter(e => e.g <= g).map(e => {
-    const [tipos, stats, hs] = na(e.v, g);
-    return [...etiqueta(e), e.num, tipos, stats, e.g, marcas(e, g), [...new Set((hs || []).filter(a => a >= 0))].map(hab), e.i];
-  });
+  const linha = (e, et, v, de, m) => { const [tipos, stats, hs] = na(v, g); return [...et, e.num, tipos, stats, de, m, [...new Set((hs || []).filter(a => a >= 0))].map(hab), e.i]; };
+  // Mega e Primal logo depois de quem se transforma. Na lista de todas as gerações o Primal entra marcado como fora da atual
+  const daMega = m => (transformacaoEm(m.x, g) ? 0 : g === ATUAL ? MARCA.fora : null);
+  const linhas = ESPECIES.filter(e => e.g <= g).flatMap(e => [
+    linha(e, etiqueta(e), e.v, e.g, marcas(e, g)),
+    ...megasDe(e).filter(m => daMega(m) != null).map(m => linha(e, etiquetaMega(m), m.x.v, m.x.g, MARCA.mega | (e.lend ? MARCA.lendario : 0) | daMega(m))),
+  ]);
   return { linhas, habs };
 }
 
@@ -111,6 +125,15 @@ function deOvo(e, g) {
   return [];
 }
 
+/** O que a pré-evolução aprende e ele não: evoluiu, continua sabendo. Só com as duas listas do mesmo jogo. */
+function herda(e, g) {
+  const a = aprende(e, g);
+  if (!a) return [];
+  const todos = x => [...x.nivel.map(l => l[1]), ...x.tm, ...x.tutor], seus = new Set([...todos(a), ...deOvo(e, g)]), out = new Set();
+  for (let p = e.evo; p; p = ESPECIES[p.de].evo) { const b = aprende(ESPECIES[p.de], g); if (b?.vg === a.vg) for (const m of todos(b)) if (!seus.has(m)) out.add(m); }
+  return [...out];
+}
+
 /** Quem aprende cada golpe, para o filtro da lista: [[nome do golpe, "posição posição…"], …]. Como na página do Pokémon,
  *  quem não tem lista na geração vale pela última que teve. */
 export function linhasAprende(g) {
@@ -119,7 +142,7 @@ export function linhasAprende(g) {
     const de = GS.filter(x => x <= g && x >= e.g && e.ap[x]).at(-1);
     if (!de) continue;
     const a = aprende(e, de);
-    for (const m of [...a.nivel.map(x => x[1]), ...a.tm, ...a.tutor, ...deOvo(e, de)]) quem[m].add(e.i);
+    for (const m of [...a.nivel.map(x => x[1]), ...a.tm, ...a.tutor, ...deOvo(e, de), ...herda(e, de)]) quem[m].add(e.i);
   }
   return GOLPES.filter(m => quem[m.i].size).map(m => [m.n, [...quem[m.i]].map(b36).join(' ')]);
 }
@@ -137,7 +160,7 @@ function golpesDaEspecie(e) {
     if (!a) continue;
     const tms = a.tm.map(m => [TM.get(`${a.vg}|${m}`) || '', m]).sort((x, y) => x[0].localeCompare(y[0], 'en', { numeric: true }) || x[1] - y[1]);
     por[g] = [a.nivel.map(([n, m]) => `${n}.${idx(m)}`).join(' '), tms.map(([r, m]) => `${r}.${idx(m)}`).join(' '),
-      a.tutor.sort(alfabeto).map(idx).join(' '), deOvo(e, g).sort(alfabeto).map(idx).join(' ')];
+      a.tutor.sort(alfabeto).map(idx).join(' '), deOvo(e, g).sort(alfabeto).map(idx).join(' '), herda(e, g).sort(alfabeto).map(idx).join(' ')];
   }
   return { dic, por };
 }
@@ -163,22 +186,22 @@ export function mudancasEspecie(e) {
   return out;
 }
 
-const NOME_X = { Mega: 'Mega', 'Mega-X': 'Mega X', 'Mega-Y': 'Mega Y', 'Mega-Z': 'Mega Z', Gmax: 'Gigantamax', Primal: 'Primal' };
 const ligacao = (it, nome) => (it ? [it.url, it.n] : nome ? [null, nome] : null);
 const golpePorNome = new Map(GOLPES.map(m => [chave(m.n), m]));
 
 function linhaEvolutiva(e) {
   let raiz = e;
   while (raiz.evo) raiz = ESPECIES[raiz.evo.de];
-  const no = x => ({ e: etiqueta(x), g: x.g, como: x.evo ? comoEvolui(x.evo) : '', f: (filhos.get(x.i) || []).map(i => no(ESPECIES[i])) });
+  const no = x => ({ e: etiqueta(x), g: x.g, n: x.num, t: soMudancas(desde(g => na(x.v, g)[0][0], x.g)), como: x.evo ? comoEvolui(x.evo) : '', f: (filhos.get(x.i) || []).map(i => no(ESPECIES[i])) });
   return no(raiz);
 }
 
 /** Os vizinhos na lista completa: [anterior, próximo, posição, total]. Quem veio de uma lista filtrada usa a ordem dela. */
 const vizinhos = (l, i) => [l[i - 1]?.url || null, l[i + 1]?.url || null, i + 1, l.length];
 
-/** O topo da página de um Pokémon mostra a miniatura dos vizinhos: "endereço~sprite~número". */
-const COM_SPRITE = ESPECIES.map(x => ({ url: [x.url, x.sp, x.num].join('~') }));
+/** O topo da página de um Pokémon mostra a miniatura dos vizinhos (vizinhoDaLista em src/chave.js), com as megas no meio. */
+const COM_SPRITE = ESPECIES.flatMap(e => [{ de: e.url, url: vizinhoDaLista(e.url, e.sp, e.num) }, ...megasDe(e).map(m => ({ de: m.url, url: vizinhoDaLista(m.url, m.x.sp, e.num, etiquetaMega(m)[2]) }))]);
+const vizinhosDe = url => vizinhos(COM_SPRITE, COM_SPRITE.findIndex(x => x.de === url));
 
 const somaStats = (s, g) => s.reduce((a, b, i) => (g === 1 && i === 4 ? a : a + b), 0);
 const colunas = new Map(GS.map(g => {
@@ -188,7 +211,7 @@ const colunas = new Map(GS.map(g => {
 /** De quantos % dos Pokémon e formas da geração cada stat (e o total, no fim) é maior. */
 export function posicaoDosStats(e, g) {
   const s = na(e.v, g)[1];
-  return [...s, somaStats(s, g)].map((v, i) => { const c = colunas.get(g)[i]; const n = c.findIndex(x => x >= v); return Math.round(100 * n / c.length); });
+  return [...s, somaStats(s, g)].map((v, i) => { const c = colunas.get(g)[i]; return porcentagem(c.findIndex(x => x >= v), c.length); });
 }
 
 export const usoDe = montarUso({ especies: ESPECIES, golpes: GOLPES, itens: ITENS, habilidades: HABILIDADES, etiqueta });
@@ -201,7 +224,7 @@ export function linhasVersus() {
     // Gigantamax fica de fora: tem os stats da forma normal
     ...(e.x || []).filter(x => x.k !== 'gmax').map(x => {
       const gs = GS.filter(g => transformacaoEm(x, g));
-      return [`${e.url}.${endereco(x.n)}`, e.n, NOME_X[x.n], x.sp, 0, gs, versoes([[gs[0], x.v.at(-1)[1]]])];
+      return [`${e.url}.${endereco(x.n)}`, e.n, NOME_X[x.n], x.sp, 0, gs, versoes(x.v)];
     }),
   ]);
 }
@@ -212,13 +235,27 @@ export function paginaEspecie(e) {
     url: e.url, nome: e.n, forma: e.f || null, num: e.num, g: e.g, fem: e.fem, ovo: e.ovo, kg: e.kg, m: e.m, lend: !!e.lend, sprite: e.sp, fora: e.fora || [],
     v: e.v.map(([g, [tipos, stats, hs]]) => [g, [tipos, stats, habsDaPagina(hs)]]),
     x: (e.x || []).map(x => {
-      const [tipos, stats, hs] = x.v.at(-1)[1];
-      return { k: x.k, nome: `${NOME_X[x.n]} ${e.n}`, sp: x.sp, gs: GS.filter(g => transformacaoEm(x, g)), novo: !!x.novo, tipos, stats, hab: habsDaPagina(hs)?.[0] || null,
-        item: x.item ? ligacao(itemPorNome.get(chave(x.item)), x.item) : null, golpe: x.golpe ? ligacao(golpePorNome.get(chave(x.golpe)), x.golpe) : null };
+      const [tipos] = x.v.at(-1)[1], gs = GS.filter(g => transformacaoEm(x, g));
+      if (x.k === 'gmax') return { k: x.k, nome: `Gigantamax ${e.n}`, sp: x.sp, gs, tipos, golpe: x.golpe ? ligacao(golpePorNome.get(chave(x.golpe)), x.golpe) : null };
+      const m = MEGAS.find(o => o.x === x);
+      return { k: x.k, url: m.url, nome: nomeDaMega(m), curto: NOME_X[x.n], sp: x.sp, gs, tipos, bst: soMudancas(x.v.map(([g, [, stats]]) => [g, somaStats(stats, g)])) };
     }),
     dano: soMudancas(desde(g => { const [t, , hs] = na(e.v, g); return danoRecebido(t, nomesHabs(hs), g); }, e.g)),
-    mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por, uso: usoDe(e), viz: vizinhos(COM_SPRITE, e.i), pos: soMudancas(desde(g => posicaoDosStats(e, g), e.g)),
-    formas: ESPECIES.filter(o => o !== e && o.num === e.num).map(o => [o.url, o.f ? `${o.n} (${o.f})` : o.n, o.g]),
+    mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por, uso: usoDe(e), viz: vizinhosDe(e.url), pos: soMudancas(desde(g => posicaoDosStats(e, g), e.g)),
+    formas: ESPECIES.filter(o => o !== e && o.num === e.num).map(o => ({ url: o.url, nome: o.f || o.n, sp: o.sp, g: o.g, tipos: soMudancas(o.v.map(([g, v]) => [g, v[0]])), bst: soMudancas(o.v.map(([g, v]) => [g, somaStats(v[1], g)])) })),
+  };
+}
+
+/** A página de uma Mega ou Primal: só o que muda. Golpes, evolução e competitivo ficam na do Pokémon. */
+export function paginaMega(m) {
+  const { e, x } = m, gs = GS.filter(g => transformacaoEm(x, g)).sort((a, b) => b - a);
+  const nesta = f => soMudancas([...gs].reverse().map(g => [g, f(g)]));
+  return {
+    url: m.url, vs: `${e.url}.${endereco(x.n)}`, k: x.k, nome: nomeDaMega(m), num: e.num, sprite: x.sp, g: x.g, gs, novo: !!x.novo, lend: !!e.lend, kg: x.kg, m: x.m,
+    de: [e.url, e.f ? `${e.n} (${e.f})` : e.n],
+    v: nesta(g => { const [tipos, stats, hs] = na(x.v, g); return [tipos, stats, habsDaPagina(hs)[0]]; }), base: nesta(g => na(e.v, g)[1]),
+    dano: nesta(g => { const [t, , hs] = na(x.v, g); return danoRecebido(t, nomesHabs(hs), g); }),
+    item: x.item ? ligacao(itemPorNome.get(chave(x.item)), x.item) : null, golpe: x.golpe ? ligacao(golpePorNome.get(chave(x.golpe)), x.golpe) : null, viz: vizinhosDe(m.url),
   };
 }
 
@@ -228,12 +265,15 @@ const quemAprende = GOLPES.map(() => ({}));
 for (const e of ESPECIES) for (const g of GS) {
   const a = aprende(e, g);
   if (!a) continue;
-  const por = (m, k, x) => { ((quemAprende[m][g] ||= [[], [], [], []])[k]).push(x); };
+  const por = (m, k, x) => { ((quemAprende[m][g] ||= [[], [], [], [], []])[k]).push(x); };
   const visto = new Set();
   for (const [n, m] of a.nivel) if (!visto.has(m)) { visto.add(m); por(m, 0, [e.i, n]); }
   for (const m of a.tm) por(m, 1, [e.i]);
   for (const m of a.tutor) por(m, 2, [e.i]);
   for (const m of a.ovo) por(m, 3, [e.i]);
+  // O golpe de ovo vem só no primeiro estágio; os seguintes entram aqui, se não aprendem de outro jeito
+  const seus = new Set([...a.nivel.map(l => l[1]), ...a.tm, ...a.tutor, ...a.ovo]);
+  for (const m of new Set([...deOvo(e, g), ...herda(e, g)])) if (!seus.has(m)) por(m, 4, [e.i]);
 }
 const quantos = grupos => new Set((grupos || []).flat().map(x => x[0])).size;
 export const AMOSTRA = 24;
@@ -337,7 +377,7 @@ export function paginaItem(i) {
     url: i.url, viz: vizinhos(ITENS, i.i), nome: i.n, sprite: i.id && !i.tm ? i.id : null, grupo: GRUPOS_ITEM[i.c], g: i.gs[0], gs: i.gs, novo: !!i.novo, t, mudou,
     tm: Object.entries(i.tm || {}).map(([g, [, m]]) => [+g, GOLPES[m].url, GOLPES[m].n]),
     evolui: (evoluiCom.get(chave(i.n)) || []).map(e => [etiqueta(ESPECIES[e.evo.de]), etiqueta(e), comoEvolui(e.evo), e.g]),
-    mega: (i.mega || []).map(x => etiqueta(ESPECIES[x])),
+    mega: MEGAS.filter(m => m.x.item && chave(m.x.item) === chave(i.n)).map(etiquetaMega),
     z: i.z && i.z[0] >= 0 ? { golpe: [GOLPES[i.z[0]].url, GOLPES[i.z[0]].n], base: i.z[1] != null ? [GOLPES[i.z[1]].url, GOLPES[i.z[1]].n] : null } : null,
   };
 }

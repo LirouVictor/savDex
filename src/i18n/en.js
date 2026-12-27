@@ -4,16 +4,17 @@
 
 export default {
   // index.html
-  'Pokémon, golpes, habilidades, naturezas e itens, da geração 1 à 9. Não precisa de save.': 'Pokémon, moves, abilities, natures and items, from generation 1 to 9. No save needed.',
+  'Da geração 1 à 9. Não precisa de save.': 'Generation 1 to 9. No save needed.',
+  'Pokémon do dia': 'Pokémon of the day',
+  'Ver na Dex': 'See in the Dex',
   'Buscar na Dex': 'Search the Dex',
   'Ir': 'Go',
   'Naturezas': 'Natures',
   'Itens': 'Items',
   'Partes da Dex': 'Dex sections',
   'Tem um save?': 'Got a save?',
-  'Veja a equipe e o PC do seu jogo, monte times e exporte para planilha, Showdown ou JSON. O arquivo é lido no seu aparelho e não é enviado para lugar nenhum.':
-    'See your party and PC, build teams and export to a spreadsheet, Showdown or JSON. The file is read on your device and never uploaded anywhere.',
-  'Save ou Dex geral': 'Save or full Dex',
+  'Veja a equipe e o PC, monte times e exporte. O arquivo não sai do seu aparelho.': 'See your party and PC, build teams and export. The file never leaves your device.',
+  'Dex geral ou save': 'Full Dex or save',
   'Dex<span class="troca-extra"> geral</span>': '<span class="troca-extra">Full </span>Dex',
   'Dex do jogo': 'Game Dex',
   // src/inicio.js
@@ -22,7 +23,6 @@ export default {
   'Procurando…': 'Searching…',
   'Pular para o conteúdo': 'Skip to content',
   'Trocar save': 'Change save',
-  'Abrir arquivo .sav': 'Open .sav file',
   'No Android, procure na pasta de saves do emulador (My Boy!, Pizza Boy, RetroArch…). No computador, dá para arrastar o arquivo até aqui. Aceita .sav, o .dsv do DeSmuME e exports do GameShark (.sps) e do Action Replay DS (.duc).':
     'On Android, look in your emulator’s save folder (My Boy!, Pizza Boy, RetroArch…). On a computer, you can drag the file here. Accepts .sav files, DeSmuME .dsv files and GameShark (.sps) and Action Replay DS (.duc) exports.',
   'Ver um save de exemplo': 'See an example save',
@@ -428,6 +428,9 @@ export default {
   // IA: pedido enviado (prompt.js)
   'tipo desconhecido': 'unknown type',
   'Hab': 'Ability',
+  'Tipos': 'Types',
+  'Times': 'Teams',
+  'Mais': 'More',
   'Golpes': 'Moves',
   'Montar': 'Build',
   'Seus Pokémon aprendem': 'Your Pokémon learn',
@@ -740,7 +743,8 @@ export default {
   '- Use os dados da época enviados (tipos, golpes, poder), não os de jogos mais novos.': '- Use the data from that era sent to you (types, moves, power), not data from newer games.',
   '- Não sugira itens, golpes ou mecânicas que não existem nesse jogo.': '- Don’t suggest items, moves or mechanics that don’t exist in that game.',
   // Pokédex: o que falta
-  'Ver o que falta': 'See what’s missing',
+  'Ver o que falta na Pokédex': 'See missing Pokémon',
+  '{n} evoluções': '{n} evolutions',
   'Pokédex: o que falta': 'Pokédex: what’s missing',
   'capturados': 'caught',
   'faltam {n}': '{n} missing',
@@ -1395,8 +1399,11 @@ export default {
   'Só como oculta': 'Hidden only',
   // Pokédex (3ª rodada)
   'maior que {p}% das espécies': 'higher than {p}% of species',
-  'Embaixo de cada barra: o stat no nível escolhido, do menor possível (IV 0, sem EVs, natureza contra) ao maior (IV 31, 252 EVs, natureza a favor), e a posição entre as {n} espécies e formas desta Pokédex.': 'Under each bar: the stat at the chosen level, from the lowest possible (IV 0, no EVs, hindering nature) to the highest (IV 31, 252 EVs, boosting nature), and its rank among the {n} species and forms in this Pokédex.',
-  'Nível da faixa': 'Range level',
+  'supera': 'beats',
+  'Supera: quantos % das {n} espécies e formas desta Pokédex têm esse stat menor.': 'Beats: what % of the {n} species and forms in this Pokédex have a lower value for that stat.',
+  'A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).': 'The range goes from the worst case (IV 0, no EVs, hindering nature) to the best (IV 31, 252 EVs, boosting nature).',
+  'Nível dos stats': 'Stat level',
+  'Base': 'Base',
   'brilhante': 'shiny',
   'Golpe': 'Move',
   'Cat.': 'Cat.',

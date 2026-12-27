@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node csp.mjs",
-    "dados": "node tools/gerar-dados.mjs"
+    "dados": "node tools/gerar-dados.mjs",
+    "mundiais": "node tools/gerar-mundiais.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.7",

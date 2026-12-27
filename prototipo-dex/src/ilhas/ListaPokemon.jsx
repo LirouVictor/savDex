@@ -2,8 +2,9 @@ import { Fragment } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { danoRecebido, tiposEm } from '../dados/dano.js';
 import { escolherGeracaoDaLista, guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
-import { Tipo, Icone, GradeTipos, Atalho, Falha, MostrarMais, Nada, useAosPoucos, useFiltros, semAcento, link, soma, BotaoVersus } from './pecas.jsx';
-import { GERACOES, MARCA } from '../geracoes.js';
+import { Tipo, Icone, GERACOES_DO_MENU, GradeTipos, Menu, Atalho, Falha, MostrarMais, Nada, useAosPoucos, useFiltros, semAcento, link, soma, BotaoVersus } from './pecas.jsx';
+import { vizinhoDaLista } from '../chave.js';
+import { MARCA } from '../geracoes.js';
 
 const STATS = [['0', 'HP'], ['1', 'Atk'], ['2', 'Def'], ['3', 'SpA'], ['4', 'SpD'], ['5', 'Spe']];
 // [filtro, nome, gerações em que aparece]
@@ -62,6 +63,7 @@ export default function ListaPokemon({ inicio, total }) {
       if (f.resiste && !resiste(tipos)) return false;
       if (sabem && !sabem.every(s => s.has(pos))) return false;
       if (soDela && ger !== so) return false;
+      if (so && f.so === 'mega' && marcas & MARCA.fora) return false;
       if (f.so && !(f.so === 'jogos' ? !(marcas & MARCA.fora) : marcas & MARCA[f.so])) return false;
       if (termos.length) {
         const texto = semAcento([nome, forma, nat, ...habs.map(h => base.habs[h])].join(' '));
@@ -98,17 +100,10 @@ export default function ListaPokemon({ inicio, total }) {
         </div>
         <div class="pdx-quick dex-fila">
           <button type="button" class="pdx-qchip" aria-expanded={String(aberto)} aria-controls="filtros" onClick={() => setAberto(!aberto)}>Filtros{NA_GAVETA.some(k => f[k]) ? ' (em uso)' : ''}</button>
-          <select id="geracao" class="pdx-qchip" aria-label="Geração" data-on={so ? '' : undefined} value={String(so ?? '')} onChange={e => escolherGeracaoDaLista(Number(e.currentTarget.value) || null)}>
-            <option value="">Gerações</option>
-            {[...GERACOES].reverse().map(x => <option key={x.g} value={String(x.g)}>Geração {x.g}</option>)}
-          </select>
-          <select class="pdx-qchip" aria-label="Tipo" data-on={f.tipo ? '' : undefined} value={f.tipo} onChange={e => mudar({ tipo: e.currentTarget.value, tipo2: '' })}>
-            <option value="">Tipos</option>{tiposEm(g).map(t => <option key={t} value={t}>{maiuscula(t)}</option>)}
-          </select>
-          <select id="ordem" class="pdx-qchip" aria-label="Ordem" data-on={f.ordem !== 'dex' ? '' : undefined} value={f.ordem} onChange={e => mudar({ ordem: e.currentTarget.value })}>
-            <option value="dex">Ordem: nº</option><option value="nome">Ordem: nome</option><option value="bst">Ordem: total</option>
-            {STATS.map(([k, nome]) => <option key={k} value={k}>Ordem: {nome}</option>)}
-          </select>
+          <Menu id="geracao" class="pdx-qchip" aria-label="Geração" data-on={so ? '' : undefined} valor={so ?? ''} mudar={v => escolherGeracaoDaLista(Number(v) || null)} opcoes={[['', 'Gerações'], ...GERACOES_DO_MENU]} />
+          <Menu class="pdx-qchip" aria-label="Tipo" data-on={f.tipo ? '' : undefined} valor={f.tipo} mudar={tipo => mudar({ tipo, tipo2: '' })} opcoes={[['', 'Tipos'], ...tiposEm(g).map(t => [t, maiuscula(t)])]} />
+          <Menu id="ordem" class="pdx-qchip" aria-label="Ordem" data-on={f.ordem !== 'dex' ? '' : undefined} valor={f.ordem} mudar={ordem => mudar({ ordem })}
+            opcoes={[['dex', 'Ordem: nº'], ['nome', 'Ordem: nome'], ['bst', 'Ordem: total'], ...STATS.map(([k, nome]) => [k, `Ordem: ${nome}`])]} />
           {ATALHOS.filter(([k, , gs]) => (k === 'jogos' ? !so : !so || !gs || gs.includes(so))).map(([k, nome]) => <Atalho key={k} ligado={f.so === k} onClick={() => mudar({ so: f.so === k ? '' : k })}>{k === 'jogos' ? `${nome} na geração ${g}` : nome}</Atalho>)}
         </div>
         <div class="dex-gaveta" id="filtros" hidden={!aberto}>
@@ -116,9 +111,9 @@ export default function ListaPokemon({ inicio, total }) {
           <div class="pdx-quick"><Atalho ligado={f.um} onClick={() => mudar({ um: f.um ? '' : '1' })}>Só um tipo</Atalho></div>
           <div class="dex-campos">
             <label>Aprende o golpe<input type="search" placeholder="Surf, Ice Beam" autocomplete="off" value={f.golpe} onInput={e => mudar({ golpe: e.currentTarget.value })} /></label>
-            <label>Resiste a<select value={f.resiste} onChange={e => mudar({ resiste: e.currentTarget.value })}><option value="">Qualquer tipo</option>{tiposEm(g).map(t => <option key={t} value={t}>{maiuscula(t)}</option>)}</select></label>
-            <label>Categoria<select value={f.cat} onChange={e => mudar({ cat: e.currentTarget.value })}><option value="">Todas</option>{CATEGORIAS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
-            <div class="dex-min"><label>Stat<select value={f.stat} onChange={e => mudar({ stat: e.currentTarget.value })}><option value="bst">Total</option>{STATS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+            <label>Resiste a<Menu valor={f.resiste} mudar={resiste => mudar({ resiste })} opcoes={[['', 'Qualquer tipo'], ...tiposEm(g).map(t => [t, maiuscula(t)])]} /></label>
+            <label>Categoria<Menu valor={f.cat} mudar={cat => mudar({ cat })} opcoes={[['', 'Todas'], ...CATEGORIAS]} /></label>
+            <div class="dex-min"><label>Stat<Menu valor={f.stat} mudar={stat => mudar({ stat })} opcoes={[['bst', 'Total'], ...STATS]} /></label>
               <label>Mínimo<input type="number" inputmode="numeric" min="0" max="999" placeholder="0" value={f.min} onInput={e => mudar({ min: e.currentTarget.value })} /></label></div>
           </div>
         </div>
@@ -128,7 +123,7 @@ export default function ListaPokemon({ inicio, total }) {
       {f.golpe.trim() && listaGolpes.erro ? <Falha repetir={listaGolpes.repetir} /> : null}
       {esperando ? <p class="hint" role="status">Carregando os golpes…</p> : null}
       {!base && !erro ? <p class="hint" role="status">Carregando a lista…</p> : null}
-      <ul class="results" onClick={() => guardarOrdem('pokemon', linhas.map(l => [l[0], l[3], l[5]].join('~')))}>
+      <ul class="results" onClick={() => guardarOrdem('pokemon', linhas.map(l => vizinhoDaLista(l[0], l[3], l[5], l[9] & MARCA.mega ? l[2] : null)))}>
         {linhas.slice(0, n).map((l, i) => {
           const [url, nome, forma, sprite, , nat, tipos, stats, , marcas] = l;
           const anterior = i ? linhas[i - 1] : null;
@@ -140,7 +135,7 @@ export default function ListaPokemon({ inicio, total }) {
               <Icone sprite={sprite} ajustar />
               <span class="r-main">{!sub ? <span class="pdx-no">#{String(nat).padStart(4, '0')}</span> : null}
                 <b>{sub ? <><span class="sr">{nome} </span>{forma}</> : nome}</b>{!sub && forma ? <span class="form"> ({forma})</span> : null}
-                <span class="r-sub pdx-sub">{tipos.map(t => <Tipo key={t} t={t} />)}{marcas & MARCA.mega ? <span class="dex-m">Mega</span> : null}{marcas & MARCA.gmax ? <span class="dex-m">Gmax</span> : null}</span></span>
+                <span class="r-sub pdx-sub">{tipos.map(t => <Tipo key={t} t={t} />)}{marcas & MARCA.gmax ? <span class="dex-m">Gmax</span> : null}</span></span>
               <span class="pdx-bst" title="Total dos stats base">{soma(stats, g)}<small>BST</small></span>
             </a></li></Fragment>
           );

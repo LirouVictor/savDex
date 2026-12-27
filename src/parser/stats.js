@@ -27,6 +27,15 @@ export function calcStats(base, ivs, evs, level, nature) {
   return out;
 }
 
+/** Faixa de cada stat no nível: do menor (IV 0, sem EVs, natureza contra) ao maior (IV 31, 252 EVs, natureza a favor). */
+export function statRange(base, level) {
+  const todos = v => Object.fromEntries(BASE_ORDER.map(k => [k, v]));
+  return Object.fromEntries(BASE_ORDER.map(k => [k, [
+    calcStats(base, todos(0), todos(0), level, { plus: null, minus: k })[k],
+    calcStats(base, todos(31), todos(252), level, { plus: k, minus: null })[k],
+  ]]));
+}
+
 const sameStats = (a, b) => BASE_ORDER.every(k => a[k] === b[k]);
 
 /**

@@ -13,8 +13,11 @@ if (!logo) throw new Error('index.html não tem mais o símbolo #logo');
 const { titulo, descricao, aba, voltar, tipo } = Astro.props;
 const raiz = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const abas = [
-  ['', 'Pokémon', 'dex-ico'], ['golpes/', 'Golpes', 'bolt'], ['habilidades/', 'Habilidades', 'spark', 6], ['naturezas/', 'Naturezas', 'folha', 5], ['itens/', 'Itens', 'bolsa'],
+  ['', 'Pokémon', 'dex-ico'], ['golpes/', 'Golpes', 'bolt'], ['tipos/', 'Tipos', 'tipos'], ['times/', 'Times', 'trofeu'],
+  // No celular só cabem cinco: estas ficam dentro de "Mais"
+  ['habilidades/', 'Habilidades', 'spark', 'largo'], ['naturezas/', 'Naturezas', 'folha', 'largo'], ['itens/', 'Itens', 'bolsa', 'largo'], ['mais/', 'Mais', 'mais', 'estreito'],
 ];
+const emMais = abas.some(([url, , , onde]) => onde && url === aba);
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -39,25 +42,29 @@ const abas = [
     <symbol id="spark" viewBox="0 0 16 16"><path fill="currentColor" d="M7 1h2v4h1v1h1v1h4v2h-4v1h-1v1H9v4H7v-4H6v-1H5V9H1V7h4V6h1V5h1z"/></symbol>
     <symbol id="folha" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M7 1h8v7h-1v2h-1v1h-1v1H6v1H5v1H4v1H1v-2h1v-1h1v-1h1V6h1V4h1V3h1zM11 4v1h-1v1H9v1H8v1H7v1H6v1h1V9h1V8h1V7h1V6h1V5h1V4z"/></symbol>
     <symbol id="bolsa" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M5 1h6v3h2v2h1v8h-1v1H3v-1H2V6h1V4h2zM7 3v1h2V3zM5 8v2h6V8z"/></symbol>
+    <symbol id="tipos" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1h1v2h1v1h1v1h1v2h1v5h-1v2h-2v1H6v-1H4v-2H3V8h1V6h1v1h1V5h1V3h1zM8 9H7v1H6v3h4v-2H9v-1H8z"/></symbol>
+    <symbol id="trofeu" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4 1h8v1h3v4h-1v1h-2v2h-1v1H9v2h2v1h1v2H4v-2h1v-1h2v-2H5V9H4V7H2V6H1V2h3zM2 3v2h1v1h1V3zM12 3v3h1V5h1V3z"/></symbol>
+    <symbol id="mais" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"/></symbol>
+    <symbol id="versus" viewBox="0 0 16 16"><path fill="currentColor" d="M1 2h6v3H1zM9 2h6v3H9zM1 7h6v3H1zM9 7h6v3H9zM1 12h6v3H1zM9 12h6v3H9z"/></symbol>
     <symbol id="gear" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M6.62 2.26L6.94 0.07L9.06 0.07L9.38 2.26L11.08 2.97L12.85 1.64L14.36 3.15L13.03 4.92L13.74 6.62L15.93 6.94L15.93 9.06L13.74 9.38L13.03 11.08L14.36 12.85L12.85 14.36L11.08 13.03L9.38 13.74L9.06 15.93L6.94 15.93L6.62 13.74L4.92 13.03L3.15 14.36L1.64 12.85L2.97 11.08L2.26 9.38L0.07 9.06L0.07 6.94L2.26 6.62L2.97 4.92L1.64 3.15L3.15 1.64L4.92 2.97zM5.3 8.0a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0z"/></symbol>
   </svg>
   <header class={`topbar${tipo ? ` top-tipo t-${tipo}` : ''}`}>
     <a class="brand dex-marca" href={`${raiz}../`} aria-label="savDex, tela inicial"><svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg><span class="brand-name">sav<b>Dex</b></span></a>
-    <nav class="troca" aria-label="Save ou Dex geral">
-      <a href={`${raiz}../#save`}>Save</a>
+    <nav class="troca" aria-label="Dex geral ou save">
       <span aria-current="page">Dex<span class="troca-extra"> geral</span></span>
+      <a href={`${raiz}../#save`}>Save</a>
     </nav>
     <div class="topbar-actions">
       <button class="btn btn-small btn-ghost btn-icon" id="config" type="button" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#gear"/></svg></button>
     </div>
   </header>
   <main id="main" class="dex-main">
-    <nav class="dex-head" aria-label="Partes da Dex"><div class="dex-tabs dex-tabs-5">
-      {abas.map(([url, nome, ico, curto]) => <a href={raiz + url} aria-current={aba === url ? (voltar ? 'true' : 'page') : undefined}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg>{curto ? <span>{nome.slice(0, curto)}<span class="dex-curto" aria-hidden="true">.</span><span class="dex-resto">{nome.slice(curto)}</span></span> : <span>{nome}</span>}</a>)}
+    <nav class="dex-head" aria-label="Partes da Dex"><div class="dex-tabs dex-tabs-n">
+      {abas.map(([url, nome, ico, onde]) => <a href={raiz + url} class={onde && `so-${onde}`} aria-current={aba === url ? (voltar ? 'true' : 'page') : onde === 'estreito' && emMais ? 'true' : undefined}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg><span>{nome}</span></a>)}
     </div></nav>
     <slot />
   </main>
-  <footer class="foot"><p>Protótipo da Dex nacional do savDex, separada dos saves e das hackroms. Dados do Pokémon Showdown e do PokeAPI. savDex é um projeto de fã, sem ligação com a Nintendo ou a The Pokémon Company.</p></footer>
+  <footer class="foot"><p>Protótipo da Dex nacional do savDex, separada dos saves e das hackroms. Dados do Pokémon Showdown, do PokeAPI, do Smogon e do Victory Road. savDex é um projeto de fã, sem ligação com a Nintendo ou a The Pokémon Company.</p></footer>
   <script>
     import { installImageFallback, installIconFit } from '../../../src/ui/sprites.js';
     import { ligarConfig } from '../../../src/ui/config.js';

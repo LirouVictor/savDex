@@ -14,7 +14,9 @@ import { gen3Tables } from '../src/parser/gen3.js';
 import { ndsTables } from '../src/parser/nds.js';
 import { quetzalLearnDex, evolutionHtml, learnsetHtml } from '../src/ui/dex.js';
 import { pokedexWin, navBar, dexHead, DEX_TABS } from '../src/ui/render.js';
-import { pokedexEntries, filterEntries, movesMatching, movesMatchingAll, femalePct, genOf, speciesDetail, speciesMon, ownedOf, entryRow, listNote, matchupHtml, compareHtml, statRanks, statRange, baseStatsHtml } from '../src/pokedex/view.js';
+import { pokedexEntries, filterEntries, movesMatching, movesMatchingAll, femalePct, genOf, speciesDetail, speciesMon, ownedOf, entryRow, listNote, matchupHtml, compareHtml, statRanks, baseStatsHtml } from '../src/pokedex/view.js';
+import { statRange } from '../src/parser/stats.js';
+import { larguraDaBarra } from '../src/ui/stats-barra.js';
 import { wildPlaces, wildAncestor, wildHtml, obtainable } from '../src/pokedex/wild.js';
 import { usageHtml } from '../src/pokedex/usage.js';
 import { smogonIndex } from '../src/builder/smogon.js';
@@ -155,14 +157,25 @@ suite('Pokédex: filtros e detalhe', () => {
     const ranks = statRanks(entries);
     expect(statRanks(entries)).toBe(ranks); // uma vez por lista
     expect(ranks.pct(5, 0)).toBe(0);
-    expect(ranks.pct(5, 999)).toBe(100);
+    expect(ranks.pct(5, 999)).toBe(99); // ninguém supera a si mesmo: nunca 100
     const e = entries.find(x => x.species.name === 'Charmeleon');
     const html = speciesDetail(e, TQ, { ranks });
-    expect(html).toMatch(/226–320 · maior que \d+% das espécies/);
+    // Aberto nos stats base, com o valor dentro da barra e a porcentagem ao lado
+    expect(html).toContain('aria-pressed="true">Base');
+    expect(html).toContain('<span>HP</span><b>58</b>');
+    expect(html).toMatch(/supera <\/span>\d+%/);
+    expect(html).toContain('<span>Total</span> <b>405</b>');
+    // Habilidades, dano recebido e stats, nessa ordem
+    expect(html.indexOf('data-mu')).toBeGreaterThan(html.indexOf('Habilidade 1'));
+    expect(html.indexOf('data-stats')).toBeGreaterThan(html.indexOf('data-mu'));
     expect(html).toContain('#0005');
     expect(html).toContain('data-shiny="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/5.png"');
-    expect(html).not.toContain('pdx-total'); // o total fica no chip BST
-    expect(baseStatsHtml(e.species, ranks, 50)).toContain('aria-pressed="true">Nv. 50');
+    const nv100 = baseStatsHtml(e.species, ranks, 100);
+    expect(nv100).toContain('aria-pressed="true">Nv. 100');
+    expect(nv100).toContain('<span>HP</span><b>226–320</b>');
+    // A barra cresce com o stat e enche no 200
+    expect([0, 100, 200, 255].map(v => larguraDaBarra(v))).toEqual([34, 67, 100, 100]);
+    expect([0, 100, 200].map(v => larguraDaBarra(v, 50))).toEqual([62, 81, 100]);
   });
 
   it('golpes em colunas; no detalhe da espécie, o golpe abre o detalhe dele', () => {
@@ -326,15 +339,14 @@ suite('Pokédex em inglês', () => {
 });
 
 suite('Pokédex: linha evolutiva com 3+ ramos', () => {
-  it('Eevee: o tronco numa fileira e os ramos em grade; 2 ramos ficam na árvore de sempre', async () => {
-    const { evoFan, evoGridHtml } = await import('../src/ui/dex.js');
-    const eevee = [[133, null], [134, 133], [135, 133], [136, 133], [196, 133]];
-    expect(evoFan(eevee)).toEqual({ trunk: [[133, null]], branches: [[[134, 133]], [[135, 133]], [[136, 133]], [[196, 133]]] });
-    // Applin: Dipplin → Hydrapple ocupa a fileira
+  it('tronco, ramos em grade e o ramo comprido (Applin: Dipplin → Hydrapple) na mesma coluna', async () => {
+    const { evoHtml } = await import('../src/ui/evo-linha.js');
     const applin = [[840, null], [841, 840], [842, 840], [1011, 840], [1019, 1011]];
-    expect(evoFan(applin).branches[2]).toEqual([[1011, 840], [1019, 1011]]);
-    expect(evoGridHtml(applin, n => `<div class="evo-node">${n[0]}</div>`)).toContain('evo-branch wide');
-    expect(evoFan([[60, null], [61, 60], [62, 61], [186, 61]])).toBeNull();
+    const html = evoHtml(applin, n => `[${n[0]}]`, () => '');
+    expect(html.match(/class="evo-ramo"/g)).toHaveLength(3);
+    expect(html).toMatch(/evo-ramo"><div class="evo-linha">\[1011\]<p class="evo-como">.*?<\/p>\[1019\]/);
+    // Poliwag → Poliwhirl → dois ramos
+    expect(evoHtml([[60, null], [61, 60], [62, 61], [186, 61]], n => `[${n[0]}]`, () => '').match(/class="evo-ramo"/g)).toHaveLength(2);
   });
 });
 

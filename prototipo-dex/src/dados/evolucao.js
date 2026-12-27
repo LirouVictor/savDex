@@ -3,8 +3,8 @@
 const COND = {
   'at night': 'à noite', 'during the day': 'de dia', 'during rain': 'na chuva', 'with an Atk stat > its Def stat': 'com Attack maior que Defense', 'with an Atk stat < its Def stat': 'com Attack menor que Defense',
   'with an Atk stat equal to its Def stat': 'com Attack igual a Defense', 'with a Dark-type in the party': 'com um Pokémon Dark na equipe', 'with the console turned upside-down': 'com o console de cabeça para baixo',
-  'from a special Rockruff during the evening': 'ao entardecer, só o Rockruff com Own Tempo', 'in Legends: Arceus or Legends: Z-A': 'em Legends: Arceus ou Legends: Z-A',
-  "in Legends: Arceus when there's a full moon": 'na lua cheia, em Legends: Arceus', 'with a Shelmet': 'por um Shelmet', 'with a Karrablast': 'por um Karrablast', 'with a Remoraid in party': 'com um Remoraid na equipe',
+  'from a special Rockruff during the evening': 'ao entardecer, só o Rockruff com Own Tempo', 'in Legends: Arceus or Legends: Z-A': 'só em alguns jogos',
+  "in Legends: Arceus when there's a full moon": 'na lua cheia', 'with a Shelmet': 'por um Shelmet', 'with a Karrablast': 'por um Karrablast', 'with a Remoraid in party': 'com um Remoraid na equipe',
   'near a special magnetic field': 'perto de um campo magnético especial', 'with a Fairy-type move and two levels of Affection': 'com um golpe Fairy e afeição alta',
   'Land 3 critical hits in 1 battle': 'Acertar 3 críticos na mesma batalha', 'Have 49+ HP lost and walk under stone sculpture in Dusty Bowl': 'Perder 49 PS ou mais e passar sob o arco de pedra de Dusty Bowl',
   'spin while holding a Sweet': 'Girar o personagem com um Sweet segurado', 'Use a Scroll of Darkness': 'Usar o Scroll of Darkness', 'Use a Scroll of Waters': 'Usar o Scroll of Waters',

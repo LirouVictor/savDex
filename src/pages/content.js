@@ -6,6 +6,39 @@ export const UPDATED = '2026-12-26';
 /** Novidades, da mais nova para a mais antiga. A data da primeira fica também em latest.js. */
 export const NEWS = [
   {
+    date: '2026-12-27',
+    pt: [
+      'Página do Pokémon: cada stat mostra o valor dentro da barra, com abas para os stats base e a faixa nos níveis 50 e 100, e o dano recebido fica logo abaixo das habilidades. Igual na Dex geral e na do save.',
+      'Estilo Pixelado inteiro em pixel: os textos longos, os campos e as listas também usam fonte pixelada, e botões, campos e abas seguem o mesmo desenho.',
+      'Linha evolutiva em cartões grandes, na cor do tipo de cada Pokémon, com o nível ou o item entre um e outro.',
+      'Tela inicial com o Pokémon do dia, que leva para a página dele na Dex geral.',
+      'Dex geral, Tipos: escolha um ou dois tipos e veja o que é forte e fraco contra eles em cada geração, e quais Pokémon têm a combinação.',
+      'Dex geral, Times: equipes da fase final do Mundial de 2023 a 2026, com item, habilidade, golpes e, quando publicados, natureza e EVs; e finais de torneio do Smogon. Dá para filtrar por Pokémon.',
+      'Dex geral, megas novas: 42 já têm tipos, stats e habilidade confirmados. Darkrai, Zygarde, Magearna e Zeraora seguem como "provável".',
+      'Dex geral: cada Mega e cada Primal tem card na lista e página própria, com a pedra, a habilidade, o que muda nos stats e o dano recebido. Também aparecem na busca e nos filtros. As outras formas, como as regionais, agora também aparecem com sprite na página do Pokémon.',
+      'Dex geral, Competitivo: na geração 9, o formato oficial de duplas vem primeiro, e o National Dex fica como segunda opção. Os dados agora são de novembro de 2026, também no montador de equipe.',
+      'Dex geral, golpes: a página do golpe mostra também quem já sabia antes de evoluir, como o Basculegion com Last Respects.',
+      'Lista de Pokémon: o desenho fica centralizado pelo corpo, sem o rabo ou a asa empurrar para o lado. No alternador do topo, a Dex geral vem primeiro.',
+      'Menus: todos abrem com o mesmo desenho, na Dex geral e no save, seguindo o estilo escolhido.',
+      'Dex geral: Kleavor, Ursaluna e outros Pokémon ligados a Hisui não travam mais a página ao escolher a geração 8.',
+    ],
+    en: [
+      'Pokémon page: each stat shows its value inside the bar, with tabs for base stats and the range at levels 50 and 100, and damage taken is right below abilities. Same in the Full Dex and in the save Dex.',
+      'The Pixel style is now pixel throughout: long text, fields and lists use a pixel font too, and buttons, fields and tabs share the same shape.',
+      'Evolution line in large cards, in the color of each Pokémon\'s type, with the level or item between them.',
+      'Home screen with the Pokémon of the day, which opens its page in the Full Dex.',
+      'Full Dex, Types: pick one or two types to see what is strong and weak against them in each generation, and which Pokémon have the combination.',
+      'Full Dex, Teams: top cut teams from the 2023 to 2026 World Championships, with item, ability, moves and, when published, nature and EVs; plus Smogon tournament finals. You can filter by Pokémon.',
+      'Full Dex, new Megas: 42 now have confirmed types, stats and ability. Darkrai, Zygarde, Magearna and Zeraora are still marked "probable".',
+      'Full Dex: every Mega and Primal has its own card in the list and its own page, with the stone, the ability, the stat changes and the damage taken. They also show up in search and filters. Other forms, such as regional ones, now also show their sprite on the Pokémon page.',
+      'Full Dex, Competitive: in generation 9, the official doubles format comes first, with National Dex as the second option. The data is now from November 2026, in the team builder too.',
+      'Full Dex, moves: the move page also shows who already knew it before evolving, such as Basculegion with Last Respects.',
+      'Pokémon list: sprites are centered on the body, so a tail or wing no longer pushes them aside. In the top switch, the Full Dex comes first.',
+      'Menus: they all open with the same look, in the Full Dex and in the save, following the chosen style.',
+      'Full Dex: Kleavor, Ursaluna and other Pokémon tied to Hisui no longer break the page when generation 8 is chosen.',
+    ],
+  },
+  {
     date: '2026-12-26',
     pt: [
       'Visual novo: fundo creme, azul no lugar do café e da mostarda, e cartões com a cor do tipo de cada Pokémon. O logo também mudou.',

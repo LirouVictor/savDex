@@ -8,6 +8,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 |---|---|
 | Tela inicial, lista de jogos, textos fixos | `index.html` |
 | Alternador Save / Dex geral (ida e volta) | `index.html` (`.troca`), `src/main.js` (`voltaDaDex`), `prototipo-dex/src/layouts/Dex.astro` |
+| Pokémon do dia | `src/inicio.js` (`DO_DIA`, `mostrarDia`) |
 | Busca da Dex na tela inicial | `src/inicio.js`, `nomesDeTudo` em `prototipo-dex/src/dados/dex.js` |
 | Escolher, arrastar, reabrir e "Atualizar" o save | `src/main.js` (`pickFile`, `refreshSave`) |
 | Receber o save pelo Compartilhar do Android | `public/manifest.webmanifest`, `src/sw-template.js`, `src/main.js` |
@@ -17,6 +18,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Ler Unbound / SoulGold | `src/parser/unbound.js` / `src/parser/soulgold.js` |
 | Ler Gen 3 oficial / DS | `src/parser/gen3.js` / `src/parser/nds.js` |
 | Stats, natureza, Hidden Power | `src/parser/stats.js`, `src/parser/natures.js` |
+| Barras dos stats base (largura e porcentagem, iguais no save e na Dex geral) | `src/ui/stats-barra.js`, `Barras` em `prototipo-dex/src/ilhas/pecas.jsx` |
 | Texto dos jogos de GBA | `src/parser/charset.js` |
 | Save de exemplo | `src/demo/demo.js` |
 
@@ -27,7 +29,8 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Resumo: tempo, dinheiro, insígnias, Pokédex | `src/parser/summary.js`, `src/ui/render.js` (`summaryHtml`) |
 | Equipe e análise de fraquezas e cobertura | `src/ui/render.js` (`partyWin`, `analysisWin`), `src/analysis.js` |
 | PC: caixas, busca e filtros | `src/ui/render.js` (`pcWin`), `src/search.js`, `src/app.js` (`runSearch`) |
-| Detalhe do Pokémon | `src/ui/render.js` (`monDetail`), `src/ui/dex.js` (golpes e linha evolutiva) |
+| Detalhe do Pokémon | `src/ui/render.js` (`monDetail`), `src/ui/dex.js` (golpes) |
+| Linha evolutiva em cartões | `src/ui/evo-linha.js` (página do save); `Linha` em `prototipo-dex/src/ilhas/Especie.jsx` (Dex geral). O visual é um só, `.evo` em `src/styles/main.css` |
 | Métodos de evolução dos hacks | `src/ui/evo-rom.js` |
 | O que mudou e histórico | `src/history/` |
 | Equipes salvas | `src/teams/` |
@@ -51,7 +54,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 
 ## Dex nacional (protótipo, `/dex/`)
 
-Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémon, golpes, habilidades, naturezas e itens dos jogos oficiais, com seletor de geração (1 a 9). Não lê save nem usa os dados das hackroms; de `src/` reaproveita o estilo, os sprites, a conta de stats e as traduções.
+Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos oficiais, e times de torneio, com seletor de geração (1 a 9). Não lê save nem usa os dados das hackroms; de `src/` reaproveita o estilo, os sprites, a conta de stats e as traduções.
 
 | Funcionalidade | Onde fica |
 |---|---|
@@ -61,7 +64,13 @@ Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémo
 | Tradução dos efeitos e dos métodos de evolução | `prototipo-dex/src/dados/textos-pt.js`, `prototipo-dex/src/dados/evolucao.js` |
 | Descrições dos itens em português | `prototipo-dex/src/dados/itens-pt.js` |
 | Competitivo (estatísticas do Smogon por geração) | `prototipo-dex/src/dados/uso.js`, `prototipo-dex/src/ilhas/Uso.jsx` |
+| Página de Mega e Primal (o Gigantamax fica na do Pokémon) | `prototipo-dex/src/ilhas/Mega.jsx`, `paginaMega` em `prototipo-dex/src/dados/dex.js` |
+| Topo e dano recebido, comuns às páginas de Pokémon e de Mega | `prototipo-dex/src/ilhas/palco.jsx` |
 | Versus (dois Pokémon lado a lado) | `prototipo-dex/src/ilhas/Versus.jsx`, `linhasVersus` em `prototipo-dex/src/dados/dex.js` |
+| Tipos, um ou dois combinados | `prototipo-dex/src/ilhas/Tipos.jsx`, `prototipo-dex/src/dados/tipos-combinados.js` |
+| Times (Mundial e finais do Smogon) | `prototipo-dex/src/ilhas/Times.jsx`, `prototipo-dex/src/dados/times.js` |
+| Gerador dos times do Mundial (`npm --prefix prototipo-dex run mundiais`) | `prototipo-dex/tools/gerar-mundiais.mjs` |
+| Abas da Dex geral; no celular, as que não cabem ficam em "Mais" | `prototipo-dex/src/layouts/Dex.astro`, `prototipo-dex/src/pages/mais/` |
 | Dano recebido em cada geração | `prototipo-dex/src/dados/dano.js` |
 | Gerações dos filtros | `prototipo-dex/src/geracoes.js` |
 | Páginas e listas em JSON | `prototipo-dex/src/pages/` |

@@ -1,11 +1,16 @@
 ---
 import Dex from '../../layouts/Dex.astro';
 import Especie from '../../ilhas/Especie.jsx';
-import { ESPECIES, paginaEspecie } from '../../dados/dex.js';
-export const getStaticPaths = () => ESPECIES.map(x => ({ params: { url: x.url }, props: { i: x.i } }));
-const dados = paginaEspecie(ESPECIES[Astro.props.i]);
+import Mega from '../../ilhas/Mega.jsx';
+import { ESPECIES, MEGAS, paginaEspecie, paginaMega } from '../../dados/dex.js';
+import { timesDe } from '../../dados/times.js';
+export const getStaticPaths = () => [...ESPECIES.map(x => ({ params: { url: x.url }, props: { i: x.i } })), ...MEGAS.map((m, mega) => ({ params: { url: m.url }, props: { mega } }))];
+const mega = Astro.props.mega != null ? paginaMega(MEGAS[Astro.props.mega]) : null;
+const especie = ESPECIES[Astro.props.i];
+const dados = mega || { ...paginaEspecie(especie), times: timesDe(especie.url) };
 const nome = dados.forma ? `${dados.nome} (${dados.forma})` : dados.nome;
+const oque = mega ? 'tipos, stats, habilidade, fraquezas e como transformar' : 'tipos, stats, habilidades, evolução, fraquezas, golpes e o que mudou em cada geração';
 ---
-<Dex titulo={nome} descricao={`${nome}: tipos, stats, habilidades, evolução, fraquezas, golpes e o que mudou em cada geração.`} aba="" voltar tipo={dados.v.at(-1)[1][0][0]}>
-  <Especie client:load json={JSON.stringify(dados)} />
+<Dex titulo={nome} descricao={`${nome}: ${oque}.`} aba="" voltar tipo={dados.v.at(-1)[1][0][0]}>
+  {mega ? <Mega client:load json={JSON.stringify(dados)} /> : <Especie client:load json={JSON.stringify(dados)} />}
 </Dex>

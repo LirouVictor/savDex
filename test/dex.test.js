@@ -1,6 +1,7 @@
 import { describe as suite, it, expect } from 'vitest';
 import { defenseMatchups } from '../src/analysis.js';
-import { evoTree, dexIds, evolutionHtml, learnsetHtml } from '../src/ui/dex.js';
+import { dexIds, evolutionHtml, learnsetHtml } from '../src/ui/dex.js';
+import { evoArvore, evoHtml } from '../src/ui/evo-linha.js';
 import T from '../src/data/tables.js';
 import dex from '../src/data/dex.json';
 
@@ -21,30 +22,49 @@ suite('Detalhe: dano recebido', () => {
 });
 
 suite('Detalhe: evolução e golpes (dados dos jogos oficiais)', () => {
-  it('árvore com ramificação (Eevee): um ramo por fileira, Eevee ocupa todas', () => {
-    const chain = dex.chains[dex.speciesChain[133]];
-    const { cells, rows, cols } = evoTree(chain);
-    const eevee = cells.find(c => c.n[0] === 133);
-    expect(cols).toBe(2);
-    expect(eevee).toMatchObject({ depth: 0, row: 0, span: rows });
-    expect(cells.filter(c => c.depth === 1).map(c => c.n[0])).toEqual(expect.arrayContaining([134, 135, 136, 196, 197, 470, 471, 700]));
-    expect(new Set(cells.filter(c => c.depth === 1).map(c => c.row)).size).toBe(rows); // cada evolução na sua fileira
+  // Desenho mínimo: "id" ou "id:método", para conferir a ordem e o lugar do método
+  const cartao = (n, como) => `[${n[0]}${como ? `:${como}` : ''}]`;
+  const como = n => n[2] || '';
+  const texto = chain => evoHtml(chain, cartao, como).replace(/<i aria-hidden="true"><\/i>/g, '');
+  it('linha reta: um cartão por estágio, com o método entre eles', () => {
+    const html = texto([[4, 0, ''], [5, 4, 'Nv. 16'], [6, 5, 'Nv. 36']]);
+    expect(html.replace(/<[^>]+>/g, ' ').trim().split(/\s{2,}/).join(' ')).toBe('[4] Nv. 16 [5] Nv. 36 [6]');
+    expect(html).not.toContain('evo-ramos');
   });
-  it('árvore com formas em ramos (Goomy → Sliggoo → Goodra e → Sliggoo de Hisui → Goodra de Hisui)', () => {
+  it('árvore com ramificação (Eevee): um ramo por evolução, com o método dentro do cartão', () => {
+    const chain = dex.chains[dex.speciesChain[133]];
+    const [raiz, ...outras] = evoArvore(chain);
+    expect(outras).toEqual([]);
+    expect(raiz.n[0]).toBe(133);
+    expect(raiz.f.map(x => x.n[0])).toEqual(expect.arrayContaining([134, 135, 136, 196, 197, 470, 471, 700]));
+    const html = texto(chain);
+    expect(html.match(/class="evo-ramo"/g)).toHaveLength(raiz.f.length);
+    expect(html).toContain(`${raiz.f.length} evoluções`);
+    expect(html).toMatch(/\[134:[^\]]+\]/);
+  });
+  it('formas em ramos (Goomy → Sliggoo → Goodra e → Sliggoo de Hisui → Goodra de Hisui)', () => {
     const chain = [[704, 0], [705, 704], [10241, 704], [706, 705], [10242, 10241]];
-    const { cells, rows, cols } = evoTree(chain);
-    const at = id => cells.find(c => c.n[0] === id);
-    expect([rows, cols]).toEqual([2, 3]);
-    expect(at(704)).toMatchObject({ depth: 0, row: 0, span: 2 });
-    expect(at(705).row).toBe(at(706).row); // o Goodra comum na fileira do Sliggoo comum
-    expect(at(10241).row).toBe(at(10242).row); // e o de Hisui na do Sliggoo de Hisui
-    expect(at(705).row).not.toBe(at(10241).row);
+    const [goomy] = evoArvore(chain);
+    expect(goomy.f.map(x => [x.n[0], x.f.map(y => y.n[0])])).toEqual([[705, [706]], [10241, [10242]]]); // cada Goodra embaixo do seu Sliggoo
+    expect(texto(chain).match(/class="evo-ramo"/g)).toHaveLength(2);
+  });
+  it('ramo que se divide de novo ocupa a fileira inteira; linha em círculo não trava', () => {
+    const html = texto([[1, 0], [2, 1], [3, 1], [4, 3], [5, 3]]);
+    expect(html.match(/class="evo-ramo largo"/g)).toHaveLength(1);
+    expect(evoArvore([[1, 0], [2, 1], [1, 2]])[0].f[0].f).toEqual([]);
+  });
+  it('toda linha dos jogos oficiais mostra cada Pokémon uma vez', () => {
+    for (const chain of dex.chains) {
+      const ids = [...texto(chain).matchAll(/\[(\d+)/g)].map(m => +m[1]).sort((a, b) => a - b);
+      expect(ids).toEqual(chain.map(n => n[0]).sort((a, b) => a - b));
+    }
   });
   it('forma regional usa a espécie para a linha (Raichu de Alola → linha do Pikachu)', () => {
     expect(dexIds(mon({ dexId: 10100 }), dex)).toEqual({ pid: 10100, sid: 26 });
     const html = evolutionHtml(mon({ name: 'Raichu', dexId: 10100 }), dex, T);
     expect(html).toContain('Pichu');
     expect(html).toContain('Usar Thunder Stone');
+    expect(html).toMatch(/t-electric here" data-evo-id="26"/);
   });
   it('linha com espécie acima de 905 (Annihilape)', () => {
     const html = evolutionHtml(mon({ name: 'Primeape', dexId: 57 }), dex, T);

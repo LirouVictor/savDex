@@ -50,17 +50,40 @@ export function installImageFallback(root = document) {
 }
 
 /**
+ * A janela da imagem que centraliza o desenho: [esquerda, topo, largura, altura], na proporção `ratio`. Na
+ * horizontal, o centro fica a meio caminho entre o do contorno e o do peso do desenho: só pelo contorno, um rabo ou uma
+ * asa fina empurra o corpo para o lado (Rayquaza). Na vertical vale só o contorno: pelo peso, uma cabeça grande empurra os
+ * pés para fora da moldura (Calyrex). O desenho cabe sempre inteiro. `null` se a imagem está vazia.
+ * @param {Uint8ClampedArray} px pixels RGBA
+ */
+export function fitWindow(px, W, H, ratio, minW, minH) {
+  let x0 = W, y0 = H, x1 = -1, y1 = -1, n = 0, sx = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (px[(y * W + x) * 4 + 3] < 16) continue;
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    n++; sx += x + 0.5;
+  }
+  if (!n) return null;
+  x1++; y1++;
+  const cx = ((x0 + x1) / 2 + sx / n) / 2, cy = (y0 + y1) / 2;
+  let w = Math.max(minW, 2 * Math.max(cx - x0, x1 - cx) + 2), h = Math.max(minH, y1 - y0 + 2);
+  if (w / h > ratio) h = w / ratio; else w = h * ratio;
+  return [cx - w / 2, cy - h / 2, w, h];
+}
+
+/**
  * Centraliza o Pokémon nas imagens marcadas com `data-fit` (lista da Pokédex, barra do detalhe): o ícone de menu e o
  * sprite grande deixam o desenho num canto, com muita sobra. Ao carregar, acha a área desenhada (pixels não
  * transparentes) e mostra só uma janela centrada nela (`object-view-box`), do mesmo tamanho para todos os ícones,
  * para o tamanho de cada Pokémon continuar comparável; o que não cabe na janela é reduzido inteiro.
+ * Com `data-centro` (sprite grande da página do Pokémon), só desloca a imagem, sem mudar o tamanho.
  */
 export function installIconFit(root = document) {
   let ctx = null;
   root.addEventListener('load', e => {
     const img = e.target;
-    if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-fit')) return;
-    img.style.objectViewBox = '';
+    if (!(img instanceof HTMLImageElement) || !(img.hasAttribute('data-fit') || img.hasAttribute('data-centro'))) return;
+    img.style.objectViewBox = img.style.translate = '';
     if (img.src.startsWith('data:')) return;
     const W = img.naturalWidth, H = img.naturalHeight;
     if (!W || !H || W > 128 || H > 128) return;
@@ -70,21 +93,16 @@ export function installIconFit(root = document) {
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(img, 0, 0);
       const px = ctx.getImageData(0, 0, W, H).data;
-      let x0 = W, y0 = H, x1 = -1, y1 = -1;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        if (px[(y * W + x) * 4 + 3] < 16) continue;
-        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-      }
-      if (x1 < 0) return;
-      // Janela com a proporção da imagem na tela: no ícone (68 × 56), 48 × 40 de base; no sprite grande, só o desenho
+      // Janela com a proporção da imagem na tela. O mínimo mantém o tamanho comparável: Pokémon pequeno não cresce até parecer grande
       const ratio = img.clientWidth && img.clientHeight ? img.clientWidth / img.clientHeight : 1.2;
-      let w = x1 - x0 + 3, h = y1 - y0 + 3;
-      if (img.classList.contains('ico')) { w = Math.max(w, 48); h = Math.max(h, 40); }
-      else { w = Math.max(w, 50); h = Math.max(h, 44); } // Pokémon pequeno não cresce até parecer do tamanho dos grandes
-      if (w / h > ratio) h = w / ratio; else w = h * ratio;
-      // Centrada no desenho mesmo que passe da borda da imagem (inset negativo = área transparente)
-      const cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2;
-      const l = cx - w / 2, t = cy - h / 2;
+      const j = img.classList.contains('ico') ? fitWindow(px, W, H, ratio, 48, 40) : fitWindow(px, W, H, ratio, 50, 44);
+      if (!j) return;
+      const [l, t, w, h] = j; // pode passar da borda da imagem (inset negativo = área transparente)
+      if (img.hasAttribute('data-centro')) {
+        // Em pixels inteiros do sprite, para continuar nítido
+        img.style.translate = `${Math.round(W / 2 - l - w / 2) / W * 100}% ${Math.round(H / 2 - t - h / 2) / H * 100}%`;
+        return;
+      }
       img.style.objectViewBox = `inset(${t.toFixed(1)}px ${(W - l - w).toFixed(1)}px ${(H - t - h).toFixed(1)}px ${l.toFixed(1)}px)`;
     } catch { /* sem CORS ou sem canvas: fica o recorte fixo do CSS */ }
   }, true);

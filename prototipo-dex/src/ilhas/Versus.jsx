@@ -33,7 +33,7 @@ function Escolher({ todos, fora, pegar, rotulo }) {
 
 const Cabeca = ({ x, tipos, trocar }) => (
   <div class="dex-vs-cab">
-    <a class="cmp-head" href={link('pokemon', x.k.split('.')[0])}><Icone sprite={x.sprite} icone={x.icone} /><b>{x.nome}</b>{x.forma ? <small>{x.forma}</small> : null}
+    <a class="cmp-head" href={link('pokemon', x.k.replace('.', '-'))}><Icone sprite={x.sprite} icone={x.icone} /><b>{x.nome}</b>{x.forma ? <small>{x.forma}</small> : null}
       <span class="cmp-types">{tipos.map(t => <Tipo key={t} t={t} />)}</span></a>
     <button type="button" class="btn btn-ghost btn-small" aria-label={`Trocar ${nomeDe(x)}`} onClick={trocar}>Trocar</button>
   </div>

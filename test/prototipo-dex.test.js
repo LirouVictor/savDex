@@ -1,18 +1,106 @@
 // Protótipo da Dex nacional (prototipo-dex/): os valores de cada geração e as páginas montadas com eles.
 import { describe, it, expect } from 'vitest';
-import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, linhasAprende, linhasGolpes, linhasVersus, nomesDeTudo, posicaoDosStats, usoDe, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
+import { ESPECIES, GOLPES, HABILIDADES, ITENS, MEGAS, aprende, paginaMega, linhasAprende, linhasGolpes, linhasVersus, nomesDeTudo, posicaoDosStats, usoDe, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
 import { danoRecebido, tiposEm } from '../prototipo-dex/src/dados/dano.js';
+import { atacando, defendendo } from '../prototipo-dex/src/dados/tipos-combinados.js';
+import { acharPokemon, mundiais, nomeDoTorneio, setsDoMundial, smogon, timesDe } from '../prototipo-dex/src/dados/times.js';
 import { CONDICOES } from '../prototipo-dex/src/dados/evolucao.js';
 import { MARCA, POS, na } from '../prototipo-dex/src/geracoes.js';
 import { NOMES } from '../prototipo-dex/src/dados/itens-pt.js';
-import { achar, enderecoDe } from '../src/inicio.js';
+import { achar, enderecoDe, DO_DIA, doDia } from '../src/inicio.js';
 import { chave, endereco } from '../prototipo-dex/src/chave.js';
 
 const especie = (n, f) => ESPECIES.find(e => e.n === n && (e.f || undefined) === f);
+const mega = url => MEGAS.find(m => m.url === url);
 const golpe = n => GOLPES.find(m => m.n === n);
 const habilidade = n => HABILIDADES.find(a => a.n === n);
 const item = n => ITENS.find(i => i.n === n);
 const GS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+describe('Pokémon do dia', () => {
+  it('existe na Dex, com o sprite, os tipos e o endereço certos, sem repetir', () => {
+    for (const p of DO_DIA) {
+      const e = ESPECIES.find(x => x.url === p.nome.toLowerCase());
+      expect([e?.n, e?.sp, e?.v.at(-1)[1][0]], p.nome).toEqual([p.nome, p.sprite, p.tipos]);
+    }
+    expect(new Set(DO_DIA.map(p => p.nome)).size).toBe(DO_DIA.length);
+  });
+  it('é o mesmo o dia todo e muda no dia seguinte', () => {
+    const dia = doDia(new Date(2026, 11, 26, 0, 1));
+    expect(doDia(new Date(2026, 11, 26, 23, 59))).toBe(dia);
+    expect(doDia(new Date(2026, 11, 27, 0, 1))).not.toBe(dia);
+  });
+});
+
+describe('Tipos combinados', () => {
+  const mapa = l => Object.fromEntries(l.map(([x, t]) => [x, [...t].sort()]));
+  it('defendendo: multiplica os dois tipos; atacando: vale o melhor deles', () => {
+    expect(mapa(defendendo(['fire', 'flying'], 9))).toEqual({ 4: ['rock'], 2: ['electric', 'water'], 0.5: ['fairy', 'fighting', 'fire', 'steel'], 0.25: ['bug', 'grass'], 0: ['ground'] });
+    expect(mapa(atacando(['fire', 'flying'], 9))).toEqual({ 2: ['bug', 'fighting', 'grass', 'ice', 'steel'], 0.5: ['rock'] });
+    expect(defendendo(['flying', 'fire'], 9).map(([x]) => x)).toEqual([4, 2, 0.5, 0.25, 0]);
+  });
+  it('usa a tabela da geração, só com os tipos que existiam', () => {
+    expect(mapa(atacando(['ghost'], 1))).toEqual({ 2: ['ghost'], 0: ['normal', 'psychic'] });
+    expect(mapa(atacando(['ghost'], 5))[0.5]).toEqual(['dark', 'steel']);
+    expect(mapa(atacando(['ghost'], 9))[0.5]).toEqual(['dark']);
+    expect(mapa(defendendo(['fire'], 5))[0.5]).not.toContain('fairy');
+  });
+});
+
+describe('Times', () => {
+  const paginas = new Set(ESPECIES.map(e => e.url));
+  it('todo time tem 6 Pokémon com página, colocação e quem jogou', () => {
+    for (const f of [mundiais(), smogon()]) {
+      const grupos = new Set(f.grupos.map(([k]) => k));
+      expect(f.times.length).toBeGreaterThan(50);
+      for (const x of f.times) {
+        expect(x.t.length, x.n).toBe(6);
+        expect(x.t.every(e => paginas.has(e[0]) && e[3] > 0), x.n).toBe(true);
+        expect(x.p > 0 && !!x.n && grupos.has(x.g), x.n).toBe(true);
+      }
+    }
+  });
+  it('Mundial: do mais novo para o mais antigo, com a mega na página do Pokémon', () => {
+    const { grupos, times } = mundiais();
+    expect(grupos.map(([k]) => k)).toEqual(['2026', '2025', '2024', '2023']);
+    for (const [k] of grupos) expect(times.filter(x => x.g === k).map(x => x.p)).toEqual(times.filter(x => x.g === k).map((_, i) => i + 1));
+    expect(times[0]).toMatchObject({ n: 'Takuma Yamazaki', d: 'Japão · 9 a 2 na fase suíça' });
+    expect(times[0].t[0].slice(0, 3)).toEqual(['dragonite', 'Dragonite', 'Mega']);
+    expect(timesDe('incineroar')).toBe(times.filter(x => x.t.some(e => e[0] === 'incineroar')).length);
+    expect(timesDe('caterpie')).toBe(0);
+  });
+  it('Mundial: todo time tem a lista dos 6, cada set no Pokémon que aprende os golpes', () => {
+    const sets = setsDoMundial(), { times } = mundiais();
+    // Os mesmos Pokémon se repetem em 83 times: cada página é montada uma vez só
+    const paginas = new Map(), pagina = e => paginas.get(e.url) || paginas.set(e.url, paginaEspecie(e)).get(e.url);
+    expect(Object.keys(sets).sort()).toEqual(times.map(x => `${x.g}-${x.p}`).sort());
+    for (const x of times) {
+      const { u, s } = sets[`${x.g}-${x.p}`];
+      expect(u).toMatch(/^https:\/\/(vrpastes\.com|pokepast\.es|victoryroad\.pro)\//);
+      expect(s.length).toBe(6);
+      s.forEach(([, hab, , golpes], i) => {
+        const e = ESPECIES.find(o => o.url === x.t[i][0]), onde = `${x.g}-${x.p} ${e.n}`;
+        const { dic } = pagina(e), habs = ESPECIES.filter(o => o.num === e.num).flatMap(o => pagina(o).v.at(-1)[1][2].map(h => h[1]));
+        // Sem o set trocado entre dois Pokémon do mesmo time. A habilidade pode ser de outra forma (Terapagos muda na batalha)
+        expect(habs, onde).toContain(hab);
+        // Smeargle copia qualquer golpe; 2026 foi em outro jogo, com golpes que a geração 9 daqui não lista. Um golpe pode
+        // faltar na nossa lista (Horn Leech da Ogerpon); set trocado erraria vários.
+        if (e.n !== 'Smeargle' && x.g !== '2026') expect(golpes.filter(m => !dic.some(d => d[1] === m)).length, onde).toBeLessThan(2);
+      });
+    }
+  });
+  it('Mundial: natureza e EVs só onde a lista trouxe', () => {
+    const sets = setsDoMundial();
+    expect(sets['2026-1'].s[0]).toEqual(['Dragoninite', 'Multiscale', '', ['Dragon Pulse', 'Heat Wave', 'Extreme Speed', 'Protect'], 'Modest', '', '']);
+    expect(sets['2025-1'].s.every(x => x[2] && !x[4] && !x[5] && !x[6])).toBe(true);
+    expect(sets['2023-2'].s.every(x => x[4] && x[5])).toBe(true);
+  });
+  it('formas como as fontes escrevem, e nome curto do torneio', () => {
+    expect(['Urshifu Rapid', 'Urshifu Single', 'Indeedee Female', 'Landorus Incarnate', 'Charizard Mega Y'].map(n => acharPokemon(n)[0])).toEqual(['urshifu-rapid-strike', 'urshifu', 'indeedee-f', 'landorus', 'charizard']);
+    expect(acharPokemon('Agumon')).toBeUndefined();
+    expect(['Smogon Tour Season 38 (Week 7 [SV OU #1])', 'Smogon Tour Season 38 Playoffs', 'Smogon Grand Slam XV - Playoffs', 'The PU Open IX'].map(nomeDoTorneio)).toEqual(['Smogon Tour 38, semana 7', 'Smogon Tour 38, playoffs', 'Smogon Grand Slam XV, playoffs', 'The PU Open IX']);
+  });
+});
 
 describe('Dex nacional', () => {
   it('tem as 1025 espécies, e cada geração tem as que existiam nela', () => {
@@ -105,10 +193,14 @@ describe('Dex nacional', () => {
   });
 
   it('posição do stat e vizinhos na lista', () => {
-    expect(posicaoDosStats(especie('Blissey'), 9)[0]).toBeGreaterThanOrEqual(99);
+    expect(posicaoDosStats(especie('Blissey'), 9)[0]).toBe(99); // o maior de todos: nunca 100, porque ninguém supera a si mesmo
+    expect(posicaoDosStats(especie('Kleavor'), 9).slice(0, 6)).toEqual([50, 96, 77, 20, 49, 67]);
     expect(posicaoDosStats(especie('Shuckle'), 9)[1]).toBeLessThan(2);
     expect(posicaoDosStats(especie('Mewtwo'), 1)[6]).toBe(99);
-    expect(paginaEspecie(ESPECIES[0]).viz).toEqual([null, 'ivysaur~2~2', 1, ESPECIES.length]);
+    expect(paginaEspecie(ESPECIES[0]).viz).toEqual([null, 'ivysaur~2~2', 1, ESPECIES.length + MEGAS.length]);
+    // As megas entram no meio da lista, com o nome no lugar do número
+    expect(paginaEspecie(especie('Charizard')).viz.slice(0, 2)).toEqual(['charmeleon~5~5', 'charizard-mega-x~10034~6~Mega_X']);
+    expect(paginaMega(mega('charizard-mega-x')).viz.slice(0, 2)).toEqual(['charizard~6~6', 'charizard-mega-y~10035~6~Mega_Y']);
     expect(paginaGolpe(GOLPES.at(-1)).viz[1]).toBe(null);
     // Habilidade que só aparece como oculta
     const so = new Map(linhasHabilidades(9).map(a => [a[1], a[6]]));
@@ -118,11 +210,16 @@ describe('Dex nacional', () => {
   it('competitivo: só nas gerações com estatística, com a mega na mesma página e tudo ligado', () => {
     const { uso } = paginaEspecie(especie('Garchomp'));
     expect(Object.keys(uso)).toEqual(['5', '8', '9']);
-    expect(uso[9][0]).toMatchObject({ nome: 'Garchomp', formato: 'Gen 9 National Dex' });
+    // Na 9, o formato oficial vem primeiro; quem não está nele fica só com o National Dex
+    expect(uso[9][0]).toMatchObject({ nome: 'Garchomp', grupo: 'Oficial de duplas', pontos: true });
+    expect(uso[9].find(u => u.grupo === 'National Dex')).toMatchObject({ nome: 'Garchomp', formato: 'Gen 9 National Dex', pontos: false });
+    expect([...new Set(paginaEspecie(especie('Great Tusk')).uso[9].map(u => u.grupo))]).toEqual(['National Dex']);
+    expect(paginaEspecie(especie('Basculegion')).uso[9][0].golpes[0][0][1]).toBe('Last Respects');
     expect(uso[9][0].golpes.map(x => x[0][1])).toContain('Earthquake');
     expect(paginaEspecie(especie('Charizard')).uso[9].map(u => u.nome)).toContain('Mega Y');
     expect(paginaEspecie(especie('Arceus')).uso[9].map(u => u.nome)).toContain('Fairy');
     expect(paginaEspecie(especie('Raichu', 'Alola')).uso[3]).toBeUndefined();
+    expect(paginaEspecie(especie('Meowstic', 'F')).uso[9].filter(u => u.pontos).map(u => u.nome)).toEqual(['Mega']);
     let n = 0;
     for (const e of ESPECIES) for (const l of Object.values(usoDe(e))) for (const u of l) {
       n++;
@@ -139,14 +236,55 @@ describe('Dex nacional', () => {
     expect(paginaGolpe(golpe('Thunderbolt')).mudou).toContainEqual([6, [['Poder', '95', '90']]]);
   });
 
-  it('Mega, Primal e Gigantamax ficam na página de quem se transforma, só nas gerações em que existem', () => {
+  it('Mega e Primal têm página própria, com o que muda em cada geração', () => {
+    const x = paginaMega(mega('charizard-mega-x'));
+    expect(x).toMatchObject({ nome: 'Mega Charizard X', vs: 'charizard.mega-x', gs: [9, 7, 6], de: ['charizard', 'Charizard'], item: ['charizardite-x', 'Charizardite X'], kg: 110.5, m: 1.7 });
+    expect(na(x.v, 6).slice(0, 2)).toEqual([['fire', 'dragon'], [78, 130, 111, 130, 85, 100]]);
+    expect(na(x.dano, 9)[''][0]).toEqual([2, ['ground', 'rock', 'dragon']]);
+    const sd = g => na(paginaMega(mega('alakazam-mega')).v, g)[1][4];
+    expect([sd(6), sd(7)]).toEqual([95, 105]);
+    expect(paginaMega(mega('rayquaza-mega')).golpe[1]).toBe('Dragon Ascent');
+    expect(paginaMega(mega('groudon-primal'))).toMatchObject({ nome: 'Primal Groudon', gs: [7, 6] });
+    // Vêm de uma forma, não do Pokémon comum
+    expect(['floette-eternal-mega', 'zygarde-complete-mega'].map(u => paginaMega(mega(u)).nome)).toEqual(['Mega Floette', 'Mega Zygarde']);
+    expect(['meowstic-mega', 'meowstic-f-mega'].map(u => paginaMega(mega(u)).nome)).toEqual(['Mega Meowstic', 'Mega Meowstic F']);
+    // A mega nunca muda o HP: serve de prova de que a forma de origem está certa
+    for (const m of MEGAS) { const p = paginaMega(m); expect(p.v.at(-1)[1][1][0], m.url).toBe(p.base.at(-1)[1][0]); }
+  });
+  it('todo golpe da lista de um Pokémon tem ao menos um valor, mesmo os de Hisui que a fonte só conhece na 9', () => {
+    const p = paginaEspecie(especie('Kleavor')), stone = p.dic.find(d => d[1] === 'Stone Axe');
+    expect(na(stone[2], 8)).toBeNull(); // a tela usa stone[2][0], sem parar
+    expect(stone[2][0][1]).toEqual(['rock', 0, 65]);
+    // A lista de toda página sai de GOLPES: conferir cada golpe uma vez vale por todas, sem montar as páginas.
+    expect(GOLPES.filter(m => !m.v[0]?.[1]).map(m => m.n)).toEqual([]);
+  });
+  it('outras formas vêm com sprite, tipos e BST, inclusive as regionais', () => {
+    const f = (n, forma) => paginaEspecie(especie(n, forma)).formas;
+    expect(f('Vulpix')).toEqual([{ url: 'vulpix-alola', nome: 'Alola', sp: 10103, g: 7, tipos: [[7, ['ice']]], bst: [[7, 299]] }]);
+    expect(f('Vulpix', 'Alola').map(x => [x.url, x.nome])).toEqual([['vulpix', 'Vulpix']]);
+    expect(f('Calyrex').map(x => [x.nome, na(x.tipos, 9).join()])).toEqual([['Ice', 'psychic,ice'], ['Shadow', 'psychic,ghost']]);
+  });
+  it('lista: as megas vêm logo depois do Pokémon, com os próprios tipos, e os links dos times abrem a página delas', () => {
+    const l = linhasPokemon(9).linhas, i = l.findIndex(x => x[0] === 'charizard');
+    expect(l.slice(i, i + 3).map(x => [x[0], x[2], x[6].join()])).toEqual([['charizard', null, 'fire,flying'], ['charizard-mega-x', 'Mega X', 'fire,dragon'], ['charizard-mega-y', 'Mega Y', 'fire,flying']]);
+    // Primal não existe na 9, mas entra na lista de todas as gerações, marcado
+    expect(l.find(x => x[0] === 'groudon-primal')[9] & MARCA.fora).toBeTruthy();
+    expect(linhasPokemon(8).linhas.some(x => x[9] & MARCA.mega)).toBe(false);
+    expect(achar(nomesDeTudo(), 'mega charizard').map(x => x.url)).toEqual(['charizard-mega-x', 'charizard-mega-y']);
+    expect(acharPokemon('Charizard Mega Y')).toEqual(['charizard', 'Charizard', 'Mega Y', 10035, 0, 'charizard-mega-y']);
+  });
+
+  it('Mega, Primal e Gigantamax aparecem na página de quem se transforma, só nas gerações em que existem', () => {
     const { x } = paginaEspecie(especie('Charizard'));
-    expect(x.map(t => t.nome)).toEqual(['Mega X Charizard', 'Mega Y Charizard', 'Gigantamax Charizard']);
-    expect(x[0]).toMatchObject({ tipos: ['fire', 'dragon'], stats: [78, 130, 111, 130, 85, 100], gs: [6, 7, 9], novo: false });
-    expect(x[0].item[1]).toBe('Charizardite X');
+    expect(x.map(t => t.nome)).toEqual(['Mega Charizard X', 'Mega Charizard Y', 'Gigantamax Charizard']);
+    expect(x[0]).toMatchObject({ url: 'charizard-mega-x', tipos: ['fire', 'dragon'], curto: 'Mega X', bst: [[6, 634]], gs: [6, 7, 9] });
+    expect(paginaEspecie(especie('Alakazam')).x[0].bst).toEqual([[6, 590], [7, 600]]);
     expect(x[2]).toMatchObject({ gs: [8] });
     expect(x[2].golpe).toEqual(['g-max-wildfire', 'G-Max Wildfire']);
-    expect(paginaEspecie(especie('Raichu')).x.filter(t => t.novo).length).toBe(2);
+    // Mega nova já liberada nas batalhas é confirmada; as outras seguem como prováveis
+    expect(paginaMega(mega('dragonite-mega'))).toMatchObject({ novo: false, gs: [9] });
+    expect(na(paginaMega(mega('dragonite-mega')).v, 9)[2][1]).toBe('Multiscale');
+    expect(ESPECIES.filter(e => (e.x || []).some(t => t.novo)).map(e => e.n)).toEqual(['Darkrai', 'Zygarde', 'Magearna', 'Zeraora']);
     const com = (g, m) => linhasPokemon(g).linhas.filter(l => l[9] & m).length;
     expect(com(5, MARCA.mega)).toBe(0);
     expect(com(6, MARCA.mega)).toBeGreaterThan(40);
@@ -179,6 +317,9 @@ describe('Dex nacional', () => {
     expect(nomes(paginaHabilidade(habilidade('Levitate')).quem[3][0])).toContain('Gengar');
     expect(nomes(paginaHabilidade(habilidade('Levitate')).quem[7][0])).not.toContain('Gengar');
     expect(nomes(paginaGolpe(golpe('Earthquake')).quem[1][1])).toContain('Snorlax');
+    // O golpe de ovo passa para quem evolui, sem repetir quem já aprende de outro jeito
+    expect(paginaGolpe(golpe('Last Respects')).quem[9].map(s => (s ? nomes(s) : []))).toEqual([['Houndstone'], [], [], ['Basculin'], ['Basculegion', 'Basculegion']]);
+    for (const g of [3, 9]) for (const m of GOLPES) { const q = paginaGolpe(m).quem[g]; if (!q) continue; const ja = new Set(q.slice(0, 4).flatMap(s => s.split(' ')).map(x => x.split('.')[0])); for (const x of q[4].split(' ')) if (x && ja.has(x)) throw new Error(m.n); }
   });
 
   it('todo golpe e toda habilidade têm descrição em português em todas as gerações', () => {

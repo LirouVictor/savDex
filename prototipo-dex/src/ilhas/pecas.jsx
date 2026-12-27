@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { iconUrl, spriteUrl, SPRITE_BASE, SILHOUETTE } from '../../../src/ui/sprites.js';
+import { larguraDaBarra } from '../../../src/ui/stats-barra.js';
 import { GERACOES } from '../geracoes.js';
 import { useLista, useVizinhos, escolherGeracao, escolherGeracaoDaLista } from './estado.js';
 
@@ -26,17 +27,25 @@ export const Ref = ({ r, tipo }) => (r[0] ? <a href={link(tipo, r[0])}><b>{r[1]}
 // Na geração 1, Sp. Atk e Sp. Def são um stat só: conta uma vez
 export const soma = (v, g) => v.reduce((a, b, i) => (g === 1 && i === 4 ? a : a + b), 0);
 
+export const vezes = x => ({ 0.5: '½×', 0.25: '¼×', 0.125: '⅛×' })[x] || `${String(x).replace('.', ',')}×`;
+
 /** Abre o versus; `de` = o endereço de quem já entra nele. */
 export const BotaoVersus = ({ de }) => <a class="btn btn-ghost dex-vs-bt" href={`${RAIZ}versus/${de ? `?a=${de}` : ''}`} aria-label={de ? 'Comparar com outro Pokémon' : 'Comparar dois Pokémon'} title="Comparar">VS</a>;
+
+/** O menu da Dex geral. `opcoes` = [[valor, nome], …]; o desenho vem do molde de `select` em src/styles/main.css. */
+export const Menu = ({ opcoes, valor, mudar, ...resto }) => (
+  <select {...resto} value={String(valor)} onChange={e => mudar(e.currentTarget.value)}>
+    {opcoes.map(([v, nome]) => <option key={v} value={String(v)}>{nome}</option>)}
+  </select>
+);
+export const GERACOES_DO_MENU = [...GERACOES].reverse().map(x => [x.g, `Geração ${x.g}`]);
 
 /** Geração dos valores numa página. `gs` = as que têm dados nela. */
 export function EscolhaGeracao({ g, pedida, gs, oque, children }) {
   return (
     <div class="dex-jogo search-form">
       <label for="geracao">Ver como na</label>
-      <select id="geracao" value={String(g)} onChange={e => escolherGeracao(Number(e.currentTarget.value))}>
-        {gs.map(x => <option key={x} value={String(x)}>Geração {x}</option>)}
-      </select>{children}
+      <Menu id="geracao" valor={g} mudar={v => escolherGeracao(Number(v))} opcoes={gs.map(x => [x, `Geração ${x}`])} />{children}
       {pedida ? <p class="hint">{oque} não existe na geração {pedida}. Mostrando a {g}.</p> : null}
     </div>
   );
@@ -46,10 +55,7 @@ export function FiltroGeracao({ so, children }) {
   return (
     <div class="dex-jogo search-form">
       <label for="geracao">Mostrar</label>
-      <select id="geracao" value={String(so ?? '')} onChange={e => escolherGeracaoDaLista(Number(e.currentTarget.value) || null)}>
-        <option value="">Todas as gerações</option>
-        {[...GERACOES].reverse().map(x => <option key={x.g} value={String(x.g)}>Geração {x.g}</option>)}
-      </select>{children}
+      <Menu id="geracao" valor={so ?? ''} mudar={v => escolherGeracaoDaLista(Number(v) || null)} opcoes={[['', 'Todas as gerações'], ...GERACOES_DO_MENU]} />{children}
     </div>
   );
 }
@@ -162,12 +168,24 @@ export function GruposDePokemon({ grupos, amostra, vazio, chave }) {
 export function Abas({ abas, atual, mudar }) {
   return (
     <div class="bt-tabs pdx-tabs" role="tablist" aria-label="Partes da página">
-      {abas.map(([k, nome, n]) => (
+      {abas.map(([k, nome]) => (
         <button key={k} type="button" role="tab" class="pdx-tab" id={`aba-${k}`} aria-controls={`parte-${k}`} aria-selected={String(k === atual)} onClick={() => mudar(k)}>
-          {nome}{n != null ? <span class="tab-n"> {n}</span> : null}
+          {nome}
         </button>
       ))}
     </div>
   );
 }
 export const Parte = ({ k, atual, children }) => <div class="pdx-pane" role="tabpanel" id={`parte-${k}`} aria-labelledby={`aba-${k}`} hidden={k !== atual}>{children}</div>;
+
+/**
+ * Barras dos stats base (o mesmo desenho da Dex do save, .sb em main.css). `linhas`: [nome, stat base, texto, o que vai
+ * ao lado]; `lado`: o título dessa coluna.
+ */
+export const Barras = ({ tipo, linhas, lado, nivel, total }) => (<>
+  <p class="sb-cab" aria-hidden="true">{lado}</p>
+  <ul class={`sb t-${tipo}`}>{linhas.map(([nome, v, texto, extra]) => (
+    <li key={nome}><span class="sb-t"><span class="sb-b" style={`width:${larguraDaBarra(v, nivel)}%`}><span>{nome}</span><b>{texto}</b></span></span><span class="sb-p"><span class="sr">{lado} </span>{extra}</span></li>
+  ))}</ul>
+  <p class="sb-tot"><span>Total</span> <b>{total}</b></p>
+</>);
