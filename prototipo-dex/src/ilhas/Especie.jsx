@@ -79,6 +79,14 @@ function Evolucao({ evo, g, aqui }) {
 }
 
 const TITULO_X = { mega: 'Mega Evolução', primal: 'Primal Reversion', gmax: 'Gigantamax' };
+/** Mega, Primal ou outra forma do mesmo Pokémon: o card da lista, com o link para a página dela. */
+const CartaoForma = ({ url, sprite, nome, tipos, bst }) => (
+  <a class={`result pdx-row t-${tipos[0]}`} href={link('pokemon', url)}>
+    <Icone sprite={sprite} ajustar />
+    <span class="r-main"><b>{nome}</b><span class="r-sub pdx-sub">{tipos.map(k => <Tipo key={k} t={k} />)}</span></span>
+    <span class="pdx-bst" title="Total dos stats base">{bst}<small>BST</small></span>
+  </a>
+);
 /** Mega e Primal que existem na geração, com o link para a página de cada uma, e o Gigantamax, que não tem página. */
 function Transformacoes({ x, g }) {
   const aqui = x.filter(t => t.gs.includes(g));
@@ -90,11 +98,7 @@ function Transformacoes({ x, g }) {
   return (
     <section class="dsec dex-x"><h2>{TITULO_X[aqui[0].k]}</h2>
       {aqui.map(t => (t.url ? (
-        <a class={`result pdx-row t-${t.tipos[0]}`} href={link('pokemon', t.url)} key={t.nome}>
-          <Icone sprite={t.sp} ajustar />
-          <span class="r-main"><b>{t.curto}</b><span class="r-sub pdx-sub">{t.tipos.map(k => <Tipo key={k} t={k} />)}</span></span>
-          <span class="pdx-bst" title="Total dos stats base">{na(t.bst, g)}<small>BST</small></span>
-        </a>
+        <CartaoForma key={t.nome} url={t.url} sprite={t.sp} nome={t.curto} tipos={t.tipos} bst={na(t.bst, g)} />
       ) : (
         <div class={`dex-xc t-${t.tipos[0]}`} key={t.nome}>
           <img data-sprite="1" src={spriteUrl(t.sp)} width="96" height="96" alt="" decoding="async" loading="lazy" crossorigin="anonymous" />
@@ -165,7 +169,7 @@ export default function Especie({ json }) {
   const [tipos, stats, habs] = na(d.v, g), f = d.fem;
   // Sem estatística de uso nem time do Mundial na geração, a aba não aparece. Os Mundiais que temos são da geração 9.
   const uso = d.uso[g], times = g === 9 ? d.times : 0, temUso = !!(uso || times), abas = ABAS.filter(([k]) => k !== 'uso' || temUso), atual = abas.some(([k]) => k === aba) ? aba : 'resumo';
-  const formas = d.formas.filter(x => x[2] <= g);
+  const formas = d.formas.filter(x => x.g <= g);
   return (<>
     <article class="win solta mon pdx-detail">
       <Palco d={d} tipos={tipos} brilhante={brilhante}>
@@ -194,7 +198,7 @@ export default function Especie({ json }) {
           </div>
         </div>
         <Transformacoes x={d.x} g={g} />
-        {formas.length ? <section class="dsec"><h2>Outras formas</h2><p class="dex-formas">{formas.map(([url, nome]) => <a key={url} class="pdx-chip" href={link('pokemon', url)}>{nome}</a>)}</p></section> : null}
+        {formas.length ? <section class="dsec dex-x"><h2>Outras formas</h2>{formas.map(x => <CartaoForma key={x.url} url={x.url} sprite={x.sp} nome={x.nome} tipos={na(x.tipos, g)} bst={na(x.bst, g)} />)}</section> : null}
       </Parte>
       <Parte k="golpes" atual={atual}><Golpes golpes={d.golpes} dic={d.dic} g={g} /></Parte>
       <Parte k="mudou" atual={atual}><Mudancas mudou={d.mudou} g={g} vazio="Tipos, stats e habilidades são os mesmos desde que ele surgiu." /></Parte>

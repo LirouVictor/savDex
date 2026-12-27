@@ -241,7 +241,7 @@ export function paginaEspecie(e) {
     }),
     dano: soMudancas(desde(g => { const [t, , hs] = na(e.v, g); return danoRecebido(t, nomesHabs(hs), g); }, e.g)),
     mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por, uso: usoDe(e), viz: vizinhosDe(e.url), pos: soMudancas(desde(g => posicaoDosStats(e, g), e.g)),
-    formas: ESPECIES.filter(o => o !== e && o.num === e.num).map(o => [o.url, o.f ? `${o.n} (${o.f})` : o.n, o.g]),
+    formas: ESPECIES.filter(o => o !== e && o.num === e.num).map(o => ({ url: o.url, nome: o.f || o.n, sp: o.sp, g: o.g, tipos: soMudancas(o.v.map(([g, v]) => [g, v[0]])), bst: soMudancas(o.v.map(([g, v]) => [g, somaStats(v[1], g)])) })),
   };
 }
 

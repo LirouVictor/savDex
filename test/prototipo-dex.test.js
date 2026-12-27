@@ -250,6 +250,12 @@ describe('Dex nacional', () => {
     // A mega nunca muda o HP: serve de prova de que a forma de origem está certa
     for (const m of MEGAS) { const p = paginaMega(m); expect(p.v.at(-1)[1][1][0], m.url).toBe(p.base.at(-1)[1][0]); }
   });
+  it('outras formas vêm com sprite, tipos e BST, inclusive as regionais', () => {
+    const f = (n, forma) => paginaEspecie(especie(n, forma)).formas;
+    expect(f('Vulpix')).toEqual([{ url: 'vulpix-alola', nome: 'Alola', sp: 10103, g: 7, tipos: [[7, ['ice']]], bst: [[7, 299]] }]);
+    expect(f('Vulpix', 'Alola').map(x => [x.url, x.nome])).toEqual([['vulpix', 'Vulpix']]);
+    expect(f('Calyrex').map(x => [x.nome, na(x.tipos, 9).join()])).toEqual([['Ice', 'psychic,ice'], ['Shadow', 'psychic,ghost']]);
+  });
   it('lista: as megas vêm logo depois do Pokémon, com os próprios tipos, e os links dos times abrem a página delas', () => {
     const l = linhasPokemon(9).linhas, i = l.findIndex(x => x[0] === 'charizard');
     expect(l.slice(i, i + 3).map(x => [x[0], x[2], x[6].join()])).toEqual([['charizard', null, 'fire,flying'], ['charizard-mega-x', 'Mega X', 'fire,dragon'], ['charizard-mega-y', 'Mega Y', 'fire,flying']]);
