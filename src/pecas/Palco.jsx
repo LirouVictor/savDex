@@ -12,20 +12,20 @@ export const genero = f => (f === null ? t('Sem gênero') : f === 0 ? t('Só mac
 /** `item` = { abre, src, rotulo, nome } ou null na ponta da lista. */
 const Lado = ({ item, antes }) => (item ? (
   <Abre {...item.abre} class="dex-lado" aria-label={`${antes ? t('Anterior') : t('Próximo')}: ${item.nome}`}>
-    <Sprite src={item.src} data-fit="" width="52" height="46" />
+    <Sprite src={item.src} data-next={item['data-next']} data-fit="" width="52" height="46" />
     <span>{antes ? `‹ ${item.rotulo}` : `${item.rotulo} ›`}</span>
   </Abre>
 ) : <span />);
 
-/** `titulo` = [elemento, id]: h1 na Dex geral, h2 na janela do save. `children` = os fatos embaixo dos tipos. */
-export const Palco = ({ tipos, foto, alt, num, nome, forma, mega, anterior, proximo, titulo: [H, id] = ['h1'], children }) => (
+/** `titulo` = [elemento, id]: h1 na Dex geral, h2 na janela do save. `marca` = ao lado do nome; `reserva` = a imagem se `foto` não existir; `children` = os fatos embaixo dos tipos. */
+export const Palco = ({ tipos, foto, reserva, alt, num, nome, marca, forma, mega, anterior, proximo, titulo: [H, id] = ['h1'], children }) => (
   <div class={`mon-hero dex-palco${tipos[0] ? ` t-${tipos[0]}` : ''}`}>
     <nav class="dex-roda" aria-label={t('Na lista')}>
       <Lado item={anterior} antes />
-      <div class="dex-foto"><Sprite key={foto} src={foto} data-centro="" loading={undefined} width="192" height="192" alt={alt} /></div>
+      <div class="dex-foto"><Sprite key={foto} src={foto} data-next={reserva} data-centro="" loading={undefined} width="192" height="192" alt={alt} /></div>
       <Lado item={proximo} />
     </nav>
-    <div class="dex-nome">{num != null ? <span class="mon-sub">{numero(num)}</span> : null}<H id={id} class={`mon-name${mega ? ' mega' : ''}`}>{nome}</H></div>
+    <div class="dex-nome">{num != null ? <span class="mon-sub">{numero(num)}</span> : null}<H id={id} class={`mon-name${mega ? ' mega' : ''}`}>{nome}{marca}</H></div>
     {forma ? <p class="dex-forma">{forma}</p> : null}
     <div class="types">{tipos.map(k => <Tipo key={k} t={k} />)}</div>
     {children}

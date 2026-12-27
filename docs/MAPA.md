@@ -25,27 +25,28 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 
 | Funcionalidade | Onde fica |
 |---|---|
-| Resumo: tempo, dinheiro, insígnias, Pokédex | `src/parser/summary.js`, `src/ui/render.js` (`summaryHtml`) |
-| Equipe e análise de fraquezas e cobertura | `src/ui/render.js` (`partyWin`, `analysisWin`), `src/analysis.js` |
-| PC: caixas, busca e filtros | `src/ui/render.js` (`pcWin`), `src/search.js`, `src/app.js` (`runSearch`) |
-| Detalhe do Pokémon | `src/ui/render.js` (`monDetail`), `src/ui/dex.js` (golpes) |
+| Resumo: tempo, dinheiro, insígnias, Pokédex | `src/parser/summary.js`, `src/save/Pagina.jsx` (`Treinador`, `Resumo`) |
+| Equipe e análise de fraquezas e cobertura | `src/save/Pagina.jsx` (`Equipe`, `Analise`), `src/analysis.js` |
+| PC: caixas, busca e filtros | `src/save/Pc.jsx`, `src/search.js` |
+| Detalhe do Pokémon | `src/save/Detalhe.jsx`, `src/ui/dex.js` (golpes que pode aprender) |
+| Cartão da equipe, linha das listas, gênero, selo e barra do detalhe | `src/save/pecas.jsx` |
 | Linha evolutiva em cartões | `src/ui/evo-linha.js` (página do save); `Linha` em `prototipo-dex/src/ilhas/Especie.jsx` (Dex geral). O visual é um só, `.evo` em `src/styles/main.css` |
 | Métodos de evolução dos hacks | `src/ui/evo-rom.js` |
 | O que mudou e histórico | `src/history/` |
 | Equipes salvas | `src/teams/` |
 | Imagem da equipe | `src/ui/team-image.js` |
-| Exportar CSV, Showdown e JSON | `src/export.js`, `src/ui/io.js` |
+| Exportar CSV, Showdown e JSON | `src/save/Pagina.jsx` (`Exportar`), `src/export.js`, `src/ui/io.js` |
 | Pokédex: o que falta e Onde capturar | `src/dex/missing.js`, `src/dex/hunt.js` |
 
 ## Dex
 
 | Funcionalidade | Onde fica |
 |---|---|
-| Área, abas e endereço | `src/app.js` (`openDexArea`, `applyDex`), `src/ui/render.js` (`dexHead`) |
+| Área, abas e endereço | `src/app.js` (`openDexArea`, `applyDex`), `src/save/Pagina.jsx` (`AbasDaDex`) |
 | Lista de espécies de cada jogo | `src/pokedex/entries.js` |
 | Lista e filtros de espécies | `src/pokedex/Lista.jsx`; as contas, em `src/pokedex/view.js` |
 | Detalhe e comparação de espécies | `src/pokedex/pecas.jsx` |
-| Barra do detalhe, Pokémon do save e grade de espécies | `src/pokedex/DoSave.jsx` |
+| Quem do save tem ou aprende, e grade de espécies | `src/pokedex/DoSave.jsx` |
 | Onde encontrar, com mapa (Quetzal) | `src/pokedex/wild.js`, `src/data/maps/` |
 | Uso no competitivo | `src/pokedex/usage.js` |
 | Golpes | `src/movedex/pecas.jsx`; as contas, em `src/movedex/view.js` |

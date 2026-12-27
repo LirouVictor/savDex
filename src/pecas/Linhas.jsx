@@ -20,11 +20,16 @@ export const LinhaPokemon = ({ abre, src, nome, forma, num: n, sub, tipos, bst, 
   </Abre>
 );
 
+/** As duas metades da linha de um golpe; no detalhe do save, elas ficam num <summary>. */
+export const TextoDoGolpe = ({ nome, tipo, cat, marca, etiqueta }) => (
+  <span class="r-main"><span class="dx-name"><b>{nome}</b>{marca}</span>
+    <span class="r-sub mv-sub">{tipo ? <Tipo t={tipo} /> : null}<Categoria c={cat} />{etiqueta}</span></span>
+);
+export const NumerosDoGolpe = ({ poder, precisao, pp }) => <span class="mv-nums"><span>{num(poder)}<small>{t('Poder')}</small></span><span>{num(precisao)}<small>{t('Prec.')}</small></span><span>{num(pp)}<small>PP</small></span></span>;
+
 export const LinhaGolpe = ({ abre, nome, tipo, cat, poder, precisao, pp, marca, etiqueta }) => (
   <Abre {...abre} class={`result mv-row${tipo ? ` t-${tipo}` : ''}`}>
-    <span class="r-main"><span class="dx-name"><b>{nome}</b>{marca}</span>
-      <span class="r-sub mv-sub">{tipo ? <Tipo t={tipo} /> : null}<Categoria c={cat} />{etiqueta}</span></span>
-    <span class="mv-nums"><span>{num(poder)}<small>{t('Poder')}</small></span><span>{num(precisao)}<small>{t('Prec.')}</small></span><span>{num(pp)}<small>PP</small></span></span>
+    <TextoDoGolpe nome={nome} tipo={tipo} cat={cat} marca={marca} etiqueta={etiqueta} /><NumerosDoGolpe poder={poder} precisao={precisao} pp={pp} />
   </Abre>
 );
 

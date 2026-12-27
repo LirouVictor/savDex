@@ -346,8 +346,6 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
 .pips i.on { background: var(--c); }
 .sum-bar { flex: 1 1 60%; height: 10px; background: var(--bar); overflow: hidden; }
 .sum-bar > span { display: block; height: 100%; background: var(--c); }
-.stats td.hurt { color: var(--bad-t); white-space: nowrap; }
-.stats td.hurt small { color: var(--muted); }
 .sum-pct { font-family: var(--pixel); font-size: .75rem; color: var(--muted); }
 /* Exportar (fim da página, compacto) */
 .export { padding: 12px 16px; }
@@ -357,7 +355,7 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
 .export .export-btns, .party-actions, .ai-hero .export-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 /* Exportar: os três arquivos numa fileira e "Copiar" embaixo, inteiro */
 .export .export-btns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.export .export-btns [data-copy] { grid-column: 1 / -1; }
+.export .export-btns .btn:last-child { grid-column: 1 / -1; }
 .export .export-btns .btn { padding: 6px 4px; flex-direction: column; gap: 1px; }
 /* Nome em cima e o formato embaixo, nos três (antes, "PLANILHA (CSV)" quebrava e o "JSON" não) */
 .export .export-btns .btn small { font: .78rem/1.1 var(--body); color: var(--muted); }
@@ -463,16 +461,7 @@ main > *, #out > * { min-width: 0; }
 .ptile-empty { min-height: 120px; display: grid; place-items: center; }
 .ptile-empty::after { content: ""; width: 8px; height: 8px; background: var(--hi); }
 .mon { padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; } /* minmax: conteúdo largo (evolução, mapa) rola dentro dele em vez de alargar a janela */
-.mon-head { display: grid; grid-template-columns: 104px 1fr; gap: 12px; align-items: start; }
-.portrait {
-  width: 104px; height: 104px; display: grid; place-items: center;
-  background: var(--win-2);
-  box-shadow: inset 0 0 0 3px var(--hi);
-  background-image: linear-gradient(to top, color-mix(in srgb, var(--t, var(--bar)) 35%, transparent) 0 30%, transparent 30%);
-}
-.portrait img { width: 96px; height: 96px; }
 .mon-name { font: 400 1.15rem/1.2 var(--pixel); letter-spacing: 0; overflow-wrap: anywhere; }
-.sheet .mon-head { padding-right: 0; }
 .mon-sub { color: var(--muted); font-size: .9rem; margin-top: 2px; overflow-wrap: anywhere; }
 .lv { font-family: var(--pixel); font-size: .95rem; color: var(--accent-t); }
 .types { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
@@ -490,44 +479,25 @@ main > *, #out > * { min-width: 0; }
 .chip.unread { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 2px var(--bar); }
 .badge { font: .69rem/1 var(--pixel); text-transform: uppercase; padding: 3px 4px 2px; background: var(--warn); color: var(--warn-ink); }
 
-.moves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; }
 .move { background: var(--win-2); box-shadow: inset 5px 0 0 var(--t); font-size: .9rem; line-height: 1.2; }
 .move summary {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center;
   padding: 6px 8px 6px 12px; min-height: 44px; cursor: pointer; list-style: none;
 }
-.mv-name { grid-column: 1; overflow-wrap: anywhere; }
-.move .mt { grid-column: 1; }
 /* Poder · Precisão · PP: três colunas de largura fixa, com o rótulo em cima */
 .mv-nums { grid-column: 2; grid-row: 1 / 3; display: grid; grid-template-columns: 40px 60px 24px; gap: 6px; text-align: right; }
-.mv-n { display: grid; font: .72rem/1.25 var(--pixel); color: var(--ink); white-space: nowrap; }
-.mv-n small { font-size: .69rem; color: var(--muted); text-transform: uppercase; }
 .move summary::-webkit-details-marker { display: none; }
 .move[open] summary { box-shadow: inset 0 -2px 0 var(--hi); }
 .move-info { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 8px 8px 12px; font-size: .82rem; }
 .move-info .k { color: var(--muted); font-size: .75rem; }
 .move-desc { flex-basis: 100%; margin: 0; color: var(--muted); }
 .move-desc:empty { display: none; }
-.move .mt { font: .69rem var(--pixel); color: var(--muted); text-transform: uppercase; }
 .move-info:has(.move-desc:empty) { display: none; }
 
 .stats { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .stats th { text-align: left; font: .72rem var(--pixel); width: 40px; padding: 3px 0; }
-.stats th.plus { color: var(--plus); }
-.stats th.minus { color: var(--minus); }
 .stats td { padding: 3px 0; }
-.stats .num { width: 40px; text-align: right; padding-right: 8px; font-size: .78rem; }
-.stats .bar { height: 8px; background: var(--bar); }
-.stats .bar i { display: block; height: 100%; background: var(--accent); }
 /* Cor pela proporção do maior stat: vermelho (fraco) → amarelo → verde (forte) */
-.stats .bar i[style*="--h"] { background: hsl(var(--h) 55% 42%); }
-:root[data-theme="dark"] .stats .bar i[style*="--h"] { background: hsl(var(--h) 55% 52%); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stats .bar i[style*="--h"] { background: hsl(var(--h) 55% 52%); } }
-.stats .iv, .stats .ev { width: 40px; text-align: right; font: .72rem var(--pixel); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.stats thead th { padding: 0 0 2px; color: var(--muted); }
-.stats td.iv { padding-left: 8px; }
-.stats .iv.max { color: var(--gold); }
-.stats caption { text-align: left; color: var(--muted); font-size: .78rem; caption-side: bottom; padding-top: 4px; }
 
 /* PC */
 .box-nav { display: grid; grid-template-columns: 50px 1fr 50px; gap: 4px; /* 44px do botão e 3px de margem de cada lado */ align-items: center; margin-bottom: 14px; }
@@ -582,8 +552,6 @@ main > *, #out > * { min-width: 0; }
 .sheet-bar.stuck { box-shadow: 0 3px 0 var(--soft); }
 .sheet-bar.stuck .sheet-bar-name { visibility: visible; }
 .mon-hero { margin: 0 -16px; padding: 4px 16px 12px; background: var(--card); }
-.mon-hero .mon-head { padding-right: 0; }
-.mon-hero .portrait { background: var(--soft); box-shadow: none; }
 .mon-hero :is(.mon-sub, .hint, .tip-note) { color: var(--ink); }
 /* Natureza, item, habilidade, bola e Hidden Power em duas colunas */
 .facts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
@@ -600,13 +568,6 @@ main > *, #out > * { min-width: 0; }
 .facts-grid .unread dd { color: var(--muted); }
 .sheet .mon { padding: 0; }
 /* Detalhe: duas colunas no computador (dados e golpes | stats e dano); no celular, uma embaixo da outra como antes */
-.mon-cols { display: grid; gap: 12px; }
-.mon-cols > div { display: grid; gap: 12px; align-content: start; min-width: 0; }
-@media (min-width: 960px) {
-  .sheet:has(.mon-cols) { width: min(960px, calc(100vw - 48px)); }
-  .mon-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; }
-  .mon-cols .moves { grid-template-columns: 1fr; } /* meia janela: em duas colunas os nomes quebravam (Flamethro-wer) */
-}
 .unread-list { margin: 0; padding: 10px 12px; background: var(--win-2); color: var(--muted); font-size: .88rem; }
 .evidence { color: var(--muted); font-size: .85rem; margin: 0; }
 .raw { font: .7rem/1.4 ui-monospace, monospace; color: var(--muted); overflow-wrap: anywhere; margin: 0; }
@@ -678,18 +639,12 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
   min-height: 44px; width: 100%; padding: 6px 10px; font: inherit; color: var(--ink);
   background-color: var(--win-2); border: 0; border-radius: 0; clip-path: var(--degrau);
 }
-.search-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 /* Filtros da busca como os filtros da Pokédex e as abas do montador (antes, botões grandes em três fileiras tortas) */
 /* Cada fileira preenchida até a borda (antes, 3 + 2 de larguras diferentes com sobra à direita) */
 .pc-search { margin-bottom: 10px; }
 .pdx-qchip svg { vertical-align: -1px; }
-#pc-active:not(:empty) { margin-bottom: 10px; }
-.pc-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.pc-list-head .hint { margin: 0; }
 .btn[aria-pressed="true"] { --b: var(--accent); color: var(--accent-ink); }
-.search-row select { font-size: .85rem; padding: 6px; }
 /* Número ímpar de listas: a última ocupa a fileira (a 3ª da Pokédex ficava sozinha em meia largura, em duas linhas) */
-.search-row select:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
 .results {
   list-style: none; margin: 8px 0 0; padding: 4px; display: grid; gap: 4px; align-content: start;
   background: var(--win-2); box-shadow: inset 0 0 0 3px var(--hi);
@@ -700,10 +655,6 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 @media (min-width: 1000px) { .results { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); } }
 /* Anterior · página · próxima; o botão que não serve some (escondido, ele ainda ocupava lugar e empurrava o outro para
    fora da janela no celular) */
-.pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
-.pager .btn { white-space: nowrap; flex: none; }
-.pager #page-info, .pager .page-info { flex: 1; min-width: 0; font-size: .85rem; color: var(--muted); text-align: center; }
-.pager .btn:disabled { display: none; }
 .result { background: var(--win); }
 .result {
   width: 100%; min-height: 52px; display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; align-items: center;
@@ -717,21 +668,12 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .r-lv { font: .75rem var(--pixel); color: var(--accent-t); }
 /* Pokédex: bolinha de capturado, total dos stats em destaque */
 /* Pokédex: o nome e a ordem sempre à vista; o resto atrás do botão Filtros (aberto na tela larga) */
-.pdx-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; }
-.pdx-bar select { font-size: .85rem; padding: 6px; min-width: 0; }
-.pdx-bar .btn { min-height: 40px; }
 /* Filtros abertos = estado ligado (mostarda, como o cartão da ferramenta aberta) */
-.pdx-bar .btn[aria-expanded="true"] { --b: var(--accent); color: var(--accent-ink); }
-.pdx-bar .btn[aria-expanded="true"] .pdx-on { color: inherit; }
-.pdx-filters { display: grid; gap: 6px; box-shadow: inset 0 0 0 3px var(--hi); padding: 10px; }
-.pdx-filters[hidden] { display: none; }
-.pdx-filters > .btn { justify-self: start; }
 /* Comparar: aviso em cima da lista enquanto a segunda espécie não é escolhida */
 /* Aviso do Comparar: preso embaixo da tela (acima da barra do app no celular) enquanto a lista rola */
 .pdx-cmp { position: sticky; bottom: calc(64px + var(--safe-b)); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 0; padding: 8px 10px; background: var(--win-2); box-shadow: inset 0 0 0 2px var(--edge), 0 4px 0 var(--hi); font-size: .85rem; }
 @media (min-width: 1000px) { .pdx-cmp { bottom: 8px; } }
 .pdx-cmp.hidden { display: none; }
-.pdx-on { color: var(--accent-t); margin-left: 4px; }
 .pdx-got { color: var(--ok-t); font-weight: 700; }
 /* Tipos em chips, como no resto do app, e o total dos stats com rótulo */
 .pdx-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
@@ -1006,12 +948,6 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 @media (max-width: 420px) {
   #ai-setup .ai-form { grid-template-columns: 1fr; }
   .win { --pad: 12px; }
-  .mon-head { grid-template-columns: 88px 1fr; }
-  .portrait { width: 88px; height: 88px; }
-  .portrait img { width: 80px; height: 80px; }
-  .moves { grid-template-columns: 1fr; }
-  .search-row { grid-template-columns: 1fr 1fr; }
-  .stats .iv, .stats .ev { width: 34px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1211,164 +1147,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 /* Montador: as contas detalhadas da equipe, recolhidas no fim */
 .ai-facts { margin: 12px 0; }
 
-/* Equipes de referência (montador): o grupo das abas, os membros da original e os links da fonte */
-.builder-group { margin: .6rem 0 .2rem; font-size: .8rem; font-weight: 700; color: var(--muted); }
-.ref-links a { color: var(--accent-t); }
-
-/* Abas do resultado do montador: presas no topo ao rolar, como um seletor de 4 partes */
-.bt-tabs {
-  position: sticky; top: var(--bar-h, 68px); z-index: 3; scroll-margin-top: calc(var(--bar-h, 68px) + 4px); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
-  margin: 4px 0 10px; padding: 3px; background: var(--ctl); clip-path: var(--degrau);
-}
-.bt-tabs button {
-  min-height: 44px; padding: 6px 2px; border: 0; background: transparent; clip-path: var(--degrau-p); color: var(--ink); cursor: pointer;
-  font: .69rem var(--pixel); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.bt-tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
-.bt-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
-.bt-pane { display: grid; gap: 12px; }
-.bt-pane[hidden] { display: none; }
-
-/* Janela das abas da Dex fechada não aparece */
-#out .tool-win:not([open]) { display: none; }
-
-
-/* Golpes e habilidades com a descrição ao tocar (ui/tips.js) */
-.tip-btn { all: unset; cursor: pointer; text-decoration: underline dotted color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
-.tip-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tip-btn[aria-expanded="true"] { text-decoration-style: solid; color: var(--accent-t); }
-.ai-mv > .tip-btn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tip { position: fixed; inset: auto; margin: 0; padding: 10px 12px; max-height: 50vh; overflow: auto; color: var(--ink); background: var(--win); border: 0; box-shadow: 0 0 0 2px var(--edge), 4px 4px 0 rgba(0, 0, 0, .25); font: .86rem/1.4 var(--body); }
-.tip p { margin: 0; }
-.tip-h { display: grid; gap: 1px; margin-bottom: 4px !important; }
-.tip-h b { font-size: .92rem; }
-.tip-h small, .tip-note { color: var(--muted); font-size: .74rem; }
-.tip-note { display: block; margin-top: 6px !important; }
-.move-desc .tip-note { margin-top: 2px !important; }
-
-/* Pokédex: estágio da linha evolutiva que abre o detalhe dele */
-.evo-link { cursor: pointer; }
-.evo-link:hover { filter: brightness(1.04); }
-/* Dano recebido com a habilidade escolhida */
-.mu-abs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
-.mu-abs .btn { min-height: 40px; padding: 2px 10px; font-size: .69rem; }
-.mu-abs .btn[aria-pressed="true"] { --b: var(--accent); color: var(--accent-ink); }
-/* Uso no competitivo */
-.usage-head { margin: 0 0 8px; font-size: .9rem; }
-.usage h4 { margin: 8px 0 4px; font: .72rem var(--pixel); color: var(--muted); text-transform: uppercase; }
-.usage-cols { display: grid; gap: 4px 16px; }
-@media (min-width: 640px) { .usage-cols { grid-template-columns: 1.4fr 1fr 1fr; } .usage-wide { grid-column: span 2; } }
-.usage-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.usage-list li { display: grid; grid-template-columns: minmax(0, 1fr) 56px 40px; align-items: center; gap: 6px; font-size: .85rem; }
-.usage-list li > b { font: .7rem var(--pixel); text-align: right; }
-.usage-bar { height: 6px; background: var(--hi); }
-.usage-bar i { display: block; height: 100%; background: var(--muted); }
-.usage-mates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-@media (min-width: 640px) { .usage-mates { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.usage-mate { width: 100%; display: grid; justify-items: center; gap: 2px; padding: 4px; border: 0; background: var(--win-2); color: var(--ink); font: inherit; cursor: pointer; box-shadow: inset 0 -3px 0 var(--hi); }
-.usage-mate img { width: 48px; height: 40px; object-fit: contain; }
-.usage-mate b { font: .69rem var(--pixel); text-align: center; overflow-wrap: anywhere; }
-.usage-mate small { font-size: .7rem; color: var(--muted); }
-/* Comparar duas espécies */
-.cmp-heads { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; margin: 8px 0 4px; }
-.cmp-head { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border: 0; background: var(--win-2); color: var(--ink); font: inherit; cursor: pointer; box-shadow: inset 0 -3px 0 var(--hi); }
-.cmp-head img { width: 64px; height: 54px; object-fit: contain; }
-.cmp-head b { font: .78rem var(--pixel); }
-.cmp-head small { font-size: .75rem; color: var(--muted); }
-.cmp-types { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
-.cmp-types .type { font-size: .69rem; padding: 2px 4px 1px; }
-.cmp-bar .sheet-bar-name { visibility: visible; }
-.cmp-x { font: .8rem var(--pixel); color: var(--muted); }
-.cmp-stats { width: 100%; table-layout: fixed; }
-.cmp-stats th { width: 56px; text-align: center; }
-.cmp-stats td.num { width: 40px; text-align: center; }
-.cmp-stats .cmp-hi { font-weight: 700; text-decoration: underline 3px var(--muted); text-underline-offset: 4px; } /* o maior em destaque sem a mostarda, que é de estado ligado */
-.cmp-bar.l .bar { transform: scaleX(-1); }
-.cmp-stats td.cmp-bar.l { padding-right: 6px; }
-.cmp-stats td.cmp-bar.r { padding-left: 6px; }
-.cmp-abs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; font-size: .85rem; }
-.cmp-abs p { margin: 0; }
-.cmp-mu { width: 100%; }
-.cmp-mu td { width: 40%; text-align: center; }
-.cmp-mu th { text-align: center; }
-.cmp-mu .mu-x { min-width: 44px; }
-.cmp-n { color: var(--muted); font-size: .75rem; }
-@media (min-width: 640px) { .pdx-bar { grid-template-columns: auto minmax(0, 360px); justify-content: space-between; } }
-
-/* Pokédex (revisão de design, 2026-10): lista mais densa, filtros ligados à vista, detalhe em abas */
-.pdx-count { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-.pdx-active { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.pdx-active:empty, .pdx-active[hidden] { display: none; }
-.pdx-fchip {
-  min-height: 32px; padding: 3px 9px; border: 0; background: var(--win-2); color: var(--ink); font: .8rem var(--body); cursor: pointer;
-  box-shadow: inset 0 0 0 2px var(--edge);
-}
-.pdx-fchip span { margin-left: 2px; color: var(--muted); }
-.pdx-fclear { font: .69rem var(--pixel); text-transform: uppercase; box-shadow: inset 0 0 0 2px var(--hi); }
-@media (min-width: 960px) {
-  .pdx-filters .search-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .pdx-filters .search-row select:last-of-type:nth-of-type(odd) { grid-column: auto; }
-}
-
-/* Botão ⓘ: a explicação do bloco no balão (ui/tips.js) */
-.info-btn {
-  display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; padding: 0; border: 0; vertical-align: middle;
-  background: var(--win); color: var(--muted); font: 700 1rem/1 var(--body); text-transform: none; cursor: pointer; box-shadow: inset 0 0 0 2px var(--hi); text-decoration: none;
-  position: relative;
-}
-.info-btn::after { content: ""; position: absolute; inset: -11px; } /* área de toque de 44px sem crescer o botão */
-.info-btn[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); }
-.dsec > h3 > .learn-count { margin-left: 0; }
-.mu-note { font-size: .8rem; margin-top: 4px; }
-
-/* Detalhe da espécie: barra com ‹ n/total ›, etiquetas embaixo do nome, abas presas embaixo da barra */
-.pdx-sheet-bar .btn-icon { width: 40px; }
-.pdx-arrow { font: 1.6rem/1 var(--body); }
-.pdx-pos { padding: 0 2px; font: .69rem var(--pixel); color: var(--ink); white-space: nowrap; }
-.pdx-chips { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
-.pdx-chip { padding: 1px 7px; font-size: .78rem; white-space: nowrap; background: var(--win); box-shadow: inset 0 0 0 2px var(--hi); }
-.pdx-chip.on { color: var(--accent-t); box-shadow: inset 0 0 0 2px var(--accent); font-weight: 700; }
-.pdx-detail .mon-hero { padding-bottom: 10px; }
-/* Altura fixa: trocar de aba não faz a janela pular de lugar (centralizada, ela mudava de altura com o conteúdo) */
-.sheet:has(.pdx-detail) { height: calc(100dvh - 24px); }
-.bt-tabs.pdx-tabs { margin: 10px 0 12px; }
-.bt-tabs.pdx-tabs { grid-auto-columns: auto; }
-.pdx-tabs button { white-space: normal; line-height: 1.25; padding: 6px 8px; overflow: visible; }
-.pdx-tabs button[hidden] { display: none; }
-.pdx-pane[hidden] { display: none; }
-.pdx-sum, .pdx-l, .pdx-r { display: grid; gap: 12px; align-content: start; min-width: 0; }
-.pdx-pane .dex-slot > .dsec.fold:first-child > summary { margin-top: 0; }
-@media (max-width: 959px) {
-  /* Celular: uma coluna */
-  .pdx-l, .pdx-r { display: contents; }
-}
-@media (min-width: 960px) {
-  .sheet:has(.pdx-detail) { width: min(960px, calc(100vw - 48px)); }
-  .pdx-sum { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; }
-  .pdx-tabs { max-width: 560px; }
-  /* Onde encontrar: o mapa à esquerda e os lugares à direita (tocar num lugar e ver no mapa sem rolar) */
-  .pdx-pane .wild-region:not([hidden]) { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 12px; align-items: start; }
-  .pdx-pane .wild-region .wild-map { margin: 0; position: sticky; top: 112px; }
-  .pdx-pane .wild-region .wild-list { grid-template-columns: 1fr; }
-  .pdx-pane .wild-region .wild-req { grid-column: 1 / -1; }
-}
-@media (max-width: 420px) {
-  .pdx-sheet-bar { gap: 3px; padding-left: 12px; }
-  .pdx-sheet-bar .btn-icon { width: 36px; }
-  .pdx-sheet-bar .sheet-bar-name { font-size: .78rem; }
-}
-
-/* Linha evolutiva: no celular, 3 estágios cabem sem rolar (o nome quebra em vez de cortar); 3+ ramos em grade */
-@media (max-width: 480px) {
-  .evo-arrow { border-width: 5px; border-left-width: 7px; border-right-width: 0; }
-}
-
-/* Comparar: o igual nas duas recolhido */
-.cmp-same { margin-top: 6px; }
-.cmp-same > summary::before { content: '▸ '; }
-.cmp-same[open] > summary::before { content: '▾ '; }
-.cmp-same > summary { list-style: none; display: flex; align-items: center; gap: 6px; min-height: 44px; font: .69rem var(--pixel); text-transform: uppercase; color: var(--muted); }
-
 /* Golpedex e Dex de habilidades: o mesmo visual da Pokédex (lista densa, detalhe com chips e abas) */
 .mv-row { grid-template-columns: minmax(0, 1fr) auto; min-height: 50px; padding: 5px 10px; }
 .dx-name { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
@@ -1523,22 +1301,15 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .cmp-mu th { text-align: center; }
 .cmp-mu .mu-x { min-width: 44px; }
 .cmp-n { color: var(--muted); font-size: .75rem; }
-@media (min-width: 640px) { .pdx-bar { grid-template-columns: auto minmax(0, 360px); justify-content: space-between; } }
 
 /* Pokédex (revisão de design, 2026-10): lista mais densa, filtros ligados à vista, detalhe em abas */
 .pdx-count { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-.pdx-active { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.pdx-active:empty, .pdx-active[hidden] { display: none; }
 .pdx-fchip {
   min-height: 32px; padding: 3px 9px; border: 0; background: var(--win-2); color: var(--ink); font: .8rem var(--body); cursor: pointer;
   box-shadow: inset 0 0 0 2px var(--edge);
 }
 .pdx-fchip span { margin-left: 2px; color: var(--muted); }
 .pdx-fclear { font: .69rem var(--pixel); text-transform: uppercase; box-shadow: inset 0 0 0 2px var(--hi); }
-@media (min-width: 960px) {
-  .pdx-filters .search-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .pdx-filters .search-row select:last-of-type:nth-of-type(odd) { grid-column: auto; }
-}
 
 /* Botão ⓘ: a explicação do bloco no balão (ui/tips.js) */
 .info-btn {
@@ -1618,8 +1389,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .pdx-quick::-webkit-scrollbar { display: none; }
 .pdx-qchip { flex: none; min-height: 44px; padding: 6px 10px 5px; font: .69rem var(--pixel); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); background: var(--ctl); border: 0; box-shadow: inset 0 0 0 2px var(--edge), 0 3px 0 var(--hi); cursor: pointer; }
 .pdx-qchip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-.pdx-types { margin: 0; padding: 0; border: 0; min-width: 0; }
-.pdx-types legend { padding: 0; margin-bottom: 4px; font-size: .82rem; color: var(--muted); }
 .pdx-tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 @media (min-width: 400px) { .pdx-tgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 560px) { .pdx-tgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
@@ -1647,7 +1416,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .sb-nv + .sb { margin-top: 10px; }
 .sb-tot + .hint { margin-top: 8px; }
 /* Brilhante: botão embaixo do retrato, sem cobrir o sprite */
-.pdx-detail .portrait { position: relative; }
 /* Barra do detalhe: ícone ao lado do nome quando o cabeçalho sai da tela */
 .pdx-sheet-bar .sheet-bar-name { display: flex; align-items: center; gap: 4px; }
 .pdx-sheet-bar .sheet-bar-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -1744,7 +1512,8 @@ body.dex-mode #out > .grp:not(#grp-dex), body.dex-mode #saved-note { display: no
 .pdx-row .pdx-sub .dex-m { color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
 .pdx-row.pdx-form { min-height: 64px; margin-left: 20px; width: calc(100% - 20px); }
 .pdx-row.pdx-form > img { min-height: 64px; }
-.pdx-form .r-main b { font-size: .88rem; padding-right: 84px; display: block; }
+.pdx-form .r-main b { font-size: .88rem; }
+.pdx-form .r-main::before { content: ""; float: right; width: 84px; height: 20px; } /* o lugar do BST, para o nome quebrar antes dele */
 
 /* Seletor com cara de filtro rápido */
 select.pdx-qchip { field-sizing: content; border-radius: 0; }
@@ -1832,3 +1601,28 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 .sheet:has(.dex-palco) { background: var(--bg); --ctl: var(--win); }
 .sheet .mon-hero.dex-palco { margin: 0 -16px; padding-top: 0; clip-path: none; border-radius: 0; }
 .pdx-sheet-bar:not(.stuck):not(.cmp-bar *) .pdx-arrow { display: none; }
+
+/* Página do save (src/save/) */
+.grp-texto { display: contents; }
+/* Golpe que o Pokémon sabe: a mesma linha das listas, que abre a descrição embaixo */
+.mon-golpes { padding: 0; background: none; }
+.mon-golpes .move { background: var(--win-2); }
+.mon-golpes .move summary.result { background: none; }
+.mon-golpes .mv-sub { gap: 4px; }
+.mon-golpes .mv-sub .type, .mon-golpes .mv-sub .cat-chip { padding-inline: 4px; }
+.mon-golpes .mv-row .mv-nums { grid-template-columns: repeat(3, 36px); }
+/* As listas de golpes que ele aprende: o cartão é o próprio botão que abre, sem uma caixa dentro da outra */
+.pdx-detail .dex-slot { display: grid; gap: 12px; }
+.pdx-detail .dsec.learn.learn.learn { padding: 0; }
+.pdx-detail .learn.learn > summary { margin: 0; }
+.pdx-detail .learn.learn[open] > summary { margin-bottom: 10px; }
+.pdx-detail .learn:not([open]) > summary { background: none; }
+.pdx-detail .dsec.learn > :not(summary) { margin-inline: 14px; }
+.pdx-detail .dsec.learn > :last-child:not(summary) { margin-bottom: 14px; }
+/* IV e EV ao lado das barras de stats */
+.sb-ivev { display: grid; grid-template-columns: 26px 34px; justify-content: end; justify-items: end; gap: 4px; }
+.sb-ivev .max { color: var(--gold); }
+.sb-b .sb-nat { font: inherit; font-weight: 700; }
+.sb + .hint { margin-top: 10px; }
+/* No computador não há como arrastar a fileira de filtros: ela quebra em linhas */
+@media (min-width: 1000px) { .dex-fila { flex-wrap: wrap; margin-right: 0; padding-right: 0; } }

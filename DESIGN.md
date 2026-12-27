@@ -171,7 +171,7 @@ Cada cor tem um sentido só:
 - Coluna de até 1040 px, com 16 px de margem lateral e 20 px entre janelas.
 - Toque com 44 px de altura ou mais.
 - No celular, a navegação fica na barra de baixo.
-- Só se desenha o que está visível, sem rolagem contínua: as listas da Dex crescem com o botão "Mostrar mais", que diz quantos entram no toque; a busca do PC tem páginas.
+- Só se desenha o que está visível, sem rolagem contínua: as listas da Dex e a busca do PC crescem com o botão "Mostrar mais", que diz quantos entram no toque.
 
 ## Elevation & Depth
 
@@ -191,8 +191,9 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Pokémon do dia** (`.dia`): abre a tela inicial, na cor do tipo e com o sprite grande. Muda com a data, sem servidor.
 - **Linha evolutiva** (`.evo`): um cartão por estágio, na cor do tipo, com o método entre eles. Quem se divide tem os ramos em grade, com o método dentro do cartão. O Pokémon aberto leva moldura `accent`. Nada rola para o lado.
 - **Stats base** (`.sb`): o nome e o valor dentro da barra, na cor do tipo, e ao lado quantos % dos Pokémon ele supera (na página da Mega, o que muda). A barra não começa do zero, para o texto caber sempre. Use o componente `StatsBase` (`src/pecas/`), no save e na Dex geral. Na página de um Pokémon, a ordem é habilidades, dano recebido, stats e evolução, na Dex geral e na do save.
-- **Listas da Dex**: busca em cima e uma fileira de filtros que rola para o lado, com os menus primeiro (geração, tipo, ordem) e os atalhos depois. O que sobra fica na gaveta de "Filtros". Igual na Dex geral e na do save.
+- **Listas da Dex**: busca em cima e uma fileira de filtros que rola para o lado, com os menus primeiro (geração, tipo, ordem) e os atalhos depois. O que sobra fica na gaveta de "Filtros". No computador a fileira quebra em linhas, porque lá não dá para arrastar. Igual na Dex geral, na do save e na busca do PC (sem gaveta).
 - **Topo do Pokémon** (`.dex-palco`): sprite grande no centro, na cor do tipo, com o anterior e o próximo da lista dos lados. Use `Palco` (`src/pecas/`). Embaixo, cada seção é um cartão.
+- **Pokémon do save**: a mesma página do Pokémon da Dex. O anterior e o próximo são os da equipe, da caixa ou da busca de onde ele foi aberto, e as barras de stats têm IV e EV ao lado.
 - **Card da equipe** (`.ptile`): a faixa com a cor do tipo começa no pé do sprite, e nome, nível, tipos e HP ficam dentro dela.
 - **Janela** (`.win`): fundo `win`, borda em degrau, título sem enfeite. A variante `.solta` não tem fundo, para conteúdo que já é cartão.
 - **Etiqueta** (`.chip`): fundo `win-2` e contorno de 2 px. O que não foi lido fica apagado, com "não lido".

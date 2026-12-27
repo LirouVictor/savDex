@@ -1,6 +1,8 @@
 // Análise de tipos da equipe: fraquezas defensivas e cobertura ofensiva dos golpes.
 // Não considera habilidades (Levitate, Thick Fat…) nem itens.
 
+import { TIPOS } from './pecas/tipos.js';
+
 /**
  * @param {Array} party Pokémon descritos (describe())
  * @param {{ types: string[], chart: number[][] }} T tabela de tipos (types[i] = nome, chart[atk][def])
@@ -90,4 +92,14 @@ export function defenseWithAbility(defTypes, T, ability = null) {
     groups.get(x).push(t);
   });
   return [...groups].sort((a, b) => b[0] - a[0]);
+}
+
+/**
+ * O dano recebido só pelos tipos (chave '') e com cada habilidade que muda a conta, com os tipos na ordem do app.
+ * @returns {Record<string, Array<[number, string[]]>>} o que `DanoRecebido` (src/pecas/) desenha
+ */
+export function danoPorHabilidade(tipos, habilidades, T) {
+  const tab = { types: T.types, chart: T.typechart };
+  const emOrdem = l => l.map(([x, ts]) => [x, [...ts].sort((a, b) => TIPOS.indexOf(a) - TIPOS.indexOf(b))]);
+  return Object.fromEntries(['', ...new Set(habilidades.filter(abilityChangesDefense))].map(a => [a, emOrdem(defenseWithAbility(tipos, tab, a || null))]));
 }

@@ -14,7 +14,7 @@ import { numero } from '../pecas/Linhas.jsx';
 import { montar } from '../pecas/montar.js';
 import { Brilhante, Palco, genero } from '../pecas/Palco.jsx';
 import { StatsBase } from '../pecas/StatsBase.jsx';
-import { BarraDoDetalhe, LinhaDoSave } from './DoSave.jsx';
+import { BarraDoDetalhe, LinhaDoSave } from '../save/pecas.jsx';
 import { bst } from './entries.js';
 import { ListaDoSave, nomeDaForma } from './Lista.jsx';
 import { categoriaDaEspecie, danoDaEspecie, femalePct, genOf, tiposDoJogo } from './view.js';

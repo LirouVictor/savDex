@@ -7,7 +7,8 @@ import { Info } from '../pecas/Dica.jsx';
 import { LinhaGolpe } from '../pecas/Linhas.jsx';
 import { montar } from '../pecas/montar.js';
 import { TopoGolpe } from '../pecas/TopoGolpe.jsx';
-import { BarraDoDetalhe, GruposDeEspecies, GruposDoSave, TemNoSave } from '../pokedex/DoSave.jsx';
+import { GruposDeEspecies, GruposDoSave, TemNoSave } from '../pokedex/DoSave.jsx';
+import { BarraDoDetalhe } from '../save/pecas.jsx';
 import { tiposDoJogo } from '../pokedex/view.js';
 import { filterMoves, meusDoGolpe, quemAprende } from './view.js';
 

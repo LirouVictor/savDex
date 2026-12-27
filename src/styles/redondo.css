@@ -30,7 +30,7 @@
 :root[data-estilo="redondo"] {
   /* Maiúsculas são da fonte pixelada */
   & * { text-transform: none !important; letter-spacing: 0 !important; }
-  & :is(.type, .pdx-tgrid button, .move .mt) { text-transform: capitalize !important; }
+  & :is(.type, .pdx-tgrid button) { text-transform: capitalize !important; }
   & :is(h1, h2, .pixel, .mon-name, .trainer-name, .btn, .pdx-row .r-main b, .ptile-name, .sum-v, .dex-nome :is(h1, h2)) { font-weight: 600; }
   & :is(h3, .dsec > h2, .dsec > h3, .pdx-qchip, .type, .nav button, .dex-tabs a, .dex-tabs button, .bt-tabs button, .troca > *, .home-atalhos a, .cfg legend, .pdx-no, .pdx-bst, .dex-lado, .fold > summary) { font-weight: 500; }
   & .dex-nome :is(h1, h2) { font-weight: 600; }
@@ -53,7 +53,7 @@
   & .type { box-shadow: none; }
   & .type.t-dark { box-shadow: inset 0 0 0 1px var(--dark-line, transparent); }
   & :is(.ptile, .pdx-row, .result, .slot, .move, .sp-chip, .usage-mate, .cmp-head, .tcell, .home-atalhos a, .home-achados a, .wild-place, .dex-xc, .dex-mudou li, .dex-tms li, .dex-lado, .facts-grid > div, .dx-stats div) { border-radius: 16px; }
-  & :is(.box-grid, .results, .home-achados, .portrait, .dex-gaveta, .tt-panel, .unread-list, .ai-panel, .ai-hero, .ai-summary, .tip, .error, .wild-map, .pdx-filters) { border-radius: 18px; }
+  & :is(.box-grid, .results, .home-achados, .dex-gaveta, .tt-panel, .unread-list, .ai-panel, .ai-hero, .ai-summary, .tip, .error, .wild-map) { border-radius: 18px; }
   & .slot { border-radius: 12px; }
   & :is(.sp-chip, .result:not(.pdx-row), .ptile, .usage-mate, .cmp-head) { overflow: hidden; }
   & :is(.sp-chip, .usage-mate, .cmp-head, .result:not(.pdx-row), .slot) { box-shadow: none; }

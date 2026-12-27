@@ -13,7 +13,7 @@ import { setLang, missing } from '../src/i18n.js';
 import { gen3Tables } from '../src/parser/gen3.js';
 import { ndsTables } from '../src/parser/nds.js';
 import { quetzalLearnDex, evolutionHtml, learnsetHtml } from '../src/ui/dex.js';
-import { navBar, dexHead, DEX_TABS } from '../src/ui/render.js';
+import { AbasDaDex, DEX_TABS, Navegacao } from '../src/save/Pagina.jsx';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
 import { pokedexEntries, filterEntries, movesMatching, movesMatchingAll, femalePct, genOf, speciesMon, ownedOf, listNote, danoDaEspecie, statRanks, geracoesDoJogo, tiposDoJogo } from '../src/pokedex/view.js';
@@ -385,10 +385,10 @@ suite('Pokédex: linha evolutiva com 3+ ramos', () => {
 
 suite('Dex (área de tela inteira)', () => {
   it('a barra de baixo leva à Dex, que tem uma aba por janela, ferramentas incluídas, e não tem botão de voltar', () => {
-    const nav = navBar();
+    const nav = desenhar(h(Navegacao));
     expect(nav).toContain('data-go="grp-dex"');
     expect(nav).not.toContain('grp-tools');
-    const head = dexHead();
+    const head = desenhar(h(AbasDaDex));
     expect(DEX_TABS).toEqual(['pokedex-win', 'moves-win', 'abilities-win', 'builder-win']);
     expect(head).not.toContain('search-win');
     for (const id of DEX_TABS) expect(head).toContain(`data-dex-tab="${id}"`);
