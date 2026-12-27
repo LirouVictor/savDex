@@ -7,6 +7,7 @@ import ESP from '../nacional/especies.json';
 import GOL from '../nacional/golpes.json';
 import HAB from '../nacional/habilidades.json';
 import ITE from '../nacional/itens.json';
+import COMPLETOS from '../nacional/textos-completos.json';
 import golpesDoApp from '../../../src/data/moves.json';
 import golpesPt from '../../../src/data/move-text-pt.json';
 import habilidadesPt from '../../../src/data/ability-text-pt.json';
@@ -88,6 +89,8 @@ function emPt(t, pt, outra) {
 const idNoApp = new Map(golpesDoApp.moves.map((x, id) => [x && chave(x[0]), id]).filter(([k, id]) => k && id <= 847));
 const textoGolpe = m => textos(m.t, m.k ? null : golpesPt[idNoApp.get(chave(m.n))]);
 const textoHabilidade = a => textos(a.t, habilidadesPt[chave(a.n)]);
+/** O efeito por extenso, para a página de cada um; listas e "O que mudou" ficam com a frase curta. Só existe em inglês. */
+const porExtenso = (tipo, x, curto) => (getLang() === 'en' && COMPLETOS[tipo][x.n]?.map(([g, s]) => [g, [s, '']])) || curto;
 const textoItem = i => textos(i.t, null, en => itemEmPortugues(i.n, en));
 
 // ---------- Pokémon ----------
@@ -342,7 +345,7 @@ export function paginaGolpe(m) {
   const dono = m.k === 'gmax' ? ESPECIES.filter(e => (e.x || []).some(x => x.golpe && chave(x.golpe) === chave(m.n))).map(etiqueta) : null;
   const max = m.max && maxDoTipo.get(na(m.v, 8)[0]);
   return {
-    url: m.url, viz: vizinhos(GOLPES, m.i), nome: m.n, g: m.g, k: m.k || null, novo: !!m.novo, so: m.so || null, fora: m.fora || [], v: m.v, t: textoGolpe(m), mudou: mudancasGolpe(m), tm,
+    url: m.url, viz: vizinhos(GOLPES, m.i), nome: m.n, g: m.g, k: m.k || null, novo: !!m.novo, so: m.so || null, fora: m.fora || [], v: m.v, t: porExtenso('golpes', m, textoGolpe(m)), mudou: mudancasGolpe(m), tm,
     z, zSigla: ITENS.filter(i => i.z?.[1] === m.i).map(i => [[GOLPES[i.z[0]].url, GOLPES[i.z[0]].n], [i.url, i.n]]),
     max: max ? { poder: m.max, golpe: [max.url, max.n] } : null,
     cristal: cristal ? { item: [cristal.url, cristal.n], base: cristal.z[1] != null ? [GOLPES[cristal.z[1]].url, GOLPES[cristal.z[1]].n] : null } : null, dono,
@@ -367,7 +370,7 @@ export const linhasHabilidades = g => HABILIDADES.filter(a => a.g <= g && g >= C
 export function paginaHabilidade(a) {
   const t = textoHabilidade(a), mudou = [];
   for (let i = 1; i < t.length; i++) if (t[i][1][0] !== t[i - 1][1][0]) mudou.push([t[i][0], [['Efeito', t[i - 1][1][0], t[i][1][0]]]]);
-  return { url: a.url, viz: vizinhos(HABILIDADES, a.i), nome: a.n, g: a.g, novo: !!a.novo, t, mudou, quem: Object.fromEntries(Object.entries(quemTem[a.i]).map(([g, l]) => [g, compacto(l)])), amostra: amostra(quemTem[a.i][ATUAL]) };
+  return { url: a.url, viz: vizinhos(HABILIDADES, a.i), nome: a.n, g: a.g, novo: !!a.novo, t: porExtenso('habilidades', a, t), mudou, quem: Object.fromEntries(Object.entries(quemTem[a.i]).map(([g, l]) => [g, compacto(l)])), amostra: amostra(quemTem[a.i][ATUAL]) };
 }
 
 // ---------- Itens ----------
@@ -385,7 +388,7 @@ export function paginaItem(i) {
   const t = textoItem(i), mudou = [];
   for (let k = 1; k < t.length; k++) if (t[k][1][0] !== t[k - 1][1][0]) mudou.push([t[k][0], [['Efeito', t[k - 1][1][0], t[k][1][0]]]]);
   return {
-    url: i.url, viz: vizinhos(ITENS, i.i), nome: i.n, sprite: i.id && !i.tm ? i.id : null, grupo: traduzir(GRUPOS_ITEM[i.c]), g: i.gs[0], gs: i.gs, novo: !!i.novo, t, mudou,
+    url: i.url, viz: vizinhos(ITENS, i.i), nome: i.n, sprite: i.id && !i.tm ? i.id : null, grupo: traduzir(GRUPOS_ITEM[i.c]), g: i.gs[0], gs: i.gs, novo: !!i.novo, t: porExtenso('itens', i, t), mudou,
     tm: Object.entries(i.tm || {}).map(([g, [, m]]) => [+g, GOLPES[m].url, GOLPES[m].n]),
     evolui: (evoluiCom.get(chave(i.n)) || []).map(e => [etiqueta(ESPECIES[e.evo.de]), etiqueta(e), comoEvolui(e.evo), e.g]),
     mega: MEGAS.filter(m => m.x.item && chave(m.x.item) === chave(i.n)).map(etiquetaMega),

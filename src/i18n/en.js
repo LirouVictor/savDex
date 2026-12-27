@@ -1491,6 +1491,8 @@ export default {
   'Única': 'Only one',
   'Mega nova, ainda não liberada nas batalhas. Tipos e stats são iguais nas duas fontes que usamos; a habilidade está em uma só e pode mudar.': 'New Mega, not yet allowed in battles. Types and stats match in both sources we use; the ability is in only one of them and may change.',
   'igual': 'same',
+  'muda': 'change',
+  'Ver mais': 'Read more',
   'A diferença é para {nome} sem transformar.': 'The difference is from {nome} before transforming.',
   'Valores da geração 7. Nem todo jogo da geração 9 tem Mega Evolução.': 'Generation 7 values. Not every generation 9 game has Mega Evolution.',
   'Os mesmos de {nome}.': 'Same as {nome}.',

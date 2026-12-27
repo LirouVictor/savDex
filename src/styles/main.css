@@ -282,7 +282,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
 .dia-ver { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 .dia-f { width: 148px; height: 148px; display: grid; place-items: center; background: var(--soft); clip-path: polygon(0 24px, 8px 24px, 8px 8px, 24px 8px, 24px 0, calc(100% - 24px) 0, calc(100% - 24px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 24px, 100% 24px, 100% calc(100% - 24px), calc(100% - 8px) calc(100% - 24px), calc(100% - 8px) calc(100% - 8px), calc(100% - 24px) calc(100% - 8px), calc(100% - 24px) 100%, 24px 100%, 24px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 24px), 0 calc(100% - 24px)); }
 /* Seta de "abre outra página" */
-.seta, .facts-grid > div:has(dd a, dd .tip-btn:only-child)::after { flex: none; width: 8px; height: 12px; background: currentColor; clip-path: var(--seta); }
+.seta, .facts-grid > div:has(dd a, dd .tip-btn:first-child)::after { flex: none; width: 8px; height: 12px; background: currentColor; clip-path: var(--seta); }
 @media (max-width: 379px) { .dia { grid-template-columns: minmax(0, 1fr) 128px; padding-inline: 16px; } .dia-f { width: 128px; height: 128px; } .dia-f img { width: 128px; height: 128px; } .dia-t > b { font-size: 1.25rem; } }
 @media (min-width: 768px) { .dia { margin: 0 0 4px; padding-inline: 24px; clip-path: var(--degrau); } }
 .home-acoes { display: grid; gap: 10px; justify-items: start; }
@@ -556,10 +556,9 @@ main > *, #out > * { min-width: 0; }
 .facts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
 .facts-grid > div { min-width: 0; padding: 6px 10px 7px; background: var(--win-2); clip-path: var(--degrau); }
 /* Ficha que abre algo (a habilidade): a área toda responde ao toque e a seta avisa */
-.facts-grid > div:has(dd a, dd .tip-btn:only-child) { position: relative; padding-right: 26px; min-height: 52px; }
-.facts-grid > div:has(dd a, dd .tip-btn:only-child)::after { content: ""; position: absolute; right: 12px; top: calc(50% - 6px); }
-.facts-grid dd :is(a, .tip-btn:only-child) { color: var(--strong); text-decoration: none; }
-.facts-grid dd :is(a, .tip-btn:only-child)::after { content: ""; position: absolute; inset: 0; }
+.facts-grid > div:has(dd a, dd .tip-btn:first-child) { position: relative; padding-right: 26px; min-height: 52px; }
+.facts-grid > div:has(dd a, dd .tip-btn:first-child)::after { content: ""; position: absolute; right: 12px; top: calc(50% - 6px); pointer-events: none; }
+.facts-grid dd :is(a, .tip-btn:first-child) { color: var(--strong); text-decoration: none; }
 .facts-grid dd a:focus-visible::after { outline: 3px solid var(--accent-t); outline-offset: -5px; }
 .facts-grid dt { color: var(--muted); font-size: .69rem; text-transform: uppercase; }
 .facts-grid dd { margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
@@ -1089,6 +1088,11 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .dx-stats dt { font: .69rem var(--pixel); text-transform: uppercase; color: var(--muted); }
 .dx-stats dd { margin: 2px 0 0; font: 1rem var(--pixel); }
 .dx-text { max-width: 68ch; margin: 10px 0 0; font-size: .92rem; line-height: 1.45; }
+.dx-mais > summary { width: max-content; font: .9rem var(--pixel); gap: 8px; list-style: none; }
+.dx-mais > summary::-webkit-details-marker { display: none; }
+.dx-mais > summary::after { content: ""; border: 6px solid transparent; border-top: 8px solid currentColor; border-bottom: 0; }
+.dx-mais[open] > summary::after { transform: rotate(180deg); }
+.dx-mais > .dx-text { margin-top: 0; }
 .dx-text .tip-note { display: block; margin-top: 4px; color: var(--muted); font-size: .78rem; }
 .tab-n { margin-left: 2px; }
 .sheet:has(.mv-detail) { height: calc(100dvh - 24px); }
@@ -1120,7 +1124,7 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
   .dx-hero { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "name stats" "chips stats" "text stats"; column-gap: 24px; align-items: start; }
   .dx-hero h2 { grid-area: name; }
   .dx-hero .pdx-chips { grid-area: chips; }
-  .dx-hero .dx-text { grid-area: text; }
+  .dx-hero :is(.dx-text, .dx-efeito) { grid-area: text; }
   .dx-hero .dx-stats { grid-area: stats; margin: 0; align-self: end; }
 }
 .ai-facts { margin: 12px 0; }
@@ -1548,7 +1552,12 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 
 /* O toque: sem o azul do navegador, com uma resposta igual em tudo o que se toca */
 html { -webkit-tap-highlight-color: transparent; }
-:is(a, button, summary, label):active { filter: brightness(.93); }
+/* Linha ou cartão com um link só dentro (ficha, golpe de um Pokémon, uso, TM de cada geração): a área toda responde ao toque.
+   Quem escurece é a caixa: um filtro no link faria a área dele (o ::after) encolher até o nome no meio do toque, e o clique
+   se perderia. Lugar novo entra nas três regras; test/toque.test.js confere. */
+:is(.lm, .usage-list li, .dex-tms li):has(a, .tip-btn) { position: relative; }
+:is(.facts-grid dd, .lm, .usage-list li, .dex-tms li) :is(a, .tip-btn:first-child)::after { content: ""; position: absolute; inset: 0; }
+:is(a, button, summary, label):active:not(:is(.facts-grid dd, .lm, .usage-list li, .dex-tms li) *), :is(.facts-grid > div, .lm, .usage-list li, .dex-tms li):has(:is(a, .tip-btn:first-child):active) { filter: brightness(.93); }
 /* Guardar a Dex geral para usar sem internet */
 .off { display: grid; justify-items: start; gap: 10px; }
 .off > * { margin: 0; }

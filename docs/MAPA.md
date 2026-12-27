@@ -63,6 +63,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 |---|---|
 | Tabelas por geração (geradas, não editar) | `site/src/nacional/` |
 | Gerador das tabelas (`npm run dados`) | `site/tools/gerar-dados.mjs` |
+| Efeito por extenso em inglês, do Showdown (`npm run textos`) | `site/tools/gerar-textos.mjs` → `site/src/nacional/textos-completos.json`; o que fica à vista e o "Ver mais", `Texto` em `site/src/ilhas/pecas.jsx` |
 | Montagem das páginas, listas e "O que mudou" | `site/src/dados/dex.js` |
 | Tradução dos efeitos e dos métodos de evolução | `site/src/dados/textos-pt.js`, `site/src/dados/evolucao.js` |
 | Descrições dos itens em português | `site/src/dados/itens-pt.js` |
