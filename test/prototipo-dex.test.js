@@ -254,7 +254,8 @@ describe('Dex nacional', () => {
     const p = paginaEspecie(especie('Kleavor')), stone = p.dic.find(d => d[1] === 'Stone Axe');
     expect(na(stone[2], 8)).toBeNull(); // a tela usa stone[2][0], sem parar
     expect(stone[2][0][1]).toEqual(['rock', 0, 65]);
-    for (const e of ESPECIES) for (const d of paginaEspecie(e).dic) if (!d[2][0]?.[1]) throw new Error(`${e.n}: ${d[1]}`);
+    // A lista de toda página sai de GOLPES: conferir cada golpe uma vez vale por todas, sem montar as páginas.
+    expect(GOLPES.filter(m => !m.v[0]?.[1]).map(m => m.n)).toEqual([]);
   });
   it('outras formas vêm com sprite, tipos e BST, inclusive as regionais', () => {
     const f = (n, forma) => paginaEspecie(especie(n, forma)).formas;
