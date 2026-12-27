@@ -70,11 +70,11 @@ function Escolha({ times, atual, escolher }) {
 
 export default function Times({ mundial }) {
   const doMundial = useDados(mundial);
-  const [f, mudar] = useFiltros({ de: 'mundial', grupo: '', pokemon: '' });
+  const [f, mudar] = useFiltros({ de: 'mundial', grupo: '', pokemon: '', jogador: '' });
   const noSmogon = f.de === 'smogon';
   const baixado = useLista('times-smogon', noSmogon);
   const fonte = noSmogon ? baixado.dados : doMundial;
-  const doGrupo = useMemo(() => (fonte ? fonte.times.filter(x => !f.grupo || x.g === f.grupo) : []), [fonte, f.grupo]);
+  const doGrupo = useMemo(() => (fonte ? fonte.times.filter(x => (!f.grupo || x.g === f.grupo) && (!f.jogador || x.n === f.jogador)) : []), [fonte, f.grupo, f.jogador]);
   const l = f.pokemon ? doGrupo.filter(x => x.t.some(e => e[0] === f.pokemon)) : doGrupo;
   const [n, mais] = useAosPoucos(l.length, JSON.stringify(f), PASSO);
   const grupos = fonte ? fonte.grupos : [];
@@ -83,9 +83,10 @@ export default function Times({ mundial }) {
   return <>
     <section class="win" aria-labelledby="times-h">
       <div class="win-title"><h1 id="times-h">{t('Times')}</h1>{fonte ? <small>{quantosTimes(l.length)}</small> : null}</div>
-      <div class="bt-tabs time-fontes" role="group" aria-label={t('De onde são os times')}>{FONTES.map(([k, nome]) => <button key={k} type="button" aria-pressed={String(f.de === k)} aria-selected={String(f.de === k)} onClick={() => mudar({ de: k, grupo: '' })}>{t(nome)}</button>)}</div>
+      <div class="bt-tabs time-fontes" role="group" aria-label={t('De onde são os times')}>{FONTES.map(([k, nome]) => <button key={k} type="button" aria-pressed={String(f.de === k)} aria-selected={String(f.de === k)} onClick={() => mudar({ de: k, grupo: '', jogador: '' })}>{t(nome)}</button>)}</div>
       <div class="search-form time-form">
         <Menu aria-label={noSmogon ? t('Formato') : t('Ano')} valor={f.grupo} mudar={grupo => mudar({ grupo })} opcoes={[['', noSmogon ? t('Todos os formatos') : t('Todos os anos')], ...grupos]} />
+        {f.jogador ? <div class="time-escolhido"><b>{t('Times de {nome}', { nome: f.jogador })}</b><button type="button" class="pdx-qchip" onClick={() => mudar({ jogador: '' })}>{t('Limpar')}</button></div> : null}
         <Escolha times={doGrupo} atual={f.pokemon} escolher={pokemon => mudar({ pokemon })} />
       </div>
     </section>

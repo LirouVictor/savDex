@@ -6,7 +6,7 @@ import desenhar from 'preact-render-to-string';
 import EN from '../src/i18n/en.js';
 import { missing, setLang } from '../src/i18n.js';
 import { raiz } from '../src/ui/raiz.js';
-import { achar, enderecoDe } from '../src/inicio.js';
+import { achar, enderecoDe } from '../src/busca.js';
 import COMPLETOS from '../site/src/nacional/textos-completos.json';
 import { COM_TEXTO } from '../site/src/chave.js';
 import { na } from '../site/src/geracoes.js';
@@ -23,6 +23,7 @@ import { ListaGolpes, ListaHabilidades, ListaItens } from '../site/src/ilhas/Lis
 import Naturezas from '../site/src/ilhas/Naturezas.jsx';
 import Tipos from '../site/src/ilhas/Tipos.jsx';
 import Times from '../site/src/ilhas/Times.jsx';
+import BuscaGeral from '../src/pecas/BuscaGeral.jsx';
 import Versus from '../site/src/ilhas/Versus.jsx';
 
 const de = (l, n) => l.find(x => x.n === n);
@@ -98,7 +99,7 @@ describe('Dex geral em inglês', () => {
     const html = [
       desenhar(h(ListaPokemon, { inicio: { linhas: p.linhas.slice(0, 40), habs: p.habs }, total: p.linhas.length })), desenhar(h(ListaGolpes, lista(linhasGolpes(9)))),
       desenhar(h(ListaHabilidades, lista(linhasHabilidades(9)))), desenhar(h(ListaItens, { ...lista(linhasItens(9)), grupos: GRUPOS_ITEM.map(x => EN[x]) })),
-      desenhar(h(Times, { mundial: JSON.stringify(semNomes(mundiais())) })), ...[Tipos, Naturezas, Versus].map(P => desenhar(h(P))), JSON.stringify([semNomes(smogon()), linhasHabilidades(3), linhasItens(4)]),
+      desenhar(h(Times, { mundial: JSON.stringify(semNomes(mundiais())) })), ...[Tipos, Naturezas, Versus, BuscaGeral].map(P => desenhar(h(P))), JSON.stringify([semNomes(smogon()), linhasHabilidades(3), linhasItens(4)]),
     ];
     expect(html.map(emPortugues).filter(Boolean)).toEqual([]);
     expect(semTraducao()).toEqual([]);
@@ -114,7 +115,7 @@ describe('Dex geral em inglês', () => {
 
   it('endereços: cada idioma tem as suas páginas, e os links ficam nele', () => {
     expect([raiz(), raiz('pt')]).toEqual(['/dex/en/', '/dex/']);
-    expect(enderecoDe(achar(nomesDeTudo(), 'Thunderbolt')[0])).toBe('/dex/en/golpes/thunderbolt/');
+    expect(enderecoDe(achar(nomesDeTudo(), 'Thunderbolt')[0].lista[0])).toBe('/dex/en/golpes/thunderbolt/');
     expect(tela(Especie, dadosDaEspecie(de(ESPECIES, 'Garchomp')))).not.toMatch(/href="\/dex\/(?!en\/)/);
     expect(nosDoisIdiomas([{ params: { url: 'x' }, props: { i: 1 } }])).toEqual([undefined, 'en'].map(lang => ({ params: { url: 'x', lang }, props: { i: 1 } })));
   });

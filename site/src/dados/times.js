@@ -61,6 +61,9 @@ export function smogon() {
   return { grupos: FORMATOS.map(([, n]) => [n, n]), times: times.map(({ data, ...x }) => x) };
 }
 
+/** Quem jogou os times, para a busca geral: [o que abre a página já filtrada, nome]. */
+export const jogadores = () => [['mundial', mundiais()], ['smogon', smogon()]].flatMap(([de, { times }]) => [...new Set(times.map(x => x.n))].map(n => [`?${new URLSearchParams({ ...(de === 'smogon' ? { de } : {}), jogador: n })}`, n]));
+
 const POR_POKEMON = new Map();
 for (const x of mundiais().times) for (const url of new Set(x.t.map(e => e[0]))) POR_POKEMON.set(url, (POR_POKEMON.get(url) || 0) + 1);
 /** Em quantos times do Mundial o Pokémon aparece. */

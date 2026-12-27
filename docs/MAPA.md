@@ -10,7 +10,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Cabeçalho, `<head>` e ícones, iguais no save e na Dex geral | `site/src/layouts/Base.astro`, `site/src/pecas/Icones.astro` |
 | Alternador Save / Dex geral (ida e volta) | `site/src/layouts/Base.astro` (`.troca`), `src/main.js` (`voltaDaDex`) |
 | Pokémon do dia | `src/Inicio.jsx`; a lista, em `src/inicio.js` (`DO_DIA`) |
-| Busca da Dex na tela inicial | `src/Inicio.jsx`, `src/inicio.js` (`achar`), `nomesDeTudo` em `site/src/dados/dex.js` |
+| Busca geral da Dex (lupa no topo da Dex geral e campo da tela inicial) | `src/pecas/BuscaGeral.jsx`; as contas, em `src/busca.js`; os nomes, em `nomesDeTudo` (`site/src/dados/dex.js`) e `jogadores` (`site/src/dados/times.js`) |
 | Escolher, arrastar, reabrir e "Atualizar" o save | `src/main.js` (`pickFile`, `refreshSave`) |
 | Receber o save pelo Compartilhar do Android | `public/manifest.webmanifest`, `src/sw-template.js`, `src/main.js` |
 | Identificar o jogo e recusar arquivo inválido | `src/parser/load.js` |
