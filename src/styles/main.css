@@ -1615,6 +1615,7 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 .pdx-detail .dex-slot { display: grid; gap: 12px; }
 .pdx-detail .dsec.learn.learn.learn { padding: 0; }
 .pdx-detail .learn.learn > summary { margin: 0; }
+.pdx-detail .learn.learn[open] > summary { margin-bottom: 10px; }
 .pdx-detail .learn:not([open]) > summary { background: none; }
 .pdx-detail .dsec.learn > :not(summary) { margin-inline: 14px; }
 .pdx-detail .dsec.learn > :last-child:not(summary) { margin-bottom: 14px; }
