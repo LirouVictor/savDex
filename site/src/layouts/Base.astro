@@ -31,7 +31,7 @@ const daMarca = save ? {} : { href: '/', 'aria-label': t('savDex, tela inicial')
   <meta name="theme-color" content="#22345c" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0d1322" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/aba.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
   <script is:inline>
@@ -69,8 +69,8 @@ const daMarca = save ? {} : { href: '/', 'aria-label': t('savDex, tela inicial')
   <Icones />
   <header class={`topbar${tipo ? ` top-tipo t-${tipo}` : ''}`}>
     <Marca class="brand dex-marca" {...daMarca}>
-      <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg>
-      <span class="brand-name">sav<b>Dex</b></span>
+      <svg class="brand-mark" viewBox="0 0 32 24" width="32" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg>
+      <span class="brand-name"><svg class="brand-pixel" viewBox="0 0 84 12" width="84" height="12" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo-nome"/></svg><span class="brand-texto">sav<b>Dex</b></span></span>
     </Marca>
     <nav class="troca" aria-label={t('Dex geral ou save')} data-i18n-attr="aria-label">
       {save ? <><a href={raiz()} id="ir-dex" data-i18n>Dex<span class="troca-extra"> geral</span></a><span aria-current="page">Save</span></>

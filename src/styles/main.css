@@ -46,13 +46,13 @@
   --top-bg: #22345c;
   --top-ink: #fffaf0;
   --head: #22345c; --poke: #d8352b; --top-line: var(--poke);
-  --top-name: #ff9c8f;
+  --top-name: #ff7d70;
   --top-on: #fffaf0;
   --top-on-ink: #17233f;
   --top-btn: #22345c;
   --top-edge: #51639a;
-  /* Logo: sombra e faixa, letras, base das letras, metade de cima, brilho, metade de baixo */
-  --lg-k: #0f1a33; --lg-c: #fffaf0; --lg-c2: #c9cfde; --lg-g: #e0392f; --lg-h: #ff9c8f; --lg-l: #dfe3ee;
+  /* Logo: contorno, faixa da esfera, letras, sombra das letras. As outras cores não mudam e ficam no desenho */
+  --lg-o: #0f1a33; --lg-k: #0f1a33; --lg-c: #fffaf0; --lg-c2: #c9cfde;
   /* Cartão com a cor do tipo: quanto de cor entra no cartão e no fundo do sprite, e sobre qual fundo */
   --card-p: 62%; --soft-p: 24%; --card-bg: #fffcf5;
   --px: 4px;
@@ -184,6 +184,9 @@ h1, h2, .mon-name { color: var(--strong); }
 .brand-mark { flex: none; }
 .brand-name { min-width: 0; overflow: hidden; font-family: var(--pixel); font-size: 1.05rem; line-height: 1; } /* com letra de 200% encolhe o nome, não empurra os botões para fora */
 .brand-name b { font-weight: 700; color: var(--top-name); }
+/* No Pixelado o nome é desenho, na grade do símbolo; o texto fica para o leitor de tela. No Arredondado aparece o texto (redondo.css) */
+.brand-pixel { display: block; }
+.brand-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .topbar-actions { display: flex; gap: 6px; align-items: center; }
 .topbar-actions .btn { white-space: nowrap; padding-inline: 10px; }
 .topbar-actions .btn-icon { padding: 0; }

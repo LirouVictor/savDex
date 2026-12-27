@@ -124,7 +124,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Geração do site e dos testes | `site/astro.config.mjs`, `vitest.config.js` |
 | Cabeçalhos e CSP do Cloudflare Pages | `public/_headers` |
 | Testes no GitHub | `.github/workflows/ci.yml` |
-| Ícones do app | `tools/make-icons.mjs` |
+| Logo do topo e ícones do app | `tools/make-icons.mjs` |
 | Geradores de tabelas | `tools/` ([DADOS.md](DADOS.md)) |
 | Skills do agente: achar bugs (`diagnosing-bugs`), testes primeiro (`tdd`) e revisar telas (`impeccable`) | `.claude/skills/` |
 | Decisões visuais e ajustes da `impeccable` | `DESIGN.md`, `.impeccable/config.json` |

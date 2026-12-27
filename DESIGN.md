@@ -35,7 +35,7 @@ colors:
   top-ink: "#fffaf0"
   head: "#22345c"
   poke: "#d8352b"
-  top-name: "#ff9c8f"
+  top-name: "#ff7d70"
   top-on: "#fffaf0"
   top-on-ink: "#17233f"
   top-btn: "#22345c"
@@ -189,6 +189,7 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Botão comum** (`.btn-ghost`): fundo `ctl`. Vira `accent` quando ligado (`aria-pressed` ou `aria-selected`).
 - **Ação é botão, link é link**: o que faz algo ou abre outra tela do app tem cara de botão ou cartão com seta. Sublinhado só em link dentro de texto e no rodapé.
 - **Menu** (`select`): um molde só, preso ao elemento em `src/styles/main.css`, para o save e a Dex geral. Nada de `appearance` nem seta própria em outra regra. Em Preact, use `Menu` ou `MenuDaFila` (`src/pecas/base.jsx`). A lista aberta segue o estilo escolhido: borda reta no Pixelado, cantos redondos no Arredondado.
+- **Logo**: "sD" em pixel nos dois estilos, com contorno de 1 pixel, sombra na base das letras e a esfera dentro do D, com o botão um pouco fora do meio. O nome é desenho em pixel no Pixelado e texto em Fredoka no Arredondado. No Arredondado claro, as letras são azul-escuras e sem contorno. A aba do navegador usa a versão sem sombra. Tudo sai de `tools/make-icons.mjs`; não edite o SVG à mão.
 - **Alternador Dex geral / Save** (a Dex vem primeiro) (`.troca`): trilho com o lado ligado em fundo creme, no topo.
 - **Pokémon do dia** (`.dia`): abre a tela inicial, na cor do tipo e com o sprite grande. Muda com a data, sem servidor.
 - **Linha evolutiva** (`.evo`): um cartão por estágio, na cor do tipo, com o método entre eles. Quem se divide tem os ramos em grade, com o método dentro do cartão. O Pokémon aberto leva moldura `accent`. Nada rola para o lado.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Gera os ícones do app (pixel art original: "sD" de savDex com uma esfera dentro do D) em PNG e SVG.
-// Uso: node tools/make-icons.mjs   → public/icons/*
-import { writeFileSync, mkdirSync } from 'node:fs';
+// Gera os ícones do app (pixel art original: "sD" de savDex com uma esfera dentro do D) em PNG e SVG, e o logo do cabeçalho.
+// Uso: node tools/make-icons.mjs   → public/icons/* e os símbolos "logo" e "logo-nome" de site/src/pecas/Icones.astro
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,77 +9,94 @@ import { fileURLToPath } from 'node:url';
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/icons');
 mkdirSync(OUT, { recursive: true });
 
-// Ícone 32×32: as letras "sD" (savDex) em pixel art; dentro do D, uma esfera de captura nas cores do app
-// (vermelho em cima, claro embaixo). No cabeçalho as cores vêm de --lg-* (src/styles/main.css), porque mudam com o estilo.
-const N = 32;
+// Símbolo 32×24 e nome 84×12, na mesma grade: no cabeçalho, um quadrado do desenho é um pixel da tela, por isso fica nítido.
+// As cores que mudam com o estilo e o tema vêm de --lg-* (src/styles/main.css).
 const COLORS = {
-  K: [0x0f, 0x1a, 0x33], // sombra das letras, faixa e aro do botão
-  C: [0xff, 0xfa, 0xf0], c: [0xc9, 0xcf, 0xde], // letras (creme) e base das letras
-  G: [0xe0, 0x39, 0x2f], H: [0xff, 0x9c, 0x8f], // metade de cima da esfera e brilho
-  L: [0xdf, 0xe3, 0xee], // metade de baixo
+  O: [0x0f, 0x1a, 0x33], // contorno
+  K: [0x0f, 0x1a, 0x33], // faixa e aro do botão
+  C: [0xff, 0xfa, 0xf0], c: [0xc9, 0xcf, 0xde], // letras (creme) e a sombra na base delas
+  G: [0xe0, 0x39, 0x2f], g: [0xb8, 0x26, 0x1d], // metade de cima da esfera e a sombra dela
+  L: [0xff, 0xff, 0xff], l: [0xdf, 0xe3, 0xee], // metade de baixo e a sombra dela
+  H: [0xff, 0xfa, 0xf0], // brilho
   W: [0xff, 0xff, 0xff], // botão
+  D: [0xff, 0x7d, 0x70], // "DEX"
 };
 const BG = [0x22, 0x34, 0x5c];
+const VAR = { O: '--lg-o', K: '--lg-k', C: '--lg-c', c: '--lg-c2', D: '--top-name' };
 
-// "s" minúsculo, traço de 2–3 pixels (10 × 12)
 const S = [
-  '.########.',
-  '##########',
-  '###....###',
-  '###.......',
-  '###.......',
-  '#########.',
-  '.#########',
-  '.......###',
-  '.......###',
-  '###....###',
-  '##########',
-  '.########.',
+  '.#########.',
+  '###########',
+  '###.....###',
+  '###........',
+  '###........',
+  '##########.',
+  '.##########',
+  '........###',
+  '........###',
+  '###.....###',
+  '###########',
+  '.#########.',
 ];
+// Largura do "D" em cada linha, de cima até o meio; a metade de baixo é o espelho
+const MEIO_D = [11, 13, 15, 16, 16, 17, 17, 18, 18, 18, 18];
+const LARGURAS_D = [...MEIO_D, ...MEIO_D.toReversed()];
+// Cada quadrado das letras do nome ocupa 2×2
+const NOME = {
+  S: ['.#####', '##....', '.####.', '....##', '#####.'],
+  A: ['.####.', '##..##', '######', '##..##', '##..##'],
+  V: ['##..##', '##..##', '##..##', '.####.', '..##..'],
+  D: ['#####.', '##..##', '##..##', '##..##', '#####.'],
+  E: ['######', '##....', '#####.', '##....', '######'],
+  X: ['##..##', '.####.', '..##..', '.####.', '##..##'],
+};
 
-function buildGrid() {
-  const g = Array.from({ length: N }, () => Array(N).fill('.'));
-  const letter = new Set();
-  const put = (x, y) => { if (x >= 0 && y >= 0 && x < N && y < N) letter.add(`${x},${y}`); };
-  // s: colunas 2–11, linhas 16–27
-  S.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') put(2 + x, 16 + y); }));
-  // D: haste reta à esquerda + meia elipse à direita; contorno de 3 pixels
-  const D = { x0: 13, x1: 29, y0: 4, y1: 27 };
-  const cx = 19, cy = (D.y0 + D.y1) / 2, rx = D.x1 - cx + 0.5, ry = (D.y1 - D.y0) / 2 + 0.5;
-  const inD = (x, y, inset) => {
-    if (y < D.y0 + inset || y > D.y1 - inset || x < D.x0 + inset) return false;
-    if (x <= cx) return true;
-    const ex = (x - cx) / (rx - inset), ey = (y - cy) / (ry - inset);
-    return ex * ex + ey * ey <= 1;
-  };
-  const counter = [];
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    if (!inD(x, y, 0)) continue;
-    if (inD(x, y, 3)) counter.push([x, y]); else put(x, y);
-  }
-  // Sombra (1 pixel para baixo e para a direita), depois as letras com a base mais escura
-  for (const k of letter) { const [x, y] = k.split(',').map(Number); if (x + 1 < N && y + 1 < N) g[y + 1][x + 1] = 'K'; }
-  const inCounter = new Set(counter.map(([x, y]) => `${x},${y}`));
-  for (const k of letter) {
-    const [x, y] = k.split(',').map(Number);
-    const below = `${x},${y + 1}`;
-    g[y][x] = letter.has(below) || inCounter.has(below) ? 'C' : 'c';
-  }
-  // Esfera dentro do D
-  const bx = 21, by = cy;
-  for (const [x, y] of counter) {
-    const ax = Math.abs(x - bx), ay = Math.abs(y - by);
-    let ch;
-    if (ax <= 1 && ay <= 1) ch = 'W'; // botão 3 × 2
-    else if (ax <= 2 && ay <= 2 && !(ax === 2 && ay > 1)) ch = 'K'; // aro com cantos cortados
-    else if (ay <= 0.5) ch = 'K'; // faixa do meio
-    else if (y < by) ch = (x <= 18 && y <= by - 6) ? 'H' : 'G';
-    else ch = 'L';
-    g[y][x] = ch;
-  }
-  return g.map(row => row.join(''));
+const vazia = (w, h) => Array.from({ length: h }, () => Array(w).fill('.'));
+/** Contorno de 1 pixel em volta do que já está desenhado. */
+const contornar = g => g.map((r, y) => r.map((c, x) => {
+  if (c !== '.') return c;
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if ((g[y + j]?.[x + i] ?? '.') !== '.') return 'O';
+  return '.';
+}));
+
+/** Símbolo "sD". `sombra` escurece a base das letras e a beira da esfera; a aba do navegador (16 px) usa sem. */
+function marca(sombra) {
+  const g = vazia(32, 24);
+  S.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') g[y + 11][x + 1] = 'C'; }));
+  const noD = (x, y) => y >= 0 && y < LARGURAS_D.length && x >= 0 && x < LARGURAS_D[y];
+  const naBorda = (x, y) => [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]].some(([i, j]) => !noD(x + i, y + j));
+  LARGURAS_D.forEach((w, y) => {
+    for (let x = 0; x < w; x++) {
+      // O botão fica um pouco à esquerda do meio, de propósito
+      const ax = Math.abs(x - 7.5), ay = Math.abs(y - 10.5);
+      let c;
+      if (naBorda(x, y)) c = 'C';
+      else if (ax < 2 && ay < 2 && !(ax > 1 && ay > 1)) c = 'W';
+      else if (ax < 3 && ay < 3 && !(ax > 2 && ay > 2)) c = 'K';
+      else if (ay < 1) c = 'K';
+      else if (x >= 3 && x <= 4 && y >= 3 && y <= 4) c = 'H';
+      else c = y < 10 ? 'G' : 'L';
+      g[y + 1][x + 13] = c;
+    }
+  });
+  if (!sombra) return contornar(g);
+  return contornar(g.map((r, y) => r.map((c, x) => {
+    const baixo = g[y + 1]?.[x] ?? '.', direita = r[x + 1];
+    if (c === 'C' && baixo === '.') return 'c';
+    if (c === 'L' && (baixo === 'C' || direita === 'C')) return 'l';
+    if (c === 'G' && direita === 'C') return 'g';
+    return c;
+  })));
 }
-const GRID = buildGrid();
+function nome() {
+  const g = vazia(84, 12);
+  [...'SAVDEX'].forEach((l, i) => NOME[l].forEach((r, y) => [...r].forEach((c, x) => {
+    if (c === '#') for (const a of [0, 1]) for (const b of [0, 1]) g[1 + y * 2 + a][1 + i * 14 + x * 2 + b] = i < 3 ? 'C' : 'D';
+  })));
+  return contornar(g);
+}
+const MARCA = marca(true);
+const LADO = MARCA[0].length, ALTO = MARCA.length;
 
 function crc32(buf) {
   let c, crc = 0xFFFFFFFF;
@@ -97,15 +114,14 @@ function chunk(type, data) {
   return Buffer.concat([len, td, crc]);
 }
 function png(size, contentRatio) {
-  const cell = Math.floor((size * contentRatio) / N);
-  const off = Math.floor((size - cell * N) / 2);
+  const cell = Math.floor((size * contentRatio) / LADO);
+  const offX = Math.floor((size - cell * LADO) / 2), offY = Math.floor((size - cell * ALTO) / 2);
   const rows = [];
   for (let y = 0; y < size; y++) {
     const row = Buffer.alloc(1 + size * 4);
     for (let x = 0; x < size; x++) {
-      const gx = Math.floor((x - off) / cell), gy = Math.floor((y - off) / cell);
-      const ch = gx >= 0 && gy >= 0 && gx < N && gy < N ? GRID[gy][gx] : '.';
-      const [r, g, b] = COLORS[ch] || BG;
+      const gx = Math.floor((x - offX) / cell), gy = Math.floor((y - offY) / cell);
+      const [r, g, b] = COLORS[MARCA[gy]?.[gx]] || BG;
       row.set([r, g, b, 255], 1 + x * 4);
     }
     rows.push(row);
@@ -118,24 +134,35 @@ function png(size, contentRatio) {
     chunk('IHDR', ihdr), chunk('IDAT', deflateSync(Buffer.concat(rows), { level: 9 })), chunk('IEND', Buffer.alloc(0)),
   ]);
 }
-function pathFor(k, off = 0) {
-  let d = '';
-  GRID.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === k) d += `M${x + off} ${y + off}h1v1h-1z`; }));
-  return d;
+const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+/** Um <path> por cor, com os pixels vizinhos da linha juntos. `cor` devolve o atributo de preenchimento. */
+function paths(grade, cor) {
+  return Object.keys(COLORS).map(k => {
+    let d = '';
+    grade.forEach((r, y) => {
+      for (const { index: x, 0: { length: n } } of r.join('').matchAll(new RegExp(`${k}+`, 'g'))) d += `M${x} ${y}h${n}v1h-${n}z`;
+    });
+    return d && `<path ${cor(k)} d="${d}"/>`;
+  }).filter(Boolean);
 }
-function svg() {
-  const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
-  let rects = '';
-  for (const k of Object.keys(COLORS)) rects += `<path fill="${hex(COLORS[k])}" d="${pathFor(k, 2)}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N + 4} ${N + 4}" shape-rendering="crispEdges"><rect width="${N + 4}" height="${N + 4}" fill="${hex(BG)}"/>${rects}</svg>\n`;
+const fixa = k => `fill="${hex(COLORS[k])}"`;
+function svg(grade) {
+  const n = LADO + 4;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="${hex(BG)}"/><g transform="translate(2 ${(n - ALTO) / 2})">${paths(grade, fixa).join('')}</g></svg>\n`;
 }
 
 writeFileSync(path.join(OUT, 'icon-192.png'), png(192, 0.84));
 writeFileSync(path.join(OUT, 'icon-512.png'), png(512, 0.84));
 writeFileSync(path.join(OUT, 'maskable-512.png'), png(512, 0.66));
-writeFileSync(path.join(OUT, 'icon.svg'), svg());
-// Símbolo do cabeçalho (mesmo desenho, sem fundo): impresso para colar no <symbol id="logo"> de site/src/pecas/Icones.astro
-const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
-const VAR = { K: '--lg-k', C: '--lg-c', c: '--lg-c2', G: '--lg-g', H: '--lg-h', L: '--lg-l' };
-console.log(Object.keys(COLORS).map(k => `<path ${VAR[k] ? `style="fill:var(${VAR[k]})"` : `fill="${hex(COLORS[k])}"`} d="${pathFor(k)}"/>`).join('\n      '));
-console.log(GRID.join('\n'));
+writeFileSync(path.join(OUT, 'icon.svg'), svg(MARCA));
+writeFileSync(path.join(OUT, 'aba.svg'), svg(marca(false)));
+
+const ICONES = path.resolve(OUT, '../../site/src/pecas/Icones.astro');
+let astro = readFileSync(ICONES, 'utf8');
+for (const [id, grade] of [['logo', MARCA], ['logo-nome', nome()]]) {
+  const antigo = new RegExp(`<symbol id="${id}"[^]*?</symbol>`);
+  if (!antigo.test(astro)) throw new Error(`Falta <symbol id="${id}"> em ${ICONES}`);
+  const linhas = paths(grade, k => (VAR[k] ? `style="fill:var(${VAR[k]})"` : fixa(k)));
+  astro = astro.replace(antigo, `<symbol id="${id}" viewBox="0 0 ${grade[0].length} ${grade.length}">\n      ${linhas.join('\n      ')}\n    </symbol>`);
+}
+writeFileSync(ICONES, astro);
