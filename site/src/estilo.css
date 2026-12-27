@@ -178,7 +178,7 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
 /* Contorno da página sem internet, enquanto ela é montada (pecas/Espera.jsx) */
 .espera { display: grid; gap: 12px; }
 .espera .mon-hero:not([class*=" t-"]) { background: var(--win-2); }
-.espera [hidden] { display: none; }
+:is(.espera, .espera *)[hidden] { display: none; }
 .espera i { display: block; background: var(--soft); clip-path: var(--degrau); }
 .esp-lado { width: 68px; height: 84px; }
 .espera .esp-t { width: 210px; height: 24px; margin-top: 12px; }
