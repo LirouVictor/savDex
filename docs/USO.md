@@ -29,7 +29,7 @@ Na engrenagem, "Contagem de uso". Desligada, nada é enviado (`contagemLigada`, 
 
 ## Ligar no Cloudflare
 
-Usa os dois bancos dos pedidos ([PEDIDOS.md](PEDIDOS.md)), com a mesma ligação `PEDIDOS`. Só falta a tabela: rode o conteúdo de `tools/uso.sql` em cada um. Sem ela, o site funciona igual e nada é contado.
+Já está ligado: a tabela `uso` fica nos dois bancos dos pedidos ([PEDIDOS.md](PEDIDOS.md)), com a mesma ligação `PEDIDOS`, e o que se faz numa prévia vai para o de teste. Para refazer, rode o conteúdo de `tools/uso.sql` em cada um. Sem a tabela, o site funciona igual e nada é contado.
 
 ## Consultar
 
