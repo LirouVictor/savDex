@@ -16,12 +16,12 @@ import nd from '../../../src/data/tourteams/gen9nationaldex.json';
 const ACHAR = new Map();
 for (const e of ESPECIES) {
   ACHAR.set(chave(e.n + (e.f || '')), etiqueta(e));
-  // A mega abre a página do Pokémon, com o sprite dela
-  for (const x of e.x || []) { const [url, nome] = etiqueta(e); ACHAR.set(chave(e.n + x.n), [url, nome, x.n.replace('-', ' '), x.sp, 0]); }
+  // A mega conta como o Pokémon no filtro (a primeira posição) e abre a página dela (a última)
+  for (const x of e.x || []) { const [url, nome] = etiqueta(e); ACHAR.set(chave(e.n + x.n), [url, nome, x.n.replace('-', ' '), x.sp, 0, ...(x.k === 'gmax' ? [] : [`${url}-${endereco(x.n)}`])]); }
 }
 // Formas que as fontes escrevem e que na Dex são o Pokémon comum
 const COMUM = /[ -](Incarnate|Single|Curly|Droopy|Stretchy|Teal|East|West|Resolute)$/;
-/** @returns {[string, string, string|null, number, number]|undefined} etiqueta do Pokémon, pelo nome que a fonte usa */
+/** @returns {[string, string, string|null, number, number, string?]|undefined} etiqueta do Pokémon, pelo nome que a fonte usa */
 export const acharPokemon = nome => ACHAR.get(chave(nome.replace(COMUM, '').replace(/ Rapid$/, 'Rapid-Strike').replace(/ Female$/, 'F')));
 
 const PAISES = { ARG: 'AR', AUS: 'AU', AUT: 'AT', BEL: 'BE', BRA: 'BR', CAN: 'CA', CHE: 'CH', CHL: 'CL', CHN: 'CN', COL: 'CO', DEU: 'DE', DNK: 'DK', ESP: 'ES', FIN: 'FI', FRA: 'FR', GBR: 'GB', HKG: 'HK', IRL: 'IE', ITA: 'IT', JPN: 'JP', KOR: 'KR', MEX: 'MX', MYS: 'MY', NLD: 'NL', NOR: 'NO', NZL: 'NZ', PER: 'PE', PHL: 'PH', POL: 'PL', PRT: 'PT', SGP: 'SG', SWE: 'SE', THA: 'TH', TWN: 'TW', USA: 'US', ZAF: 'ZA' };

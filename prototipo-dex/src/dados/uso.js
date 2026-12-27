@@ -7,6 +7,7 @@ import g5 from '../../../src/data/smogon/gen5ou.json';
 import g8 from '../../../src/data/smogon/gen8nationaldex.json';
 import g9 from '../../../src/data/smogon/gen9nationaldex.json';
 import g9u from '../../../src/data/smogon/gen9nationaldexubers.json';
+import { endereco } from '../chave.js';
 import { smogonIndex, toId } from '../../../src/builder/smogon.js';
 import { parseSpread, evText } from '../../../src/builder/spread.js';
 
@@ -27,8 +28,8 @@ export function montarUso({ especies, golpes, itens, habilidades, etiqueta }) {
   const G = porId(golpes), I = porId(itens), H = porId(habilidades), P = new Map();
   for (const e of especies) {
     P.set(id(e.n + (e.f || '')), etiqueta(e));
-    // A mega abre a página do Pokémon
-    for (const x of e.x || []) { const [url, nome, , , ] = etiqueta(e); P.set(id(e.n + x.n), [url, nome, x.n.replace('-', ' '), x.sp, 0]); }
+    // A mega abre a página dela
+    for (const x of e.x || []) { const [url, nome] = etiqueta(e); P.set(id(e.n + x.n), [x.k === 'gmax' ? url : `${url}-${endereco(x.n)}`, nome, x.n.replace('-', ' '), x.sp, 0]); }
   }
   const golpe = k => {
     const hp = /^hiddenpower(.+)$/.exec(k);

@@ -20,7 +20,7 @@ function Sets({ x, chave, marcado }) {
   return <>
     <ul class="time-sets">{s.map(([item, hab, tera, golpes, nat, ev, iv], i) => (
       <li key={i} class={x.t[i][0] === marcado ? 'on' : undefined}>
-        <h3><Icone sprite={x.t[i][3]} /><span><a href={link('pokemon', x.t[i][0])}>{nomeDe(x.t[i])}</a>{tera ? <small>Tera <Tipo t={tera} /></small> : null}</span></h3>
+        <h3><Icone sprite={x.t[i][3]} /><span><a href={link('pokemon', x.t[i][5] || x.t[i][0])}>{nomeDe(x.t[i])}</a>{tera ? <small>Tera <Tipo t={tera} /></small> : null}</span></h3>
         <dl>{item ? <div><dt>Item</dt><dd><Nome tipo="itens" n={item} /></dd></div> : null}<div><dt>Habilidade</dt><dd><Nome tipo="habilidades" n={hab} /></dd></div>
           {nat ? <div><dt>Natureza</dt><dd>{nat}</dd></div> : null}{ev ? <div><dt>EVs</dt><dd>{ev}</dd></div> : null}{iv ? <div><dt>IVs</dt><dd>{iv}</dd></div> : null}</dl>
         <ul class="time-golpes">{golpes.map(n => <li key={n}><Nome tipo="golpes" n={n} /></li>)}</ul>
@@ -36,7 +36,7 @@ const Time = ({ x, marcado, chave }) => {
     <div class="time-topo"><span class={`time-pos${x.p === 1 ? ' um' : ''}`}>{x.p}º</span>
       <span class="time-quem"><b>{x.n}</b><small>{x.d}</small></span>
       {x.u ? <a href={x.u} target="_blank" rel="noopener">Replay</a> : null}</div>
-    <ul class="time-seis">{x.t.map((e, i) => <li key={i}><a href={link('pokemon', e[0])} class={e[0] === marcado ? 'on' : undefined} aria-label={nomeDe(e)} title={nomeDe(e)}><Icone sprite={e[3]} /></a></li>)}</ul>
+    <ul class="time-seis">{x.t.map((e, i) => <li key={i}><a href={link('pokemon', e[5] || e[0])} class={e[0] === marcado ? 'on' : undefined} aria-label={nomeDe(e)} title={nomeDe(e)}><Icone sprite={e[3]} /></a></li>)}</ul>
     {chave ? <button type="button" class="btn btn-ghost btn-small time-abrir" aria-expanded={String(aberto)} aria-label={`Golpes e itens do time de ${x.n}`} onClick={() => setAberto(!aberto)}>{aberto ? 'Fechar' : 'Golpes e itens'}</button> : null}
     {aberto ? <Sets x={x} chave={chave} marcado={marcado} /> : null}
   </li>;

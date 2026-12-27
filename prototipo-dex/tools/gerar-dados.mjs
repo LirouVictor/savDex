@@ -157,12 +157,19 @@ const nomeHabApi = new Map(T.abilities.map(x => [x.id, chave(x.identifier)]));
 const habApi = new Map(T.pokemon_abilities.filter(x => x.slot === '1').map(x => [x.pokemon_id, nomeHabApi.get(x.ability_id)]));
 const pedrasEmJogo = new Set();
 // Mega, Primal e Gigantamax entram na página de quem se transforma
+// A forma que vira mega, quando não é a normal
+const DE_FORMA = { 'Floette-Mega': 'Floette-Eternal', 'Zygarde-Mega': 'Zygarde-Complete' };
 for (const s of todas.filter(x => EMBUTIDA.test(x.name))) {
-  const dono = posEsp.get(s.name.replace(EMBUTIDA, '')) ?? (/^(Meowstic-M|Tatsugiri-Curly)-Mega$/.test(s.name) ? posEsp.get(s.baseSpecies) : undefined);
+  const dono = posEsp.get(DE_FORMA[s.name]) ?? posEsp.get(s.name.replace(EMBUTIDA, '')) ?? (/^(Meowstic-M|Tatsugiri-Curly)-Mega$/.test(s.name) ? posEsp.get(s.baseSpecies) : undefined);
   if (dono == null) continue; // a mesma mega em outra cor
   const [, tipo] = EMBUTIDA.exec(s.name), gmax = tipo === 'Gmax';
   const de = gmax ? 8 : s.gen;
   const x = { k: gmax ? 'gmax' : tipo === 'Primal' ? 'primal' : 'mega', n: tipo, g: de, sp: spriteDe(s), v: retrato(s, de), item: s.requiredItem || undefined };
+  if (!gmax) {
+    x.kg = s.weightkg; x.m = +naApi(s).height / 10;
+    // A mega nunca muda o HP: se mudou, a forma de origem está errada
+    if (x.v.at(-1)[1][1][0] !== especies[dono].v.at(-1)[1][1][0]) parar(`${s.name}: HP diferente do de ${especies[dono].n}`);
+  }
   if (s.isNonstandard === 'Future') {
     // Já em jogo e com a mesma habilidade no PokeAPI: confirmada. Senão, a tela diz "provável".
     if (!liberada(s.id)) x.novo = 1;
@@ -276,7 +283,6 @@ const listaItens = [...itens].map(([k, it]) => {
   out.t = s ? versoes(gs[0] ?? s.gen, g => { const x = D[g].items.get(s.name); return x.exists && x.gen <= g ? x.shortDesc || x.desc || null : null; }) : [];
   if (!out.t.length) { const t = it.api.find(Boolean); if (t) out.t = [[gs[0] ?? 9, t]]; }
   if (s?.isNonstandard === 'Future' && !pedrasEmJogo.has(s.name)) out.novo = 1;
-  if (s?.megaStone) out.mega = Object.entries(s.megaStone).flat().filter((n, i) => i % 2 === 0 && posEsp.has(n)).map(n => posEsp.get(n));
   if (typeof s?.zMove === 'string') out.z = [posGolpe.get(chave(s.zMove)), posGolpe.get(chave(s.zMoveFrom))];
   else if (s?.zMove) out.z = [golpes.findIndex(m => m.k === 'z' && m.v[0][1][0] === s.zMoveType.toLowerCase() && D[9].moves.get(m.n).isZ === s.id)];
   return out;

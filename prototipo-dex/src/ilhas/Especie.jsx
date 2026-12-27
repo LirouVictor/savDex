@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { calcStats } from '../../../src/parser/stats.js';
-import { spriteUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
+import { spriteUrl } from '../../../src/ui/sprites.js';
 import { GERACOES, na } from '../geracoes.js';
-import { useDados, useGeracao, useVizinhos } from './estado.js';
+import { useDados, useGeracao } from './estado.js';
+import { Brilhante, Dano, Palco, decimal } from './palco.jsx';
 import Uso from './Uso.jsx';
-import { EscolhaGeracao, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, CATEGORIA, RAIZ, vezes } from './pecas.jsx';
+import { EscolhaGeracao, Icone, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, CATEGORIA, RAIZ } from './pecas.jsx';
 
 const ORDEM = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'], ROTULO = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 const tudo = v => Object.fromEntries(ORDEM.map(k => [k, v]));
@@ -31,20 +32,6 @@ function Stats({ stats, g, pos }) {
         })}
       </tbody></table>
       <p class="hint">A porcentagem compara com os Pokémon e formas que existiam na geração. {faixa ? 'A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).' : g === 1 ? 'Na geração 1, Sp. Atk e Sp. Def eram um stat só, o Special.' : ''}</p>
-    </section>
-  );
-}
-
-function Dano({ dano }) {
-  const [hab, setHab] = useState('');
-  const opcoes = Object.keys(dano), atual = opcoes.includes(hab) ? hab : '';
-  return (
-    <section class="dsec">
-      <h2>Dano recebido</h2>
-      {opcoes.length > 1 ? <div class="mu-abs" role="group" aria-label="Habilidade">{opcoes.map(o => <button key={o} type="button" class="btn btn-ghost btn-small" aria-pressed={String(o === atual)} onClick={() => setHab(o)}>{o || 'Só os tipos'}</button>)}</div> : null}
-      {dano[atual].map(([x, tipos]) => (
-        <div class="mu-row" key={x}><span class={`mu-x ${x > 1 ? 'weak' : x > 0 ? 'resist' : 'immune'}`}>{vezes(x)}</span><span class="mu-types">{tipos.map(t => <Tipo key={t} t={t} />)}</span></div>
-      ))}
     </section>
   );
 }
@@ -92,8 +79,8 @@ function Evolucao({ evo, g, aqui }) {
 }
 
 const TITULO_X = { mega: 'Mega Evolução', primal: 'Primal Reversion', gmax: 'Gigantamax' };
-/** Mega, Primal e Gigantamax que existem na geração. A diferença para a forma normal vai ao lado de cada stat. */
-function Transformacoes({ x, base, g }) {
+/** Mega e Primal que existem na geração, com o link para a página de cada uma, e o Gigantamax, que não tem página. */
+function Transformacoes({ x, g }) {
   const aqui = x.filter(t => t.gs.includes(g));
   if (!aqui.length) {
     if (!x.length) return null;
@@ -102,19 +89,21 @@ function Transformacoes({ x, base, g }) {
   }
   return (
     <section class="dsec dex-x"><h2>{TITULO_X[aqui[0].k]}</h2>
-      {aqui.map(t => (
+      {aqui.map(t => (t.url ? (
+        <a class={`result pdx-row t-${t.tipos[0]}`} href={link('pokemon', t.url)} key={t.nome}>
+          <Icone sprite={t.sp} ajustar />
+          <span class="r-main"><b>{t.curto}</b><span class="r-sub pdx-sub">{t.tipos.map(k => <Tipo key={k} t={k} />)}</span></span>
+          <span class="pdx-bst" title="Total dos stats base">{na(t.bst, g)}<small>BST</small></span>
+        </a>
+      ) : (
         <div class={`dex-xc t-${t.tipos[0]}`} key={t.nome}>
           <img data-sprite="1" src={spriteUrl(t.sp)} width="96" height="96" alt="" decoding="async" loading="lazy" crossorigin="anonymous" />
           <div><h3>{t.nome}</h3>
             <div class="types">{t.tipos.map(k => <Tipo key={k} t={k} />)}</div>
-            <p>{t.item ? <>Item: <Ref r={t.item} tipo="itens" /></> : null}{t.golpe ? <>{t.k === 'gmax' ? 'G-Max Move: ' : 'Precisa saber '}<Ref r={t.golpe} tipo="golpes" /></> : null}
-              {t.hab && t.k !== 'gmax' ? <>{t.item || t.golpe ? <br /> : null}Habilidade: <Ref r={t.hab} tipo="habilidades" /></> : null}</p></div>
-          {t.k === 'gmax' ? <p class="hint">Mesmos stats da forma normal. Como em todo Dynamax, os PS aumentam por 3 turnos.</p> : (
-            <dl class="dex-xs">{t.stats.map((v, i) => <div key={i}><dt>{ROTULO[i]}</dt><dd>{v}{v !== base[i] ? <small class={v > base[i] ? 'dex-sobe' : 'dex-cai'}>{v > base[i] ? '+' : '−'}{Math.abs(v - base[i])}</small> : null}</dd></div>)}</dl>)}
-          {t.novo ? <p class="hint"><span class="badge">provável</span> Mega nova, ainda não liberada nas batalhas. Tipos e stats são iguais nas duas fontes que usamos; a habilidade está em uma só e pode mudar.</p> : null}
+            {t.golpe ? <p>G-Max Move: <Ref r={t.golpe} tipo="golpes" /></p> : null}</div>
+          <p class="hint">Mesmos stats da forma normal. Como em todo Dynamax, os PS aumentam por 3 turnos.</p>
         </div>
-      ))}
-      {g === 9 && aqui.some(t => t.gs[0] < 9) ? <p class="hint">Valores da geração 7. Nem todo jogo da geração 9 tem Mega Evolução.</p> : null}
+      )))}
     </section>
   );
 }
@@ -162,19 +151,6 @@ function Golpes({ golpes, dic, g }) {
 }
 
 const ABAS = [['resumo', 'Resumo'], ['golpes', 'Golpes'], ['mudou', 'O que mudou'], ['uso', 'Competitivo']];
-const pct = n => String(Math.round(n * 10) / 10).replace('.', ',');
-
-/** Vizinho na lista, com a miniatura: "endereço~sprite~número". */
-function Lado({ item, nome }) {
-  if (!item) return <span />;
-  const [url, sprite, num] = item.split('~'), n = `#${String(num).padStart(4, '0')}`;
-  return (
-    <a class="dex-lado" href={link('pokemon', url)} aria-label={`${nome}: ${url}`} rel={nome === 'Anterior' ? 'prev' : 'next'}>
-      <img data-sprite="1" data-fit src={spriteUrl(sprite)} width="52" height="46" alt="" decoding="async" crossorigin="anonymous" />
-      <span>{nome === 'Anterior' ? `‹ ${n}` : `${n} ›`}</span>
-    </a>
-  );
-}
 
 export default function Especie({ json }) {
   const d = useDados(json);
@@ -189,31 +165,19 @@ export default function Especie({ json }) {
   // Sem estatística de uso nem time do Mundial na geração, a aba não aparece. Os Mundiais que temos são da geração 9.
   const uso = d.uso[g], times = g === 9 ? d.times : 0, temUso = !!(uso || times), abas = ABAS.filter(([k]) => k !== 'uso' || temUso), atual = abas.some(([k]) => k === aba) ? aba : 'resumo';
   const formas = d.formas.filter(x => x[2] <= g);
-  const [ant, prox] = useVizinhos('pokemon', d.url, d.viz);
-  const foto = brilhante ? `${SPRITE_BASE}/shiny/${d.sprite}.png` : spriteUrl(d.sprite);
-  // A barra do topo tem a cor do tipo no estilo Arredondado, e o tipo pode mudar com a geração
-  useEffect(() => { const b = document.querySelector('.topbar'); if (b) b.className = `topbar top-tipo t-${tipos[0]}`; }, [tipos[0]]);
   return (<>
     <article class="win solta mon pdx-detail">
-      <div class={`mon-hero dex-palco t-${tipos[0]}`}>
-        <nav class="dex-roda" aria-label="Na lista">
-          <Lado item={ant} nome="Anterior" />
-          <div class="dex-foto"><img data-sprite="1" data-centro key={foto} src={foto} width="192" height="192" alt={`${d.nome}${brilhante ? ' brilhante' : ''}`} decoding="async" crossorigin="anonymous" /></div>
-          <Lado item={prox} nome="Próximo" />
-        </nav>
-        <div class="dex-nome"><span class="mon-sub">#{String(d.num).padStart(4, '0')}</span><h1 class="mon-name">{d.nome}</h1></div>
-        {d.forma ? <p class="dex-forma">{d.forma}</p> : null}
-        <div class="types">{tipos.map(t => <Tipo key={t} t={t} />)}</div>
+      <Palco d={d} tipos={tipos} brilhante={brilhante}>
         <ul class="dex-fatos">
-          {d.m ? <li>{pct(d.m)} m · {pct(d.kg)} kg</li> : null}
-          {g > 1 ? <li>{f === null ? 'Sem gênero' : f === 0 ? 'Só machos' : f === 100 ? 'Só fêmeas' : `♂ ${pct(100 - f)}% · ♀ ${pct(f)}%`}</li> : null}
+          {d.m ? <li>{decimal(d.m)} m · {decimal(d.kg)} kg</li> : null}
+          {g > 1 ? <li>{f === null ? 'Sem gênero' : f === 0 ? 'Só machos' : f === 100 ? 'Só fêmeas' : `♂ ${decimal(100 - f)}% · ♀ ${decimal(f)}%`}</li> : null}
           <li title={`Total dos stats base, maior que ${na(d.pos, g)[6]}% dos Pokémon`}>BST {soma(stats, g)}</li>
           <li>Surgiu na geração {d.g}</li>
           {d.lend ? <li>Lendário ou mítico</li> : null}
         </ul>
         {d.fora.includes(g) ? <p class="hint">Não está disponível na geração {g}. Os dados são os mais recentes que existem.</p> : null}
-      </div>
-      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Este Pokémon">{g > 1 ? <button type="button" class="btn btn-ghost dex-brilho" aria-pressed={String(brilhante)} onClick={() => setBrilhante(!brilhante)}>✦ <span>Brilhante</span></button> : null}<BotaoVersus de={d.url} /></EscolhaGeracao>
+      </Palco>
+      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Este Pokémon">{g > 1 ? <Brilhante ligado={brilhante} tocar={() => setBrilhante(!brilhante)} /> : null}<BotaoVersus de={d.url} /></EscolhaGeracao>
       <Abas abas={abas} atual={atual} mudar={mudar} />
       <Parte k="resumo" atual={atual}>
         <div class="pdx-sum">
@@ -228,7 +192,7 @@ export default function Especie({ json }) {
             <Dano dano={na(d.dano, g)} />
           </div>
         </div>
-        <Transformacoes x={d.x} base={stats} g={g} />
+        <Transformacoes x={d.x} g={g} />
         {formas.length ? <section class="dsec"><h2>Outras formas</h2><p class="dex-formas">{formas.map(([url, nome]) => <a key={url} class="pdx-chip" href={link('pokemon', url)}>{nome}</a>)}</p></section> : null}
       </Parte>
       <Parte k="golpes" atual={atual}><Golpes golpes={d.golpes} dic={d.dic} g={g} /></Parte>

@@ -3,7 +3,7 @@
 import { useMemo } from 'preact/hooks';
 import { atacando, defendendo } from '../dados/tipos-combinados.js';
 import { tiposEm } from '../dados/dano.js';
-import { GERACOES } from '../geracoes.js';
+import { GERACOES, MARCA } from '../geracoes.js';
 import { escolherGeracao, useGeracao, useLista } from './estado.js';
 import { Falha, Mon, MostrarMais, RAIZ, Tipo, useAosPoucos, useFiltros, vezes } from './pecas.jsx';
 
@@ -18,7 +18,7 @@ const Linhas = ({ l, bom }) => (l.length ? l.map(([x, tipos]) => (
 
 function Pokemon({ tipos, g }) {
   const { dados, erro, repetir } = useLista(`g${g}-pokemon`);
-  const l = useMemo(() => (dados ? dados.linhas.filter(x => tipos.every(t => x[6].includes(t))) : []), [dados, tipos.join()]);
+  const l = useMemo(() => (dados ? dados.linhas.filter(x => tipos.every(t => x[6].includes(t)) && !(x[9] & MARCA.mega && x[9] & MARCA.fora)) : []), [dados, tipos.join()]);
   const [n, mais] = useAosPoucos(l.length, `${g}|${tipos}`, PASSO);
   return (
     <section class="win" aria-labelledby="tipos-mon">

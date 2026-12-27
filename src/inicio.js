@@ -21,7 +21,7 @@ export function achar(indice, texto, limite = LIMITE) {
   for (const [tipo, lista] of Object.entries(indice)) {
     for (const [url, nome, forma, sprite, icone] of lista) {
       const n = limpo(forma ? `${nome} ${forma}` : nome);
-      const nota = n === q ? 0 : n.startsWith(q) ? 1 : ` ${n}`.includes(` ${q}`) ? 2 : n.includes(q) ? 3 : -1;
+      const nota = n === q ? 0 : n.startsWith(q) ? 1 : ` ${n}`.includes(` ${q}`) ? 2 : n.includes(q) || q.split(' ').every(p => ` ${n}`.includes(` ${p}`)) ? 3 : -1; // "mega charizard" acha "Charizard Mega X"
       if (nota >= 0) achados.push({ tipo, url, nome, forma, sprite, icone, nota });
     }
   }

@@ -1,6 +1,6 @@
 // Protótipo da Dex nacional (prototipo-dex/): os valores de cada geração e as páginas montadas com eles.
 import { describe, it, expect } from 'vitest';
-import { ESPECIES, GOLPES, HABILIDADES, ITENS, aprende, linhasAprende, linhasGolpes, linhasVersus, nomesDeTudo, posicaoDosStats, usoDe, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
+import { ESPECIES, GOLPES, HABILIDADES, ITENS, MEGAS, aprende, paginaMega, linhasAprende, linhasGolpes, linhasVersus, nomesDeTudo, posicaoDosStats, usoDe, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../prototipo-dex/src/dados/dex.js';
 import { danoRecebido, tiposEm } from '../prototipo-dex/src/dados/dano.js';
 import { atacando, defendendo } from '../prototipo-dex/src/dados/tipos-combinados.js';
 import { acharPokemon, mundiais, nomeDoTorneio, setsDoMundial, smogon, timesDe } from '../prototipo-dex/src/dados/times.js';
@@ -11,6 +11,7 @@ import { achar, enderecoDe, DO_DIA, doDia } from '../src/inicio.js';
 import { chave, endereco } from '../prototipo-dex/src/chave.js';
 
 const especie = (n, f) => ESPECIES.find(e => e.n === n && (e.f || undefined) === f);
+const mega = url => MEGAS.find(m => m.url === url);
 const golpe = n => GOLPES.find(m => m.n === n);
 const habilidade = n => HABILIDADES.find(a => a.n === n);
 const item = n => ITENS.find(i => i.n === n);
@@ -193,7 +194,10 @@ describe('Dex nacional', () => {
     expect(posicaoDosStats(especie('Blissey'), 9)[0]).toBeGreaterThanOrEqual(99);
     expect(posicaoDosStats(especie('Shuckle'), 9)[1]).toBeLessThan(2);
     expect(posicaoDosStats(especie('Mewtwo'), 1)[6]).toBe(99);
-    expect(paginaEspecie(ESPECIES[0]).viz).toEqual([null, 'ivysaur~2~2', 1, ESPECIES.length]);
+    expect(paginaEspecie(ESPECIES[0]).viz).toEqual([null, 'ivysaur~2~2', 1, ESPECIES.length + MEGAS.length]);
+    // As megas entram no meio da lista, com o nome no lugar do número
+    expect(paginaEspecie(especie('Charizard')).viz.slice(0, 2)).toEqual(['charmeleon~5~5', 'charizard-mega-x~10034~6~Mega_X']);
+    expect(paginaMega(mega('charizard-mega-x')).viz.slice(0, 2)).toEqual(['charizard~6~6', 'charizard-mega-y~10035~6~Mega_Y']);
     expect(paginaGolpe(GOLPES.at(-1)).viz[1]).toBe(null);
     // Habilidade que só aparece como oculta
     const so = new Map(linhasHabilidades(9).map(a => [a[1], a[6]]));
@@ -224,16 +228,41 @@ describe('Dex nacional', () => {
     expect(paginaGolpe(golpe('Thunderbolt')).mudou).toContainEqual([6, [['Poder', '95', '90']]]);
   });
 
-  it('Mega, Primal e Gigantamax ficam na página de quem se transforma, só nas gerações em que existem', () => {
+  it('Mega e Primal têm página própria, com o que muda em cada geração', () => {
+    const x = paginaMega(mega('charizard-mega-x'));
+    expect(x).toMatchObject({ nome: 'Mega Charizard X', vs: 'charizard.mega-x', gs: [9, 7, 6], de: ['charizard', 'Charizard'], item: ['charizardite-x', 'Charizardite X'], kg: 110.5, m: 1.7 });
+    expect(na(x.v, 6).slice(0, 2)).toEqual([['fire', 'dragon'], [78, 130, 111, 130, 85, 100]]);
+    expect(na(x.dano, 9)[''][0]).toEqual([2, ['ground', 'rock', 'dragon']]);
+    const sd = g => na(paginaMega(mega('alakazam-mega')).v, g)[1][4];
+    expect([sd(6), sd(7)]).toEqual([95, 105]);
+    expect(paginaMega(mega('rayquaza-mega')).golpe[1]).toBe('Dragon Ascent');
+    expect(paginaMega(mega('groudon-primal'))).toMatchObject({ nome: 'Primal Groudon', gs: [7, 6] });
+    // Vêm de uma forma, não do Pokémon comum
+    expect(['floette-eternal-mega', 'zygarde-complete-mega'].map(u => paginaMega(mega(u)).nome)).toEqual(['Mega Floette', 'Mega Zygarde']);
+    expect(['meowstic-mega', 'meowstic-f-mega'].map(u => paginaMega(mega(u)).nome)).toEqual(['Mega Meowstic', 'Mega Meowstic F']);
+    // A mega nunca muda o HP: serve de prova de que a forma de origem está certa
+    for (const m of MEGAS) { const p = paginaMega(m); expect(p.v.at(-1)[1][1][0], m.url).toBe(p.base.at(-1)[1][0]); }
+  });
+  it('lista: as megas vêm logo depois do Pokémon, com os próprios tipos, e os links dos times abrem a página delas', () => {
+    const l = linhasPokemon(9).linhas, i = l.findIndex(x => x[0] === 'charizard');
+    expect(l.slice(i, i + 3).map(x => [x[0], x[2], x[6].join()])).toEqual([['charizard', null, 'fire,flying'], ['charizard-mega-x', 'Mega X', 'fire,dragon'], ['charizard-mega-y', 'Mega Y', 'fire,flying']]);
+    // Primal não existe na 9, mas entra na lista de todas as gerações, marcado
+    expect(l.find(x => x[0] === 'groudon-primal')[9] & MARCA.fora).toBeTruthy();
+    expect(linhasPokemon(8).linhas.some(x => x[9] & MARCA.mega)).toBe(false);
+    expect(achar(nomesDeTudo(), 'mega charizard').map(x => x.url)).toEqual(['charizard-mega-x', 'charizard-mega-y']);
+    expect(acharPokemon('Charizard Mega Y')).toEqual(['charizard', 'Charizard', 'Mega Y', 10035, 0, 'charizard-mega-y']);
+  });
+
+  it('Mega, Primal e Gigantamax aparecem na página de quem se transforma, só nas gerações em que existem', () => {
     const { x } = paginaEspecie(especie('Charizard'));
-    expect(x.map(t => t.nome)).toEqual(['Mega X Charizard', 'Mega Y Charizard', 'Gigantamax Charizard']);
-    expect(x[0]).toMatchObject({ tipos: ['fire', 'dragon'], stats: [78, 130, 111, 130, 85, 100], gs: [6, 7, 9], novo: false });
-    expect(x[0].item[1]).toBe('Charizardite X');
+    expect(x.map(t => t.nome)).toEqual(['Mega Charizard X', 'Mega Charizard Y', 'Gigantamax Charizard']);
+    expect(x[0]).toMatchObject({ url: 'charizard-mega-x', tipos: ['fire', 'dragon'], curto: 'Mega X', bst: [[6, 634]], gs: [6, 7, 9] });
+    expect(paginaEspecie(especie('Alakazam')).x[0].bst).toEqual([[6, 590], [7, 600]]);
     expect(x[2]).toMatchObject({ gs: [8] });
     expect(x[2].golpe).toEqual(['g-max-wildfire', 'G-Max Wildfire']);
     // Mega nova já liberada nas batalhas é confirmada; as outras seguem como prováveis
-    expect(paginaEspecie(especie('Dragonite')).x[0]).toMatchObject({ tipos: ['dragon', 'flying'], novo: false, gs: [9] });
-    expect(paginaEspecie(especie('Dragonite')).x[0].hab[1]).toBe('Multiscale');
+    expect(paginaMega(mega('dragonite-mega'))).toMatchObject({ novo: false, gs: [9] });
+    expect(na(paginaMega(mega('dragonite-mega')).v, 9)[2][1]).toBe('Multiscale');
     expect(ESPECIES.filter(e => (e.x || []).some(t => t.novo)).map(e => e.n)).toEqual(['Darkrai', 'Zygarde', 'Magearna', 'Zeraora']);
     const com = (g, m) => linhasPokemon(g).linhas.filter(l => l[9] & m).length;
     expect(com(5, MARCA.mega)).toBe(0);

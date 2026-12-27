@@ -3,6 +3,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { danoRecebido, tiposEm } from '../dados/dano.js';
 import { escolherGeracaoDaLista, guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
 import { Tipo, Icone, GradeTipos, Atalho, Falha, MostrarMais, Nada, useAosPoucos, useFiltros, semAcento, link, soma, BotaoVersus } from './pecas.jsx';
+import { vizinhoDaLista } from '../chave.js';
 import { GERACOES, MARCA } from '../geracoes.js';
 
 const STATS = [['0', 'HP'], ['1', 'Atk'], ['2', 'Def'], ['3', 'SpA'], ['4', 'SpD'], ['5', 'Spe']];
@@ -62,6 +63,7 @@ export default function ListaPokemon({ inicio, total }) {
       if (f.resiste && !resiste(tipos)) return false;
       if (sabem && !sabem.every(s => s.has(pos))) return false;
       if (soDela && ger !== so) return false;
+      if (so && f.so === 'mega' && marcas & MARCA.fora) return false;
       if (f.so && !(f.so === 'jogos' ? !(marcas & MARCA.fora) : marcas & MARCA[f.so])) return false;
       if (termos.length) {
         const texto = semAcento([nome, forma, nat, ...habs.map(h => base.habs[h])].join(' '));
@@ -128,7 +130,7 @@ export default function ListaPokemon({ inicio, total }) {
       {f.golpe.trim() && listaGolpes.erro ? <Falha repetir={listaGolpes.repetir} /> : null}
       {esperando ? <p class="hint" role="status">Carregando os golpes…</p> : null}
       {!base && !erro ? <p class="hint" role="status">Carregando a lista…</p> : null}
-      <ul class="results" onClick={() => guardarOrdem('pokemon', linhas.map(l => [l[0], l[3], l[5]].join('~')))}>
+      <ul class="results" onClick={() => guardarOrdem('pokemon', linhas.map(l => vizinhoDaLista(l[0], l[3], l[5], l[9] & MARCA.mega ? l[2] : null)))}>
         {linhas.slice(0, n).map((l, i) => {
           const [url, nome, forma, sprite, , nat, tipos, stats, , marcas] = l;
           const anterior = i ? linhas[i - 1] : null;
@@ -140,7 +142,7 @@ export default function ListaPokemon({ inicio, total }) {
               <Icone sprite={sprite} ajustar />
               <span class="r-main">{!sub ? <span class="pdx-no">#{String(nat).padStart(4, '0')}</span> : null}
                 <b>{sub ? <><span class="sr">{nome} </span>{forma}</> : nome}</b>{!sub && forma ? <span class="form"> ({forma})</span> : null}
-                <span class="r-sub pdx-sub">{tipos.map(t => <Tipo key={t} t={t} />)}{marcas & MARCA.mega ? <span class="dex-m">Mega</span> : null}{marcas & MARCA.gmax ? <span class="dex-m">Gmax</span> : null}</span></span>
+                <span class="r-sub pdx-sub">{tipos.map(t => <Tipo key={t} t={t} />)}{marcas & MARCA.gmax ? <span class="dex-m">Gmax</span> : null}</span></span>
               <span class="pdx-bst" title="Total dos stats base">{soma(stats, g)}<small>BST</small></span>
             </a></li></Fragment>
           );

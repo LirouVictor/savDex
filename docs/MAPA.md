@@ -63,6 +63,8 @@ Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémo
 | Tradução dos efeitos e dos métodos de evolução | `prototipo-dex/src/dados/textos-pt.js`, `prototipo-dex/src/dados/evolucao.js` |
 | Descrições dos itens em português | `prototipo-dex/src/dados/itens-pt.js` |
 | Competitivo (estatísticas do Smogon por geração) | `prototipo-dex/src/dados/uso.js`, `prototipo-dex/src/ilhas/Uso.jsx` |
+| Página de Mega e Primal (o Gigantamax fica na do Pokémon) | `prototipo-dex/src/ilhas/Mega.jsx`, `paginaMega` em `prototipo-dex/src/dados/dex.js` |
+| Topo e dano recebido, comuns às páginas de Pokémon e de Mega | `prototipo-dex/src/ilhas/palco.jsx` |
 | Versus (dois Pokémon lado a lado) | `prototipo-dex/src/ilhas/Versus.jsx`, `linhasVersus` em `prototipo-dex/src/dados/dex.js` |
 | Tipos, um ou dois combinados | `prototipo-dex/src/ilhas/Tipos.jsx`, `prototipo-dex/src/dados/tipos-combinados.js` |
 | Times (Mundial e finais do Smogon) | `prototipo-dex/src/ilhas/Times.jsx`, `prototipo-dex/src/dados/times.js` |

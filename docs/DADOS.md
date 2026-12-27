@@ -49,6 +49,7 @@ As páginas do Smogon não declaram licença, e os sets são dos autores. Só en
 - **`@pkmn/dex`** (dados do Pokémon Showdown, MIT): tipos, stats, habilidades, valores e efeito dos golpes, itens de batalha, Mega, Z-Move e Dynamax, em cada geração.
 - **PokeAPI** (CSV num commit fixo, no topo do gerador): sprites, golpes aprendidos em cada jogo, número dos TMs e itens fora de batalha.
 - **Mega nova**: o `@pkmn/dex` marca todas como futuras. A lista de liberados do Showdown (commit fixo, `SHOWDOWN` no gerador) diz quais já se usam em batalha: essas são confirmadas, e a habilidade tem de ser a mesma no PokeAPI. As outras ficam com `novo` e aparecem como "provável". Saiu mega nova? Atualize o commit e rode de novo.
+- **Mega que vem de uma forma** (Floette, Zygarde): o `@pkmn/dex` liga a mega ao Pokémon comum. `DE_FORMA`, no gerador, aponta a forma certa, e ele para se o HP da mega for diferente do HP de quem se transforma.
 - O gerador para se as duas discordarem em tipos ou stats, ou se faltar alguma das 1025 espécies.
 - Golpes aprendidos vêm de um jogo por geração (`JOGOS`, no gerador); o seguinte da lista só vale para quem não está no primeiro.
 - O competitivo usa as tabelas de `src/data/smogon/`, que existem para as gerações 3, 4, 5, 8 e 9; nas outras a aba não aparece.
