@@ -136,3 +136,17 @@ describe('Dex geral em inglês', () => {
     for (const k of ['Carregando a lista…', 'Lendários', 'Mega Evolução', 'Poder', 'Guardar a Dex', 'Mostrar mais {n}']) expect(textos[k]).toBe(EN[k]);
   });
 });
+
+describe('ordem dos cartões na página', () => {
+  const ordem = (html, ...nomes) => { const l = nomes.map(n => html.indexOf(`<h2>${n}`)); expect(l.every(i => i > 0), nomes.join()).toBe(true); expect(l).toEqual([...l].sort((a, b) => a - b)); };
+  it('Pokémon: habilidade, dano, stats e evolução, com os stats na segunda coluna e a evolução fora delas', () => {
+    const html = tela(Especie, dadosDaEspecie(de(ESPECIES, 'Ivysaur')));
+    ordem(html, 'Habilidades', 'Dano recebido', 'Stats base', 'Evolução');
+    expect(html.indexOf('class="pdx-r"')).toBeGreaterThan(html.indexOf('<h2>Dano recebido'));
+    expect(html.indexOf('class="pdx-r"')).toBeLessThan(html.indexOf('<h2>Stats base'));
+  });
+  it('golpe: o anterior e o próximo aparecem uma vez em cada tamanho de tela', () => {
+    const html = tela(Golpe, paginaGolpe(de(GOLPES, 'Thunderbolt')));
+    for (const onde of ['estreito', 'largo']) expect(html.split(`dex-viz so-${onde}`).length - 1, onde).toBe(1);
+  });
+});

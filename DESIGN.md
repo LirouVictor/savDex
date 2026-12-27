@@ -129,7 +129,7 @@ A pessoa escolhe nas Configurações (engrenagem no topo), e a escolha vale para
 | Fonte de títulos e botões | Silkscreen, em maiúsculas | Fredoka, sem maiúsculas forçadas |
 | Fonte do texto corrido | VT323 | Fonte do sistema |
 | Cantos | Em degrau | Redondos |
-| Barras | Azul-escuras, com linha vermelha | Da cor do fundo |
+| Barras | Azul-escuras, com linha vermelha | Da cor do fundo; no computador, a de cima usa `win` com uma linha embaixo, porque da cor da página parecia flutuar |
 
 A estrutura das telas é uma só, em `main.css`. O Arredondado (`src/styles/redondo.css`, com `data-estilo="redondo"` no `<html>`) só troca fonte, cantos e barras. Tela nova é conferida nos dois estilos, no claro e no escuro.
 
@@ -168,7 +168,8 @@ Cada cor tem um sentido só:
 ## Layout
 
 - O celular é a tela principal (393 px). Confira também 1280 px, nos dois temas.
-- Coluna de até 1040 px, com 16 px de margem lateral e 20 px entre janelas.
+- Coluna de até 1040 px, com 16 px de margem lateral e 20 px entre janelas. A partir de 1000 px de tela, 1168 px úteis, e o cabeçalho segue a mesma largura.
+- No computador, as partes da Dex geral são a segunda linha do cabeçalho, e nada para pela metade da largura: abas à esquerda e geração à direita, nas mesmas duas colunas dos cartões, stats à direita e evolução na largura toda.
 - Toque com 44 px de altura ou mais.
 - No celular, a navegação fica na barra de baixo.
 - Só se desenha o que está visível, sem rolagem contínua: as listas da Dex e a busca do PC crescem com o botão "Mostrar mais", que diz quantos entram no toque.
@@ -194,7 +195,7 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Stats base** (`.sb`): o nome e o valor dentro da barra, na cor do tipo, e ao lado quantos % dos Pokémon ele supera (na página da Mega, o que muda). A barra não começa do zero, para o texto caber sempre. Use o componente `StatsBase` (`src/pecas/`), no save e na Dex geral. Na página de um Pokémon, a ordem é habilidades, dano recebido, stats e evolução, na Dex geral e na do save.
 - **Busca geral** (`BuscaGeral`, em `src/pecas/`): lupa ao lado da engrenagem em toda página da Dex geral; no celular abre a tela inteira, e no computador tem cara de campo e a lista abre embaixo. Resultados em grupos por assunto, três de cada, e "Ver os N" abre o resto ali mesmo. A tela inicial usa os mesmos grupos.
 - **Listas da Dex**: busca em cima e uma fileira de filtros que rola para o lado, com os menus primeiro (geração, tipo, ordem) e os atalhos depois. O que sobra fica na gaveta de "Filtros". No computador a fileira quebra em linhas, porque lá não dá para arrastar. Igual na Dex geral, na do save e na busca do PC (sem gaveta).
-- **Topo do Pokémon** (`.dex-palco`): sprite grande no centro, na cor do tipo, com o anterior e o próximo da lista dos lados. Use `Palco` (`src/pecas/`). Embaixo, cada seção é um cartão.
+- **Topo do Pokémon** (`.dex-palco`): sprite grande no centro, na cor do tipo, com o anterior e o próximo da lista dos lados. Use `Palco` (`src/pecas/`). Embaixo, cada seção é um cartão. Na Dex geral no computador, a cor vai de ponta a ponta, encostada no cabeçalho, e o nome fica ao lado do sprite.
 - **Pokémon do save**: a mesma página do Pokémon da Dex. O anterior e o próximo são os da equipe, da caixa ou da busca de onde ele foi aberto, e as barras de stats têm IV e EV ao lado.
 - **Card da equipe** (`.ptile`): a faixa com a cor do tipo começa no pé do sprite, e nome, nível, tipos e HP ficam dentro dela.
 - **Equipe**: a do save, as salvas, as do montador e as da IA usam o mesmo card (`EquipeEmBlocos`, em `src/save/pecas.jsx`), três por linha no celular, com a função embaixo quando há. Tocar num membro abre a página do Pokémon, com os vizinhos da equipe dos lados.

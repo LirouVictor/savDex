@@ -75,7 +75,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Tipos, um ou dois combinados | `site/src/ilhas/Tipos.jsx`, `site/src/dados/tipos-combinados.js` |
 | Times (Mundial e finais do Smogon) | `site/src/ilhas/Times.jsx`, `site/src/dados/times.js` |
 | Gerador dos times do Mundial (`npm run mundiais`) | `site/tools/gerar-mundiais.mjs` |
-| Abas da Dex geral; no celular, as que não cabem ficam em "Mais" | `site/src/layouts/Dex.astro`, `site/src/pages/dex/[...lang]/mais/` |
+| Partes da Dex geral (no computador, dentro do cabeçalho; no celular, numa barra embaixo); no celular, as que não cabem ficam em "Mais" | `site/src/layouts/Dex.astro`, `site/src/pages/dex/[...lang]/mais/` |
 | Dano recebido em cada geração | `site/src/dados/dano.js` |
 | Gerações dos filtros | `site/src/geracoes.js` |
 | Páginas e listas em JSON | `site/src/pages/dex/[...lang]/` |

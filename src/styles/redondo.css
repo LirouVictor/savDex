@@ -103,15 +103,21 @@
 /* As partes da Dex só ficam numa barra embaixo até 999 px (estilo.css da Dex); acima disso são abas */
 @media (max-width: 999px) {
   :root[data-estilo="redondo"] {
-    & :is(.nav, .dex-main .dex-head) { background: var(--win); box-shadow: 0 -4px 16px rgba(23, 35, 63, .12); border-radius: 22px 22px 0 0; }
-    & :is(.nav button, .dex-main .dex-tabs a)[aria-current] { box-shadow: none; }
-    & :is(.nav button, .dex-main .dex-tabs a) svg { box-sizing: content-box; padding: 4px 14px; border-radius: 99px; }
-    & :is(.nav button, .dex-main .dex-tabs a)[aria-current] svg { background: var(--top-on); color: var(--top-on-ink); }
+    & :is(.nav, .dex-nav) { background: var(--win); box-shadow: 0 -4px 16px rgba(23, 35, 63, .12); border-radius: 22px 22px 0 0; }
+    & :is(.nav button, .dex-nav a)[aria-current] { box-shadow: none; }
+    & :is(.nav button, .dex-nav a) svg { box-sizing: content-box; padding: 4px 14px; border-radius: 99px; }
+    & :is(.nav button, .dex-nav a)[aria-current] svg { background: var(--top-on); color: var(--top-on-ink); }
   }
 }
+/* No computador, o cabeçalho tem fundo próprio e uma linha embaixo: da cor da página, ele parecia flutuar */
 @media (min-width: 1000px) {
-  :root[data-estilo="redondo"] .dex-main .dex-tabs { border-radius: 25px; overflow: hidden; }
-  :root[data-estilo="redondo"] .dex-main .dex-tabs a { border-radius: 24px; }
+  :root[data-estilo="redondo"] {
+    & .topbar { background: var(--win); --top-btn: var(--win); box-shadow: 0 2px 0 var(--edge); }
+    & .topbar:not(.top-tipo) :is(.troca, .busca-abre) { --b: var(--win-2); background: var(--win-2); }
+    & .topbar.top-tipo { box-shadow: 0 2px 0 color-mix(in srgb, var(--card) 82%, var(--strong)); }
+    & .dex-nav a { border-radius: 99px; }
+    & .dex-main .mon-hero.dex-palco { border-radius: 0; }
+  }
 }
 @media (min-width: 768px) { :root[data-estilo="redondo"] .dia { border-radius: 34px; } }
-@media (min-width: 760px) { :root[data-estilo="redondo"] .dex-main .mon-hero.dex-palco { border-radius: 34px; } }
+@media (min-width: 760px) and (max-width: 999px) { :root[data-estilo="redondo"] .dex-main .mon-hero.dex-palco { border-radius: 34px; } }
