@@ -2,7 +2,7 @@
 
 import { useState } from 'preact/hooks';
 import { t, num } from '../i18n.js';
-import { Sprite } from '../pecas/base.jsx';
+import { Sinal, Sprite, comSinais } from '../pecas/base.jsx';
 import { numero } from '../pecas/Linhas.jsx';
 import { montar } from '../pecas/montar.js';
 import { BarraDaJanela } from '../save/pecas.jsx';
@@ -11,7 +11,7 @@ import { genOf, iconFor, listNote } from './missing.js';
 export { missingDex, dexNamer } from './missing.js';
 
 /** De quem do save a espécie evolui; nada, se de ninguém. */
-export const DaParaEvoluir = ({ de }) => (de ? <span class="dex-tag dex-evo" title={t('Dá para conseguir evoluindo: {list}', { list: de.join(', ') })}>↑ {de.join(', ')}</span> : null);
+export const DaParaEvoluir = ({ de }) => (de ? <span class="dex-tag dex-evo" title={t('Dá para conseguir evoluindo: {list}', { list: de.join(', ') })}><Sinal id="sobe" /> {de.join(', ')}</span> : null);
 
 const Botao = ({ ligado, tocar, quantos, children }) => <button class="btn btn-ghost btn-small" type="button" aria-pressed={String(ligado)} onClick={tocar}>{children} <small>{num(quantos)}</small></button>;
 
@@ -36,7 +36,7 @@ function PorGeracao({ info, nome, abrir, inicio = {} }) {
           </button></li>
         );
       })}</ul></> : <p class="hint">{t('Nenhuma espécie com esse filtro.')}</p>}
-    <p class="hint">{t('“↑” = dá para conseguir evoluindo um Pokémon que você já tem (equipe ou PC). Toque numa espécie para ver os dados dela na Pokédex.')}</p>
+    <p class="hint">{comSinais(t('“↑” = dá para conseguir evoluindo um Pokémon que você já tem (equipe ou PC). Toque numa espécie para ver os dados dela na Pokédex.'))}</p>
   </>);
 }
 

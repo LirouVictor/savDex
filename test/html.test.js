@@ -1,3 +1,4 @@
+import { icones } from '../site/src/pecas/icones.js';
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,11 +24,11 @@ describe('página inicial', () => {
   });
 
   it('todo ícone usado (<use href="#x">) é um <symbol> de Icones.astro', () => {
-    const symbols = new Set([...html.matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1]));
+    const symbols = new Set([...html.matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1]).concat(icones().map(([id]) => id)));
     const src = [html, dex, ...jsFiles(new URL('../src', import.meta.url).pathname).map(f => readFileSync(f, 'utf8'))].join('\n');
     const used = new Set([...src.matchAll(/<use href="#([\w-]+)"/g)].map(m => m[1]));
-    // Também os nomes passados para a peça Desenho (src/save/pecas.jsx)
-    for (const m of src.matchAll(/<Desenho id="([\w-]+)"/g)) used.add(m[1]);
+    // Também os nomes passados para as peças Desenho e Sinal (src/pecas/base.jsx)
+    for (const m of src.matchAll(/<(?:Desenho|Sinal) id="([\w-]+)"/g)) used.add(m[1]);
     expect(used.size).toBeGreaterThan(8);
     expect([...used].filter(id => !symbols.has(id))).toEqual([]);
   });

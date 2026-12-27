@@ -4,12 +4,12 @@
 import { useState } from 'preact/hooks';
 import { num, t } from '../i18n.js';
 import { analyzeTeam } from '../analysis.js';
-import { Tipo } from '../pecas/base.jsx';
+import { Desenho, Tipo } from '../pecas/base.jsx';
 import { montar } from '../pecas/montar.js';
 import { MontarEquipe } from '../builder/Janela.jsx';
 import { badgeUrl } from '../ui/sprites.js';
 import { Pc } from './Pc.jsx';
-import { CartaoDaEquipe, Desenho, Icone, Selo, nomeDe } from './pecas.jsx';
+import { CartaoDaEquipe, Icone, Selo, nomeDe } from './pecas.jsx';
 
 const cinco = n => String(n).padStart(5, '0');
 

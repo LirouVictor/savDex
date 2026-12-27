@@ -4,7 +4,7 @@
 import { useState } from 'preact/hooks';
 import { t, num } from '../i18n.js';
 import { moveInfo } from '../parser/describe.js';
-import { Abas, Parte } from '../pecas/base.jsx';
+import { Abas, Parte, Sinal } from '../pecas/base.jsx';
 import { DicaHabilidade } from '../pecas/Dica.jsx';
 import { montar } from '../pecas/montar.js';
 import { Palco } from '../pecas/Palco.jsx';
@@ -59,7 +59,7 @@ const Pontos = ({ r, byRef }) => (
 function GolpesCitados({ texto, byRef, dex, T, dono = null }) {
   if (!dex) return null;
   return <>{moveChecks(texto, byRef, dex, T, dono).map((c, i) => (
-    <small key={i} class={`ai-movecheck ${c.learns ? 'ok' : 'no'}`}>{c.learns ? '✓' : '⚠'} <Texto byRef={byRef}>{c.learns
+    <small key={i} class={`ai-movecheck ${c.learns ? 'ok' : 'no'}`}><Sinal id={c.learns ? 'check' : 'aviso'} /> <Texto byRef={byRef}>{c.learns
       ? (dex.rom ? t('{move}: {ref} aprende por nível (tabela do jogo).', c) : t('{move}: {ref} aprende por nível (lista dos jogos oficiais recentes).', c))
       : t('{move}: não está nos golpes por nível de {ref} (pode ser por TM ou tutor, ou não aprender).', c)}</Texto></small>
   ))}</>;
@@ -143,8 +143,8 @@ const comEtiqueta = (nome, tipo, T, texto, cls = '', id = idDoGolpe(nome, T)) =>
 /** Membro da equipe montada: a função, os motivos, o item, a habilidade, a natureza e os golpes, com o que falta fazer. */
 export function CartaoDoMembro({ x, m, byRef, T, cartao, verNoSave }) {
   const de = m.evolvedFrom, s = x.spread, ab = x.habilidade;
-  const natureza = s && (s.natureOk ? <span class="spread-ok">✓ {t('igual à do seu')}</span> : s.now ? (s.mint ? t('a do seu é {now}: dê uma {mint}', { now: s.now, mint: s.mint }) : t('a do seu é {now}', { now: s.now })) : null);
-  const evs = s && (s.evsOk ? <span class="spread-ok">✓ {t('iguais aos do seu')}</span> : s.evsNow ? t('os do seu: {evs}', { evs: s.evsNow }) : null);
+  const natureza = s && (s.natureOk ? <span class="spread-ok"><Sinal id="check" /> {t('igual à do seu')}</span> : s.now ? (s.mint ? t('a do seu é {now}: dê uma {mint}', { now: s.now, mint: s.mint }) : t('a do seu é {now}', { now: s.now })) : null);
+  const evs = s && (s.evsOk ? <span class="spread-ok"><Sinal id="check" /> {t('iguais aos do seu')}</span> : s.evsNow ? t('os do seu: {evs}', { evs: s.evsNow }) : null);
   const dosSets = n => <Nota>{t('{n}% dos sets', { n })}</Nota>;
   return (
     <Cartao m={m} cartao={cartao} fatos={[m.level ? <b>{t('Nv.')} {m.level}</b> : null, ondeEsta(m)].filter(Boolean)}>

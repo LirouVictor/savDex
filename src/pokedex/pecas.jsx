@@ -6,7 +6,7 @@ import { t } from '../i18n.js';
 import { STAT_LABEL, SHOWDOWN_ORDER } from '../export.js';
 import { BASE_ORDER } from '../parser/stats.js';
 import { spriteSrc } from '../ui/sprites.js';
-import { Abas, Parte } from '../pecas/base.jsx';
+import { Abas, Parte, Sinal } from '../pecas/base.jsx';
 import { Comparacao } from '../pecas/Comparacao.jsx';
 import { DanoRecebido } from '../pecas/DanoRecebido.jsx';
 import { useCarregar } from '../pecas/carregar.js';
@@ -43,7 +43,7 @@ function Fatos({ e, caught, ranks }) {
   const pegou = caught && e.nat != null ? caught.has(e.nat) : null;
   return (
     <ul class="dex-fatos">
-      {pegou == null ? null : pegou ? <li title={t('Capturado na Pokédex do save')}><b>✓ {t('Capturado')}</b></li> : <li title={t('Ainda não capturado na Pokédex do save')}>{t('Não capturado')}</li>}
+      {pegou == null ? null : pegou ? <li title={t('Capturado na Pokédex do save')}><b><Sinal id="check" /> {t('Capturado')}</b></li> : <li title={t('Ainda não capturado na Pokédex do save')}>{t('Não capturado')}</li>}
       {f === undefined ? null : <li>{genero(f)}</li>}
       <li title={`${t('Total dos stats base')} · ${t('maior que {p}% das espécies', { p: ranks.pct(6, bst(sp)) })}`}>BST {bst(sp)}</li>
       <li>{g ? t('Geração {n}', { n: g }) : t('Própria do jogo')}</li>

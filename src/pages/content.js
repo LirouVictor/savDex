@@ -8,6 +8,7 @@ export const NEWS = [
   {
     date: '2026-12-27',
     pt: [
+      'Ícones: cada estilo tem o seu conjunto. No Pixelado, todos são em pixel, inclusive a engrenagem, as setas, o ✕ e a estrela; no Arredondado, todos são lisos.',
       'Dex geral no computador: as partes da Dex ficam numa faixa própria do cabeçalho, o topo do Pokémon vai de ponta a ponta, com o nome ao lado do sprite, e abas, stats e evolução ocupam a largura toda, com menos espaço vazio.',
       'Dex geral: busca geral na lupa do topo de todas as páginas. Acha Pokémon, tipos (também em português), golpes, habilidades, itens, naturezas e jogadores dos times, separados por assunto. A busca da tela inicial mostra os mesmos resultados.',
       'Dex geral em inglês: páginas, descrições e filtros seguem o idioma do navegador ou o escolhido nas Configurações. Funciona também sem internet, com a Dex guardada em cada idioma.',
@@ -37,6 +38,7 @@ export const NEWS = [
       'Dex geral: Kleavor, Ursaluna e outros Pokémon ligados a Hisui não travam mais a página ao escolher a geração 8.',
     ],
     en: [
+      'Icons: each style has its own set. In Pixel, every icon is pixel art, including the gear, the arrows, the ✕ and the star; in Rounded, every icon is smooth.',
       'Full Dex on desktop: the Dex sections now have their own band in the header, the Pokémon banner runs edge to edge with the name next to the sprite, and tabs, stats and evolution use the full width, with less empty space.',
       'Full Dex: search everything from the magnifying glass at the top of every page. It finds Pokémon, types, moves, abilities, items, natures and the players behind the teams, grouped by subject. The home page search shows the same results.',
       'Full Dex in English: pages, descriptions and filters follow your browser language or the one chosen in Settings. It also works offline, with the Dex saved in each language.',

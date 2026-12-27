@@ -7,11 +7,11 @@ import Base from '../layouts/Base.astro';
   descricao="savDex: veja a equipe e o PC do seu save de Pokémon (Quetzal, Unbound, SoulGold, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) e exporte em CSV, Showdown ou JSON. Tudo roda no navegador.">
   <Fragment slot="acoes">
       <button class="btn btn-small btn-ghost" id="dex-open" type="button" aria-pressed="false" hidden title="Pokédex, golpes, habilidades e ferramentas do jogo do save" data-i18n-attr="title">
-        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><use href="#dex-ico"/></svg>
+        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><use href="#dex-ico"/></svg>
         <span data-i18n>Dex do jogo</span>
       </button>
       <label class="btn btn-small btn-ghost hidden" id="reopen" for="file" title="Trocar save" data-i18n-attr="title">
-        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><use href="#folder"/></svg>
+        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><use href="#folder"/></svg>
         <span class="reopen-text" data-i18n>Trocar save</span>
       </label>
   </Fragment>
@@ -19,7 +19,7 @@ import Base from '../layouts/Base.astro';
     <section class="intro" id="intro">
       <a class="dia" id="dia" href="/dex/"></a>
       <div class="win home-dex">
-        <h1 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href="#dex-ico"/></svg><span>Pokédex</span></h1>
+        <h1 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#dex-ico"/></svg><span>Pokédex</span></h1>
         <p data-i18n>Da geração 1 à 9. Não precisa de save.</p>
         <div id="busca-dex">
           <form class="home-busca" role="search">
@@ -29,16 +29,16 @@ import Base from '../layouts/Base.astro';
           <div id="busca-lista" aria-live="polite"></div>
         </div>
         <nav class="home-atalhos" aria-label="Partes da Dex" data-i18n-attr="aria-label">
-          <a href="/dex/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#dex-ico"/></svg><span>Pokémon</span></a>
-          <a href="/dex/golpes/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#bolt"/></svg><span data-i18n>Golpes</span></a>
-          <a href="/dex/tipos/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#tipos"/></svg><span data-i18n>Tipos</span></a>
-          <a href="/dex/times/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#trofeu"/></svg><span data-i18n>Times</span></a>
-          <a href="/dex/itens/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#bolsa"/></svg><span data-i18n>Itens</span></a>
-          <a href="/dex/mais/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href="#mais"/></svg><span data-i18n>Mais</span></a>
+          <a href="/dex/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#dex-ico"/></svg><span>Pokémon</span></a>
+          <a href="/dex/golpes/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#bolt"/></svg><span data-i18n>Golpes</span></a>
+          <a href="/dex/tipos/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#tipos"/></svg><span data-i18n>Tipos</span></a>
+          <a href="/dex/times/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#trofeu"/></svg><span data-i18n>Times</span></a>
+          <a href="/dex/itens/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#bolsa"/></svg><span data-i18n>Itens</span></a>
+          <a href="/dex/mais/"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#mais"/></svg><span data-i18n>Mais</span></a>
         </nav>
       </div>
       <div class="win home-save" id="drop">
-        <h2 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href="#folder"/></svg><span data-i18n>Tem um save?</span></h2>
+        <h2 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#folder"/></svg><span data-i18n>Tem um save?</span></h2>
         <p data-i18n>Veja a equipe e o PC, monte times e exporte. O arquivo não sai do seu aparelho.</p>
         <div class="home-acoes">
           <label class="btn btn-big" for="file"><span data-i18n>Abrir meu save</span></label>

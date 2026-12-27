@@ -257,12 +257,12 @@ suite('IA: conferência dos golpes citados e do nível', () => {
     const b = checkBuild({ nome: 'Chuva', resumo: '', pontos_fortes: [], pontos_fracos: [], membros: team.map(m => ({ ref: refOf(m) })),
       dicas: ['Substitua Flamethrower por Hurricane em C1-3.', 'Ensine Rain Dance para C1-4.'] }, refs);
     const html = buildView(b, refs, 'x', T, { dex });
-    expect(html).toContain('✓ Hurricane: <b>Dragonite</b> aprende por nível');
-    expect(html).toContain('⚠ Rain Dance: não está nos golpes por nível de <b>Swampert</b>');
+    expect(html).toMatch(/#check"><\/use><\/svg> Hurricane: <b>Dragonite<\/b> aprende por nível/);
+    expect(html).toMatch(/#aviso"><\/use><\/svg> Rain Dance: não está nos golpes por nível de <b>Swampert<\/b>/);
     expect(html).toContain('Nível bem abaixo do resto: <b>Scizor</b> (59)');
     expect(buildView(b, refs, 'x', T)).not.toContain('aprende por nível'); // sem dex (jogos oficiais antigos): sem marcas
     const a = checkAnalysis({ nota: 6, resumo: '', pontos_fortes: [], pontos_fracos: [], sinergias: [], trocas: [], dicas: [{ ref: 'C1-4', texto: 'Troque Liquidation por Hydro Pump.' }] }, refs);
-    expect(analysisView(a, refs, 'x', { dex, T })).toContain('✓ Hydro Pump: <b>Swampert</b> aprende por nível');
+    expect(analysisView(a, refs, 'x', { dex, T })).toMatch(/#check"><\/use><\/svg> Hydro Pump: <b>Swampert<\/b> aprende por nível/);
   });
 });
 
@@ -302,7 +302,7 @@ suite('IA: montagem em duas etapas', () => {
     expect(steps).toEqual([2]);
     expect(sent[1]).toContain('Esta é a equipe escolhida');
     expect(telaDe(res)).toContain('Ensine Hydro Pump a <b>Swampert</b>.');
-    expect(telaDe(res)).toContain('✓ Hydro Pump: <b>Swampert</b> aprende por nível');
+    expect(telaDe(res)).toMatch(/#check"><\/use><\/svg> Hydro Pump: <b>Swampert<\/b> aprende por nível/);
     expect(telaDe(res)).not.toContain('dica da primeira');
     expect(telaDe(res)).toContain('Ver o texto do segundo envio');
     expect(telaDe(res)).toContain('veio de um modelo mais leve (gemini-x-lite)');
