@@ -1,44 +1,28 @@
-// O que a página de um Pokémon e a de uma Mega têm em comum: o topo com o sprite e os vizinhos.
+// O topo das páginas de um Pokémon e de uma Mega: a peça comum (src/pecas/Palco.jsx) com os vizinhos da lista.
 
 import { useEffect } from 'preact/hooks';
 import { spriteUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
-import { Tipo, link } from './pecas.jsx';
+import { Palco as Topo } from '../../../src/pecas/Palco.jsx';
+import { numero } from '../../../src/pecas/Linhas.jsx';
+import { link } from './pecas.jsx';
 import { useVizinhos } from './estado.js';
 
-export const decimal = n => String(Math.round(n * 10) / 10).replace('.', ',');
+export { Brilhante, decimal, genero } from '../../../src/pecas/Palco.jsx';
 
-/** Vizinho na lista, com a miniatura (vizinhoDaLista em src/chave.js). `num` = o número de quem está na página. */
-function Lado({ item, nome, num }) {
-  if (!item) return <span />;
+/** Vizinho na lista (vizinhoDaLista em src/chave.js). `num` = o número de quem está na página. */
+function vizinho(item, num) {
+  if (!item) return null;
   const [url, sprite, n, mega] = item.split('~');
-  const rotulo = mega ? mega.replaceAll('_', ' ') : +n === num ? 'Normal' : `#${String(n).padStart(4, '0')}`;
-  return (
-    <a class="dex-lado" href={link('pokemon', url)} aria-label={`${nome}: ${url}`} rel={nome === 'Anterior' ? 'prev' : 'next'}>
-      <img data-sprite="1" data-fit src={spriteUrl(sprite)} width="52" height="46" alt="" decoding="async" crossorigin="anonymous" />
-      <span>{nome === 'Anterior' ? `‹ ${rotulo}` : `${rotulo} ›`}</span>
-    </a>
-  );
+  return { abre: { href: link('pokemon', url) }, src: spriteUrl(sprite), nome: url, rotulo: mega ? mega.replaceAll('_', ' ') : +n === num ? 'Normal' : numero(n) };
 }
 
 /** `mega` = a página é de uma Mega, então o vizinho de mesmo número é o Pokémon normal. */
 export function Palco({ d, tipos, brilhante, mega, children }) {
-  const [ant, prox] = useVizinhos('pokemon', d.url, d.viz);
-  const foto = brilhante ? `${SPRITE_BASE}/shiny/${d.sprite}.png` : spriteUrl(d.sprite);
+  const [ant, prox] = useVizinhos('pokemon', d.url, d.viz), num = mega ? d.num : null;
   // A barra do topo tem a cor do tipo no estilo Arredondado, e o tipo pode mudar com a geração
   useEffect(() => { const b = document.querySelector('.topbar'); if (b) b.className = `topbar top-tipo t-${tipos[0]}`; }, [tipos[0]]);
   return (
-    <div class={`mon-hero dex-palco t-${tipos[0]}`}>
-      <nav class="dex-roda" aria-label="Na lista">
-        <Lado item={ant} nome="Anterior" num={mega ? d.num : null} />
-        <div class="dex-foto"><img data-sprite="1" data-centro key={foto} src={foto} width="192" height="192" alt={`${d.nome}${brilhante ? ' brilhante' : ''}`} decoding="async" crossorigin="anonymous" /></div>
-        <Lado item={prox} nome="Próximo" num={mega ? d.num : null} />
-      </nav>
-      <div class="dex-nome"><span class="mon-sub">#{String(d.num).padStart(4, '0')}</span><h1 class={`mon-name${mega ? ' mega' : ''}`}>{d.nome}</h1></div>
-      {d.forma ? <p class="dex-forma">{d.forma}</p> : null}
-      <div class="types">{tipos.map(t => <Tipo key={t} t={t} />)}</div>
-      {children}
-    </div>
+    <Topo tipos={tipos} foto={brilhante ? `${SPRITE_BASE}/shiny/${d.sprite}.png` : spriteUrl(d.sprite)} alt={`${d.nome}${brilhante ? ' brilhante' : ''}`}
+      num={d.num} nome={d.nome} forma={d.forma} mega={mega} anterior={vizinho(ant, num)} proximo={vizinho(prox, num)}>{children}</Topo>
   );
 }
-
-export const Brilhante = ({ ligado, tocar }) => <button type="button" class="btn btn-ghost dex-brilho" aria-pressed={String(ligado)} onClick={tocar}>✦ <span>Brilhante</span></button>;

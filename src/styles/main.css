@@ -725,17 +725,13 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .pdx-bar .btn[aria-expanded="true"] .pdx-on { color: inherit; }
 .pdx-filters { display: grid; gap: 6px; box-shadow: inset 0 0 0 3px var(--hi); padding: 10px; }
 .pdx-filters[hidden] { display: none; }
-.pdx-filters .search-row .pdx-wide { grid-column: 1 / -1; }
 .pdx-filters > .btn { justify-self: start; }
 /* Comparar: aviso em cima da lista enquanto a segunda espécie não é escolhida */
 /* Aviso do Comparar: preso embaixo da tela (acima da barra do app no celular) enquanto a lista rola */
 .pdx-cmp { position: sticky; bottom: calc(64px + var(--safe-b)); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 0; padding: 8px 10px; background: var(--win-2); box-shadow: inset 0 0 0 2px var(--edge), 0 4px 0 var(--hi); font-size: .85rem; }
 @media (min-width: 1000px) { .pdx-cmp { bottom: 8px; } }
 .pdx-cmp.hidden { display: none; }
-.pdx-vs { font: .7rem var(--pixel); }
 .pdx-on { color: var(--accent-t); margin-left: 4px; }
-.pdx-min { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 6px; margin: 6px 0; font-size: .85rem; }
-.pdx-min select, .pdx-min input { font-size: .85rem; padding: 6px; min-width: 0; }
 .pdx-got { color: var(--ok-t); font-weight: 700; }
 /* Tipos em chips, como no resto do app, e o total dos stats com rótulo */
 .pdx-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
@@ -1311,9 +1307,7 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .pdx-fclear { font: .69rem var(--pixel); text-transform: uppercase; box-shadow: inset 0 0 0 2px var(--hi); }
 @media (min-width: 960px) {
   .pdx-filters .search-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .pdx-filters .search-row .pdx-wide { grid-column: span 2; }
   .pdx-filters .search-row select:last-of-type:nth-of-type(odd) { grid-column: auto; }
-  .pdx-min { grid-template-columns: auto minmax(0, 200px) minmax(0, 200px); justify-content: start; }
 }
 
 /* Botão ⓘ: a explicação do bloco no balão (ui/tips.js) */
@@ -1376,17 +1370,13 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .cmp-same > summary { list-style: none; display: flex; align-items: center; gap: 6px; min-height: 44px; font: .69rem var(--pixel); text-transform: uppercase; color: var(--muted); }
 
 /* Golpedex e Dex de habilidades: o mesmo visual da Pokédex (lista densa, detalhe com chips e abas) */
-.mv-row, .ab-row { grid-template-columns: minmax(0, 1fr) auto; min-height: 50px; padding: 5px 10px; }
+.mv-row { grid-template-columns: minmax(0, 1fr) auto; min-height: 50px; padding: 5px 10px; }
 .dx-name { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
 .dx-name b { font-weight: 650; }
 .mv-sub { display: flex; gap: 5px; align-items: center; margin-top: 3px; }
 .mv-sub .type { font-size: .69rem; }
-.mv-row .mv-nums, .ab-row .mv-nums { grid-row: auto; grid-column: auto; display: grid; grid-template-columns: repeat(3, 40px); gap: 0; text-align: right; font: .72rem var(--pixel); }
-.ab-row .ab-nums { grid-template-columns: 52px; }
+.mv-row .mv-nums { grid-row: auto; grid-column: auto; display: grid; grid-template-columns: repeat(3, 40px); gap: 0; text-align: right; font: .72rem var(--pixel); }
 .mv-nums small { display: block; font: .69rem var(--body); color: var(--muted); text-transform: uppercase; }
-.ab-nums { grid-template-columns: 52px; }
-.ab-sub { margin-top: 2px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ab-tag { padding: 0 5px; font-size: .7rem; color: var(--muted); }
 /* Quantos do save têm: ✓ N (ligado, mostarda) ou +N (podem ter) */
 .own-pill { padding: 0 5px; font: .69rem/1.7 var(--pixel); color: var(--muted); white-space: nowrap; box-shadow: inset 0 0 0 2px var(--hi); }
 .own-pill.on { color: var(--accent-t); box-shadow: inset 0 0 0 2px var(--accent); }
@@ -1442,9 +1432,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 @media (min-width: 960px) {
   .sheet:has(.mv-detail) { width: min(960px, calc(100vw - 48px)); }
   .mv-detail .pdx-tabs { max-width: 420px; }
-  #mv-filters .search-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #mv-filters .search-row .pdx-wide { grid-column: auto; }
-  #ab-filters .search-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* Os números à direita do nome e da descrição (no celular, entre os dois) */
   .dx-hero { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "name stats" "chips stats" "text stats"; column-gap: 24px; align-items: start; }
   .dx-hero h2 { grid-area: name; }
@@ -1550,9 +1537,7 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .pdx-fclear { font: .69rem var(--pixel); text-transform: uppercase; box-shadow: inset 0 0 0 2px var(--hi); }
 @media (min-width: 960px) {
   .pdx-filters .search-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .pdx-filters .search-row .pdx-wide { grid-column: span 2; }
   .pdx-filters .search-row select:last-of-type:nth-of-type(odd) { grid-column: auto; }
-  .pdx-min { grid-template-columns: auto minmax(0, 200px) minmax(0, 200px); justify-content: start; }
 }
 
 /* Botão ⓘ: a explicação do bloco no balão (ui/tips.js) */
@@ -1619,28 +1604,13 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .mv-row .r-main b { font-weight: 650; }
 .mv-sub { display: flex; gap: 6px; align-items: center; }
 .mv-sub .type { font-size: .69rem; }
-.mv-mine { margin-left: 6px; font: .69rem var(--pixel); color: var(--accent-t); }
-.mv-mine.can { color: var(--muted); }
-.mv-row .mv-nums, .ab-row .mv-nums { grid-row: auto; grid-column: auto; display: grid; grid-template-columns: repeat(3, 40px); gap: 0; text-align: right; font: .72rem var(--pixel); }
-.ab-row .ab-nums { grid-template-columns: 52px; }
+.mv-row .mv-nums { grid-row: auto; grid-column: auto; display: grid; grid-template-columns: repeat(3, 40px); gap: 0; text-align: right; font: .72rem var(--pixel); }
 .mv-nums small { display: block; font: .69rem var(--body); color: var(--muted); text-transform: uppercase; }
-.mv-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.mv-hero h2 { margin: 0; }
-.mv-text { margin: 8px 0 0; font-size: .92rem; line-height: 1.4; }
-.mv-text .tip-note { display: block; margin-top: 4px; color: var(--muted); font-size: .78rem; }
-.mv-facts { margin: 12px 0; }
 @media (min-width: 520px) { .mv-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.mv-own .r-sub { white-space: normal; }
-.ab-row { grid-template-columns: 1fr auto; min-height: 46px; padding-left: 10px; }
-.ab-row .r-main b { font-weight: 650; }
-.ab-sub { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ab-nums { grid-template-columns: 52px; }
 @media (min-width: 520px) { .ab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.mv-learners .usage-mate.own b::after { content: " ✓"; color: var(--accent-t); }
 .mv-detail h4 { margin: 10px 0 6px; font: .69rem var(--pixel); text-transform: uppercase; color: var(--muted); }
 @media (min-width: 960px) {
   .sheet:has(.mv-detail) { width: min(960px, calc(100vw - 48px)); }
-  .mv-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; }
 }
 
 /* Pokédex (3ª rodada, 2026-10): atalhos, tipos em grade, ícones maiores, stats com faixa, brilhante, painel do lado */
@@ -1659,8 +1629,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .pdx-tgrid .type[aria-pressed="true"] { position: relative; z-index: 1; opacity: 1; box-shadow: 0 0 0 2px var(--win), 0 0 0 4px var(--strong); }
 .pdx-tgrid .type[aria-pressed="true"]::before { content: ""; display: inline-block; width: 4px; height: 8px; margin-right: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); vertical-align: 1px; }
 .pdx-tgrid:not(:has([aria-pressed="true"])) .type { opacity: 1; }
-.pdx-mono { font: .69rem var(--pixel); text-transform: uppercase; color: var(--ink); background: var(--win); box-shadow: inset 0 0 0 2px var(--hi); }
-.pdx-mono[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 /* Ícones da lista maiores: o ícone de menu tem muita sobra em volta */
 .pdx-row img.ico { object-view-box: inset(14px 10px 4px 10px); }
 .pdx-row[aria-current="true"] { box-shadow: inset 0 0 0 3px var(--accent); }
@@ -1680,10 +1648,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .sb-tot + .hint { margin-top: 8px; }
 /* Brilhante: botão embaixo do retrato, sem cobrir o sprite */
 .pdx-detail .portrait { position: relative; }
-.pdx-detail .portrait:has(> .pdx-shiny) { margin-bottom: 40px; }
-.pdx-shiny { position: absolute; left: 0; right: 0; bottom: -40px; min-height: 36px; padding: 2px 0 0; font: .69rem var(--pixel); text-transform: uppercase; white-space: nowrap; color: var(--ink); background: var(--win); border: 0; box-shadow: inset 0 0 0 2px var(--edge); cursor: pointer; }
-.pdx-shiny::after { content: ""; position: absolute; inset: -4px 0; }
-.pdx-shiny[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 /* Barra do detalhe: ícone ao lado do nome quando o cabeçalho sai da tela */
 .pdx-sheet-bar .sheet-bar-name { display: flex; align-items: center; gap: 4px; }
 .pdx-sheet-bar .sheet-bar-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -1698,7 +1662,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 }
 #pokedex-win.pdx-split { max-width: var(--pdx-avail); }
 #pokedex-win.pdx-split #pdx-results { grid-template-columns: minmax(0, 1fr); }
-#pokedex-win.pdx-split .pdx-filters .search-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* No painel do lado (≈ 620 px) o detalhe fica em uma coluna, como no celular */
 .sheet.side .pdx-sum { grid-template-columns: minmax(0, 1fr); }
 .sheet.side .pdx-l, .sheet.side .pdx-r { display: contents; }
@@ -1801,3 +1764,71 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 .cfg-px { font-family: Silkscreen, monospace; }
 .cfg-rd { font-family: "Fredoka savDex", sans-serif; font-weight: 600; }
 .cfg .hint { margin-top: 6px; }
+
+/* Peças da Dex (src/pecas/), iguais na Dex geral e na do save */
+.dex-mais { display: grid; gap: 6px; margin-top: 10px; text-align: center; }
+.dex-mais .hint { margin: 0; }
+.dex-hab { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 10px; align-items: center; }
+.dex-hab .r-sub { white-space: normal; }
+/* Título das seções: h2 na página (no app, h3 dentro da janela) */
+.dsec > h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: .78rem var(--pixel); text-transform: uppercase; }
+.dsec > h2 .learn-count { margin-left: 0; }
+.dx-hero > h1 { grid-area: name; }
+/* Etiqueta discreta ao lado do tipo: Mega, Gmax, fora da geração */
+.dex-m { font: .69rem var(--pixel); text-transform: uppercase; color: var(--muted); padding: 3px 4px; box-shadow: inset 0 0 0 1px var(--muted); white-space: nowrap; }
+.dex-vs-bt { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; }
+.dex-vs-cab { display: grid; gap: 8px; justify-items: center; align-self: stretch; align-content: start; }
+.usage h3 { margin: 8px 0 4px; font: .72rem var(--pixel); color: var(--muted); text-transform: uppercase; }
+.usage .mu-abs { margin-bottom: 8px; }
+.usage > .hint { margin-top: 10px; }
+.dex-campos { margin-top: 6px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dex-campos label { display: grid; gap: 4px; align-content: start; font: .69rem var(--pixel); text-transform: uppercase; color: var(--muted); }
+.dex-campos input, .dex-campos select { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; font: 1rem var(--body); text-transform: none; }
+.dex-min { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+@media (min-width: 760px) { .dex-campos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Lista de Pokémon: busca, uma fileira de filtros e a gaveta dos outros */
+.dex-busca { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.dex-busca .dex-vs-bt { --b: var(--accent); color: var(--accent-ink); }
+.dex-fila { gap: 8px; margin-right: -16px; padding-right: 16px; }
+.dex-gaveta { display: grid; gap: 8px; padding: 12px; background: var(--win); clip-path: var(--degrau); }
+.dex-gaveta[hidden] { display: none; }
+.dex-gaveta :is(input, select) { background-color: var(--win-2) !important; }
+.dex-gaveta .pdx-qchip { background-color: var(--win-2); }
+.dex-gaveta .pdx-qchip[aria-pressed="true"] { background-color: var(--accent); }
+/* Página do Pokémon: o topo vai de borda a borda, com a cor do tipo, e cada seção é um cartão */
+.mon-hero.dex-palco { margin: -16px -16px 0; padding: 10px 16px 14px; display: grid; justify-items: center; color: var(--strong); text-align: center; }
+.dex-roda { width: 100%; max-width: 520px; display: grid; grid-template-columns: 68px minmax(0, 1fr) 68px; align-items: center; }
+.dex-foto { position: relative; margin: 6px 0; justify-self: center; width: 200px; height: 176px; display: grid; grid-template: 100% / 100%; place-items: center; } /* sem o 100%, a imagem de 192px estica a linha e o Pokémon desce 8px */
+.dex-foto::before { content: ""; position: absolute; inset: 2px 14px; background: var(--soft); clip-path: polygon(24% 0, 76% 0, 76% 6%, 88% 6%, 88% 14%, 95% 14%, 95% 26%, 100% 26%, 100% 74%, 95% 74%, 95% 86%, 88% 86%, 88% 94%, 76% 94%, 76% 100%, 24% 100%, 24% 94%, 12% 94%, 12% 86%, 5% 86%, 5% 74%, 0 74%, 0 26%, 5% 26%, 5% 14%, 12% 14%, 12% 6%, 24% 6%); }
+.dex-foto img { position: relative; width: 192px; height: 192px; max-width: none; }
+.dex-lado { border: 0; cursor: pointer; min-height: 84px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; background: var(--soft); color: var(--strong); font: .69rem var(--pixel); white-space: nowrap; text-decoration: none; clip-path: var(--degrau); }
+.dex-lado:focus-visible { outline-offset: -4px; }
+.dex-lado img { width: 52px; height: 46px; object-fit: contain; }
+.dex-nome { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 10px; margin-top: 8px; }
+.dex-nome .mon-sub { margin: 0; font: .82rem var(--pixel); color: inherit; }
+.dex-nome :is(h1, h2) { font-size: 1.55rem; font-weight: 400; line-height: 1.15; }
+.dex-nome :is(h1, h2).mega { font-size: 1.3rem; }
+.dex-forma { margin: 2px 0 0; font-weight: 600; }
+.dex-palco .types { justify-content: center; margin-top: 8px; }
+.dex-palco .type { padding: 5px 12px 4px; font-size: .75rem; }
+.dex-fatos { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; font-size: .88rem; font-weight: 500; }
+.pdx-detail { gap: 12px; }
+.dex-brilho { padding-inline: 10px; font-size: .75rem; font-weight: 400; }
+.pdx-detail .bt-tabs.pdx-tabs { margin: 0; }
+.pdx-detail .dsec:not(.learn .dsec) { padding: 12px 14px; background: var(--win); clip-path: var(--degrau); }
+.pdx-detail .dsec .btn-ghost, .pdx-detail .dsec { --ctl: var(--win-2); }
+.pdx-detail .dsec .dex-xc { background: var(--win-2); }
+@media (min-width: 760px) { .mon-hero.dex-palco { margin: 0; clip-path: var(--degrau); } }
+@media (max-width: 379px) { .dex-brilho { font: 1.25rem var(--body); } .dex-brilho span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .dex-foto { width: 176px; } .dex-roda { grid-template-columns: 62px minmax(0, 1fr) 62px; } }
+.cmp { display: grid; gap: 16px; }
+.cmp-head { align-self: stretch; align-content: center; }
+.mv-detail .pdx-pane:not([hidden]) { display: grid; gap: 16px; }
+/* Sem o menu de geração da Dex geral ao lado, os botões dividem a fileira inteira e o nome cabe até na tela estreita */
+.dex-botoes { display: flex; gap: 8px; }
+.sheet .dex-botoes + .pdx-tabs { max-width: none; }
+.dex-botoes .btn { flex: 1; min-height: 44px; font: .75rem var(--pixel); }
+.dex-botoes .dex-brilho span { position: static; width: auto; height: auto; clip-path: none; }
+/* Na janela do save: fundo da página, para as seções aparecerem como cartões, e as setas da barra só quando os vizinhos do topo saem da tela */
+.sheet:has(.dex-palco) { background: var(--bg); --ctl: var(--win); }
+.sheet .mon-hero.dex-palco { margin: 0 -16px; padding-top: 0; clip-path: none; border-radius: 0; }
+.pdx-sheet-bar:not(.stuck):not(.cmp-bar *) .pdx-arrow { display: none; }

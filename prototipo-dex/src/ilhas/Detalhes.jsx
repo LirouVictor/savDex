@@ -2,7 +2,8 @@
 
 import { GERACOES, na } from '../geracoes.js';
 import { useDados, useGeracao } from './estado.js';
-import { EscolhaGeracao, Tipo, Categoria, GruposDePokemon, Mon, Mudancas, Ref, Texto, IconeItem, Vizinhos, link } from './pecas.jsx';
+import { TopoGolpe } from '../../../src/pecas/TopoGolpe.jsx';
+import { EscolhaGeracao, GruposDePokemon, Mon, Mudancas, Ref, Texto, IconeItem, Vizinhos, link } from './pecas.jsx';
 
 const desde = (de, gs) => GERACOES.map(x => x.g).filter(x => (gs ? gs.includes(x) : x >= de));
 const Novo = () => <p class="hint"><span class="badge">provável</span> Novidade recente, ainda não conferida em jogo.</p>;
@@ -28,16 +29,14 @@ export function Golpe({ json }) {
   return (<>
     <Vizinhos tipo="golpes" url={d.url} viz={d.viz} />
     <article class="win mon mv-detail">
-      <div class={`mon-hero dx-hero t-${tipo}`}>
-        <h1>{d.nome}</h1>
-        <ul class="pdx-chips"><li><Tipo t={tipo} /></li>{d.k && d.k !== 'z' ? null : <li><Categoria c={cat} /></li>}{d.k ? <li class="pdx-chip">{TIPO_GOLPE[d.k]}</li> : null}{tm ? <li><a class="pdx-chip" href={link('itens', tm[0])}>{tm[1]}</a></li> : null}
-          {prio ? <li class="pdx-chip">Prioridade {prio > 0 ? `+${prio}` : prio}</li> : null}{d.so ? <li class="pdx-chip">Só em {d.so}</li> : null}</ul>
-        {d.k && d.k !== 'z' ? null : <dl class="dx-stats"><div><dt>Poder</dt><dd>{poder > 1 ? poder : '—'}</dd></div><div><dt>Precisão</dt><dd>{prec ? `${prec}%` : '—'}</dd></div><div><dt>PP</dt><dd>{d.k ? '—' : pp || '—'}</dd></div></dl>}
+      <TopoGolpe nome={d.nome} tipo={tipo} cat={d.k && d.k !== 'z' ? null : cat} poder={poder} precisao={prec} pp={d.k ? null : pp} semNumeros={d.k && d.k !== 'z'}
+        etiquetas={<>{d.k ? <li class="pdx-chip">{TIPO_GOLPE[d.k]}</li> : null}{tm ? <li><a class="pdx-chip" href={link('itens', tm[0])}>{tm[1]}</a></li> : null}
+          {prio ? <li class="pdx-chip">Prioridade {prio > 0 ? `+${prio}` : prio}</li> : null}{d.so ? <li class="pdx-chip">Só em {d.so}</li> : null}</>}>
         <Texto t={t} falta="Ainda sem descrição." />
         {g <= 3 && cat !== 2 && !d.k ? <p class="hint">Até a geração 3, a categoria vinha do tipo: todo golpe {tipo} era {cat ? 'especial' : 'físico'}.</p> : null}
         {d.fora.includes(g) ? <p class="hint">Não dá para usar na geração {g}.</p> : null}
         {d.novo ? <Novo /> : null}
-      </div>
+      </TopoGolpe>
       <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque="Este golpe" />
       {d.cristal ? <section class="dsec"><h2>Como usar</h2><p class="dx-text">Segurando <Ref r={d.cristal.item} tipo="itens" />{d.cristal.base ? <>, a partir de <Ref r={d.cristal.base} tipo="golpes" />.</> : <>, a partir de qualquer golpe de dano do tipo {tipo}. O poder está na página de cada golpe.</>}</p></section> : null}
       {d.k === 'max' ? <section class="dsec"><h2>Como usar</h2><p class="dx-text">{d.nome === 'Max Guard' ? 'Em Dynamax, todo golpe de status vira Max Guard.' : `Em Dynamax, todo golpe de dano do tipo ${tipo} vira ${d.nome}. O poder está na página de cada golpe.`}</p></section> : null}

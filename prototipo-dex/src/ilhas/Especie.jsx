@@ -4,9 +4,10 @@ import { DanoRecebido } from '../../../src/pecas/DanoRecebido.jsx';
 import { StatsBase } from '../../../src/pecas/StatsBase.jsx';
 import { GERACOES, na } from '../geracoes.js';
 import { useDados, useGeracao } from './estado.js';
-import { Brilhante, Palco, decimal } from './palco.jsx';
+import { Brilhante, Palco, decimal, genero } from './palco.jsx';
 import Uso from './Uso.jsx';
-import { EscolhaGeracao, Icone, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, CATEGORIA, RAIZ } from './pecas.jsx';
+import { LinhaPokemon } from '../../../src/pecas/Linhas.jsx';
+import { EscolhaGeracao, Tipo, Abas, Parte, Mudancas, Ref, link, soma, srcDe, BotaoVersus, CATEGORIA, RAIZ } from './pecas.jsx';
 
 // Mesmo desenho da linha evolutiva do save (src/ui/evo-linha.js)
 const Como = ({ children }) => <p class="evo-como"><i aria-hidden="true" /><span>{children}</span></p>;
@@ -53,11 +54,7 @@ function Evolucao({ evo, g, aqui }) {
 const TITULO_X = { mega: 'Mega Evolução', primal: 'Primal Reversion', gmax: 'Gigantamax' };
 /** Mega, Primal ou outra forma do mesmo Pokémon: o card da lista, com o link para a página dela. */
 const CartaoForma = ({ url, sprite, nome, tipos, bst }) => (
-  <a class={`result pdx-row t-${tipos[0]}`} href={link('pokemon', url)}>
-    <Icone sprite={sprite} ajustar />
-    <span class="r-main"><b>{nome}</b><span class="r-sub pdx-sub">{tipos.map(k => <Tipo key={k} t={k} />)}</span></span>
-    <span class="pdx-bst" title="Total dos stats base">{bst}<small>BST</small></span>
-  </a>
+  <LinhaPokemon abre={{ href: link('pokemon', url) }} src={srcDe(sprite)} nome={nome} tipos={tipos} bst={bst} />
 );
 /** Mega e Primal que existem na geração, com o link para a página de cada uma, e o Gigantamax, que não tem página. */
 function Transformacoes({ x, g }) {
@@ -148,7 +145,7 @@ export default function Especie({ json }) {
       <Palco d={d} tipos={tipos} brilhante={brilhante}>
         <ul class="dex-fatos">
           {d.m ? <li>{decimal(d.m)} m · {decimal(d.kg)} kg</li> : null}
-          {g > 1 ? <li>{f === null ? 'Sem gênero' : f === 0 ? 'Só machos' : f === 100 ? 'Só fêmeas' : `♂ ${decimal(100 - f)}% · ♀ ${decimal(f)}%`}</li> : null}
+          {g > 1 ? <li>{genero(f)}</li> : null}
           <li title={`Total dos stats base, maior que ${na(d.pos, g)[6]}% dos Pokémon`}>BST {soma(stats, g)}</li>
           <li>Surgiu na geração {d.g}</li>
           {d.lend ? <li>Lendário ou mítico</li> : null}

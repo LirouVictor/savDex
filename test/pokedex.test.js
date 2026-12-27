@@ -13,11 +13,12 @@ import { setLang, missing } from '../src/i18n.js';
 import { gen3Tables } from '../src/parser/gen3.js';
 import { ndsTables } from '../src/parser/nds.js';
 import { quetzalLearnDex, evolutionHtml, learnsetHtml } from '../src/ui/dex.js';
-import { pokedexWin, navBar, dexHead, DEX_TABS } from '../src/ui/render.js';
+import { navBar, dexHead, DEX_TABS } from '../src/ui/render.js';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
-import { pokedexEntries, filterEntries, movesMatching, movesMatchingAll, femalePct, genOf, speciesDetail, speciesMon, ownedOf, entryRow, listNote, danoDaEspecie, compareHtml, statRanks } from '../src/pokedex/view.js';
-import { DanoDaEspecie, StatsDaEspecie } from '../src/pokedex/pecas.jsx';
+import { pokedexEntries, filterEntries, movesMatching, movesMatchingAll, femalePct, genOf, speciesMon, ownedOf, listNote, danoDaEspecie, statRanks, geracoesDoJogo, tiposDoJogo } from '../src/pokedex/view.js';
+import { DanoDaEspecie, DuasEspecies, Especie, StatsDaEspecie } from '../src/pokedex/pecas.jsx';
+import { ListaDoSave } from '../src/pokedex/Lista.jsx';
 import { statRange } from '../src/parser/stats.js';
 import { larguraDaBarra } from '../src/ui/stats-barra.js';
 import { wildPlaces, wildAncestor, wildHtml, obtainable } from '../src/pokedex/wild.js';
@@ -30,6 +31,10 @@ import { defenseWithAbility } from '../src/analysis.js';
 import WILD from '../src/data/quetzal-wild.json';
 
 const TQ = { ...BASE, quetzal: Q };
+/** O detalhe de uma espécie, como o app desenha. */
+const detalhe = (e, p = {}) => desenhar(h(Especie, { e, T: TQ, ranks: statRanks(TODAS), ...p }));
+const TODAS = pokedexEntries(TQ, { id: 'quetzal' });
+const lista = p => desenhar(h(ListaDoSave, { T: TQ, jogo: { id: 'quetzal' }, pd: { entries: TODAS, caught: new Set([1]) }, ...p }));
 const names = list => list.map(e => e.species.name + (e.species.form ? '-' + e.species.form : ''));
 
 suite('Pokédex: espécies de cada jogo', () => {
@@ -122,6 +127,24 @@ suite('Pokédex: filtros e detalhe', () => {
     expect(femalePct({ genderByte: 127 })).toBe(50);
   });
 
+  it('lista: 60 por vez, a forma recuada embaixo da espécie, e só os filtros que o jogo tem', () => {
+    const pd = { entries: TODAS, caught: new Set([1]) };
+    const html = lista({ pd });
+    expect(pd.list).toHaveLength(TODAS.length); // para o anterior e o próximo do detalhe
+    expect(html.match(/class="result pdx-row/g)).toHaveLength(60);
+    expect(html).toContain('Mostrar mais 60');
+    expect(html).toMatch(/pdx-form t-grass[\s\S]*?Venusaur <\/span>Mega/);
+    expect(html.match(/pdx-got/g)).toHaveLength(1);
+    expect(html).toContain('Não capturados');
+    const T3 = gen3Tables(BASE, G3);
+    const g3 = lista({ T: T3, jogo: { id: 'emerald' }, pd: { entries: pokedexEntries(T3, { id: 'emerald' }), caught: null } });
+    for (const x of ['Não capturados', 'Megas', 'Aparece no jogo', 'Geração 4', '>fairy<']) expect(g3).not.toContain(x);
+    expect(g3).toContain('Geração 3');
+    expect(tiposDoJogo(T3)).toHaveLength(17);
+    expect(geracoesDoJogo(ndsTables(BASE, G3, N, 4), { gen: 4 })).toEqual(['4', '3', '2', '1']);
+    expect(geracoesDoJogo(TQ)[9]).toBe('hack');
+  });
+
   it('jogos oficiais: evolução pelo dex.json, só com espécies do jogo', async () => {
     const DEX = (await import('../src/data/dex.json')).default;
     const T3 = gen3Tables(BASE, G3);
@@ -139,9 +162,10 @@ suite('Pokédex: filtros e detalhe', () => {
     const mine = { speciesId: e.id, species: e.species, location: 'pc', where: 'BOX1', slot: 3, level: 30, moves: [] };
     const owned = ownedOf(e, [mine, { ...mine, egg: true }]);
     expect(owned).toHaveLength(1);
-    const html = speciesDetail(e, TQ, { caught: new Set([279]), owned });
+    const html = detalhe(e, { caught: new Set([279]), donos: owned });
     expect(html).toContain('Drizzle');
-    expect(html).toContain('data-own="0"');
+    expect(html).toContain('No seu save <span class="learn-count">1<');
+    expect(html).toContain('BOX1 · 3');
     expect(html).toContain('Capturado na Pokédex do save');
     expect(html).toContain('Geração 3');
     expect(html).toContain('♂ 50% · ♀ 50%');
@@ -162,7 +186,7 @@ suite('Pokédex: filtros e detalhe', () => {
     expect(ranks.pct(5, 0)).toBe(0);
     expect(ranks.pct(5, 999)).toBe(99); // ninguém supera a si mesmo: nunca 100
     const e = entries.find(x => x.species.name === 'Charmeleon');
-    const html = speciesDetail(e, TQ, { ranks });
+    const html = detalhe(e);
     const stats = nivel => desenhar(h(StatsDaEspecie, { sp: e.species, ranks, nivel }));
     const base = stats(0);
     // Aberto nos stats base, com o valor dentro da barra e a porcentagem ao lado
@@ -171,10 +195,10 @@ suite('Pokédex: filtros e detalhe', () => {
     expect(base).toMatch(/supera <\/span>\d+%/);
     expect(base).toContain('<span>Total</span> <b>405</b>');
     // Habilidades, dano recebido e stats, nessa ordem
-    expect(html.indexOf('data-mu')).toBeGreaterThan(html.indexOf('Habilidade 1'));
-    expect(html.indexOf('data-stats')).toBeGreaterThan(html.indexOf('data-mu'));
+    expect(html.indexOf('Dano recebido')).toBeGreaterThan(html.indexOf('Habilidade 1'));
+    expect(html.indexOf('Stats base')).toBeGreaterThan(html.indexOf('Dano recebido'));
     expect(html).toContain('#0005');
-    expect(html).toContain('data-shiny="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/5.png"');
+    expect(html).toContain('Brilhante');
     const nv100 = stats(100);
     expect(nv100).toContain('aria-pressed="true">Nv. 100');
     expect(nv100).toContain('<span>HP</span><b>226–320</b>');
@@ -316,12 +340,14 @@ suite('Pokédex: aparece no jogo, habilidade no dano, uso no competitivo e compa
   });
 
   it('detalhe com anterior/próxima e a comparação de duas espécies', () => {
-    const html = speciesDetail(by('Pelipper'), TQ, { nav: { i: 0, n: 3 } });
-    expect(html).toMatch(/data-nav="-1"[^>]*disabled/);
+    const html = detalhe(by('Pelipper'), { nav: { i: 0, n: 3 }, lados: [undefined, by('Ralts')] });
+    expect(html).toMatch(/aria-label="Anterior"[^>]*disabled/);
     expect(html).toContain('1 de 3 na lista');
-    expect(speciesDetail(by('Pelipper'), TQ)).not.toContain('data-nav');
-    const cmp = compareHtml(by('Pelipper'), by('Gengar'), TQ);
-    expect(cmp).toContain('data-cmp-open="1"');
+    expect(html).toContain('aria-label="Próximo: Ralts"');
+    expect(html).not.toContain('aria-label="Anterior: ');
+    expect(detalhe(by('Pelipper'))).not.toContain('pdx-arrow');
+    const cmp = desenhar(h(DuasEspecies, { a: by('Pelipper'), b: by('Gengar'), T: TQ }));
+    expect(cmp).toContain('Pelipper × Gengar');
     expect(cmp).toContain('cmp-hi');
   });
 });
@@ -332,10 +358,9 @@ suite('Pokédex em inglês', () => {
     setLang('en', EN);
     missing.clear();
     const entries = pokedexEntries(TQ, { id: 'quetzal' });
-    const data = { summary: { dex: { caught: [1] } }, party: [], pc: { boxes: [] } };
-    let html = pokedexWin(data, TQ) + listNote({ id: 'quetzal' }) + listNote({ id: 'hgss', gen: 4 });
+    let html = lista() + listNote({ id: 'quetzal' }) + listNote({ id: 'hgss', gen: 4 });
     const ranks = statRanks(entries);
-    entries.slice(0, 5).forEach((e, i) => { html += entryRow(e, i, new Set([1])) + speciesDetail(e, TQ, { caught: new Set([1]), nav: { i, n: 5 }, ranks }) + learnsetHtml(speciesMon(e), quetzalLearnDex(QL, QT), TQ, { link: true }) + desenhar(h(DanoDaEspecie, { sp: e.species, T: TQ })) + desenhar(h(StatsDaEspecie, { sp: e.species, ranks, nivel: 100 })) + compareHtml(e, entries[0], TQ); });
+    entries.slice(0, 5).forEach((e, i) => { html += detalhe(e, { caught: new Set([1]), nav: { i, n: 5 }, donos: [{ speciesId: e.id, species: e.species, location: 'party', slot: 1 }] }) + learnsetHtml(speciesMon(e), quetzalLearnDex(QL, QT), TQ, { link: true }) + desenhar(h(DanoDaEspecie, { sp: e.species, T: TQ })) + desenhar(h(StatsDaEspecie, { sp: e.species, ranks, nivel: 100 })) + desenhar(h(DuasEspecies, { a: e, b: entries[0], T: TQ })); });
     const idx = smogonIndex([SM9, SM9U]);
     html += usageHtml(idx, entries.find(e => e.species.name === 'Pelipper'), TQ, entries) + usageHtml(null, entries[0], TQ, entries) + usageHtml(idx, entries.find(e => e.species.name === 'Browt'), TQ, entries);
     html += wildHtml(147, Q) + wildHtml(6, Q) + wildHtml(151, Q) + wildHtml(246, Q) + wildHtml(249, Q) + wildHtml(245, Q) + wildHtml(1141, Q) + wildHtml(382, Q) + wildHtml(144, Q) + wildHtml(377, Q) + wildHtml(894, Q);

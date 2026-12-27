@@ -5,7 +5,8 @@ import { danoRecebido, tiposEm } from '../dados/dano.js';
 import { endereco } from '../chave.js';
 import { ATUAL, GERACOES, na } from '../geracoes.js';
 import { useGeracao, useLista } from './estado.js';
-import { EscolhaGeracao, Falha, Icone, Tipo, link, semAcento, soma } from './pecas.jsx';
+import { Comparacao } from '../../../src/pecas/Comparacao.jsx';
+import { EscolhaGeracao, Falha, Icone, link, semAcento, soma, srcDe } from './pecas.jsx';
 
 const STATS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 const RESULTADOS = 30;
@@ -31,51 +32,20 @@ function Escolher({ todos, fora, pegar, rotulo }) {
   );
 }
 
-const Cabeca = ({ x, tipos, trocar }) => (
-  <div class="dex-vs-cab">
-    <a class="cmp-head" href={link('pokemon', x.k.replace('.', '-'))}><Icone sprite={x.sprite} icone={x.icone} /><b>{x.nome}</b>{x.forma ? <small>{x.forma}</small> : null}
-      <span class="cmp-types">{tipos.map(t => <Tipo key={t} t={t} />)}</span></a>
-    <button type="button" class="btn btn-ghost btn-small" aria-label={`Trocar ${nomeDe(x)}`} onClick={trocar}>Trocar</button>
-  </div>
-);
-const Num = ({ x, y }) => <td class={`num${x > y ? ' cmp-hi' : ''}`}>{x}{x > y ? <span class="sr"> (maior)</span> : null}</td>;
-const Barra = ({ x, lado }) => <td class={`cmp-bar ${lado}`}><div class="bar"><i style={`width:${Math.round(Math.min(1, x / 255) * 100)}%;--h:${Math.round(Math.min(1, x / 150) * 120)}`} /></div></td>;
-const VEZES = { 0.5: '½×', 0.25: '¼×', 0.125: '⅛×' };
-const Vezes = ({ x }) => (x == null ? <span class="cmp-n">1×</span> : <span class={`mu-x ${x > 1 ? 'weak' : x > 0 ? 'resist' : 'immune'}`}>{VEZES[x] || `${x}×`}</span>);
-const porTipo = (tipos, g) => new Map(danoRecebido(tipos, null, g)[''].flatMap(([x, l]) => l.map(t => [t, x])));
-
-function Dano({ a, b, g }) {
-  const ma = porTipo(a, g), mb = porTipo(b, g);
-  const todos = tiposEm(g).filter(t => ma.has(t) || mb.has(t));
-  const muda = todos.filter(t => ma.get(t) !== mb.get(t)), igual = todos.filter(t => ma.get(t) === mb.get(t));
-  const Tabela = ({ l }) => <table class="cmp-mu"><tbody>{l.map(t => <tr key={t}><td><Vezes x={ma.get(t)} /></td><th scope="row"><Tipo t={t} /></th><td><Vezes x={mb.get(t)} /></td></tr>)}</tbody></table>;
-  return (
-    <section class="dsec"><h2>Dano recebido</h2>
-      {muda.length ? <Tabela l={muda} /> : <p class="hint">Recebem o mesmo dano de todos os tipos.</p>}
-      {igual.length ? <details class="cmp-same"><summary>Iguais nos dois ({igual.length})</summary><Tabela l={igual} /></details> : null}
-      <p class="hint">Só pelos tipos; não conta habilidade nem item.</p></section>
-  );
-}
-
 function Lado({ a, b, g, trocar }) {
-  // Sem geração em comum, cada um mostra os valores da última em que existe
-  const de = x => na(x.v, x.gs.includes(g) ? g : Math.max(...x.gs));
-  const [ta, sa, ha] = de(a), [tb, sb, hb] = de(b);
-  const linhas = STATS.map((n, i) => [g === 1 && i === 3 ? 'Special' : n, sa[i], sb[i]]).filter((_, i) => !(g === 1 && i === 4));
-  const habs = l => (l && l.length ? l.map((n, i) => <span key={n}>{i ? <br /> : null}<a href={link('habilidades', endereco(n))}>{n}</a></span>) : '—');
-  const tot = [soma(sa, g), soma(sb, g)];
-  return (
-    <div class="cmp">
-      <div class="cmp-heads"><Cabeca x={a} tipos={ta} trocar={() => trocar('a')} /><span class="cmp-x" aria-hidden="true">VS</span><Cabeca x={b} tipos={tb} trocar={() => trocar('b')} /></div>
-      <section class="dsec"><h2>Stats base</h2>
-        <table class="stats cmp-stats"><tbody>
-          {linhas.map(([n, x, y]) => <tr key={n}><Barra x={x} lado="l" /><Num x={x} y={y} /><th scope="row">{n}</th><Num x={y} y={x} /><Barra x={y} lado="r" /></tr>)}
-          <tr class="pdx-total"><td /><Num x={tot[0]} y={tot[1]} /><th scope="row">Total</th><Num x={tot[1]} y={tot[0]} /><td /></tr>
-        </tbody></table></section>
-      {g >= 3 ? <section class="dsec"><h2>Habilidades</h2><div class="cmp-abs"><p>{habs(ha)}</p><p>{habs(hb)}</p></div></section> : null}
-      <Dano a={ta} b={tb} g={g} />
-    </div>
-  );
+  const lado = (x, k) => {
+    // Sem geração em comum, cada um mostra os valores da última em que existe
+    const [tipos, stats, habs] = na(x.v, x.gs.includes(g) ? g : Math.max(...x.gs));
+    return {
+      abre: { href: link('pokemon', x.k.replace('.', '-')) }, src: srcDe(x.sprite, x.icone), icone: x.icone, nome: x.nome, forma: x.forma, tipos, stats,
+      total: soma(stats, g), dano: danoRecebido(tipos, null, g)[''],
+      habilidades: g >= 3 && habs?.length ? habs.map((n, i) => <span key={n}>{i ? <br /> : null}<a href={link('habilidades', endereco(n))}>{n}</a></span>) : null,
+      acao: <button type="button" class="btn btn-ghost btn-small" aria-label={`Trocar ${nomeDe(x)}`} onClick={() => trocar(k)}>Trocar</button>,
+    };
+  };
+  const la = lado(a, 'a'), lb = lado(b, 'b');
+  const stats = STATS.map((n, i) => [g === 1 && i === 3 ? 'Special' : n, la.stats[i], lb.stats[i]]).filter((_, i) => !(g === 1 && i === 4));
+  return <Comparacao a={la} b={lb} stats={stats} tipos={tiposEm(g)} />;
 }
 
 export default function Versus() {

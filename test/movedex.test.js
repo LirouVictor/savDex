@@ -9,7 +9,12 @@ import SM9 from '../src/data/smogon/gen9nationaldex.json';
 import { gen3Tables } from '../src/parser/gen3.js';
 import { quetzalLearnDex } from '../src/ui/dex.js';
 import { pokedexEntries } from '../src/pokedex/view.js';
-import { gameMoves, learnersIndex, mineIndex, moveRows, filterMoves, moveDetail, moveRow } from '../src/movedex/view.js';
+import { gameMoves, learnersIndex, mineIndex, moveRows, filterMoves, meusDoGolpe, quemAprende } from '../src/movedex/view.js';
+import { Golpe, ListaGolpes } from '../src/movedex/pecas.jsx';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
+import EN from '../src/i18n/en.js';
+import { setLang, missing } from '../src/i18n.js';
 import { smogonIndex } from '../src/builder/smogon.js';
 import { parseSpread, pickSpread, compareSpread, evText } from '../src/builder/spread.js';
 import { moveInfo } from '../src/parser/describe.js';
@@ -56,10 +61,26 @@ suite('Golpedex', () => {
     expect(list.map(r => r.info.name)).toEqual(['Surf']);
     expect(filterMoves(rows, { cat: '2', type: 'water' }).every(r => r.info.category === 2 && r.info.type === 'water')).toBe(true);
     expect(filterMoves(rows, { sort: 'power' })[0].info.power).toBeGreaterThanOrEqual(200);
-    expect(moveRow(list[0], 0)).toContain('Surf');
-    const { html, lists } = moveDetail(list[0], { T: TQ, dex, learners, all, entries, entryOf, nav: null });
+    const grupos = meusDoGolpe(surf, learners.get(surf), all, dex, entryOf);
+    expect(grupos.map(g => g.linhas.map(x => x.m.species.name))).toEqual([['Tentacool'], ['Pelipper'], []]);
+    expect(quemAprende(surf, learners.get(surf), dex).filter(([, l]) => l.length).length).toBeGreaterThan(1);
+    const props = { r: list[0], dex, learners, all, entryOf, minhas: new Set([tent]), texto: { text: 'Uma onda enorme.' }, nav: { i: 0, n: 2 } };
+    const html = desenhar(h(Golpe, props));
     expect(html).toContain('tutor (NOVO MOV.)'); // o Pelipper aprende pelo menu do Pokémon
-    expect(lists.length).toBeGreaterThan(1);
+    expect(html).toContain('Uma onda enorme.');
+    expect(html).toContain('id="aba-mine" aria-controls="parte-mine" aria-selected="true"');
+    // Sem ninguém do save, abre em quem aprende
+    expect(desenhar(h(Golpe, { ...props, all: [] }))).toContain('id="aba-who" aria-controls="parte-who" aria-selected="true"');
+    const md = { rows, dex };
+    const lista = () => desenhar(h(ListaGolpes, { md, T: TQ }));
+    expect(lista().match(/class="result mv-row/g)).toHaveLength(60);
+    expect(md.list).toHaveLength(rows.length);
+    setLang('en', EN);
+    missing.clear();
+    const en = desenhar(h(Golpe, props)) + lista();
+    setLang('pt');
+    expect(en).toContain('Who learns it');
+    expect([...missing]).toEqual([]);
   });
 });
 

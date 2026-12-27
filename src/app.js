@@ -95,9 +95,9 @@ function render() {
     </div>
     <div class="grp" id="grp-dex">
       ${R.dexHead()}
-      ${R.pokedexWin(data, T)}
-      ${R.movesWin(T)}
-      ${R.abilitiesWin()}
+      ${R.dexPartWin('pokedex-win', t('Pokédex'), true)}
+      ${R.dexPartWin('moves-win', t('Golpes'))}
+      ${R.dexPartWin('abilities-win', t('Habilidades'))}
       ${R.builderWin(data, Object.values(PROVIDERS))}
     </div>
     ${R.navBar()}`;
@@ -198,9 +198,7 @@ function render() {
     const dexWin = R.DEX_TABS.includes(id);
     det.addEventListener('toggle', () => {
       if (!dexWin) setFoldOpen(id, det.open);
-      if (id === 'pokedex-win' && det.open) setupPokedex(out);
-      if (id === 'moves-win' && det.open) setupMoves(out);
-      if (id === 'abilities-win' && det.open) setupAbilities(out);
+      if (det.open && DEX_LISTS[id]) setupDexList(id, det);
     });
     if (!dexWin && foldOpen(id)) det.open = true;
   }
@@ -290,8 +288,9 @@ addEventListener('popstate', () => { if (!dexFromHash()) dexPushed = false; appl
 
 // Pokédex do jogo: o pacote (lista de espécies, filtros e detalhe) só carrega quando a janela abre
 let pokedexMod = null;
-// O texto (view.js) e as peças em Preact (pecas.jsx) da Pokédex, num objeto só
-const loadPokedex = () => (pokedexMod ||= Promise.all([import('./pokedex/view.js'), import('./pokedex/pecas.jsx')]).then(([v, p]) => ({ ...v, ...p })).catch(e => { pokedexMod = null; throw e; }));
+// Cada parte da Dex tem as contas (view.js) e as telas em Preact (pecas.jsx), num objeto só
+const dexPack = files => Promise.all(files).then(([v, p]) => ({ ...v, ...p }));
+const loadPokedex = () => (pokedexMod ||= dexPack([import('./pokedex/view.js'), import('./pokedex/pecas.jsx')]).catch(e => { pokedexMod = null; throw e; }));
 
 /** A Pokédex do save aberto: as espécies do jogo, montadas uma vez por save. */
 async function pokedexState() {
@@ -299,183 +298,59 @@ async function pokedexState() {
   if (!cur.pokedex) {
     const P = await loadPokedex();
     const caught = cur.data.summary && cur.data.summary.dex && cur.data.summary.dex.caught;
-    cur.pokedex = { P, entries: P.pokedexEntries(T, cur.data.game), caught: caught ? new Set(caught) : null, list: [], page: 0, dex: null };
+    cur.pokedex = { P, entries: P.pokedexEntries(T, cur.data.game), caught: caught ? new Set(caught) : null, list: [] };
   }
   return cur.pokedex;
 }
 
-async function setupPokedex(out) {
-  const cur = state;
-  const $ = s => out.querySelector(s);
-  if (cur.pokedexWired) return;
-  cur.pokedexWired = true;
-  $('#pdx-count').textContent = t('Carregando…');
-  let pd;
-  try { pd = await pokedexState(); } catch (e) { console.error(e); cur.pokedexWired = false; $('#pdx-count').textContent = t('Não consegui abrir a Pokédex.'); return; }
-  if (state !== cur) return;
-  const note = pd.P.listNote(cur.data.game);
-  $('#pdx-note').innerHTML = note ? R.infoBtn(t('Pokédex'), note) : '';
-  const show = () => {
-    const total = pd.list.length;
-    const pages = Math.max(1, Math.ceil(total / pd.P.PAGE));
-    pd.page = Math.min(Math.max(0, pd.page), pages - 1);
-    const start = pd.page * pd.P.PAGE;
-    // Na ordem da Pokédex, a forma logo depois da espécie entra recuada embaixo dela
-    const byDex = !$('#pdx-sort').value || $('#pdx-sort').value === 'dex';
-    $('#pdx-results').innerHTML = pd.list.slice(start, start + pd.P.PAGE)
-      .map((e, j) => pd.P.entryRow(e, start + j, pd.caught, byDex && j ? pd.list[start + j - 1] : null)).join('');
-    $('#pdx-count').textContent = t(total === 1 ? '1 espécie' : '{n} espécies', { n: total });
-    const pager = $('#pdx-pager');
-    pager.classList.toggle('hidden', pages <= 1);
-    pager.querySelector('[data-page="-1"]').disabled = pd.page === 0;
-    pager.querySelector('[data-page="1"]').disabled = pd.page >= pages - 1;
-    $('#pdx-page').textContent = t('Página {p} de {n}', { p: pd.page + 1, n: pages });
-  };
-  // Filtros escondidos atrás do botão "Filtros" (o nome e a ordem ficam sempre à vista); na tela larga, abertos
-  const FILTERS = ['pdx-move', 'pdx-where', 'pdx-type', 'pdx-type2', 'pdx-caught', 'pdx-resist', 'pdx-gen', 'pdx-evo', 'pdx-cat', 'pdx-min'];
-  const toggle = $('#pdx-ftoggle'), panel = $('#pdx-filters');
-  const active = $('#pdx-active');
-  const setOpen = on => { panel.hidden = !on; toggle.setAttribute('aria-expanded', String(on)); active.hidden = on; };
-  // Os filtros ligados, à vista com os filtros recolhidos: uma etiqueta por filtro, o ✕ desliga
-  const PREFIX = { 'pdx-move': t('Golpes'), 'pdx-type': t('Tipo'), 'pdx-type2': t('Segundo tipo') };
-  const showActive = () => {
-    const chips = FILTERS.map(id => {
-      const el = $('#' + id);
-      if (!el || !el.value.trim()) return '';
-      let label;
-      if (id === 'pdx-min') label = `${$('#pdx-stat').selectedOptions[0].textContent} ≥ ${el.value.trim()}`;
-      else if (el.tagName === 'SELECT') label = (PREFIX[id] ? `${PREFIX[id]}: ` : '') + el.selectedOptions[0].textContent;
-      else label = `${PREFIX[id]}: ${el.value.trim()}`;
-      return `<button type="button" class="pdx-fchip" data-unfilter="${id}" aria-label="${R.esc(t('Desligar o filtro {f}', { f: label }))}">${R.esc(label)} <span aria-hidden="true">✕</span></button>`;
-    }).filter(Boolean);
-    active.innerHTML = chips.join('') + (chips.length > 1 ? `<button type="button" class="pdx-fchip pdx-fclear" data-unfilter="*">${t('Limpar filtros')}</button>` : '');
-  };
-  active.addEventListener('click', e => {
-    const b = e.target.closest('[data-unfilter]');
-    if (!b) return;
-    if (b.dataset.unfilter === '*') { $('#pdx-clear').click(); return; }
-    $('#' + b.dataset.unfilter).value = '';
-    const t2 = $('#pdx-type2');
-    if (!$('#pdx-type').value && t2.value && t2.value !== 'none') { $('#pdx-type').value = t2.value; t2.value = ''; }
-    run();
-    active.querySelector('[data-unfilter]')?.focus();
-  });
-  setOpen(window.matchMedia('(min-width: 960px)').matches);
-  toggle.addEventListener('click', () => setOpen(panel.hidden));
-  const run = async () => {
-    const v = id => ($('#' + id) ? $('#' + id).value : '');
-    const moveQ = v('pdx-move').trim();
-    // Filtro por golpe (e o de evolução nos jogos oficiais): carrega os golpes do jogo (os mesmos do detalhe) na primeira vez
-    if ((moveQ || (v('pdx-evo') && pd.P.evoNeedsDex(T))) && !pd.dex) {
-      $('#pdx-count').textContent = t('Carregando os golpes…');
-      try { pd.dex = (await loadDex()).dex; } catch (e) { console.error(e); $('#pdx-count').textContent = t('Não consegui carregar os golpes.'); return; }
-      if (state !== cur) return;
-    }
-    // Onde conseguir (Quetzal): os encontros lidos da ROM, no pacote do "Onde encontrar"
-    if (v('pdx-where') && !pd.obtain) {
-      $('#pdx-count').textContent = t('Carregando os encontros…');
-      try {
-        const Wm = await loadWild();
-        const RS = makeResolver(T);
-        pd.obtain = Wm.obtainable(T.quetzal, id => RS.species(id));
-      } catch (e) { console.error(e); $('#pdx-count').textContent = t('Não consegui carregar os encontros.'); return; }
-      if (state !== cur) return;
-    }
-    const moves = moveQ ? pd.P.movesMatchingAll(moveQ, pd.entries, pd.dex, T) : null;
-    pd.list = pd.P.filterEntries(pd.entries, {
-      q: v('pdx-q'), type: v('pdx-type'), caught: v('pdx-caught'), sort: v('pdx-sort'), moves, where: v('pdx-where'),
-      type2: v('pdx-type2'), resist: v('pdx-resist'), gen: v('pdx-gen'), evo: v('pdx-evo'), cat: v('pdx-cat'), stat: v('pdx-stat'), min: v('pdx-min').trim(),
-    }, { caught: pd.caught, dex: pd.dex, T, obtain: pd.obtain });
-    // Atalhos e grade de tipos acompanham os filtros
-    for (const b of out.querySelectorAll('#pokedex-win [data-quick]')) {
-      const [id, val] = b.dataset.quick.split(':');
-      b.setAttribute('aria-pressed', String(v(id) === val));
-    }
-    for (const b of out.querySelectorAll('#pdx-tgrid [data-type]')) {
-      const x = b.dataset.type;
-      b.setAttribute('aria-pressed', String(x === 'none' ? v('pdx-type2') === 'none' : v('pdx-type') === x || v('pdx-type2') === x));
-    }
-    // Quantos filtros estão ligados (aparece no botão, que fica fechado no celular)
-    const on = FILTERS.filter(id => v(id).trim()).length;
-    $('#pdx-on').textContent = on ? `(${on})` : '';
-    showActive();
-    pd.page = 0;
-    show();
-  };
-  let timer = 0;
-  const later = () => { clearTimeout(timer); timer = setTimeout(run, 200); };
-  for (const id of ['pdx-q', 'pdx-sort', 'pdx-stat', ...FILTERS]) {
-    const el = $('#' + id);
-    if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', later);
+/** Desenha a lista de cada parte da Dex na primeira vez que ela abre. */
+const DEX_LISTS = {
+  'pokedex-win': {
+    fail: () => t('Não consegui abrir a Pokédex.'),
+    draw: async () => {
+      const cur = state, pd = await pokedexState();
+      return el => pd.P.desenharLista(el, {
+        pd, T, jogo: cur.data.game, abrir: openSpecies, comparar: compareSpecies,
+        // Filtro por golpe (e o de evolução nos jogos oficiais): os golpes do jogo, os mesmos do detalhe
+        baixarGolpes: async () => (pd.dex ||= (await loadDex()).dex),
+        // Onde conseguir (Quetzal): os encontros lidos da ROM, no pacote do "Onde encontrar"
+        baixarEncontros: async () => {
+          const Wm = await loadWild(), RS = makeResolver(T);
+          return (pd.obtain ||= Wm.obtainable(T.quetzal, id => RS.species(id)));
+        },
+      });
+    },
+  },
+  'moves-win': {
+    fail: () => t('Não consegui abrir os golpes.'),
+    draw: async () => { const md = await movesState(); return el => md.M.desenharLista(el, { md, T, abrir: openMove }); },
+  },
+  'abilities-win': {
+    fail: () => t('Não consegui abrir as habilidades.'),
+    draw: async () => { const ad = await abilitiesState(); return el => ad.A.desenharLista(el, { ad, abrir: openAbility }); },
+  },
+};
+async function setupDexList(id, win) {
+  const cur = state, el = win.querySelector('[data-lista]');
+  cur.dexDrawn ||= new Set();
+  if (cur.dexDrawn.has(id)) return;
+  cur.dexDrawn.add(id);
+  try {
+    const draw = await DEX_LISTS[id].draw();
+    if (state === cur) draw(el);
+  } catch (e) {
+    console.error(e);
+    cur.dexDrawn.delete(id); // tenta de novo ao reabrir
+    if (state === cur) el.innerHTML = `<p class="error" role="alert">${DEX_LISTS[id].fail()}</p>`;
   }
-  // Atalhos: ligam o valor no filtro (o mesmo valor de novo desliga)
-  out.querySelector('#pokedex-win .pdx-quick').addEventListener('click', e => {
-    const b = e.target.closest('[data-quick]');
-    if (!b) return;
-    const [id, val] = b.dataset.quick.split(':');
-    const el = $('#' + id);
-    el.value = el.value === val ? '' : val;
-    run();
-  });
-  // Grade de tipos: até dois (o segundo, ou "Só um tipo", vai no segundo filtro); tocar de novo desliga
-  $('#pdx-tgrid').addEventListener('click', e => {
-    const b = e.target.closest('[data-type]');
-    if (!b) return;
-    const t1 = $('#pdx-type'), t2 = $('#pdx-type2'), x = b.dataset.type;
-    if (x === 'none') t2.value = t2.value === 'none' ? '' : 'none';
-    else if (t1.value === x) { t1.value = t2.value && t2.value !== 'none' ? t2.value : ''; if (t2.value !== 'none') t2.value = ''; }
-    else if (t2.value === x) t2.value = '';
-    else if (!t1.value) t1.value = x;
-    else t2.value = x;
-    run();
-  });
-  $('#pdx-clear').addEventListener('click', () => {
-    for (const id of FILTERS) if ($('#' + id)) $('#' + id).value = '';
-    $('#pdx-stat').value = 'bst';
-    run();
-  });
-  $('#pdx-pager').addEventListener('click', e => {
-    const b = e.target.closest('[data-page]');
-    if (!b) return;
-    pd.page += Number(b.dataset.page);
-    show();
-    const count = $('#pdx-count');
-    if (count.getBoundingClientRect().top < 0) count.scrollIntoView({ block: 'start' });
-  });
-  $('#pdx-results').addEventListener('click', e => {
-    const b = e.target.closest('[data-pdx]');
-    if (!b) return;
-    const entry = pd.list[+b.dataset.pdx];
-    if (pd.cmp) compareSpecies(pd.cmp, entry, b);
-    else openSpecies(entry, b);
-  });
-  // Comparar: a primeira espécie vem do detalhe ("VS"); o próximo toque na lista abre a comparação
-  $('#pdx-cmp').addEventListener('click', e => { if (e.target.closest('[data-cmp-cancel]')) setCompare(null); });
-  run();
-}
-
-/** Marca (ou desmarca, com null) a primeira espécie da comparação e mostra o aviso em cima da lista. */
-function setCompare(entry) {
-  const pd = state.pokedex;
-  const box = document.getElementById('pdx-cmp');
-  if (!pd || !box) return;
-  pd.cmp = entry;
-  box.classList.toggle('hidden', !entry);
-  box.innerHTML = entry ? `<span>${t('Comparar com {name}: toque em outra espécie da lista.', { name: `<b>${R.esc(entry.species.name)}${entry.species.form ? ` (${R.esc(entry.species.form)})` : ''}</b>` })}</span>
-    <button class="btn btn-ghost btn-small" type="button" data-cmp-cancel>${t('Cancelar')}</button>` : '';
 }
 
 /** Duas espécies lado a lado (na janela do detalhe). */
 async function compareSpecies(a, b, opener) {
   const pd = await pokedexState();
-  setCompare(null);
+  pd.escolherPar(null);
   const dlg = document.getElementById('detail');
-  dlg.innerHTML = pd.P.compareHtml(a, b, T);
-  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-  dlg.querySelector('.mon').addEventListener('click', e => {
-    const h = e.target.closest('[data-cmp-open]');
-    if (h) openSpecies(h.dataset.cmpOpen === '0' ? a : b, opener);
-  });
+  pd.P.desenharComparacao(dlg, { a, b, T, abrir: e => openSpecies(e, opener), fechar: () => dlg.close() });
   if (!dlg.open) showSheet(dlg, opener);
   dlg.scrollTop = 0;
 }
@@ -547,36 +422,34 @@ function foldFilters($, pre, ids, prefix, run, openWide = true) {
   };
 }
 
-/**
- * Abas dos detalhes de golpe e de habilidade (as mesmas da Pokédex): a escolhida fica em `st.tab` e vale para o próximo
- * (‹ ›); as setas trocam de aba quando o foco está nelas.
- */
-function wireDetailTabs(dlg, st) {
-  const tabs = dlg.querySelector('.pdx-tabs');
-  if (!tabs) return;
-  const setTab = k => {
-    const btn = tabs.querySelector(`[data-ptab="${k}"]`);
-    if (!btn) return;
-    st.tab = k;
-    for (const b of tabs.querySelectorAll('[data-ptab]')) b.setAttribute('aria-selected', String(b === btn));
-    for (const p of dlg.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== k;
-    const top = tabs.offsetTop - parseFloat(tabs.style.top || 0);
-    if (dlg.scrollTop > top) dlg.scrollTop = top;
+/** O que os três detalhes da Dex têm em comum: anterior e próximo pelo teclado, o nome na barra e as abas presas embaixo dela. */
+function wireDexDetail(dlg, { go, nav, wasOpen, open }) {
+  dlg.onkeydown = e => {
+    if (!nav || e.target.closest('input, select, textarea, .wild-map')) return;
+    if (e.key === 'ArrowLeft') go(-1);
+    else if (e.key === 'ArrowRight') go(1);
   };
-  tabs.addEventListener('click', e => { const b = e.target.closest('[data-ptab]'); if (b) setTab(b.dataset.ptab); });
-  tabs.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.stopPropagation();
-    const list = [...tabs.querySelectorAll('[data-ptab]')];
-    const next = list[(list.indexOf(document.activeElement) + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length];
-    if (next) { setTab(next.dataset.ptab); next.focus(); }
-  });
+  stickyName(dlg);
+  if (wasOpen) dlg.scrollTop = 0; else open();
+  dlg.querySelector('.pdx-tabs').style.top = `${dlg.querySelector('.sheet-bar').offsetHeight - 16}px`;
 }
+
+/** Trocou de aba com a página rolada: a aba nova começa no topo, logo embaixo das abas. */
+function scrollToTabs(dlg) {
+  const tabs = dlg.querySelector('.pdx-tabs'), top = tabs.offsetTop - parseFloat(tabs.style.top || 0);
+  if (dlg.scrollTop > top) dlg.scrollTop = top;
+}
+
+/** Posição de um item na lista filtrada, para o "6/1280" e as setas; null = aberto de fora da lista. */
+const navOf = (list, item) => { const i = list.indexOf(item); return i >= 0 ? { i, n: list.length } : null; };
 
 // Golpedex: o pacote (lista e detalhe dos golpes) só carrega quando a janela abre; usa as espécies da Pokédex e os
 // golpes por nível/tutor/ovo do detalhe (loadDex)
 let movesMod = null;
-const loadMoves = () => (movesMod ||= import('./movedex/view.js').catch(e => { movesMod = null; throw e; }));
+const loadMoves = () => (movesMod ||= dexPack([import('./movedex/view.js'), import('./movedex/pecas.jsx')]).catch(e => { movesMod = null; throw e; }));
+
+/** As espécies que há no save (sem ovos). */
+const ownedEntries = entryOf => new Set(state.all.filter(m => !m.egg).map(entryOf).filter(Boolean));
 
 /** A Golpedex do save aberto: os golpes do jogo e quem aprende cada um, montados uma vez por save. */
 async function movesState() {
@@ -588,77 +461,14 @@ async function movesState() {
     const byKey = new Map(pd.entries.map(e => [`${e.id}|${e.species.form || ''}`, e]));
     const entryOf = m => byKey.get(`${m.speciesId}|${m.species.form || ''}`) || byKey.get(`${m.speciesId}|`) || null;
     const mine = M.mineIndex(cur.all, learners, entryOf);
-    cur.movedex = { M, pd, dex: D.dex, learners, entryOf, rows: M.moveRows(T, cur.data.game, learners, mine), list: [], page: 0 };
+    cur.movedex = { M, pd, dex: D.dex, learners, entryOf, minhas: ownedEntries(entryOf), rows: M.moveRows(T, cur.data.game, learners, mine), list: [] };
   }
   return cur.movedex;
 }
 
-async function setupMoves(out) {
-  const cur = state;
-  const $ = s => out.querySelector(s);
-  if (cur.movesWired) return;
-  cur.movesWired = true;
-  $('#mv-count').textContent = t('Carregando…');
-  let md;
-  try { md = await movesState(); } catch (e) { console.error(e); cur.movesWired = false; $('#mv-count').textContent = t('Não consegui abrir os golpes.'); return; }
-  if (state !== cur) return;
-  if (!md.dex.rom) $('#mv-note').innerHTML = R.infoBtn(t('Golpes'), t('Quem aprende: golpes por nível dos jogos oficiais mais recentes; o jogo do save pode ser diferente. TM e tutor não entram.'));
-  const FILTERS = ['mv-type', 'mv-cat', 'mv-mine'];
-  let sync = () => {};
-  const show = () => {
-    const total = md.list.length;
-    const pages = Math.max(1, Math.ceil(total / md.M.PAGE));
-    md.page = Math.min(Math.max(0, md.page), pages - 1);
-    const start = md.page * md.M.PAGE;
-    $('#mv-results').innerHTML = md.list.slice(start, start + md.M.PAGE).map((r, j) => md.M.moveRow(r, start + j)).join('');
-    $('#mv-count').textContent = t(total === 1 ? '1 golpe' : '{n} golpes', { n: total });
-    const pager = $('#mv-pager');
-    pager.classList.toggle('hidden', pages <= 1);
-    pager.querySelector('[data-page="-1"]').disabled = md.page === 0;
-    pager.querySelector('[data-page="1"]').disabled = md.page >= pages - 1;
-    $('#mv-page').textContent = t('Página {p} de {n}', { p: md.page + 1, n: pages });
-  };
-  const run = () => {
-    const v = id => $('#' + id).value;
-    md.list = md.M.filterMoves(md.rows, { q: v('mv-q'), type: v('mv-type'), cat: v('mv-cat'), mine: v('mv-mine'), sort: v('mv-sort') });
-    for (const b of out.querySelectorAll('#mv-tgrid [data-type]')) b.setAttribute('aria-pressed', String(v('mv-type') === b.dataset.type));
-    md.page = 0;
-    sync();
-    show();
-  };
-  sync = foldFilters($, 'mv', FILTERS, { 'mv-type': t('Tipo') }, run);
-  // Grade de tipos: um tipo; tocar de novo desliga
-  $('#mv-tgrid').addEventListener('click', e => {
-    const b = e.target.closest('[data-type]');
-    if (!b) return;
-    const el = $('#mv-type');
-    el.value = el.value === b.dataset.type ? '' : b.dataset.type;
-    run();
-  });
-  let timer = 0;
-  const later = () => { clearTimeout(timer); timer = setTimeout(run, 200); };
-  for (const id of ['mv-q', 'mv-sort', ...FILTERS]) {
-    const el = $('#' + id);
-    el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', later);
-  }
-  $('#mv-pager').addEventListener('click', e => {
-    const b = e.target.closest('[data-page]');
-    if (!b) return;
-    md.page += Number(b.dataset.page);
-    show();
-    const count = $('#mv-count');
-    if (count.getBoundingClientRect().top < 0) count.scrollIntoView({ block: 'start' });
-  });
-  $('#mv-results').addEventListener('click', e => {
-    const b = e.target.closest('[data-mv]');
-    if (b) openMove(md.list[+b.dataset.mv], b);
-  });
-  run();
-}
-
 // Dex de habilidades: o pacote só carrega quando a janela abre; usa as espécies da Pokédex e as descrições de tips.js
 let abilitiesMod = null;
-const loadAbilities = () => (abilitiesMod ||= import('./abilitydex/view.js').catch(e => { abilitiesMod = null; throw e; }));
+const loadAbilities = () => (abilitiesMod ||= dexPack([import('./abilitydex/view.js'), import('./abilitydex/pecas.jsx')]).catch(e => { abilitiesMod = null; throw e; }));
 
 /** As habilidades do save aberto, com quem tem e a descrição de cada uma, montadas uma vez por save. */
 async function abilitiesState() {
@@ -670,144 +480,39 @@ async function abilitiesState() {
     const rows = A.abilityRows(pd.entries, cur.all, entryOf);
     const ctx = tipCtx();
     await Promise.all(rows.map(r => abilityText(r.name, ctx).then(x => { r.text = x.text; r.note = x.note; })));
-    cur.abilitydex = { A, pd, entryOf, rows, list: [], page: 0 };
+    cur.abilitydex = { A, pd, entryOf, minhas: ownedEntries(entryOf), rows, list: [] };
   }
   return cur.abilitydex;
 }
 
-async function setupAbilities(out) {
-  const cur = state;
-  const $ = s => out.querySelector(s);
-  if (cur.abilitiesWired) return;
-  cur.abilitiesWired = true;
-  $('#ab-count').textContent = t('Carregando…');
-  let ad;
-  try { ad = await abilitiesState(); } catch (e) { console.error(e); cur.abilitiesWired = false; $('#ab-count').textContent = t('Não consegui abrir as habilidades.'); return; }
-  if (state !== cur) return;
-  const FILTERS = ['ab-mine', 'ab-slot'];
-  let sync = () => {};
-  const show = () => {
-    const total = ad.list.length;
-    const pages = Math.max(1, Math.ceil(total / ad.A.PAGE));
-    ad.page = Math.min(Math.max(0, ad.page), pages - 1);
-    const start = ad.page * ad.A.PAGE;
-    $('#ab-results').innerHTML = ad.list.slice(start, start + ad.A.PAGE).map((r, j) => ad.A.abilityRow(r, start + j)).join('');
-    $('#ab-count').textContent = t(total === 1 ? '1 habilidade' : '{n} habilidades', { n: total });
-    const pager = $('#ab-pager');
-    pager.classList.toggle('hidden', pages <= 1);
-    pager.querySelector('[data-page="-1"]').disabled = ad.page === 0;
-    pager.querySelector('[data-page="1"]').disabled = ad.page >= pages - 1;
-    $('#ab-page').textContent = t('Página {p} de {n}', { p: ad.page + 1, n: pages });
+/** O que os detalhes de golpe e de habilidade recebem igual; `st` = movesState() ou abilitiesState(). */
+function detailProps(st, row, opener, openRow) {
+  const dlg = document.getElementById('detail'), nav = navOf(st.list, row), wasOpen = dlg.open;
+  const go = d => { const next = nav && st.list[nav.i + d]; if (next) openRow(next, opener); };
+  return {
+    dlg, wire: { go, nav, wasOpen, open: () => showSheet(dlg, opener) },
+    props: {
+      r: row, all: state.all, entryOf: st.entryOf, minhas: st.minhas, nav, ir: go, aba: st.tab, aoMudarAba: k => { st.tab = k; scrollToTabs(dlg); },
+      abrirMon: m => openDetail(m, opener), abrirEspecie: e => openSpecies(e, opener), fechar: () => dlg.close(),
+    },
   };
-  const run = () => {
-    const v = id => $('#' + id).value;
-    ad.list = ad.A.filterAbilities(ad.rows, { q: v('ab-q'), mine: v('ab-mine'), slot: v('ab-slot'), sort: v('ab-sort') });
-    ad.page = 0;
-    sync();
-    show();
-  };
-  sync = foldFilters($, 'ab', FILTERS, {}, run);
-  let timer = 0;
-  const later = () => { clearTimeout(timer); timer = setTimeout(run, 200); };
-  for (const id of ['ab-q', 'ab-sort', ...FILTERS]) {
-    const el = $('#' + id);
-    el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', later);
-  }
-  $('#ab-pager').addEventListener('click', e => {
-    const b = e.target.closest('[data-page]');
-    if (!b) return;
-    ad.page += Number(b.dataset.page);
-    show();
-    const count = $('#ab-count');
-    if (count.getBoundingClientRect().top < 0) count.scrollIntoView({ block: 'start' });
-  });
-  $('#ab-results').addEventListener('click', e => {
-    const b = e.target.closest('[data-ab]');
-    if (b) openAbility(ad.list[+b.dataset.ab], b);
-  });
-  run();
 }
 
 /** Detalhe de uma habilidade (na janela do detalhe). */
 async function openAbility(row, opener) {
-  if (!row) return;
-  const ad = await abilitiesState();
-  const dlg = document.getElementById('detail');
-  const wasOpen = dlg.open;
-  const i = ad.list.indexOf(row);
-  const { html, lists } = ad.A.abilityDetail(row, { all: state.all, entries: ad.pd.entries, entryOf: ad.entryOf, free: freeAbilityMode(state.data.game), nav: i >= 0 ? { i, n: ad.list.length } : null, tab: ad.tab });
-  dlg.innerHTML = html;
-  wireDetailTabs(dlg, ad);
-  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-  const go = d => { const next = ad.list[i + d]; if (next) openAbility(next, opener); };
-  for (const b of dlg.querySelectorAll('[data-nav]')) b.addEventListener('click', () => go(+b.dataset.nav));
-  dlg.querySelector('.mon').addEventListener('click', e => {
-    const mon = e.target.closest('[data-mon]');
-    if (mon) return openDetail(state.all[+mon.dataset.mon], opener);
-    const sp = e.target.closest('[data-pdx-entry]');
-    if (sp) return openSpecies(ad.pd.entries[+sp.dataset.pdxEntry], opener);
-    const more = e.target.closest('[data-more]');
-    if (more) {
-      const k = +more.dataset.more;
-      const ul = dlg.querySelector(`[data-list="${k}"]`);
-      ul.insertAdjacentHTML('beforeend', ad.A.learnerChips(lists[k], new Map(ad.pd.entries.map((x, j) => [x, j])), new Set(state.all.filter(m => !m.egg).map(ad.entryOf).filter(Boolean)), ad.A.LEARNER_SHOW));
-      more.remove();
-    }
-  });
-  dlg.onkeydown = e => {
-    if (!dlg.querySelector('[data-nav]') || e.target.closest('input, select, textarea')) return;
-    if (e.key === 'ArrowLeft') go(-1);
-    else if (e.key === 'ArrowRight') go(1);
-  };
-  stickyName(dlg);
-  const place = () => { const tabs = dlg.querySelector('.pdx-tabs'); if (tabs) tabs.style.top = `${dlg.querySelector('.sheet-bar').offsetHeight - 16}px`; };
-  if (wasOpen) { place(); dlg.scrollTop = 0; return; }
-  showSheet(dlg, opener);
-  place();
+  const ad = await abilitiesState(), { dlg, wire, props } = detailProps(ad, row, opener, openAbility);
+  ad.A.desenharHabilidade(dlg, { ...props, free: freeAbilityMode(state.data.game) });
+  wireDexDetail(dlg, wire);
 }
 
 /** Detalhe de um golpe da Golpedex (na janela do detalhe). */
 async function openMove(row, opener) {
   if (!row) return;
   const md = await movesState();
-  const dlg = document.getElementById('detail');
-  const wasOpen = dlg.open;
-  const i = md.list.indexOf(row);
-  const { html, lists } = md.M.moveDetail(row, { T, dex: md.dex, learners: md.learners, all: state.all, entries: md.pd.entries, entryOf: md.entryOf, nav: i >= 0 ? { i, n: md.list.length } : null, tab: md.tab });
-  dlg.innerHTML = html;
-  wireDetailTabs(dlg, md);
-  const text = dlg.querySelector('[data-mtext]');
-  moveText(row.id, tipCtx()).then(r => {
-    if (!text.isConnected) return;
-    text.textContent = r.text || t('Sem descrição para este golpe.');
-    if (r.note) text.insertAdjacentHTML('beforeend', `<small class="tip-note">${R.esc(r.note)}</small>`);
-  }).catch(() => { text.textContent = t('Sem descrição para este golpe.'); });
-  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-  const go = d => { const next = md.list[i + d]; if (next) openMove(next, opener); };
-  for (const b of dlg.querySelectorAll('[data-nav]')) b.addEventListener('click', () => go(+b.dataset.nav));
-  dlg.querySelector('.mon').addEventListener('click', e => {
-    const mon = e.target.closest('[data-mon]');
-    if (mon) return openDetail(state.all[+mon.dataset.mon], opener);
-    const sp = e.target.closest('[data-pdx-entry]');
-    if (sp) return openSpecies(md.pd.entries[+sp.dataset.pdxEntry], opener);
-    const more = e.target.closest('[data-more]');
-    if (more) {
-      const k = +more.dataset.more;
-      const ul = dlg.querySelector(`[data-list="${k}"]`);
-      ul.insertAdjacentHTML('beforeend', md.M.learnerChips(lists[k], new Map(md.pd.entries.map((x, j) => [x, j])), new Set(state.all.filter(m => !m.egg).map(md.entryOf).filter(Boolean)), md.M.LEARNER_SHOW));
-      more.remove();
-    }
-  });
-  dlg.onkeydown = e => {
-    if (!dlg.querySelector('[data-nav]') || e.target.closest('input, select, textarea')) return;
-    if (e.key === 'ArrowLeft') go(-1);
-    else if (e.key === 'ArrowRight') go(1);
-  };
-  stickyName(dlg);
-  const place = () => { const tabs = dlg.querySelector('.pdx-tabs'); if (tabs) tabs.style.top = `${dlg.querySelector('.sheet-bar').offsetHeight - 16}px`; };
-  if (wasOpen) { place(); dlg.scrollTop = 0; return; }
-  showSheet(dlg, opener);
-  place();
+  const texto = await moveText(row.id, tipCtx()).catch(() => ({ text: null }));
+  const { dlg, wire, props } = detailProps(md, row, opener, openMove);
+  md.M.desenharGolpe(dlg, { ...props, dex: md.dex, learners: md.learners, texto });
+  wireDexDetail(dlg, wire);
 }
 
 /** Detalhe de uma espécie da Pokédex (na janela do detalhe). */
@@ -815,43 +520,24 @@ async function openSpecies(entry, opener) {
   if (!entry) return;
   const pd = await pokedexState();
   const dlg = document.getElementById('detail');
-  const wasOpen = dlg.open;
-  const owned = pd.P.ownedOf(entry, state.all);
-  const i = pd.list.indexOf(entry);
-  const ranks = pd.P.statRanks(pd.entries);
-  pd.desfazer?.();
-  dlg.innerHTML = pd.P.speciesDetail(entry, T, { caught: pd.caught, owned, nav: i >= 0 ? { i, n: pd.list.length } : null, tab: pd.tab, ranks });
-  pd.desfazer = pd.P.montarPecas(dlg, { sp: entry.species, T, ranks, nivel: pd.statLv || 0, aoMudar: n => { pd.statLv = n; } }); // o nível escolhido vale para as próximas espécies
-  markCurrent(i);
-  // Abas: a escolhida vale para as próximas espécies (‹ ›); a barra das abas fica presa embaixo da barra do nome
-  const tabs = dlg.querySelector('.pdx-tabs');
-  const setTab = (k, remember = true) => {
-    const btn = tabs.querySelector(`[data-ptab="${k}"]`);
-    if (!btn || btn.hidden) return;
-    if (remember) pd.tab = k;
-    for (const b of tabs.querySelectorAll('[data-ptab]')) b.setAttribute('aria-selected', String(b === btn));
-    for (const p of dlg.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== k;
-    // Rolou para baixo do cabeçalho: a aba nova começa no topo, logo embaixo das abas
-    const top = tabs.offsetTop - parseFloat(tabs.style.top || 0);
-    if (dlg.scrollTop > top) dlg.scrollTop = top;
-  };
-  tabs.addEventListener('click', e => { const b = e.target.closest('[data-ptab]'); if (b) setTab(b.dataset.ptab); });
-  tabs.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.stopPropagation();
-    const list = [...tabs.querySelectorAll('[data-ptab]:not([hidden])')];
-    const at = list.indexOf(document.activeElement);
-    const next = list[(at + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length];
-    if (next) { setTab(next.dataset.ptab); next.focus(); }
+  const wasOpen = dlg.open, nav = navOf(pd.list, entry);
+  const go = d => { const next = nav && pd.list[nav.i + d]; if (next) openSpecies(next, opener); };
+  pd.P.desenharEspecie(dlg, {
+    e: entry, T, caught: pd.caught, donos: pd.P.ownedOf(entry, state.all), nav, lados: nav ? [pd.list[nav.i - 1], pd.list[nav.i + 1]] : [],
+    ranks: pd.P.statRanks(pd.entries), aba: pd.tab, nivel: pd.statLv, ir: go, abrirDoSave: m => openDetail(m, opener), fechar: () => dlg.close(),
+    // A aba e o nível dos stats escolhidos valem para as próximas espécies
+    aoMudar: m => { Object.assign(pd, m); if (m.tab) scrollToTabs(dlg); },
+    // O outro é escolhido na lista, que pode não ser a tela de onde o detalhe foi aberto
+    comparar: async () => {
+      dlg.close();
+      openDexArea('pokedex-win');
+      await setupDexList('pokedex-win', document.getElementById('pokedex-win'));
+      pd.escolherPar?.(entry);
+    },
+    carregarUso: slot => fillUsage(slot, entry, pd),
   });
+  pd.marcar?.(entry);
   fillWild(dlg, entry, pd);
-  // Competitivo: a aba só aparece com dados; se era a escolhida, abre quando os dados chegam
-  fillUsage(dlg, entry, pd).then(has => {
-    const b = tabs.querySelector('[data-ptab="usage"]');
-    if (!b || !b.isConnected) return;
-    b.hidden = !has;
-    if (has && pd.tab === 'usage') setTab('usage', false);
-  });
   fillDex(dlg, pd.P.speciesMon(entry)).then(() => {
     // Estágios da linha evolutiva viram botões (abrem o detalhe deles)
     for (const node of dlg.querySelectorAll('[data-evo] .evo-node[data-evo-id]:not(.here), [data-dex] .evo-node[data-evo-id]:not(.here)')) {
@@ -861,28 +547,9 @@ async function openSpecies(entry, opener) {
       node.tabIndex = 0;
     }
   });
-  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-  const go = d => { const next = pd.list[i + d]; if (next) openSpecies(next, opener); };
-  for (const b of dlg.querySelectorAll('[data-nav]')) b.addEventListener('click', () => go(+b.dataset.nav));
-  dlg.querySelector('[data-cmp]').addEventListener('click', () => {
-    setCompare(entry);
-    dlg.close();
-  });
   const mon = dlg.querySelector('.mon');
   const openEvo = node => { const e = evoEntry(pd, node.dataset.evoId); if (e) openSpecies(e, opener); };
   mon.addEventListener('click', e => {
-    // Brilhante: troca o retrato (o normal de volta se a imagem shiny não existir)
-    const sh = e.target.closest('[data-shiny]');
-    if (sh) {
-      const on = sh.getAttribute('aria-pressed') !== 'true';
-      const img = sh.parentElement.querySelector('img');
-      img.dataset.next = sh.dataset.normal;
-      img.src = on ? sh.dataset.shiny : sh.dataset.normal;
-      sh.setAttribute('aria-pressed', String(on));
-      return;
-    }
-    const b = e.target.closest('[data-own]');
-    if (b) return openDetail(owned[+b.dataset.own], opener);
     const mate = e.target.closest('[data-pdx-entry]');
     if (mate) return openSpecies(pd.entries[+mate.dataset.pdxEntry], opener);
     // Golpe da aba Golpes: abre o detalhe dele na Golpedex
@@ -895,24 +562,8 @@ async function openSpecies(entry, opener) {
     const node = e.target.closest('.evo-link');
     if (node && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEvo(node); }
   });
-  // Setas do teclado: anterior/próxima (fora dos campos e das listas que rolam para o lado)
-  dlg.onkeydown = e => {
-    if (!dlg.querySelector('[data-nav]') || e.target.closest('input, select, textarea, .wild-map')) return;
-    if (e.key === 'ArrowLeft') go(-1);
-    else if (e.key === 'ArrowRight') go(1);
-  };
   swipeNav(mon, go);
-  stickyName(dlg);
-  const place = () => { tabs.style.top = `${dlg.querySelector('.sheet-bar').offsetHeight - 16}px`; };
-  if (wasOpen) { place(); dlg.scrollTop = 0; return; }
-  if (!openSide(dlg, opener)) showSheet(dlg, opener);
-  place();
-}
-
-/** Na lista da Pokédex, marca a espécie aberta no detalhe (o painel do lado, no computador). */
-function markCurrent(i) {
-  for (const b of document.querySelectorAll('#pdx-results [aria-current]')) b.removeAttribute('aria-current');
-  if (i >= 0) document.querySelector(`#pdx-results [data-pdx="${i}"]`)?.setAttribute('aria-current', 'true');
+  wireDexDetail(dlg, { go, nav, wasOpen, open: () => { if (!openSide(dlg, opener)) showSheet(dlg, opener); } });
 }
 
 /**
@@ -966,7 +617,7 @@ function openSide(dlg, opener) {
     win.classList.remove('pdx-split');
     document.removeEventListener('keydown', onKey);
     window.removeEventListener('resize', onResize);
-    markCurrent(-1);
+    state.pokedex?.marcar?.(null);
     if (opener.isConnected) opener.focus({ preventScroll: true });
   }, { once: true });
   dlg.show();
@@ -975,9 +626,7 @@ function openSide(dlg, opener) {
 
 // Uso no competitivo (estatísticas do Smogon, as mesmas do montador), num pacote à parte
 let usageMod = null;
-async function fillUsage(dlg, entry, pd) {
-  const slot = dlg.querySelector('[data-usage]');
-  if (!slot) return false;
+async function fillUsage(slot, entry, pd) {
   try {
     const U = await (usageMod ||= import('./pokedex/usage.js').catch(e => { usageMod = null; throw e; }));
     const idx = await U.loadSmogon(state.data.game);
