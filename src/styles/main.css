@@ -1196,6 +1196,8 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .tip-h small, .tip-note { color: var(--muted); font-size: .74rem; }
 .tip-note { display: block; margin-top: 6px !important; }
 .move-desc .tip-note { margin-top: 2px !important; }
+.move-desc .dx-text { margin: 0; font-size: inherit; }
+.move-desc .dx-mais { margin-top: 6px; }
 
 /* Pokédex: estágio da linha evolutiva que abre o detalhe dele */
 button.evo-node { width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }

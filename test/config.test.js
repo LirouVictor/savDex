@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
 import { Configuracoes } from '../src/pecas/Config.jsx';
-import { estiloSalvo, temaSalvo, mudarEstilo, mudarTema } from '../src/ui/config.js';
+import { estiloSalvo, temaSalvo, mudarEstilo, mudarTema, reaplicar, acompanharEscolhas } from '../src/ui/config.js';
 
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const configHtml = p => desenhar(h(Configuracoes, p));
@@ -32,6 +32,34 @@ describe('Escolha guardada no aparelho', () => {
     expect([html.dataset, estiloSalvo(), temaSalvo()]).toEqual([{ estilo: 'redondo', theme: 'dark' }, 'redondo', 'dark']);
     mudarEstilo('pixelado'); mudarTema('sistema');
     expect([html.dataset, guardado.size]).toEqual([{}, 0]);
+  });
+  it('ao voltar para uma tela que ficou guardada, entra o que foi trocado em outra', () => {
+    html.dataset = { estilo: 'redondo', theme: 'dark' };
+    reaplicar();
+    expect(html.dataset).toEqual({});
+    guardado.set('estilo', 'redondo'); guardado.set('theme', 'light');
+    reaplicar();
+    expect(html.dataset).toEqual({ estilo: 'redondo', theme: 'light' });
+  });
+  it('a tela que ficou aberta por baixo acompanha a troca, venha o aviso que vier do navegador', () => {
+    const ouvintes = {}, ouvir = (e, f) => { ouvintes[e] = f; }, recarregar = vi.fn();
+    vi.stubGlobal('addEventListener', ouvir);
+    vi.stubGlobal('location', { reload: recarregar });
+    vi.stubGlobal('navigator', { onLine: true });
+    Object.assign(document, { addEventListener: ouvir, visibilityState: 'visible' });
+    acompanharEscolhas();
+    expect(Object.keys(ouvintes).sort()).toEqual(['focus', 'pageshow', 'storage', 'visibilitychange']);
+    for (const avisar of Object.values(ouvintes)) {
+      guardado.set('estilo', 'redondo'); html.dataset = {};
+      avisar({});
+      expect(html.dataset).toEqual({ estilo: 'redondo' });
+    }
+    expect(recarregar).not.toHaveBeenCalled();
+    guardado.set('lang', 'en');
+    document.visibilityState = 'hidden'; ouvintes.storage({});
+    expect(recarregar).not.toHaveBeenCalled();
+    document.visibilityState = 'visible'; ouvintes.visibilitychange({});
+    expect(recarregar).toHaveBeenCalledOnce();
   });
   it('valor desconhecido vale como o padrão', () => {
     guardado.set('estilo', 'xis'); guardado.set('theme', 'xis');
