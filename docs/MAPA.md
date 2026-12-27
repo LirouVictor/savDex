@@ -18,7 +18,6 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Ler Unbound / SoulGold | `src/parser/unbound.js` / `src/parser/soulgold.js` |
 | Ler Gen 3 oficial / DS | `src/parser/gen3.js` / `src/parser/nds.js` |
 | Stats, natureza, Hidden Power | `src/parser/stats.js`, `src/parser/natures.js` |
-| Barras dos stats base (largura e porcentagem, iguais no save e na Dex geral) | `src/ui/stats-barra.js`, `Barras` em `prototipo-dex/src/ilhas/pecas.jsx` |
 | Texto dos jogos de GBA | `src/parser/charset.js` |
 | Save de exemplo | `src/demo/demo.js` |
 
@@ -54,28 +53,36 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 
 ## Dex nacional (protótipo, `/dex/`)
 
-Projeto à parte, com dependências próprias (Astro e Preact). Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos oficiais, e times de torneio, com seletor de geração (1 a 9). Não lê save nem usa os dados das hackroms; de `src/` reaproveita o estilo, os sprites, a conta de stats e as traduções.
+Astro e Preact, com as dependências no `package.json` da raiz. Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos oficiais, e times de torneio, com seletor de geração (1 a 9). Não lê save nem usa os dados das hackroms; de `src/` reaproveita o estilo, os sprites, a conta de stats, as traduções e as peças de `src/pecas/`.
 
 | Funcionalidade | Onde fica |
 |---|---|
 | Tabelas por geração (geradas, não editar) | `prototipo-dex/src/nacional/` |
-| Gerador das tabelas (`npm --prefix prototipo-dex run dados`) | `prototipo-dex/tools/gerar-dados.mjs` |
+| Gerador das tabelas (`npm run dados`) | `prototipo-dex/tools/gerar-dados.mjs` |
 | Montagem das páginas, listas e "O que mudou" | `prototipo-dex/src/dados/dex.js` |
 | Tradução dos efeitos e dos métodos de evolução | `prototipo-dex/src/dados/textos-pt.js`, `prototipo-dex/src/dados/evolucao.js` |
 | Descrições dos itens em português | `prototipo-dex/src/dados/itens-pt.js` |
 | Competitivo (estatísticas do Smogon por geração) | `prototipo-dex/src/dados/uso.js`, `prototipo-dex/src/ilhas/Uso.jsx` |
 | Página de Mega e Primal (o Gigantamax fica na do Pokémon) | `prototipo-dex/src/ilhas/Mega.jsx`, `paginaMega` em `prototipo-dex/src/dados/dex.js` |
-| Topo e dano recebido, comuns às páginas de Pokémon e de Mega | `prototipo-dex/src/ilhas/palco.jsx` |
+| Topo comum às páginas de Pokémon e de Mega | `prototipo-dex/src/ilhas/palco.jsx` |
 | Versus (dois Pokémon lado a lado) | `prototipo-dex/src/ilhas/Versus.jsx`, `linhasVersus` em `prototipo-dex/src/dados/dex.js` |
 | Tipos, um ou dois combinados | `prototipo-dex/src/ilhas/Tipos.jsx`, `prototipo-dex/src/dados/tipos-combinados.js` |
 | Times (Mundial e finais do Smogon) | `prototipo-dex/src/ilhas/Times.jsx`, `prototipo-dex/src/dados/times.js` |
-| Gerador dos times do Mundial (`npm --prefix prototipo-dex run mundiais`) | `prototipo-dex/tools/gerar-mundiais.mjs` |
+| Gerador dos times do Mundial (`npm run mundiais`) | `prototipo-dex/tools/gerar-mundiais.mjs` |
 | Abas da Dex geral; no celular, as que não cabem ficam em "Mais" | `prototipo-dex/src/layouts/Dex.astro`, `prototipo-dex/src/pages/mais/` |
 | Dano recebido em cada geração | `prototipo-dex/src/dados/dano.js` |
 | Gerações dos filtros | `prototipo-dex/src/geracoes.js` |
 | Páginas e listas em JSON | `prototipo-dex/src/pages/` |
 | Partes interativas e geração escolhida | `prototipo-dex/src/ilhas/` |
 | Regra de segurança de `/dex/` | `prototipo-dex/csp.mjs` |
+
+## Peças em Preact, iguais no save e na Dex geral
+
+| Peça | Onde fica |
+|---|---|
+| Stats base em barras | `src/pecas/StatsBase.jsx`; as contas, em `src/ui/stats-barra.js` |
+| Dano recebido, com a escolha da habilidade | `src/pecas/DanoRecebido.jsx` |
+| Onde o detalhe da espécie, na Dex do save, usa as duas | `src/pokedex/pecas.jsx` (`montarPecas`) |
 
 ## Comum e publicação
 

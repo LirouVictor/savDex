@@ -1,8 +1,8 @@
-// O que a página de um Pokémon e a de uma Mega têm em comum: o topo com o sprite e os vizinhos, e o dano recebido.
+// O que a página de um Pokémon e a de uma Mega têm em comum: o topo com o sprite e os vizinhos.
 
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import { spriteUrl, SPRITE_BASE } from '../../../src/ui/sprites.js';
-import { Tipo, link, vezes } from './pecas.jsx';
+import { Tipo, link } from './pecas.jsx';
 import { useVizinhos } from './estado.js';
 
 export const decimal = n => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -42,17 +42,3 @@ export function Palco({ d, tipos, brilhante, mega, children }) {
 }
 
 export const Brilhante = ({ ligado, tocar }) => <button type="button" class="btn btn-ghost dex-brilho" aria-pressed={String(ligado)} onClick={tocar}>✦ <span>Brilhante</span></button>;
-
-export function Dano({ dano }) {
-  const [hab, setHab] = useState('');
-  const opcoes = Object.keys(dano), atual = opcoes.includes(hab) ? hab : '';
-  return (
-    <section class="dsec">
-      <h2>Dano recebido</h2>
-      {opcoes.length > 1 ? <div class="mu-abs" role="group" aria-label="Habilidade">{opcoes.map(o => <button key={o} type="button" class="btn btn-ghost btn-small" aria-pressed={String(o === atual)} onClick={() => setHab(o)}>{o || 'Só os tipos'}</button>)}</div> : null}
-      {dano[atual].map(([x, tipos]) => (
-        <div class="mu-row" key={x}><span class={`mu-x ${x > 1 ? 'weak' : x > 0 ? 'resist' : 'immune'}`}>{vezes(x)}</span><span class="mu-types">{tipos.map(t => <Tipo key={t} t={t} />)}</span></div>
-      ))}
-    </section>
-  );
-}

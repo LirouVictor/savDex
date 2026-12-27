@@ -5,15 +5,16 @@ import { atacando, defendendo } from '../dados/tipos-combinados.js';
 import { tiposEm } from '../dados/dano.js';
 import { GERACOES, MARCA } from '../geracoes.js';
 import { useGeracao, useLista } from './estado.js';
-import { EscolhaGeracao, Falha, Mon, MostrarMais, RAIZ, Tipo, useAosPoucos, useFiltros, vezes } from './pecas.jsx';
+import { muLabel } from '../../../src/ui/multiplicador.js';
+import { EscolhaGeracao, Falha, Mon, MostrarMais, RAIZ, Tipo, useAosPoucos, useFiltros } from './pecas.jsx';
 
 const TODAS = GERACOES.map(x => x.g);
 const PASSO = 24;
 const maiuscula = t => t[0].toUpperCase() + t.slice(1);
 
-/** `bom(vezes)` = o que é bom para quem escolheu os tipos (verde). */
+/** `bom(x)` = o que é bom para quem escolheu os tipos (verde). */
 const Linhas = ({ l, bom }) => (l.length ? l.map(([x, tipos]) => (
-  <div class="mu-row" key={x}><span class={`mu-x ${x === 0 ? 'immune' : bom(x) ? 'resist' : 'weak'}`}>{vezes(x)}</span><span class="mu-types">{tipos.map(t => <Tipo key={t} t={t} />)}</span></div>
+  <div class="mu-row" key={x}><span class={`mu-x ${x === 0 ? 'immune' : bom(x) ? 'resist' : 'weak'}`}>{muLabel(x)}</span><span class="mu-types">{tipos.map(t => <Tipo key={t} t={t} />)}</span></div>
 )) : <p class="hint">Dano normal em todos.</p>);
 
 function Pokemon({ tipos, g }) {

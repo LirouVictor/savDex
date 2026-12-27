@@ -1,6 +1,6 @@
 // Gera as tabelas da Dex nacional por geração (src/nacional/*.json).
 //
-//   npm --prefix prototipo-dex run dados
+//   npm run dados
 //
 // Fontes: @pkmn/dex (dados do Pokémon Showdown, MIT) para os valores de cada geração, e os CSV do PokeAPI, num commit
 // fixo, para sprites, itens fora de batalha, número dos TMs e golpes aprendidos em cada jogo. Nada de sets do Smogon.

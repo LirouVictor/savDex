@@ -14,7 +14,10 @@ import { gen3Tables } from '../src/parser/gen3.js';
 import { ndsTables } from '../src/parser/nds.js';
 import { quetzalLearnDex, evolutionHtml, learnsetHtml } from '../src/ui/dex.js';
 import { pokedexWin, navBar, dexHead, DEX_TABS } from '../src/ui/render.js';
-import { pokedexEntries, filterEntries, movesMatching, movesMatchingAll, femalePct, genOf, speciesDetail, speciesMon, ownedOf, entryRow, listNote, matchupHtml, compareHtml, statRanks, baseStatsHtml } from '../src/pokedex/view.js';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
+import { pokedexEntries, filterEntries, movesMatching, movesMatchingAll, femalePct, genOf, speciesDetail, speciesMon, ownedOf, entryRow, listNote, danoDaEspecie, compareHtml, statRanks } from '../src/pokedex/view.js';
+import { DanoDaEspecie, StatsDaEspecie } from '../src/pokedex/pecas.jsx';
 import { statRange } from '../src/parser/stats.js';
 import { larguraDaBarra } from '../src/ui/stats-barra.js';
 import { wildPlaces, wildAncestor, wildHtml, obtainable } from '../src/pokedex/wild.js';
@@ -160,17 +163,19 @@ suite('Pokédex: filtros e detalhe', () => {
     expect(ranks.pct(5, 999)).toBe(99); // ninguém supera a si mesmo: nunca 100
     const e = entries.find(x => x.species.name === 'Charmeleon');
     const html = speciesDetail(e, TQ, { ranks });
+    const stats = nivel => desenhar(h(StatsDaEspecie, { sp: e.species, ranks, nivel }));
+    const base = stats(0);
     // Aberto nos stats base, com o valor dentro da barra e a porcentagem ao lado
-    expect(html).toContain('aria-pressed="true">Base');
-    expect(html).toContain('<span>HP</span><b>58</b>');
-    expect(html).toMatch(/supera <\/span>\d+%/);
-    expect(html).toContain('<span>Total</span> <b>405</b>');
+    expect(base).toContain('aria-pressed="true">Base');
+    expect(base).toContain('<span>HP</span><b>58</b>');
+    expect(base).toMatch(/supera <\/span>\d+%/);
+    expect(base).toContain('<span>Total</span> <b>405</b>');
     // Habilidades, dano recebido e stats, nessa ordem
     expect(html.indexOf('data-mu')).toBeGreaterThan(html.indexOf('Habilidade 1'));
     expect(html.indexOf('data-stats')).toBeGreaterThan(html.indexOf('data-mu'));
     expect(html).toContain('#0005');
     expect(html).toContain('data-shiny="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/5.png"');
-    const nv100 = baseStatsHtml(e.species, ranks, 100);
+    const nv100 = stats(100);
     expect(nv100).toContain('aria-pressed="true">Nv. 100');
     expect(nv100).toContain('<span>HP</span><b>226–320</b>');
     // A barra cresce com o stat e enche no 200
@@ -291,11 +296,14 @@ suite('Pokédex: aparece no jogo, habilidade no dano, uso no competitivo e compa
     expect(g(['rock'], 'Solid Rock')[1.5]).toContain('water');
     expect(g(['bug', 'ghost'], 'Wonder Guard')[0]).toContain('normal');
     // Botões só com as habilidades da espécie que mudam o dano
-    const html = matchupHtml(by('Bronzong'), TQ);
-    expect(html).toContain('data-mu-ab=""');
-    expect(matchupHtml(by('Bronzong'), TQ, 'Heatproof')).toContain('Com a habilidade Heatproof');
-    expect(matchupHtml(by('Bronzong'), TQ, 'Heavy Metal')).not.toContain('Com a habilidade');
-    expect(matchupHtml(by('Bulbasaur'), TQ)).not.toContain('data-mu-ab');
+    const bronzong = danoDaEspecie(by('Bronzong').species, TQ);
+    expect(Object.keys(bronzong)).toEqual(['', 'Levitate', 'Heatproof']); // Heavy Metal não muda nada
+    expect(Object.fromEntries(bronzong.Levitate)[0]).toContain('ground');
+    expect(Object.fromEntries(bronzong[''])[2]).toContain('ground');
+    const dano = n => desenhar(h(DanoDaEspecie, { sp: by(n).species, T: TQ }));
+    expect(dano('Bronzong')).toContain('aria-pressed="true">Só os tipos');
+    expect(dano('Bronzong')).toContain('aria-pressed="false">Heatproof');
+    expect(dano('Bulbasaur')).not.toContain('aria-pressed');
   });
 
   it('uso no competitivo: golpes, itens e parceiros que existem no jogo', () => {
@@ -327,7 +335,7 @@ suite('Pokédex em inglês', () => {
     const data = { summary: { dex: { caught: [1] } }, party: [], pc: { boxes: [] } };
     let html = pokedexWin(data, TQ) + listNote({ id: 'quetzal' }) + listNote({ id: 'hgss', gen: 4 });
     const ranks = statRanks(entries);
-    entries.slice(0, 5).forEach((e, i) => { html += entryRow(e, i, new Set([1])) + speciesDetail(e, TQ, { caught: new Set([1]), nav: { i, n: 5 }, ranks }) + learnsetHtml(speciesMon(e), quetzalLearnDex(QL, QT), TQ, { link: true }) + matchupHtml(e, TQ, 'Overgrow') + compareHtml(e, entries[0], TQ); });
+    entries.slice(0, 5).forEach((e, i) => { html += entryRow(e, i, new Set([1])) + speciesDetail(e, TQ, { caught: new Set([1]), nav: { i, n: 5 }, ranks }) + learnsetHtml(speciesMon(e), quetzalLearnDex(QL, QT), TQ, { link: true }) + desenhar(h(DanoDaEspecie, { sp: e.species, T: TQ })) + desenhar(h(StatsDaEspecie, { sp: e.species, ranks, nivel: 100 })) + compareHtml(e, entries[0], TQ); });
     const idx = smogonIndex([SM9, SM9U]);
     html += usageHtml(idx, entries.find(e => e.species.name === 'Pelipper'), TQ, entries) + usageHtml(null, entries[0], TQ, entries) + usageHtml(idx, entries.find(e => e.species.name === 'Browt'), TQ, entries);
     html += wildHtml(147, Q) + wildHtml(6, Q) + wildHtml(151, Q) + wildHtml(246, Q) + wildHtml(249, Q) + wildHtml(245, Q) + wildHtml(1141, Q) + wildHtml(382, Q) + wildHtml(144, Q) + wildHtml(377, Q) + wildHtml(894, Q);

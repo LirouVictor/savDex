@@ -1,6 +1,6 @@
 # savDex
 
-Site estático que abre saves de Pokémon no navegador (Quetzal, Unbound, SoulGold, Gen 3 oficial e DS), mostra treinador, equipe e PC, tem uma Dex do jogo e monta equipes a partir das do competitivo. Vite + JS puro, publicado em <https://savdex.pages.dev/>. O autor (Victor) escreve em português: converse, comente o código e faça commits em português.
+Site estático que abre saves de Pokémon no navegador (Quetzal, Unbound, SoulGold, Gen 3 oficial e DS), mostra treinador, equipe e PC, tem uma Dex do jogo e monta equipes a partir das do competitivo. Vite, Astro e Preact (a página do save ainda é em boa parte JS puro, passando aos poucos), publicado em <https://savdex.pages.dev/>. O autor (Victor) escreve em português: converse, comente o código e faça commits em português.
 
 ## Antes de mexer
 
@@ -29,7 +29,7 @@ Para ver o app com dados, toque em "Ver um save de exemplo" (`#demo`). No Playwr
 - **Não chute.** Só chame de confirmado o que foi testado, em qualquer assunto: formato de save, comportamento da tela, resultado de comando. Na tela, o que não foi confirmado aparece como "provável" ou "não lido".
 - **A ROM é a fonte da verdade.** Guias, wikis e o Discord do hack podem estar velhos; quando divergem, vale a ROM.
 - **Sem assets dos jogos** (logos, telas, sons). Exceção: o mapa de região dos hacks suportados, tirado da ROM; mapa novo só quando o autor pedir. Sprites vêm do PokeAPI por URL.
-- **Leveza.** Sem framework e sem dependência de runtime. Pacote ou tabela que nem todo mundo usa é carregado sob demanda, e só se desenha o que está visível.
+- **Leveza.** Preact é a única dependência de runtime; outra, só com o ok do autor. Pacote ou tabela que nem todo mundo usa é carregado sob demanda, e só se desenha o que está visível.
 - **Dados do Smogon só derivados**, nunca o set copiado.
 
 ## Visual

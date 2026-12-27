@@ -7,7 +7,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 
 const files = dir => readdirSync(dir).flatMap(f => {
   const full = path.join(dir, f);
-  return statSync(full).isDirectory() ? files(full) : full.endsWith('.js') ? [full] : [];
+  return statSync(full).isDirectory() ? files(full) : /\.jsx?$/.test(full) ? [full] : [];
 });
 
 /** Lê um literal de texto ('…', "…" ou `…` sem ${}) a partir de src[i]; devolve [texto, fim] ou null. */
