@@ -9,6 +9,9 @@ export const NEWS = [
     date: '2026-12-27',
     pt: [
       'Dex geral em inglês: páginas, descrições e filtros seguem o idioma do navegador ou o escolhido nas Configurações. Funciona também sem internet, com a Dex guardada em cada idioma.',
+      'Dex geral, golpes e habilidades: a descrição agora é o texto completo do Pokémon Showdown, em português e em inglês, com o efeito de cada geração. O que é comprido fica em "Ver mais".',
+      'Dano recebido: Delta Stream, Desolate Land, Primordial Sea, Dark Aura e Fairy Aura agora entram na conta. Nas gerações 3 e 4, Lightning Rod e Storm Drain não aparecem mais como imunidade.',
+      'O card de habilidade e as linhas de golpes, itens e TMs abrem tocando em qualquer ponto, não só no nome.',
       'Página do Pokémon: cada stat mostra o valor dentro da barra, com abas para os stats base e a faixa nos níveis 50 e 100, e o dano recebido fica logo abaixo das habilidades. Igual na Dex geral e na do save.',
       'Dex do save com o visual da Dex geral: sprite grande com o anterior e o próximo dos lados, seções em cartões, filtros numa fileira só e listas que crescem com "Mostrar mais". Nas duas, golpes e habilidades ganharam a mesma fileira de filtros.',
       'Seus Pokémon com a mesma página da Dex: sprite grande, o anterior e o próximo da equipe, da caixa ou da busca dos lados, e os stats em barras com IV e EV. A busca do PC ganhou a fileira de filtros da Dex.',
@@ -30,6 +33,9 @@ export const NEWS = [
     ],
     en: [
       'Full Dex in English: pages, descriptions and filters follow your browser language or the one chosen in Settings. It also works offline, with the Dex saved in each language.',
+      'Full Dex, moves and abilities: the description is now the complete Pokémon Showdown text, in Portuguese and English, with the effect in each generation. Long ones continue under "Read more".',
+      'Damage taken: Delta Stream, Desolate Land, Primordial Sea, Dark Aura and Fairy Aura now count. In generations 3 and 4, Lightning Rod and Storm Drain no longer show as an immunity.',
+      'The ability card and the move, item and TM rows open when you tap anywhere on them, not just on the name.',
       'Pokémon page: each stat shows its value inside the bar, with tabs for base stats and the range at levels 50 and 100, and damage taken is right below abilities. Same in the Full Dex and in the save Dex.',
       'The save Dex now looks like the Full Dex: large sprite with the previous and next Pokémon at the sides, sections in cards, a single row of filters and lists that grow with "Show more". In both, moves and abilities got the same row of filters.',
       'Your Pokémon now use the same page as the Dex: large sprite, the previous and next Pokémon from the party, box or search at the sides, and stats in bars with IVs and EVs. The PC search got the Dex row of filters.',

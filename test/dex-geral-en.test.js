@@ -42,7 +42,7 @@ describe('Dex geral em inglês', () => {
   it('as descrições de golpes, habilidades e itens são as da fonte, por extenso e sem aviso de tradução', () => {
     for (const [tipo, l, pagina] of [['golpes', GOLPES, paginaGolpe], ['habilidades', HABILIDADES, paginaHabilidade], ['itens', ITENS, paginaItem]]) for (const x of l) {
       const p = pagina(x), fonte = (COMPLETOS[tipo][x.n] || x.t).map(y => y[1].replace(/^\(Gen \d\) /, ''));
-      for (const [, [texto, aviso]] of p.t) if (aviso || !fonte.includes(texto)) throw new Error(`${x.n}: ${texto}`);
+      for (const [, [texto, aviso]] of p.t) if (aviso || !(fonte.includes(texto) || (texto === 'No description in the source.' && /^(N\/A|- - -)$/.test(fonte[0])))) throw new Error(`${x.n}: ${texto}`);
     }
     expect(paginaGolpe(de(GOLPES, 'Thunderbolt')).t.at(-1)[1]).toEqual(['Has a 10% chance to paralyze the target.', '']);
     expect(paginaHabilidade(de(HABILIDADES, 'Delta Stream')).t.at(-1)[1][0]).toContain('removes the weaknesses of the Flying type');

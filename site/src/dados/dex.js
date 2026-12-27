@@ -8,12 +8,10 @@ import GOL from '../nacional/golpes.json';
 import HAB from '../nacional/habilidades.json';
 import ITE from '../nacional/itens.json';
 import COMPLETOS from '../nacional/textos-completos.json';
-import golpesDoApp from '../../../src/data/moves.json';
-import golpesPt from '../../../src/data/move-text-pt.json';
-import habilidadesPt from '../../../src/data/ability-text-pt.json';
 import { chave, endereco, vizinhoDaLista } from '../chave.js';
 import { ATUAL, COM_HABILIDADE, GERACOES, MARCA, na } from '../geracoes.js';
 import { emPortugues } from './textos-pt.js';
+import { completoEmPortugues, resumoEmPortugues } from './textos-completos-pt.js';
 import { itemEmPortugues } from './itens-pt.js';
 import { comoEvolui } from './evolucao.js';
 import { danoRecebido } from './dano.js';
@@ -66,31 +64,33 @@ export const nomesDeTudo = () => ({ pokemon: [...nomes(), ...MEGAS.map(etiquetaM
 
 // ---------- Textos ----------
 
-/** Dá prioridade à tradução feita da frase da própria geração; a do app (Pokémon Quetzal) só vale para o efeito atual. */
-function textos(t, pt, outra) {
-  const l = emPt(t, pt, outra);
+/** Descrição curta, para as listas e "O que mudou". `completo` é o texto por extenso da mesma fonte, em inglês: o começo dele
+ *  entra quando a frase curta não tem tradução própria. */
+function textos(t, completo, outra) {
+  const l = emPt(t, completo, outra);
   if (getLang() !== 'en') return l;
   // Em inglês vale a frase da fonte. Ela às vezes só foi reescrita de uma geração para outra; se a tradução é a mesma, o
   // efeito não mudou, e vale a frase mais nova.
-  const en = t.map(([, x]) => x.replace(/^\(Gen \d\) /, ''));
+  const en = t.map(([, x]) => (/^(N\/A|- - -)$/.test(x) ? traduzir('Sem descrição na fonte.') : x.replace(/^\(Gen \d\) /, '')));
   for (let i = en.length - 2; i >= 0; i--) if (l[i][1][0] === l[i + 1][1][0]) en[i] = en[i + 1];
   return t.map(([g], i) => [g, [en[i], '']]);
 }
-function emPt(t, pt, outra) {
-  return t.map(([g, en], i) => {
-    const nosso = emPortugues(en) || outra?.(en);
-    if (nosso) return [g, [nosso, '']];
-    if (i === t.length - 1 && pt) return [g, [pt, 'q']];
-    return [g, [en, 'en']];
+function emPt(t, completo, outra) {
+  return t.map(([g, en]) => {
+    const pt = emPortugues(en) || outra?.(en) || (completo && resumoEmPortugues(na(completo, t.find(([x]) => x > g)?.[0] - 1 || ATUAL)));
+    return [g, pt ? [pt, ''] : [en, 'en']];
   });
 }
-// A tradução está na numeração do app (pokeemerald-expansion), que se afasta da numeração oficial nos golpes da geração 8:
-// a ligação é pelo nome. Do 848 em diante o Quetzal tem golpes próprios (PT_SAME_ID, em src/ui/tips.js).
-const idNoApp = new Map(golpesDoApp.moves.map((x, id) => [x && chave(x[0]), id]).filter(([k, id]) => k && id <= 847));
-const textoGolpe = m => textos(m.t, m.k ? null : golpesPt[idNoApp.get(chave(m.n))]);
-const textoHabilidade = a => textos(a.t, habilidadesPt[chave(a.n)]);
-/** O efeito por extenso, para a página de cada um; listas e "O que mudou" ficam com a frase curta. Só existe em inglês. */
-const porExtenso = (tipo, x, curto) => (getLang() === 'en' && COMPLETOS[tipo][x.n]?.map(([g, s]) => [g, [s, '']])) || curto;
+/** Quem não está na tabela tem a frase curta igual ao texto por extenso. */
+const fonte = (tipo, x) => COMPLETOS[tipo][x.n] || x.t;
+const textoGolpe = m => textos(m.t, fonte('golpes', m));
+const textoHabilidade = a => textos(a.t, fonte('habilidades', a));
+/** O efeito por extenso, para a página de cada um; listas e "O que mudou" ficam com a frase curta. Os itens só têm em inglês. */
+const porExtenso = (tipo, x, curto) => {
+  if (getLang() === 'en') return COMPLETOS[tipo][x.n]?.map(([g, s]) => [g, [s, '']]) || curto;
+  const l = tipo !== 'itens' && fonte(tipo, x).map(([g, s]) => [g, [completoEmPortugues(s), '']]);
+  return l && l.every(([, [s]]) => s) ? l : curto;
+};
 const textoItem = i => textos(i.t, null, en => itemEmPortugues(i.n, en));
 
 // ---------- Pokémon ----------
