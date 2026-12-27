@@ -32,7 +32,7 @@ const BASE = 'https://www.smogon.com/stats';
 // atual tem poucas batalhas hoje: fica fixo no último mês completo em que era (Gen 8 National Dex em 2022-10, 824 mil
 // batalhas, contra 4 mil em 2026-09)
 const FORMATS = [['gen3ou'], ['gen4ou'], ['gen5ou'], ['gen8nationaldex', '2022-10'], ['gen9nationaldex'], ['gen9nationaldexubers'],
-  // Só a Dex geral usa (prototipo-dex/src/dados/uso.js): o formato oficial de duplas (VGC). O nome muda a cada
+  // Só a Dex geral usa (site/src/dados/uso.js): o formato oficial de duplas (VGC). O nome muda a cada
   // regulamento: quando mudar, troque aqui, no import e no rótulo de lá
   ['gen9championsvgc2026regmc']];
 const CUTOFF = 1500; // jogadores de nível médio para cima: muitos times e sem o ruído das partidas de iniciante

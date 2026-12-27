@@ -1,6 +1,8 @@
 // Tabelas do Quetzal tiradas da ROM (src/data/quetzal.json, gerado por tools/build-quetzal.mjs a partir da ROM
 // do jogador; a ROM não é versionada). Estes testes rodam sempre: usam só o JSON versionado.
 import { describe as suite, it, expect } from 'vitest';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
 import BASE from '../src/data/tables.js';
 import Q from '../src/data/quetzal.json';
 import { makeResolver } from '../src/parser/describe.js';
@@ -78,7 +80,8 @@ suite('Quetzal: golpes por nível da ROM', () => {
   const TQ = { ...BASE, quetzal: Q };
   it('lista própria do Quetzal pelo ID do save, sem o "provável"', async () => {
     const L = (await import('../src/data/quetzal-learn.json')).default;
-    const { quetzalLearnDex, learnsetHtml } = await import('../src/ui/dex.js');
+    const { quetzalLearnDex, GolpesQueAprende } = await import('../src/pokedex/Aprende.jsx');
+    const learnsetHtml = (m, dex, T) => desenhar(h(GolpesQueAprende, { m, dex, T }));
     const { levelMoveNames, learnLines } = await import('../src/ai/prompt.js');
     const dex = quetzalLearnDex(L);
     const mon = (speciesId, moves = []) => ({ speciesId, level: 50, species: R.species(speciesId), moves: moves.map(name => ({ name })) });
@@ -98,7 +101,8 @@ suite('Quetzal: golpes por nível da ROM', () => {
   it('golpes por tutor (menu NOVO MOV. → TUTOR) e de ovo, da ROM', async () => {
     const L = (await import('../src/data/quetzal-learn.json')).default;
     const TC = (await import('../src/data/quetzal-teach.json')).default;
-    const { quetzalLearnDex, learnsetHtml } = await import('../src/ui/dex.js');
+    const { quetzalLearnDex, GolpesQueAprende } = await import('../src/pokedex/Aprende.jsx');
+    const learnsetHtml = (m, dex, T) => desenhar(h(GolpesQueAprende, { m, dex, T }));
     const dex = quetzalLearnDex(L, TC);
     const names = ids => ids.map(id => R.move({ id, pp: 1 }).name);
     // Conferido no jogo: a lista TUTOR do Pelipper tem 90 golpes, de Acrobatics a Wing Attack

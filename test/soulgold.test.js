@@ -1,4 +1,6 @@
 import { describe as suite, it, expect, beforeAll } from 'vitest';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
 import { existsSync, readFileSync } from 'node:fs';
 import { loadSave, isSoulGold } from '../src/parser/load.js';
 import { calcStats } from '../src/parser/stats.js';
@@ -12,9 +14,13 @@ import SGL from '../src/data/soulgold-learn.json';
 import SGT from '../src/data/soulgold-teach.json';
 import { prepareBuild, movesetMode } from '../src/builder/build.js';
 import { soulgoldChain, soulgoldEvoMethod } from '../src/ui/evo-rom.js';
-import { soulgoldLearnDex, learnsetHtml, evolutionHtml } from '../src/ui/dex.js';
+import { soulgoldLearnDex } from '../src/ui/dex.js';
+import { Evolucao, GolpesQueAprende } from '../src/pokedex/Aprende.jsx';
 import { learnLines, levelMoveNames } from '../src/ai/prompt.js';
 import { soulgoldSpecies } from '../src/parser/soulgold.js';
+
+const evolutionHtml = (m, dex, T) => desenhar(h(Evolucao, { m, dex, T }));
+const learnsetHtml = (m, dex, T, abrir) => desenhar(h(GolpesQueAprende, { m, dex, T, abrir }));
 
 const load = bytes => loadSave(bytes, T, G, null, null, null, SG);
 const sid = name => SG.species.findIndex(r => r && r[0] === name && !r[1]);

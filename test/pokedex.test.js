@@ -12,7 +12,8 @@ import EN from '../src/i18n/en.js';
 import { setLang, missing } from '../src/i18n.js';
 import { gen3Tables } from '../src/parser/gen3.js';
 import { ndsTables } from '../src/parser/nds.js';
-import { quetzalLearnDex, evolutionHtml, learnsetHtml } from '../src/ui/dex.js';
+import { quetzalLearnDex } from '../src/ui/dex.js';
+import { Evolucao, GolpesQueAprende, evoArvore } from '../src/pokedex/Aprende.jsx';
 import { AbasDaDex, DEX_TABS, Navegacao } from '../src/save/Pagina.jsx';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
@@ -21,14 +22,22 @@ import { DanoDaEspecie, DuasEspecies, Especie, StatsDaEspecie } from '../src/pok
 import { ListaDoSave } from '../src/pokedex/Lista.jsx';
 import { statRange } from '../src/parser/stats.js';
 import { larguraDaBarra } from '../src/ui/stats-barra.js';
-import { wildPlaces, wildAncestor, wildHtml, obtainable } from '../src/pokedex/wild.js';
-import { usageHtml } from '../src/pokedex/usage.js';
+import { REGIONS, wildPlaces, wildAncestor, obtainable } from '../src/pokedex/wild.js';
+import { OndeEncontrar } from '../src/pokedex/Lugares.jsx';
+import { LinhaEvolutiva } from '../src/pecas/Evolucao.jsx';
+import { Uso, usageOf } from '../src/pokedex/Uso.jsx';
 import { smogonIndex } from '../src/builder/smogon.js';
 import SM9 from '../src/data/smogon/gen9nationaldex.json';
 import SM9U from '../src/data/smogon/gen9nationaldexubers.json';
 import { makeResolver } from '../src/parser/describe.js';
 import { defenseWithAbility } from '../src/analysis.js';
 import WILD from '../src/data/quetzal-wild.json';
+
+// Sem região escolhida, junta o que a tela mostra em cada uma
+const wildHtml = (id, Q, p = {}) => (p.regiao ? [p.regiao] : REGIONS).map(regiao => desenhar(h(OndeEncontrar, { id, Q, ...p, regiao }))).join('');
+const usageHtml = (idx, e, T, entries) => { const u = idx && usageOf(idx, e, T, entries); return u || !idx ? desenhar(h(Uso, { u, semDados: !idx, abrir() {} })) : ''; };
+const evolutionHtml = (m, dex, T) => desenhar(h(Evolucao, { m, dex, T }));
+const learnsetHtml = (m, dex, T, abrir) => desenhar(h(GolpesQueAprende, { m, dex, T, abrir }));
 
 const TQ = { ...BASE, quetzal: Q };
 /** O detalhe de uma espécie, como o app desenha. */
@@ -212,9 +221,9 @@ suite('Pokédex: filtros e detalhe', () => {
     const html = learnsetHtml(m, dex, TQ);
     expect(html).toContain('lm-head');
     expect(html).toMatch(/lm-cat cat-[012]/);
-    expect(html).not.toContain('data-open-move');
-    const linked = learnsetHtml(m, dex, TQ, { link: true });
-    expect(linked).toMatch(/data-open-move="\d+"/);
+    expect(html).toMatch(/data-tip="m:\d+"/);
+    const linked = learnsetHtml(m, dex, TQ, () => {});
+    expect(linked).not.toContain('data-tip');
     expect(linked).toContain('Toque num golpe para ver o detalhe dele.');
   });
 });
@@ -238,11 +247,11 @@ suite('Pokédex: onde encontrar (Quetzal)', () => {
   it('quem não aparece na natureza mostra a pré-evolução', () => {
     expect(wildPlaces(6)).toEqual([]);
     expect(wildAncestor(6, Q)).toBe(4);
-    const html = wildHtml(6, Q, { nameOf: id => ({ name: id === 4 ? 'Charmander' : '?' }) });
+    const html = wildHtml(6, Q, { especieDe: id => ({ name: id === 4 ? 'Charmander' : '?' }) });
     expect(html).toContain('Capture <b>Charmander</b> e evolua');
     expect(html).toContain('wild-pin');
     // Abre na região onde o jogador está, se a espécie aparece nela
-    expect(wildHtml(147, Q, { region: 'kanto' })).toMatch(/data-region="kanto" aria-pressed="true"/);
+    expect(wildHtml(147, Q, { regiao: 'kanto' })).toMatch(/aria-pressed="true">Kanto/);
   });
 
   it('encontros únicos (lendários) lidos da ROM', () => {
@@ -251,10 +260,10 @@ suite('Pokédex: onde encontrar (Quetzal)', () => {
     expect(at(382, 'Torre Oculta').rows[0][0]).toBe(7);
     expect(at(249, 'Ilhas Redemoinho')).toBeTruthy();
     expect(at(250, 'Torre do Sino')).toBeTruthy();
-    const html = wildHtml(150, Q, { caught: false });
+    const html = wildHtml(150, Q, { pegou: false });
     expect(html).toContain('Encontro único · Nv. 70');
     expect(html).toContain('ainda não marca esta espécie como capturada');
-    expect(wildHtml(150, Q, { caught: true })).toContain('já marca esta espécie como capturada');
+    expect(wildHtml(150, Q, { pegou: true })).toContain('já marca esta espécie como capturada');
   });
 
   it('requisitos pela ROM em todas as regiões: Johto pela tabela de encontros únicos, Hoenn e Kanto pelas funções de cada encontro', () => {
@@ -278,13 +287,13 @@ suite('Pokédex: onde encontrar (Quetzal)', () => {
     expect(at(384, 'Sky Pillar').rows).toContainEqual([7, 50, 50, 0]);
     expect(at(243, 'Route 10').rows).toContainEqual([7, 40, 40, 0]);
     // Articuno: regras diferentes em cada região
-    const articuno = wildHtml(144, Q, { region: 'hoenn' });
+    const articuno = wildHtml(144, Q);
     expect(articuno).toContain('<li>Equipe de 5 ou 6 Pokémon do tipo Ice.</li>');
     expect(articuno).toContain('a equipe não é conferida; vale: Ter vencido a Liga de Hoenn.');
     expect(articuno).toContain('Encontro da história');
     expect(wildHtml(243, Q)).toContain('<li>Equipe de 6 Pokémon do tipo Electric.</li>');
     expect(wildHtml(494, Q)).toContain('<li>Ter mais de ₽ 999.999 (₽ 1.000.000 ou mais).</li>');
-    const deoxys = wildHtml(386, Q, { region: 'hoenn' });
+    const deoxys = wildHtml(386, Q);
     expect(deoxys).toContain('Em parte');
     expect(deoxys).not.toContain('guia');
     // Quem só evolui de um lendário não mostra os requisitos do ancestral
@@ -334,7 +343,7 @@ suite('Pokédex: aparece no jogo, habilidade no dano, uso no competitivo e compa
     const idx = smogonIndex([SM9, SM9U]);
     const html = usageHtml(idx, by('Pelipper'), TQ, entries);
     expect(html).toContain('Hurricane');
-    expect(html).toContain('data-pdx-entry');
+    expect(html).toContain('class="usage-mate"');
     expect(usageHtml(idx, by('Browt'), TQ, entries)).toBe(''); // sem dados: a aba Competitivo não aparece
     expect(usageHtml(null, by('Pelipper'), TQ, entries)).toContain('Não consegui');
   });
@@ -360,7 +369,7 @@ suite('Pokédex em inglês', () => {
     const entries = pokedexEntries(TQ, { id: 'quetzal' });
     let html = lista() + listNote({ id: 'quetzal' }) + listNote({ id: 'hgss', gen: 4 });
     const ranks = statRanks(entries);
-    entries.slice(0, 5).forEach((e, i) => { html += detalhe(e, { caught: new Set([1]), nav: { i, n: 5 }, donos: [{ speciesId: e.id, species: e.species, location: 'party', slot: 1 }] }) + learnsetHtml(speciesMon(e), quetzalLearnDex(QL, QT), TQ, { link: true }) + desenhar(h(DanoDaEspecie, { sp: e.species, T: TQ })) + desenhar(h(StatsDaEspecie, { sp: e.species, ranks, nivel: 100 })) + desenhar(h(DuasEspecies, { a: e, b: entries[0], T: TQ })); });
+    entries.slice(0, 5).forEach((e, i) => { html += detalhe(e, { caught: new Set([1]), nav: { i, n: 5 }, donos: [{ speciesId: e.id, species: e.species, location: 'party', slot: 1 }] }) + learnsetHtml(speciesMon(e), quetzalLearnDex(QL, QT), TQ, () => {}) + desenhar(h(DanoDaEspecie, { sp: e.species, T: TQ })) + desenhar(h(StatsDaEspecie, { sp: e.species, ranks, nivel: 100 })) + desenhar(h(DuasEspecies, { a: e, b: entries[0], T: TQ })); });
     const idx = smogonIndex([SM9, SM9U]);
     html += usageHtml(idx, entries.find(e => e.species.name === 'Pelipper'), TQ, entries) + usageHtml(null, entries[0], TQ, entries) + usageHtml(idx, entries.find(e => e.species.name === 'Browt'), TQ, entries);
     html += wildHtml(147, Q) + wildHtml(6, Q) + wildHtml(151, Q) + wildHtml(246, Q) + wildHtml(249, Q) + wildHtml(245, Q) + wildHtml(1141, Q) + wildHtml(382, Q) + wildHtml(144, Q) + wildHtml(377, Q) + wildHtml(894, Q);
@@ -373,13 +382,13 @@ suite('Pokédex em inglês', () => {
 
 suite('Pokédex: linha evolutiva com 3+ ramos', () => {
   it('tronco, ramos em grade e o ramo comprido (Applin: Dipplin → Hydrapple) na mesma coluna', async () => {
-    const { evoHtml } = await import('../src/ui/evo-linha.js');
+    const evoHtml = chain => desenhar(h(LinhaEvolutiva, { raizes: evoArvore(chain), cartao: ({ n }) => `[${n[0]}]` }));
     const applin = [[840, null], [841, 840], [842, 840], [1011, 840], [1019, 1011]];
-    const html = evoHtml(applin, n => `[${n[0]}]`, () => '');
+    const html = evoHtml(applin);
     expect(html.match(/class="evo-ramo"/g)).toHaveLength(3);
     expect(html).toMatch(/evo-ramo"><div class="evo-linha">\[1011\]<p class="evo-como">.*?<\/p>\[1019\]/);
     // Poliwag → Poliwhirl → dois ramos
-    expect(evoHtml([[60, null], [61, 60], [62, 61], [186, 61]], n => `[${n[0]}]`, () => '').match(/class="evo-ramo"/g)).toHaveLength(2);
+    expect(evoHtml([[60, null], [61, 60], [62, 61], [186, 61]]).match(/class="evo-ramo"/g)).toHaveLength(2);
   });
 });
 

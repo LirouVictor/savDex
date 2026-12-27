@@ -7,8 +7,9 @@ import G3 from './data/gen3.json';
 import { toCSV, toShowdown, showdownTeam, toJSON, fileBase } from './export.js';
 import { t, locale } from './i18n.js';
 import { download, downloadBlob, copyText } from './ui/io.js';
-import { MEGA_GAMES, esc } from './ui/render.js';
+import { MEGA_GAMES } from './ui/render.js';
 import { DEX_TABS, desenharPagina } from './save/Pagina.jsx';
+import { ImagemDaEquipe } from './save/ImagemDaEquipe.jsx';
 import { desenharDetalhe } from './save/Detalhe.jsx';
 import { makeResolver } from './parser/describe.js';
 import { montar } from './pecas/montar.js';
@@ -239,7 +240,7 @@ async function setupDexList(id, win) {
   } catch (e) {
     console.error(e);
     cur.dexDrawn.delete(id); // tenta de novo ao reabrir
-    if (state === cur) el.innerHTML = `<p class="error" role="alert">${DEX_LISTS[id].fail()}</p>`;
+    if (state === cur) montar(el, h('p', { class: 'error', role: 'alert' }, DEX_LISTS[id].fail()));
   }
 }
 
@@ -264,9 +265,8 @@ function showSheet(dlg, opener) {
   dlg.showModal();
 }
 
-/** A entrada da Pokédex de um estágio da linha evolutiva (`data-evo-id`: números do jogo, ou da PokeAPI nos oficiais). */
-function evoEntry(pd, ids) {
-  const nums = ids.split(' ').map(Number);
+/** A entrada da Pokédex de um estágio da linha evolutiva (`nums` = números do jogo, ou da PokeAPI nos oficiais). */
+function evoEntry(pd, nums) {
   const rom = !!(T.quetzal || T.unbound || T.soulgold);
   for (const n of nums) {
     const e = rom ? pd.entries.find(x => x.id === n) : pd.entries.find(x => (x.species.dexId || (!x.species.form && x.nat)) === n);
@@ -388,35 +388,12 @@ async function openSpecies(entry, opener) {
       await setupDexList('pokedex-win', document.getElementById('pokedex-win'));
       pd.escolherPar?.(entry);
     },
-    carregarUso: slot => fillUsage(slot, entry, pd),
+    abrirEspecie: e => openSpecies(e, opener), entradaDe: nums => evoEntry(pd, nums),
+    abrirGolpe: id => movesState().then(md => openMove(md.rows.find(r => r.id === id), opener)).catch(err => console.error(err)),
+    baixarDex: loadDex, baixarUso: () => usageProps(entry, pd), baixarLugares: T.quetzal ? () => wildProps(entry, pd) : null,
   });
   pd.marcar?.(entry);
-  fillWild(dlg, entry, pd);
-  fillDex(dlg, pd.P.speciesMon(entry)).then(() => {
-    // Estágios da linha evolutiva viram botões (abrem o detalhe deles)
-    for (const node of dlg.querySelectorAll('[data-evo] .evo-node[data-evo-id]:not(.here), [data-dex] .evo-node[data-evo-id]:not(.here)')) {
-      if (!evoEntry(pd, node.dataset.evoId)) continue;
-      node.classList.add('evo-link');
-      node.setAttribute('role', 'button');
-      node.tabIndex = 0;
-    }
-  });
-  const mon = dlg.querySelector('.mon');
-  const openEvo = node => { const e = evoEntry(pd, node.dataset.evoId); if (e) openSpecies(e, opener); };
-  mon.addEventListener('click', e => {
-    const mate = e.target.closest('[data-pdx-entry]');
-    if (mate) return openSpecies(pd.entries[+mate.dataset.pdxEntry], opener);
-    // Golpe da aba Golpes: abre o detalhe dele na Golpedex
-    const mv = e.target.closest('[data-open-move]');
-    if (mv) return movesState().then(md => openMove(md.rows.find(r => r.id === +mv.dataset.openMove), opener)).catch(err => console.error(err));
-    const node = e.target.closest('.evo-link');
-    if (node) openEvo(node);
-  });
-  mon.addEventListener('keydown', e => {
-    const node = e.target.closest('.evo-link');
-    if (node && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEvo(node); }
-  });
-  swipeNav(mon, go);
+  swipeNav(dlg.querySelector('.mon'), go);
   wireDexDetail(dlg, { go, nav, wasOpen, open: () => { if (!openSide(dlg, opener)) showSheet(dlg, opener); } });
 }
 
@@ -480,39 +457,26 @@ function openSide(dlg, opener) {
 
 // Uso no competitivo (estatísticas do Smogon, as mesmas do montador), num pacote à parte
 let usageMod = null;
-async function fillUsage(slot, entry, pd) {
-  try {
-    const U = await (usageMod ||= import('./pokedex/usage.js').catch(e => { usageMod = null; throw e; }));
-    const idx = await U.loadSmogon(state.data.game);
-    if (!slot.isConnected) return false;
-    slot.innerHTML = U.usageHtml(idx, entry, T, pd.entries);
-    return !!slot.innerHTML;
-  } catch (e) {
-    console.error(e);
-    slot.innerHTML = '';
-    return false;
-  }
+/** A peça e os dados dela; null = a espécie não tem estatística, e a aba Competitivo não aparece. */
+async function usageProps(entry, pd) {
+  const U = await (usageMod ||= import('./pokedex/Uso.jsx').catch(e => { usageMod = null; throw e; }));
+  const idx = await U.loadSmogon(state.data.game);
+  if (!idx) return { Uso: U.Uso, props: { semDados: true } };
+  const u = U.usageOf(idx, entry, T, pd.entries);
+  return u && { Uso: U.Uso, props: { u } };
 }
 
 // Onde encontrar (Quetzal): locais da natureza e o mapa da região, num pacote à parte
 let wildMod = null;
-const loadWild = () => (wildMod ||= import('./pokedex/wild.js').catch(e => { wildMod = null; throw e; }));
-async function fillWild(dlg, entry, pd) {
-  const slot = dlg.querySelector('[data-wild]');
-  if (!slot) return;
-  try {
-    const Wm = await loadWild();
-    if (!slot.isConnected) return;
-    const icons = state.data.summary && state.data.summary.badges && state.data.summary.badges.icons;
-    const region = icons ? ({ 1: 'kanto', 9: 'johto', 17: 'hoenn' })[icons[0]] : null;
-    const nameOf = id => (pd.entries.find(x => x.id === id) || {}).species || null;
-    const caught = pd.caught && entry.nat != null ? pd.caught.has(entry.nat) : null;
-    slot.innerHTML = Wm.wildHtml(entry.id, T.quetzal, { region, nameOf, caught });
-    Wm.wireWild(slot);
-  } catch (e) {
-    console.error(e);
-    slot.innerHTML = '';
-  }
+const loadWild = () => (wildMod ||= import('./pokedex/Lugares.jsx').catch(e => { wildMod = null; throw e; }));
+/** A região onde o jogador está, pelas insígnias que o save mostra. */
+const homeRegion = () => ({ 1: 'kanto', 9: 'johto', 17: 'hoenn' })[state.data.summary?.badges?.icons?.[0]] ?? null;
+async function wildProps(entry, pd) {
+  const { OndeEncontrar } = await loadWild();
+  return { OndeEncontrar, props: {
+    regiao: homeRegion(), especieDe: id => (pd.entries.find(x => x.id === id) || {}).species || null,
+    pegou: pd.caught && entry.nat != null ? pd.caught.has(entry.nat) : null,
+  } };
 }
 
 // Barra de navegação: rola até o bloco e marca o que está no meio da tela
@@ -602,7 +566,7 @@ document.addEventListener('toggle', async e => {
   let r;
   try { r = await moveText(+p.dataset.move, tipCtx()); } catch { delete p.dataset.loaded; return; }
   p.textContent = r.text || t('Sem descrição para este golpe.');
-  if (r.note) p.insertAdjacentHTML('beforeend', `<small class="tip-note">${esc(r.note)}</small>`);
+  if (r.note) p.append(Object.assign(document.createElement('small'), { className: 'tip-note', textContent: r.note }));
 }, true);
 
 // Nomes de golpes e habilidades com a descrição ao tocar (ui/tips.js), no jogo do save aberto
@@ -640,9 +604,8 @@ function openDetail(m, opener, vizinhos = []) {
   const go = d => { const next = nav && vizinhos[nav.i + d]; if (next) openDetail(next, opener, vizinhos); };
   desenharDetalhe(dlg, {
     m, T, nav, lados: nav ? [vizinhos[nav.i - 1], vizinhos[nav.i + 1]] : [], ir: go,
-    copiar: () => copyText(showdownTeam([m])), fechar: () => dlg.close(),
+    copiar: () => copyText(showdownTeam([m])), fechar: () => dlg.close(), baixarDex: loadDex,
   });
-  fillDex(dlg, m);
   swipeNav(dlg.querySelector('.mon'), go);
   wireDexDetail(dlg, { go, nav, wasOpen, open: () => showSheet(dlg, opener) });
 }
@@ -651,7 +614,7 @@ function openDetail(m, opener, vizinhos = []) {
 // Quetzal, Unbound e SoulGold: golpes por nível da ROM (quetzal-learn.json / unbound-learn.json /
 // soulgold-learn.json) no lugar do dex.json; a evolução vem de T.quetzal / T.unbound / T.soulgold.
 // No Quetzal, também os golpes por tutor e de ovo (quetzal-teach.json); no SoulGold, por TM/HM, tutor e ovo (soulgold-teach.json)
-const dexCache = {}, dexLoaded = new Set();
+const dexCache = {};
 const ROM_LEARN = ['quetzal', 'unbound', 'soulgold']; // jogos com golpes por nível da ROM (também usados pela IA)
 const dexKey = () => (T.quetzal ? 'quetzal' : T.unbound ? 'unbound' : T.soulgold ? 'soulgold' : 'dex');
 function loadDex() {
@@ -661,36 +624,14 @@ function loadDex() {
       : key === 'soulgold' ? import('./data/soulgold-learn.json') : import('./data/dex.json');
     // Quetzal: também os golpes por tutor (menu NOVO MOV. do jogo) e de ovo (quetzal-teach.json); SoulGold: TM/HM, tutor e ovo
     const teach = key === 'quetzal' ? import('./data/quetzal-teach.json') : key === 'soulgold' ? import('./data/soulgold-teach.json') : null;
-    dexCache[key] = Promise.all([data, import('./ui/dex.js'), teach]).then(([d, ui, tc]) => ({
+    dexCache[key] = Promise.all([data, import('./pokedex/Aprende.jsx'), teach]).then(([d, ui, tc]) => ({
+      ...ui, // as peças que desenham (Evolucao, GolpesQueAprende)
       dex: key === 'quetzal' ? ui.quetzalLearnDex(d.default, tc && tc.default) : key === 'unbound' ? ui.unboundLearnDex(d.default, T.unbound)
         : key === 'soulgold' ? ui.soulgoldLearnDex(d.default, T.soulgold, tc && tc.default) : d.default,
-      ui,
     })).catch(e => { delete dexCache[key]; throw e; });
   }
   return dexCache[key];
 }
-async function fillDex(dlg, m) {
-  const slot = dlg.querySelector('[data-dex]');
-  if (!slot) return;
-  try {
-    const key = dexKey();
-    // Detalhe da espécie (Pokédex): a evolução fica no Resumo (`[data-evo]`) e os golpes na aba deles
-    const evoSlot = dlg.querySelector('[data-evo]');
-    if (!dexLoaded.has(key)) for (const x of [slot, evoSlot]) if (x) x.innerHTML = `<p class="hint">${t('Carregando evolução e golpes…')}</p>`;
-    const D = await loadDex();
-    dexLoaded.add(key);
-    if (!slot.isConnected) return; // o detalhe já foi trocado
-    if (evoSlot) {
-      evoSlot.innerHTML = D.ui.evolutionHtml(m, D.dex, T);
-      slot.innerHTML = D.ui.learnsetHtml(m, D.dex, T, { link: true }) || `<p class="hint">${t('Sem lista de golpes para esta espécie.')}</p>`;
-      slot.querySelector('details')?.setAttribute('open', ''); // na aba própria, a primeira lista já aberta
-    } else slot.innerHTML = D.ui.evolutionHtml(m, D.dex, T) + D.ui.learnsetHtml(m, D.dex, T);
-  } catch (e) {
-    console.error(e);
-    slot.innerHTML = '';
-  }
-}
-
 // Histórico: guarda esta versão do save (só neste aparelho) e compara com a versão anterior diferente.
 async function setupHistory(buffer) {
   const cur = state;
@@ -742,68 +683,28 @@ async function openDex(opener) {
   const dlg = document.getElementById('dex');
   const official = !T.quetzal && !T.unbound && !T.soulgold;
   if (!dexMissing) {
-    dexMissing = Promise.all([import('./dex/missing.js'), official ? import('./data/dex.json').then(m => m.default) : null]);
+    dexMissing = Promise.all([import('./dex/Falta.jsx'), official ? import('./data/dex.json').then(m => m.default) : null]);
   }
   let mod, chains;
   try { [mod, chains] = await dexMissing; } catch (e) { dexMissing = null; console.error(e); return; }
   if (official && !chains) chains = (await import('./data/dex.json')).default;
   const info = mod.missingDex(state.data, T, official ? chains : null);
   const name = mod.dexNamer(T, official ? chains : null);
-  const view = { gen: 0, filter: 'all', mode: 'list', region: null };
-  // Por lugar (Quetzal): pacote e contas só na primeira vez que a aba é aberta
-  let hunt = null;
-  const huntView = () => {
-    if (!hunt || !hunt.data) return null;
-    const icons = state.data.summary && state.data.summary.badges && state.data.summary.badges.icons;
-    const home = icons ? ({ 1: 'kanto', 9: 'johto', 17: 'hoenn' })[icons[0]] : null;
-    return hunt.mod.huntHtml(hunt.data, info, T.quetzal, name, view, home);
-  };
-  const draw = () => {
-    dlg.innerHTML = mod.dexWinHtml(info, name, state.data.game && state.data.game.id, view, view.mode === 'place' ? huntView() : null);
-    dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-  };
-  const openHunt = async () => {
-    if (hunt) return;
-    hunt = {};
+  // Uma espécie que falta: os dados dela na Pokédex do jogo (por cima desta janela); por lugar, a forma exata
+  const abrir = async ({ nat, id = null }, el) => {
     try {
-      hunt.mod = await import('./dex/hunt.js');
-      hunt.data = hunt.mod.huntPlaces(info, T.quetzal);
-    } catch (err) { console.error(err); hunt = null; return; }
-    if (dlg.open && view.mode === 'place') { draw(); dlg.querySelector('[data-dex-mode="place"]')?.focus(); }
+      const pd = await pokedexState();
+      openSpecies((id != null && pd.entries.find(x => x.id === id)) || pd.entries.find(x => x.nat === nat && !x.species.form) || pd.entries.find(x => x.nat === nat), el);
+    } catch (err) { console.error(err); }
   };
-  dlg.onclick = async e => {
-    // Uma espécie que falta: os dados dela na Pokédex do jogo (por cima desta janela); por lugar, a forma exata
-    const sp = e.target.closest('[data-dex-nat]');
-    if (sp) {
-      try {
-        const pd = await pokedexState();
-        const n = +sp.dataset.dexNat, id = sp.dataset.dexId ? +sp.dataset.dexId : null;
-        openSpecies((id != null && pd.entries.find(x => x.id === id)) || pd.entries.find(x => x.nat === n && !x.species.form) || pd.entries.find(x => x.nat === n), sp);
-      } catch (err) { console.error(err); }
-      return;
-    }
-    // Um lugar: abre o que falta nele e destaca no mapa (o último aberto)
-    const pl = e.target.closest('.hunt-place > summary');
-    if (pl) {
-      const det = pl.parentElement, reg = det.closest('.wild-region');
-      const on = !det.open;
-      reg.querySelectorAll('.hunt-place > summary').forEach(x => x.setAttribute('aria-pressed', String(on && x === pl)));
-      reg.querySelectorAll('.wild-pin').forEach(p => p.classList.toggle('on', on && p.dataset.pin === det.dataset.pin));
-      reg.classList.toggle('focus', on);
-      return;
-    }
-    const f = e.target.closest('[data-dex-filter]'), g = e.target.closest('[data-dex-gen]');
-    const md = e.target.closest('[data-dex-mode]'), rg = e.target.closest('[data-hunt-region]');
-    let focus;
-    if (f) { view.filter = f.dataset.dexFilter; view.gen = 0; focus = `[data-dex-filter="${view.filter}"]`; }
-    else if (g) { view.gen = +g.dataset.dexGen; focus = `[data-dex-gen="${view.gen}"]`; }
-    else if (md) { view.mode = md.dataset.dexMode; focus = `[data-dex-mode="${view.mode}"]`; if (view.mode === 'place') openHunt(); }
-    else if (rg) { view.region = rg.dataset.huntRegion; focus = `[data-hunt-region="${view.region}"]`; }
-    else return;
-    draw();
-    dlg.querySelector(focus)?.focus();
-  };
-  draw();
+  mod.desenharFalta(dlg, {
+    info, nome: name, jogo: state.data.game && state.data.game.id, abrir, fechar: () => dlg.close(),
+    // Por lugar (Quetzal): pacote e contas só na primeira vez que a aba é aberta
+    lugares: T.quetzal ? async () => {
+      const L = await import('./dex/PorLugar.jsx');
+      return h(L.PorLugar, { hunt: L.huntPlaces(info, T.quetzal), info, Q: T.quetzal, nome: name, casa: homeRegion(), abrir });
+    } : null,
+  });
   const scroll = window.scrollY;
   dlg.addEventListener('close', () => {
     opener.focus({ preventScroll: true });
@@ -815,9 +716,8 @@ async function openDex(opener) {
 // Imagem da equipe: gerada no aparelho; Compartilhar (Android) ou Baixar
 async function openTeamImage(opener, opts = {}) {
   const dlg = document.getElementById('image');
-  dlg.innerHTML = `<button class="btn btn-ghost btn-icon close" type="button" data-close aria-label="${t('Fechar')}">✕</button>
-    <h2 class="pixel" id="image-title">${t('Imagem da equipe')}</h2><p class="hint">${t('Gerando a imagem…')}</p>`;
-  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+  const desenhar = p => montar(dlg, h(ImagemDaEquipe, { ...p, fechar: () => dlg.close() }));
+  desenhar({});
   const scroll = window.scrollY;
   let url = '';
   dlg.addEventListener('close', () => {
@@ -834,18 +734,10 @@ async function openTeamImage(opener, opts = {}) {
     const name = fileBase(state.data) + '-equipe.png';
     const file = new File([blob], name, { type: 'image/png' });
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
-    dlg.querySelector('.hint').outerHTML = `<img class="team-img" src="${url}" alt="${esc(t('Imagem da equipe'))}">
-      <div class="export-btns">
-        ${canShare ? `<button class="btn" type="button" data-share>${t('Compartilhar')}</button>` : ''}
-        <button class="btn${canShare ? ' btn-ghost' : ''}" type="button" data-save>${t('Baixar imagem')}</button>
-      </div>`;
-    dlg.querySelector('[data-save]').addEventListener('click', () => downloadBlob(name, blob));
-    const share = dlg.querySelector('[data-share]');
-    if (share) share.addEventListener('click', () => navigator.share({ files: [file], title: t('Imagem da equipe') }).catch(() => {}));
+    desenhar({ url, baixar: () => downloadBlob(name, blob), compartilhar: canShare ? () => navigator.share({ files: [file], title: t('Imagem da equipe') }).catch(() => {}) : null });
   } catch (e) {
     console.error(e);
-    const hint = dlg.querySelector('.hint');
-    if (hint) hint.textContent = t('Não consegui gerar a imagem.');
+    if (dlg.open) desenhar({ erro: true });
   }
 }
 

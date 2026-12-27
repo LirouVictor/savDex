@@ -1,5 +1,5 @@
 // Extrai as chaves de tradução do código: o 1º argumento de cada t(...) (inclusive os dois lados
-// de um ternário, como t(ok ? 'a' : 'b')) e os textos marcados com data-i18n no index.html.
+// de um ternário, como t(ok ? 'a' : 'b')) e os textos marcados com data-i18n na página inicial (site/src/).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
@@ -55,10 +55,11 @@ export function codeKeys() {
 }
 
 export function htmlKeys() {
-  const html = readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = ['layouts/Base.astro', 'pages/index.astro'].map(f => readFileSync(path.join(ROOT, 'site/src', f), 'utf8')).join('\n');
   const norm = s => s.trim().replace(/\s+/g, ' ');
   const keys = new Set();
   for (const m of html.matchAll(/<(\w+)\b[^>]*\sdata-i18n(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/g)) keys.add(norm(m[2]));
+  keys.add(html.match(/\sdescricao="([^"]+)"/)[1]); // a descrição da página, que o layout põe no <meta>
   for (const m of html.matchAll(/<\w+\b([^>]*)\sdata-i18n-attr="([^"]+)"([^>]*)>/g)) {
     const attrs = m[1] + ' ' + m[3];
     for (const a of m[2].split(',')) {

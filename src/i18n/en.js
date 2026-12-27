@@ -1,9 +1,9 @@
 // Dicionário inglês: texto em português (exatamente como está no código) -> inglês.
-// test/i18n.test.js confere se toda chave usada no código e no index.html está aqui.
+// test/i18n.test.js confere se toda chave usada no código e na página inicial está aqui.
 // Nomes do jogo (espécies, golpes, itens, habilidades, tipos, naturezas) já ficam em inglês e não passam por aqui.
 
 export default {
-  // index.html
+  // página inicial (site/src/pages/index.astro)
   'Da geração 1 à 9. Não precisa de save.': 'Generation 1 to 9. No save needed.',
   'Pokémon do dia': 'Pokémon of the day',
   'Ver na Dex': 'See in the Dex',
@@ -1375,4 +1375,19 @@ export default {
   "A natureza diminui": "Lowered by its nature",
   "Ordem: posição": "Sort: position",
   "Ordem: nível": "Sort: level",
+
+  // Dex geral sem internet, janela do que falta e linha evolutiva
+  'Dex geral sem internet': 'Full Dex offline',
+  'Este navegador não deixa guardar a Dex, ou ainda está conferindo.': 'This browser does not allow saving the Dex, or is still checking.',
+  'Guardando a Dex': 'Saving the Dex',
+  'Guardando a Dex: {n}%': 'Saving the Dex: {n}%',
+  'A Dex geral está guardada neste aparelho e abre sem internet. Ela se atualiza sozinha.': 'The Full Dex is saved on this device and opens offline. It updates by itself.',
+  'Sem internet, a Dex geral abre só as páginas que você já viu. Guarde todas para abrir qualquer uma.': 'Offline, the Full Dex only opens pages you have already seen. Save them all to open any of them.',
+  'Faltam {n} imagens dos Pokémon.': '{n} Pokémon images are missing.',
+  'Baixar as que faltam': 'Download the missing ones',
+  'Apagar a Dex guardada': 'Delete the saved Dex',
+  'Guardar a Dex ({n} MB)': 'Save the Dex ({n} MB)',
+  'Guardar a Dex': 'Save the Dex',
+  'Não consegui guardar a Dex inteira. Confira a conexão e tente de novo.': 'Could not save the whole Dex. Check your connection and try again.',
+  'Não consegui carregar os lugares. Confira a conexão e tente de novo.': 'Could not load the places. Check your connection and try again.',
 };

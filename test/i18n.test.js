@@ -11,7 +11,7 @@ import desenhar from 'preact-render-to-string';
 import { Analise, Pagina } from '../src/save/Pagina.jsx';
 import { Caixa, Pc } from '../src/save/Pc.jsx';
 import { DetalheDoSave } from '../src/save/Detalhe.jsx';
-import { evolutionHtml, learnsetHtml } from '../src/ui/dex.js';
+import { Evolucao, GolpesQueAprende } from '../src/pokedex/Aprende.jsx';
 import { toCSV, toShowdown } from '../src/export.js';
 import { PROVIDERS } from '../src/ai/providers.js';
 import { prepareAi } from '../src/ai/index.js';
@@ -31,6 +31,9 @@ import { diffSaves } from '../src/history/diff.js';
 import { Mudancas, PrimeiraVersao, Versoes } from '../src/history/Mudancas.jsx';
 import { EquipesSalvas, newTeam, locateTeam } from '../src/teams/Equipes.jsx';
 
+const evolutionHtml = (m, dex, T) => desenhar(h(Evolucao, { m, dex, T }));
+const learnsetHtml = (m, dex, T, abrir) => desenhar(h(GolpesQueAprende, { m, dex, T, abrir }));
+
 const placeholders = s => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
 
 suite('tradução para o inglês', () => {
@@ -38,7 +41,7 @@ suite('tradução para o inglês', () => {
     expect(keysInCode("t('a'); x.t('não'); t(ok ? 'b' : 'c', { n: f('d') }); t(`e`); t(`f${x}`)")).toEqual(['a', 'b', 'c', 'e']);
   });
 
-  it('todo texto usado no código e no index.html tem tradução', () => {
+  it('todo texto usado no código e na página inicial tem tradução', () => {
     const keys = [...codeKeys(), ...htmlKeys()];
     expect(keys.length).toBeGreaterThan(250);
     expect(keys.filter(k => !EN[k])).toEqual([]);

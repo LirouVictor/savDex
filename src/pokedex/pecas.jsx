@@ -1,7 +1,7 @@
 // As telas da Pokédex do save: a lista (Lista.jsx), o detalhe de uma espécie e a comparação de duas. O que é igual ao da
 // Dex geral vem de src/pecas/.
 
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { t } from '../i18n.js';
 import { STAT_LABEL, SHOWDOWN_ORDER } from '../export.js';
 import { BASE_ORDER } from '../parser/stats.js';
@@ -9,6 +9,7 @@ import { spriteSrc } from '../ui/sprites.js';
 import { Abas, Parte } from '../pecas/base.jsx';
 import { Comparacao } from '../pecas/Comparacao.jsx';
 import { DanoRecebido } from '../pecas/DanoRecebido.jsx';
+import { useCarregar } from '../pecas/carregar.js';
 import { DicaHabilidade, Info } from '../pecas/Dica.jsx';
 import { numero } from '../pecas/Linhas.jsx';
 import { montar } from '../pecas/montar.js';
@@ -17,7 +18,7 @@ import { StatsBase } from '../pecas/StatsBase.jsx';
 import { BarraDoDetalhe, LinhaDoSave } from '../save/pecas.jsx';
 import { bst } from './entries.js';
 import { ListaDoSave, nomeDaForma } from './Lista.jsx';
-import { categoriaDaEspecie, danoDaEspecie, femalePct, genOf, tiposDoJogo } from './view.js';
+import { categoriaDaEspecie, danoDaEspecie, femalePct, genOf, speciesMon, tiposDoJogo } from './view.js';
 
 export const DanoDaEspecie = ({ sp, T }) => <DanoRecebido dano={danoDaEspecie(sp, T)} titulo="h3" />;
 
@@ -51,23 +52,26 @@ function Fatos({ e, caught, ranks }) {
   );
 }
 
+/** Um pedaço do detalhe que vem de um pacote à parte. */
+const Espera = ({ de, texto, children }) => (de.dados ? children(de.dados) : de.demora ? <p class="hint" role="status">{texto}</p> : null);
+
 /**
- * O detalhe de uma espécie. A linha evolutiva (`[data-evo]`), os golpes (`[data-dex]`) e os lugares (`[data-wild]`) ainda
- * são texto: app.js preenche o lugar vazio de cada um depois de desenhar.
+ * O detalhe de uma espécie. Evolução, golpes, lugares e competitivo chegam de pacotes carregados ao abrir.
  * @param {{ e: object, T: object, caught: Set<number>|null, donos: Array, nav: { i: number, n: number }|null, lados: Array,
  *   ranks: object, aba: string, nivel: number, aoMudar: (m: { tab?: string, statLv?: number }) => void, ir: (d: number) => void,
- *   abrirDoSave: (m) => void, comparar: () => void, fechar: () => void, carregarUso: (el) => Promise<boolean> }} p `lados`
- *   = as entradas anterior e próxima da lista; `aba` e `nivel` = os últimos escolhidos, que valem para as próximas espécies
+ *   abrirDoSave: (m) => void, comparar: () => void, fechar: () => void, abrirEspecie: (e) => void, abrirGolpe: (id: number) => void,
+ *   entradaDe: (ids: number[]) => object|null, baixarDex: () => Promise, baixarUso: () => Promise, baixarLugares?: () => Promise }} p
+ *   `lados` = as entradas anterior e próxima da lista; `aba` e `nivel` = os últimos escolhidos, que valem para as próximas
+ *   espécies; `entradaDe` = a entrada da Pokédex pelos números dela no jogo
  */
-export function Especie({ e, T, caught = null, donos = [], nav = null, lados = [], ranks, aba = 'sum', nivel = 0, aoMudar, ir, abrirDoSave, comparar, fechar, carregarUso }) {
+export function Especie({ e, T, caught = null, donos = [], nav = null, lados = [], ranks, aba = 'sum', nivel = 0, aoMudar, ir, abrirDoSave, comparar, fechar, abrirEspecie, abrirGolpe, entradaDe, baixarDex, baixarUso, baixarLugares }) {
   const sp = e.species, forma = nomeDaForma(sp);
   const [escolhida, setAba] = useState(aba);
   const [brilhante, setBrilhante] = useState(false);
   // O competitivo só aparece depois de saber se há dados
-  const [temUso, setTemUso] = useState(false);
-  const uso = useRef(null);
-  useEffect(() => { let vale = true; carregarUso?.(uso.current).then(tem => vale && setTemUso(tem)); return () => { vale = false; }; }, []);
-  const abas = [['sum', t('Resumo')], T.quetzal && ['wild', t('Onde encontrar')], ['moves', t('Golpes')], temUso && ['usage', t('Competitivo')]].filter(Boolean);
+  const uso = useCarregar(baixarUso), dex = useCarregar(baixarDex), lugares = useCarregar(baixarLugares), m = speciesMon(e);
+  const tocarEstagio = ids => { const x = entradaDe(ids); return x && (() => abrirEspecie(x)); };
+  const abas = [['sum', t('Resumo')], T.quetzal && ['wild', t('Onde encontrar')], ['moves', t('Golpes')], uso.dados && ['usage', t('Competitivo')]].filter(Boolean);
   const atual = abas.some(([k]) => k === escolhida) ? escolhida : 'sum';
   const lado = (x, d) => x && {
     abre: { onClick: () => ir(d) }, src: spriteSrc(x.species), nome: x.species.name,
@@ -84,15 +88,15 @@ export function Especie({ e, T, caught = null, donos = [], nav = null, lados = [
       <Abas abas={abas} atual={atual} mudar={k => { setAba(k); aoMudar({ tab: k }); }} />
       <Parte k="sum" atual={atual}><div class="pdx-sum">
         <div class="pdx-l"><Habilidades sp={sp} /><DanoDaEspecie sp={sp} T={T} /><StatsDaEspecie sp={sp} ranks={ranks} nivel={nivel} aoMudar={n => aoMudar({ statLv: n })} /></div>
-        <div class="pdx-r"><div class="evo-slot" data-evo />
+        <div class="pdx-r"><div class="evo-slot"><Espera de={dex} texto={t('Carregando evolução e golpes…')}>{D => <D.Evolucao m={m} dex={D.dex} T={T} abrir={tocarEstagio} />}</Espera></div>
           {donos.length ? <section class="dsec"><h3>{t('No seu save')} <span class="learn-count">{donos.length}</span></h3>
             <ul class="results pdx-owned">{donos.slice(0, 12).map(m => <LinhaDoSave key={`${m.where}${m.slot}`} m={m} abrir={abrirDoSave} />)}</ul>
             {donos.length > 12 ? <p class="hint">{t('Mostrando 12 de {n}. Use a Buscar para ver todos.', { n: donos.length })}</p> : null}</section> : null}
         </div>
       </div></Parte>
-      {T.quetzal ? <Parte k="wild" atual={atual}><div class="wild-slot" data-wild /></Parte> : null}
-      <Parte k="moves" atual={atual}><div class="dex-slot" data-dex /></Parte>
-      <Parte k="usage" atual={atual}><div class="usage-slot" ref={uso} /></Parte>
+      {T.quetzal ? <Parte k="wild" atual={atual}><Espera de={lugares} texto={t('Carregando os lugares…')}>{L => <L.OndeEncontrar id={e.id} Q={T.quetzal} {...L.props} />}</Espera></Parte> : null}
+      <Parte k="moves" atual={atual}><div class="dex-slot"><Espera de={dex} texto={t('Carregando evolução e golpes…')}>{D => <D.GolpesQueAprende m={m} dex={D.dex} T={T} abrir={abrirGolpe} aberta vazio={t('Sem lista de golpes para esta espécie.')} />}</Espera></div></Parte>
+      <Parte k="usage" atual={atual}>{uso.dados ? <uso.dados.Uso {...uso.dados.props} abrir={abrirEspecie} /> : null}</Parte>
     </div>
   </>);
 }

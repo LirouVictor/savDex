@@ -1,10 +1,9 @@
-// Pokédex: o que falta capturar. Janela aberta pelo bloco da Pokédex no card do treinador; este pacote só é
+// Pokédex: o que falta capturar. A janela (Falta.jsx) é aberta pelo bloco da Pokédex no card do treinador; este pacote só é
 // carregado ao abrir. Os capturados (e os vistos, onde o jogo foi conferido) vêm do resumo do save
 // (summary.dex); "dá para conseguir evoluindo" usa as evoluções do próprio jogo (ROM no Quetzal, Unbound e
 // SoulGold; as dos jogos oficiais, do dex.json, nos demais) a partir dos Pokémon da equipe e do PC.
 
-import { t, num } from '../i18n.js';
-import { esc } from '../ui/render.js';
+import { t } from '../i18n.js';
 import { SPRITE_BASE, iconUrl } from '../ui/sprites.js';
 
 /** Último número da Dex Nacional de cada geração. */
@@ -90,62 +89,12 @@ export function dexNamer(T, official = null) {
   return n => (T.species[n] && T.species[n][0]) || extra.get(n) || `#${n}`;
 }
 
-const iconFor = n => (n <= LAST_GEN8_ICON ? { src: iconUrl(n), cls: 'ico' } : { src: `${SPRITE_BASE}/${n}.png`, cls: 'spr' });
+export const iconFor = n => (n <= LAST_GEN8_ICON ? { src: iconUrl(n), icone: true } : { src: `${SPRITE_BASE}/${n}.png`, icone: false });
 
 /** Observação sobre a lista usada em cada jogo. */
-function listNote(game) {
+export function listNote(game) {
   if (game === 'quetzal') return t('Lista da Dex Nacional (1025). O app não sabe quais espécies existem no Quetzal: algumas podem não ser capturáveis no jogo.');
   if (game === 'unbound') return t('Pokédex Nacional do jogo: até o Melmetal (809).');
   if (game === 'soulgold') return t('Pokédex de Johto do jogo ({n} espécies), com o número da Dex Nacional.', { n: 702 });
   return '';
-}
-
-/**
- * Conteúdo da janela. `view` = { gen, filter, mode } (filter: 'all' | 'evolve' | 'seen'; mode: 'list' | 'place').
- * Só a geração escolhida é desenhada (ícones com loading="lazy"). No Quetzal há também a aba "Por lugar"
- * (`placeHtml`, de dex/hunt.js; null enquanto carrega).
- */
-export function dexWinHtml(info, name, game, view, placeHtml = null) {
-  const head = `<div class="sheet-bar"><h2 class="pixel" id="dex-title">${t('Pokédex: o que falta')}</h2>
-    <button class="btn btn-ghost btn-icon close" type="button" data-close aria-label="${t('Fechar')}">✕</button></div>`;
-  const stats = `<p class="dex-count"><b>${num(info.owned)}</b>/${num(info.total)} ${t('capturados')} · ${t('faltam {n}', { n: num(info.missing.length) })}</p>`;
-  const note = listNote(game);
-  if (!info.missing.length) return `${head}${stats}<p class="dex-done">${t('Pokédex completa!')}</p>`;
-  const modes = game === 'quetzal' ? `<div class="dex-modes" role="group" aria-label="${t('Ver')}">
-      <button class="btn btn-ghost" type="button" data-dex-mode="list" aria-pressed="${view.mode !== 'place'}">${t('Por geração')}</button>
-      <button class="btn btn-ghost" type="button" data-dex-mode="place" aria-pressed="${view.mode === 'place'}">${t('Onde capturar')}</button>
-    </div>` : '';
-  if (modes && view.mode === 'place') return `${head}${stats}${modes}${placeHtml ?? `<p class="hint">${t('Carregando os lugares…')}</p>`}`;
-
-  const pass = n => view.filter === 'evolve' ? info.evolve.has(n) : view.filter === 'seen' ? info.seen && info.seen.has(n) : true;
-  const filtered = info.missing.filter(pass);
-  const gens = [...new Set(filtered.map(genOf))];
-  const gen = gens.includes(view.gen) ? view.gen : (gens[0] ?? 0);
-  const chip = (attr, value, label, count, on) => `<button class="btn btn-ghost btn-small" type="button" ${attr}="${value}" aria-pressed="${on}">${label} <small>${num(count)}</small></button>`;
-  const filters = [
-    chip('data-dex-filter', 'all', t('Todos'), info.missing.length, view.filter === 'all'),
-    chip('data-dex-filter', 'evolve', t('Dá para evoluir'), info.missing.filter(n => info.evolve.has(n)).length, view.filter === 'evolve'),
-    info.seen ? chip('data-dex-filter', 'seen', t('Já vistos'), info.missing.filter(n => info.seen.has(n)).length, view.filter === 'seen') : '',
-  ].join('');
-  const genChips = gens.map(g => chip('data-dex-gen', g, t('Gen {n}', { n: g }), filtered.filter(n => genOf(n) === g).length, g === gen)).join('');
-
-  const items = filtered.filter(n => genOf(n) === gen).map(n => {
-    const ic = iconFor(n);
-    const evo = info.evolve.get(n);
-    const seen = info.seen && info.seen.has(n);
-    return `<li><button class="dex-mon${seen ? ' seen' : ''}" type="button" data-dex-nat="${n}">
-      <img class="${ic.cls}" data-sprite="1" src="${esc(ic.src)}" width="68" height="56" alt="" loading="lazy" decoding="async" crossorigin="anonymous">
-      <span class="dex-no">#${String(n).padStart(4, '0')}</span>
-      <span class="dex-name">${esc(name(n))}</span>
-      ${seen ? `<span class="dex-tag dex-seen">${t('visto')}</span>` : ''}
-      ${evo ? `<span class="dex-tag dex-evo" title="${esc(t('Dá para conseguir evoluindo: {list}', { list: evo.join(', ') }))}">↑ ${esc(evo.join(', '))}</span>` : ''}
-    </button></li>`;
-  }).join('');
-
-  return `${head}${stats}${modes}
-    ${note ? `<p class="hint">${note}</p>` : ''}
-    <div class="dex-filters" role="group" aria-label="${t('Filtro')}">${filters}</div>
-    ${filtered.length ? `<div class="dex-gens" role="group" aria-label="${t('Geração')}">${genChips}</div>
-    <ul class="dex-grid">${items}</ul>` : `<p class="hint">${t('Nenhuma espécie com esse filtro.')}</p>`}
-    <p class="hint">${t('“↑” = dá para conseguir evoluindo um Pokémon que você já tem (equipe ou PC). Toque numa espécie para ver os dados dela na Pokédex.')}</p>`;
 }

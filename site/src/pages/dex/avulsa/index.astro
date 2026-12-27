@@ -1,0 +1,33 @@
+---
+// Qualquer página de Pokémon, golpe, habilidade ou item, desenhada no aparelho a partir do pacote guardado. O service
+// worker responde com ela sem internet; ninguém chega aqui por link.
+import Dex from '../../../layouts/Dex.astro';
+import Avulsa from '../../../ilhas/Avulsa.jsx';
+import { Espera } from '../../../pecas/Espera.jsx';
+---
+<Dex titulo="Dex geral" descricao="Página da Dex geral guardada neste aparelho." aba="" voltar>
+  <Avulsa client:only="preact">
+    <div slot="fallback" id="espera"><Espera />
+      <p class="error" role="alert" hidden>Esta página não abriu. <button type="button" class="btn btn-ghost btn-small">Tentar de novo</button></p></div>
+  </Avulsa>
+  {/* Embutido de propósito: roda antes de os arquivos de código chegarem, e também se eles não chegarem */}
+  <script is:inline>
+    (() => {
+      const e = document.getElementById('espera'), palco = e.querySelector('.dex-palco'), img = e.querySelector('img');
+      const quem = window.dexIndo = { pokemon: location.pathname.startsWith('/dex/pokemon/') };
+      // Quem foi tocado na página anterior (Dex.astro)
+      try { const x = JSON.parse(sessionStorage.getItem('dex-indo')); if (x.url === location.pathname) Object.assign(quem, x); } catch { /* sem armazenamento */ }
+      palco.hidden = !quem.pokemon;
+      const parte = quem.pokemon ? '/dex/' : location.pathname.replace(/[^/]+\/$/, '');
+      document.querySelectorAll('.dex-tabs a').forEach(a => { if (a.pathname === parte) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      if (quem.tipo) palco.classList.add(`t-${quem.tipo}`);
+      if (quem.sprite) { img.src = quem.sprite; img.hidden = false; }
+      setTimeout(() => {
+        if (!e.isConnected) return;
+        e.firstElementChild.hidden = true;
+        e.lastElementChild.hidden = false;
+        e.querySelector('button').addEventListener('click', () => location.reload());
+      }, 8000);
+    })();
+  </script>
+</Dex>

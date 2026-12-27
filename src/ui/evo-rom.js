@@ -7,9 +7,7 @@
 // - SoulGold (src/data/soulgold.json → evolutions): enums EvolutionMethods (1–8) e EvolutionConditions (0–38)
 //   do pokeemerald-expansion atual; cada evolução tem um método e uma lista de condições.
 
-import { esc, infoBtn } from './render.js';
 import { t } from '../i18n.js';
-import { evoHtml, evoCartao } from './evo-linha.js';
 import { makeResolver, moveInfo } from '../parser/describe.js';
 import { unboundSpecies } from '../parser/unbound.js';
 import { soulgoldSpecies } from '../parser/soulgold.js';
@@ -230,27 +228,13 @@ export function soulgoldChain(id, T) {
   return romChain(id, T.soulgold.evolutions, labelOf(species), evo => soulgoldEvoMethod(evo, T));
 }
 
-export function quetzalEvolutionHtml(m, T) {
-  const R = makeResolver(T);
-  return chainHtml(m, quetzalChain(m.speciesId, T, R), R.species, t('Não evolui no Quetzal.'), t('Métodos do próprio Quetzal (tabela do jogo).'));
-}
-
-export function unboundEvolutionHtml(m, T) {
-  return chainHtml(m, unboundChain(m.speciesId, T), s => unboundSpecies(s, T.unbound, T),
-    t('Não evolui no Unbound.'), t('Métodos do próprio Unbound (tabela do jogo).'));
-}
-
-export function soulgoldEvolutionHtml(m, T) {
-  return chainHtml(m, soulgoldChain(m.speciesId, T), s => soulgoldSpecies(s, T.soulgold, T),
-    t('Não evolui no SoulGold.'), t('Métodos do próprio SoulGold (tabela do jogo).'));
-}
-
-function chainHtml(m, chain, species, none, hint) {
-  if (!chain) return `<section class="dsec"><h3>${t('Evolução')}</h3><p class="hint">${none}</p></section>`;
-  const html = evoHtml(chain, ([id, , , ids], como) => {
-    const sp = species(id);
-    return evoCartao({ ids: [id, ...ids.filter(x => x !== id)], aqui: ids.includes(m.speciesId), nome: sp.form ? `${sp.name} (${sp.form})` : sp.name, tipo: sp.types[0], sprite: sp.spriteId, como });
-  }, n => n[2]);
-  return `<section class="dsec"><h3>${t('Evolução')} ${infoBtn(t('Evolução'), hint)}</h3>
-    ${html}</section>`;
+/** A linha evolutiva pela ROM do jogo do save: { chain, species, none, hint }; null nos jogos oficiais. */
+export function romEvolution(id, T) {
+  if (T.quetzal) {
+    const R = makeResolver(T);
+    return { chain: quetzalChain(id, T, R), species: R.species, none: t('Não evolui no Quetzal.'), hint: t('Métodos do próprio Quetzal (tabela do jogo).') };
+  }
+  if (T.unbound) return { chain: unboundChain(id, T), species: s => unboundSpecies(s, T.unbound, T), none: t('Não evolui no Unbound.'), hint: t('Métodos do próprio Unbound (tabela do jogo).') };
+  if (T.soulgold) return { chain: soulgoldChain(id, T), species: s => soulgoldSpecies(s, T.soulgold, T), none: t('Não evolui no SoulGold.'), hint: t('Métodos do próprio SoulGold (tabela do jogo).') };
+  return null;
 }

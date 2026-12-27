@@ -1,0 +1,21 @@
+---
+import Dex from '../../../layouts/Dex.astro';
+import { DexOffline } from '../../../../../src/pecas/DexOffline.jsx';
+import { RAIZ } from '../../../raiz.js';
+const partes = [
+  ['habilidades/', 'Habilidades', 'spark', 'O que cada uma faz e quem tem.'],
+  ['naturezas/', 'Naturezas', 'folha', 'O stat que sobe e o que cai.'],
+  ['itens/', 'Itens', 'bolsa', 'Efeito de cada um, geração por geração.'],
+  ['versus/', 'Versus', 'versus', 'Dois Pokémon lado a lado.'],
+];
+---
+<Dex titulo="Mais" descricao="As outras partes da Dex: habilidades, naturezas, itens e versus." aba="mais/">
+  <section class="win" aria-labelledby="mais-h">
+    <div class="win-title"><h1 id="mais-h">Mais</h1></div>
+    <ul class="dex-partes">{partes.map(([url, nome, ico, texto]) => <li><a href={RAIZ + url}><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg><span><b>{nome}</b><small>{texto}</small></span></a></li>)}</ul>
+  </section>
+  <section class="win" aria-labelledby="off-h">
+    <div class="win-title"><h2 id="off-h">Sem internet</h2></div>
+    <DexOffline client:load />
+  </section>
+</Dex>

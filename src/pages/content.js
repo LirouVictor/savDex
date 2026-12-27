@@ -1,7 +1,7 @@
 // Textos das janelas Privacidade, Termos de uso e Novidades (português e inglês).
 // Carregado só quando uma delas é aberta. Ao mudar o que o app guarda ou envia, atualizar a Privacidade.
 
-export const UPDATED = '2026-12-26';
+export const UPDATED = '2026-12-27';
 
 /** Novidades, da mais nova para a mais antiga. A data da primeira fica também em latest.js. */
 export const NEWS = [
@@ -12,6 +12,7 @@ export const NEWS = [
       'Dex do save com o visual da Dex geral: sprite grande com o anterior e o próximo dos lados, seções em cartões, filtros numa fileira só e listas que crescem com "Mostrar mais". Nas duas, golpes e habilidades ganharam a mesma fileira de filtros.',
       'Seus Pokémon com a mesma página da Dex: sprite grande, o anterior e o próximo da equipe, da caixa ou da busca dos lados, e os stats em barras com IV e EV. A busca do PC ganhou a fileira de filtros da Dex.',
       'Montar equipe, equipes salvas e O que mudou com os mesmos cards e linhas do resto do save. Tocar num membro da equipe montada abre a página dele, com os outros da equipe dos lados.',
+      'Dex geral sem internet: as páginas que você já viu abrem sem conexão, e dá para guardar todas no aparelho, com os sprites, em Configurações ou na página Mais.',
       'Ao tocar num botão ou link, o azul do navegador não pisca mais: o que foi tocado só escurece um pouco.',
       'Estilo Pixelado inteiro em pixel: os textos longos, os campos e as listas também usam fonte pixelada, e botões, campos e abas seguem o mesmo desenho.',
       'Linha evolutiva em cartões grandes, na cor do tipo de cada Pokémon, com o nível ou o item entre um e outro.',
@@ -31,6 +32,7 @@ export const NEWS = [
       'The save Dex now looks like the Full Dex: large sprite with the previous and next Pokémon at the sides, sections in cards, a single row of filters and lists that grow with "Show more". In both, moves and abilities got the same row of filters.',
       'Your Pokémon now use the same page as the Dex: large sprite, the previous and next Pokémon from the party, box or search at the sides, and stats in bars with IVs and EVs. The PC search got the Dex row of filters.',
       'Team builder, saved teams and What changed now use the same cards and rows as the rest of the save. Tapping a member of the built team opens its page, with the rest of the team at the sides.',
+      'Full Dex offline: pages you have already seen open without a connection, and you can save them all on your device, sprites included, in Settings or on the More page.',
       'Tapping a button or link no longer flashes the browser blue: what you tapped just darkens a little.',
       'The Pixel style is now pixel throughout: long text, fields and lists use a pixel font too, and buttons, fields and tabs share the same shape.',
       'Evolution line in large cards, in the color of each Pokémon\'s type, with the level or item between them.',
@@ -655,6 +657,7 @@ const PRIVACY = {
   <li>Até fechar a aba: a última página vista na Dex geral, a ordem da lista e o ponto em que você estava no save, para voltar ao mesmo lugar.</li>
   <li>As chaves de IA que você colar (localStorage). O botão <b>Apagar chave deste aparelho</b> remove a chave.</li>
   <li>Os arquivos do app (o essencial na primeira visita; o resto, como as tabelas de cada jogo, quando é usado) e os sprites já vistos (cache), para funcionar offline.</li>
+  <li>As últimas páginas da Dex geral que você abriu e, se você tocar em <b>Guardar a Dex</b>, os dados dela inteira e os sprites, para abrir sem internet. O botão <b>Apagar a Dex guardada</b> apaga esses dados.</li>
 </ul>
 <p>Limpar os dados do site no navegador apaga tudo isso.</p>
 <h3>Conexões que o app faz</h3>
@@ -685,6 +688,7 @@ const PRIVACY = {
   <li>Until you close the tab: the last page seen in the Full Dex, the list order and where you were in the save, to return to the same place.</li>
   <li>The AI keys you paste (localStorage). The <b>Delete key from this device</b> button removes a key.</li>
   <li>The app files (the essentials on the first visit; the rest, such as each game’s tables, when used) and the sprites you have already seen (cache), so it works offline.</li>
+  <li>The last Full Dex pages you opened and, if you tap <b>Save the Dex</b>, the data of the whole Dex and the sprites, so it opens offline. The <b>Delete the saved Dex</b> button deletes that data.</li>
 </ul>
 <p>Clearing the site data in your browser erases all of this.</p>
 <h3>Connections the app makes</h3>

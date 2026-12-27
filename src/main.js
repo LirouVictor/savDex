@@ -1,25 +1,23 @@
 // Entrada leve: idioma, tema, abertura de arquivo e service worker.
 // O parser, as tabelas e a renderização vêm em app.js, carregado sob demanda.
 
-import '@fontsource/silkscreen/latin-400.css';
-import '@fontsource/silkscreen/latin-700.css';
-import './styles/main.css';
-import './styles/redondo.css';
+import { h } from 'preact';
 import { installImageFallback, installIconFit } from './ui/sprites.js';
 import { rememberSave, loadRememberedSave, forgetSave } from './ui/store.js';
 import { t, getLang, loadLang, saveLang, locale } from './i18n.js';
-import { ligarConfig } from './ui/config.js';
+import { ligarConfig } from './pecas/Config.jsx';
+import { montar } from './pecas/montar.js';
+import { Erro, Pagina } from './Janelas.jsx';
 import { NEWS_LATEST } from './pages/latest.js';
-import { setupInicio, mostrarDia } from './inicio.js';
+import { desenharInicio } from './Inicio.jsx';
 
 const $ = s => document.querySelector(s);
 const loadApp = () => import('./app.js');
 
 installImageFallback();
 installIconFit();
-setupInicio();
 
-// Idioma: em inglês, troca os textos fixos do index.html (marcados com data-i18n) antes de mostrar a página.
+// Idioma: em inglês, troca os textos fixos do index.astro (marcados com data-i18n) antes de mostrar a página.
 const root = document.documentElement;
 const norm = s => s.trim().replace(/\s+/g, ' ');
 function applyStaticTexts() {
@@ -59,7 +57,7 @@ function voltaDaDex() {
 }
 const ready = loadLang().catch(e => console.error(e)).then(() => {
   applyStaticTexts();
-  mostrarDia();
+  desenharInicio();
   ligarConfig($('#config'), { aoMudarIdioma: trocarIdioma });
   delete root.dataset.langWait;
 });
@@ -73,18 +71,9 @@ if (CSS.supports('-webkit-touch-callout', 'none')) document.querySelector('meta[
 
 
 // Abrir arquivo
-// Erro ao abrir: janela no meio da tela (a mensagem no fim da página passava despercebida)
 function showError(msg) {
   const dlg = $('#err');
-  dlg.innerHTML = `<button class="btn btn-ghost btn-icon close" type="button" data-close aria-label="${t('Fechar')}">✕</button>
-    <h2 class="pixel" id="err-title">${t('Não consegui abrir o save')}</h2>
-    <p class="err-msg" role="alert"></p>
-    <div class="export-btns">
-      <label class="btn" for="file" data-close>${t('Escolher outro arquivo')}</label>
-      <button class="btn btn-ghost" type="button" data-close>${t('Fechar')}</button>
-    </div>`;
-  dlg.querySelector('.err-msg').textContent = msg;
-  dlg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
+  montar(dlg, h(Erro, { texto: msg, fechar: () => dlg.close() }));
   dlg.showModal();
 }
 
@@ -163,7 +152,7 @@ $('#forget').addEventListener('click', async () => {
   savedHandle = null;
   $('#saved-note').classList.add('hidden');
   $('#out').classList.add('hidden');
-  $('#out').innerHTML = '';
+  montar($('#out'), null);
   $('#reopen').classList.add('hidden');
   $('#dex-open').hidden = true;
   document.body.classList.remove('dex-mode');
@@ -277,9 +266,7 @@ async function openPage(id) {
   const { page } = await import('./pages/content.js');
   const p = page(id, getLang());
   if (!p) return;
-  dlg.innerHTML = `<button class="btn btn-ghost btn-icon close" type="button" data-close aria-label="${t('Fechar')}">✕</button>
-    <h2 class="pixel" id="page-title">${p.title}</h2><div class="page-body">${p.html}</div>`;
-  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+  montar(dlg, h(Pagina, { titulo: p.title, html: p.html, fechar: () => dlg.close() }));
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
   if (id === 'novidades') {

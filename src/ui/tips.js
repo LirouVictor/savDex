@@ -10,7 +10,9 @@
 
 import { t, getLang } from '../i18n.js';
 import { moveInfo } from '../parser/describe.js';
-import { typeChip } from './render.js';
+import { h } from 'preact';
+import { Balao } from '../pecas/Balao.jsx';
+import { montar } from '../pecas/montar.js';
 
 const ERA = { emerald: 3, rs: 3, frlg: 3, dp: 4, pt: 4, hgss: 4, bw: 5, b2w2: 5 };
 const ERA_NAME = { 3: 'Emerald', 4: 'Platinum', 5: 'Black 2/White 2' };
@@ -83,7 +85,6 @@ export async function abilityText(name, { game }) {
   return { text, note: text && unsure ? t('Texto do pokeemerald-expansion; este jogo pode ter mudado a habilidade.') : null };
 }
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const CATEGORY = ['Físico', 'Especial', 'Status'];
 
 let tip = null, anchor = null, closedOn = null;
@@ -130,14 +131,14 @@ async function show(el, ctx) {
     }
     res = id !== null ? moveText(id, ctx) : Promise.resolve({ text: null });
   } else if (kind === 'i') {
-    // Explicação de um bloco (infoBtn em render.js): o texto vem pronto no próprio botão
+    // Explicação de um bloco (Info em pecas/Dica.jsx): o texto vem pronto no próprio botão
     res = Promise.resolve({ text: el.dataset.info || null });
   } else {
     res = abilityText(key, ctx);
   }
   anchor = el;
   el.setAttribute('aria-expanded', 'true');
-  tip.innerHTML = `<p class="tip-h"><b>${esc(title)}</b>${type || meta ? `<small>${type ? typeChip(type) : ''}${meta ? ` ${esc(meta)}` : ''}</small>` : ''}</p><p class="tip-text">…</p>`;
+  montar(tip, h(Balao, { titulo: title, tipo: type, meta, texto: '…' }));
   if (!tip.matches(':popover-open')) tip.showPopover();
   place(el);
   let r;
@@ -145,8 +146,7 @@ async function show(el, ctx) {
   if (anchor !== el) return;
   const none = r.offline ? t('Não deu para carregar a descrição (sem conexão?).')
     : kind === 'm' ? t('Sem descrição para este golpe.') : t('Sem descrição para esta habilidade.');
-  tip.querySelector('.tip-text').textContent = r.text || none;
-  if (r.note) tip.insertAdjacentHTML('beforeend', `<p class="tip-note">${esc(r.note)}</p>`);
+  montar(tip, h(Balao, { titulo: title, tipo: type, meta, texto: r.text || none, nota: r.note }));
   place(el);
 }
 

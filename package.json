@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && astro build --root prototipo-dex && node prototipo-dex/csp.mjs",
-    "preview": "vite preview",
+    "dev": "astro dev --root site --port 5173",
+    "build": "astro build --root site",
+    "preview": "astro preview --root site --port 4173",
     "test": "vitest run",
     "test:watch": "vitest",
     "tables": "node tools/build-tables.mjs",
@@ -23,8 +23,8 @@
     "refteams": "node tools/build-refteams.mjs",
     "tourteams": "node tools/build-tourteams.mjs",
     "diff-saves": "node tools/diff-saves.mjs",
-    "dados": "node prototipo-dex/tools/gerar-dados.mjs",
-    "mundiais": "node prototipo-dex/tools/gerar-mundiais.mjs"
+    "dados": "node site/tools/gerar-dados.mjs",
+    "mundiais": "node site/tools/gerar-mundiais.mjs"
   },
   "dependencies": {
     "preact": "^11.3.0"

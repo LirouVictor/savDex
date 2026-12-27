@@ -3,7 +3,10 @@ import { describe as suite, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { loadSave } from '../src/parser/load.js';
 import { dexSummary } from '../src/parser/summary.js';
-import { missingDex, dexNamer, dexWinHtml, genOf } from '../src/dex/missing.js';
+import { missingDex, dexNamer, genOf } from '../src/dex/missing.js';
+import { OQueFalta } from '../src/dex/Falta.jsx';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
 import BASE from '../src/data/tables.js';
 import G3 from '../src/data/gen3.json';
 import Q from '../src/data/quetzal.json';
@@ -33,12 +36,12 @@ suite('Pokédex: o que falta (sintético)', () => {
   });
 
   it('janela: geração e filtros; Pokédex completa', () => {
-    const html = dexWinHtml(info, dexNamer(BASE, DEX), 'emerald', { gen: 1, filter: 'evolve' });
+    const html = desenhar(h(OQueFalta, { info, nome: dexNamer(BASE, DEX), jogo: 'emerald', inicio: { gen: 1, filtro: 'evolve' } }));
     expect(html).toContain('Ivysaur');
     expect(html).not.toContain('Charmeleon');
-    expect(html).not.toContain('data-dex-filter="seen"');
+    expect(html).not.toContain('Já vistos');
     const full = missingDex({ summary: { dex: dexSummary([1, 2, 3], 3) }, party: [], pc: { boxes: [] } }, BASE, DEX);
-    expect(dexWinHtml(full, String, 'emerald', { gen: 0, filter: 'all' })).toContain('Pokédex completa!');
+    expect(desenhar(h(OQueFalta, { info: full, nome: String, jogo: 'emerald' }))).toContain('Pokédex completa!');
   });
 });
 
@@ -90,7 +93,8 @@ suite.skipIf(!existsSync(fx('quetzal-en.sav')))('Pokédex do Quetzal em inglês 
 });
 
 suite('Pokédex: o que falta, por lugar (Quetzal)', async () => {
-  const { huntPlaces, huntHtml } = await import('../src/dex/hunt.js');
+  const { huntPlaces, monLook } = await import('../src/dex/hunt.js');
+  const { Lugar, PorLugar } = await import('../src/dex/PorLugar.jsx');
   const W = (await import('../src/data/quetzal-wild.json')).default;
   const info = { missing: [2, 26, 979, 1000], evolve: new Map([[2, ['Bulbasaur']]]) };
   const hunt = huntPlaces(info, Q);
@@ -115,8 +119,12 @@ suite('Pokédex: o que falta, por lugar (Quetzal)', async () => {
   it('o que não aparece nem pela pré-evolução fica à parte; os lugares vêm do que tem mais espécies', () => {
     expect(hunt.none).toEqual(info.missing.filter(n => !hunt.found.has(n)));
     for (const list of hunt.regions.values()) for (let i = 1; i < list.length; i++) expect(list[i - 1].count).toBeGreaterThanOrEqual(list[i].count);
-    const html = huntHtml(hunt, info, Q, n => `#${n}`, { region: null }, 'kanto');
-    expect(html).toContain('data-dex-id="2"');
-    expect(html).toContain('Capture');
+    const html = desenhar(h(PorLugar, { hunt, info, Q, nome: n => `#${n}`, casa: 'kanto' }));
+    expect(html).toMatch(/aria-pressed="true">Kanto/);
+    expect(html).not.toContain('hunt-mon"'); // fechado, o lugar não desenha as espécies
+    const p = all.find(x => x.mons.some(m => m.nat === 2));
+    const aberto = desenhar(h(Lugar, { p, inicio: true, evolui: info.evolve, look: (id, nat) => monLook(id, Q, n => `#${n}`, nat) }));
+    expect(aberto).toContain('Capture #1 e evolua');
+    expect(aberto).toContain('↑ Bulbasaur');
   });
 });

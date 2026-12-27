@@ -1,0 +1,47 @@
+---
+// Páginas da Dex geral: a barra das partes, o rodapé e o que liga as imagens.
+import Base from './Base.astro';
+import { RAIZ } from '../raiz.js';
+
+const { titulo, descricao, aba, voltar, tipo } = Astro.props;
+const abas = [
+  ['', 'Pokémon', 'dex-ico'], ['golpes/', 'Golpes', 'bolt'], ['tipos/', 'Tipos', 'tipos'], ['times/', 'Times', 'trofeu'],
+  // No celular só cabem cinco: estas ficam dentro de "Mais"
+  ['habilidades/', 'Habilidades', 'spark', 'largo'], ['naturezas/', 'Naturezas', 'folha', 'largo'], ['itens/', 'Itens', 'bolsa', 'largo'], ['mais/', 'Mais', 'mais', 'estreito'],
+];
+const emMais = abas.some(([url, , , onde]) => onde && url === aba);
+---
+<Base titulo={`${titulo} · savDex`} descricao={descricao} lado="dex" tipo={tipo} indexar={false}>
+  <main id="main" class="dex-main">
+    <nav class="dex-head" aria-label="Partes da Dex"><div class="dex-tabs dex-tabs-n">
+      {abas.map(([url, nome, ico, onde]) => <a href={RAIZ + url} class={onde && `so-${onde}`} aria-current={aba === url ? (voltar ? 'true' : 'page') : onde === 'estreito' && emMais ? 'true' : undefined}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg><span>{nome}</span></a>)}
+    </div></nav>
+    <slot />
+  </main>
+  <footer class="foot"><p>Dex dos jogos oficiais, separada dos saves e das hackroms. Dados do Pokémon Showdown, do PokeAPI, do Smogon e do Victory Road. savDex é um projeto de fã, sem ligação com a Nintendo ou a The Pokémon Company.</p></footer>
+  <script>
+    import { installImageFallback, installIconFit, spriteUrl } from '../../../src/ui/sprites.js';
+    import { ligarConfig } from '../../../src/pecas/Config.jsx';
+    // iPhone: a página ocupa a tela inteira e o CSS desconta as bordas (igual a src/main.js)
+    if (CSS.supports('-webkit-touch-callout', 'none')) document.querySelector<HTMLMetaElement>('meta[name="viewport"]').content += ', viewport-fit=cover';
+    installImageFallback();
+    installIconFit();
+    // Para o "Dex geral" do save voltar à página em que a pessoa estava (src/main.js)
+    addEventListener('pagehide', () => { try { sessionStorage.setItem('dex-ultima', location.pathname + location.search); } catch { /* sem armazenamento */ } });
+    // Quem foi tocado: sem internet, a página seguinte já abre com o sprite dele, antes de os dados chegarem (dex/avulsa)
+    addEventListener('click', e => {
+      const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href*="/dex/pokemon/"]'), id = a?.querySelector<HTMLImageElement>('img[data-sprite]')?.src.match(/\/(\d+)\.png$/)?.[1];
+      try { sessionStorage.setItem('dex-indo', JSON.stringify(id ? { url: a.pathname, sprite: spriteUrl(id), tipo: a.className.match(/\bt-(\w+)/)?.[1] } : null)); } catch { /* sem armazenamento */ }
+    }, true);
+    // Imagens que carregaram ou falharam antes deste script: a página já vem com elas no HTML
+    document.querySelectorAll('img[data-sprite]').forEach(img => {
+      if (img.complete && img.src.startsWith('http')) img.dispatchEvent(new Event(img.naturalWidth ? 'load' : 'error'));
+    });
+    // Item sem imagem no PokeAPI: fica só o nome
+    const some = (img: HTMLImageElement) => { img.style.visibility = 'hidden'; };
+    document.addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.dataset.item) some(e.target); }, true);
+    document.querySelectorAll<HTMLImageElement>('img[data-item]').forEach(img => { if (img.complete && !img.naturalWidth && img.currentSrc) some(img); });
+    ligarConfig(document.getElementById('config'));
+    if ('serviceWorker' in navigator && import.meta.env.PROD) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  </script>
+</Base>

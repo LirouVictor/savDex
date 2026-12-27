@@ -1,0 +1,11 @@
+---
+import Dex from '../../layouts/Dex.astro';
+import ListaPokemon from '../../ilhas/ListaPokemon.jsx';
+import { linhasPokemon } from '../../dados/dex.js';
+import { ATUAL } from '../../geracoes.js';
+const { linhas, habs } = linhasPokemon(ATUAL);
+const inicio = { g: ATUAL, linhas: linhas.slice(0, 40), habs };
+---
+<Dex titulo="Pokédex" descricao="Pokédex nacional completa, da geração 1 à 9: tipos, stats, habilidades, evoluções, Mega Evoluções, golpes e o que mudou em cada geração." aba="">
+  <ListaPokemon client:load inicio={inicio} total={linhas.length} />
+</Dex>

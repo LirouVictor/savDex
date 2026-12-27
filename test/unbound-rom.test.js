@@ -1,14 +1,20 @@
 // Tabelas do Unbound conferidas com a ROM e tiradas dela (src/data/unbound.json e unbound-learn.json, gerados
 // por tools/build-unbound.mjs com a ROM do jogador; a ROM não é versionada). Usam só os JSON versionados.
 import { describe as suite, it, expect } from 'vitest';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
 import BASE from '../src/data/tables.js';
 import U from '../src/data/unbound.json';
 import L from '../src/data/unbound-learn.json';
 import { moveInfo } from '../src/parser/describe.js';
 import { unboundSpecies } from '../src/parser/unbound.js';
 import { unboundChain, unboundEvoMethod } from '../src/ui/evo-rom.js';
-import { unboundLearnDex, learnsetHtml, evolutionHtml } from '../src/ui/dex.js';
+import { unboundLearnDex } from '../src/ui/dex.js';
+import { Evolucao, GolpesQueAprende } from '../src/pokedex/Aprende.jsx';
 import { levelMoveNames, learnLines } from '../src/ai/prompt.js';
+
+const evolutionHtml = (m, dex, T) => desenhar(h(Evolucao, { m, dex, T }));
+const learnsetHtml = (m, dex, T, abrir) => desenhar(h(GolpesQueAprende, { m, dex, T, abrir }));
 
 const T = { ...BASE, unbound: U };
 const sp = (name, form = null) => U.species.findIndex(r => r && r[0] === name && r[1] === form);
