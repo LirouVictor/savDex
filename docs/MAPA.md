@@ -63,8 +63,10 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 |---|---|
 | Tabelas por geração (geradas, não editar) | `site/src/nacional/` |
 | Gerador das tabelas (`npm run dados`) | `site/tools/gerar-dados.mjs` |
+| Efeito por extenso em inglês, do Showdown (`npm run textos`) | `site/tools/gerar-textos.mjs` → `site/src/nacional/textos-completos.json`; o que fica à vista e o "Ver mais", `src/pecas/Efeito.jsx` |
 | Montagem das páginas, listas e "O que mudou" | `site/src/dados/dex.js` |
-| Tradução dos efeitos e dos métodos de evolução | `site/src/dados/textos-pt.js`, `site/src/dados/evolucao.js` |
+| Tradução do efeito por extenso, frase por frase | `site/src/dados/textos-completos-pt.json`, lido por `textos-completos-pt.js` |
+| Tradução da frase curta (listas e "O que mudou") e dos métodos de evolução | `site/src/dados/textos-pt.js`, `site/src/dados/evolucao.js` |
 | Descrições dos itens em português | `site/src/dados/itens-pt.js` |
 | Competitivo (estatísticas do Smogon por geração) | `site/src/dados/uso.js`, `site/src/ilhas/Uso.jsx` |
 | Página de Mega e Primal (o Gigantamax fica na do Pokémon) | `site/src/ilhas/Mega.jsx`, `paginaMega` em `site/src/dados/dex.js` |
@@ -73,14 +75,16 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Tipos, um ou dois combinados | `site/src/ilhas/Tipos.jsx`, `site/src/dados/tipos-combinados.js` |
 | Times (Mundial e finais do Smogon) | `site/src/ilhas/Times.jsx`, `site/src/dados/times.js` |
 | Gerador dos times do Mundial (`npm run mundiais`) | `site/tools/gerar-mundiais.mjs` |
-| Abas da Dex geral; no celular, as que não cabem ficam em "Mais" | `site/src/layouts/Dex.astro`, `site/src/pages/dex/mais/` |
+| Abas da Dex geral; no celular, as que não cabem ficam em "Mais" | `site/src/layouts/Dex.astro`, `site/src/pages/dex/[...lang]/mais/` |
 | Dano recebido em cada geração | `site/src/dados/dano.js` |
 | Gerações dos filtros | `site/src/geracoes.js` |
-| Páginas e listas em JSON | `site/src/pages/dex/` |
-| Endereço da Dex no site | `site/src/raiz.js` |
-| Sem internet: qualquer página, montada com os dados guardados | `site/src/pages/dex/avulsa/`, `site/src/ilhas/Avulsa.jsx`, `site/src/dados/pacotes.js` |
-| Contorno da página enquanto ela é montada sem internet | `site/src/pecas/Espera.jsx`, `site/src/pages/dex/avulsa/` |
-| Aviso de página que não está guardada | `site/src/pages/dex/sem-internet/` |
+| Páginas e listas em JSON | `site/src/pages/dex/[...lang]/` |
+| Endereço da Dex no site | `src/ui/raiz.js` |
+| Páginas em português (`/dex/`) e em inglês (`/dex/en/`) | `site/src/idioma.js`, `site/src/pages/dex/[...lang]/`; a ida para o idioma escolhido, em `site/src/layouts/Base.astro` |
+| Textos em inglês que o aparelho recebe | `site/src/pages/assets/` |
+| Sem internet: qualquer página, montada com os dados guardados | `site/src/pages/dex/[...lang]/avulsa/`, `site/src/ilhas/Avulsa.jsx`, `site/src/dados/pacotes.js` |
+| Contorno da página enquanto ela é montada sem internet | `site/src/pecas/Espera.jsx`, `site/src/pages/dex/[...lang]/avulsa/` |
+| Aviso de página que não está guardada | `site/src/pages/dex/[...lang]/sem-internet/` |
 | Partes interativas e geração escolhida | `site/src/ilhas/` |
 
 ## Peças em Preact, iguais no save e na Dex geral
@@ -110,7 +114,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Funcionalidade | Onde fica |
 |---|---|
 | Português e inglês | `src/i18n.js`, `src/i18n/en.js` |
-| Descrição de golpe e habilidade ao tocar | `src/ui/tips.js` |
+| Descrição de golpe e habilidade no save: qual texto vale em cada jogo | `src/ui/tips.js`; as tabelas, `src/data/textos/` (`site/tools/gerar-textos-do-save.mjs`) |
 | Sprites, ícones e o que mostrar quando faltam | `src/ui/sprites.js` |
 | Estilo Pixelado (base), claro e escuro | `src/styles/main.css` |
 | Estilo Arredondado (só as diferenças) | `src/styles/redondo.css` |

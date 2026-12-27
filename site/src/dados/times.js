@@ -4,6 +4,7 @@
 
 import { chave, endereco } from '../chave.js';
 import { ESPECIES, GOLPES, HABILIDADES, ITENS, etiqueta } from './dex.js';
+import { locale, t } from '../../../src/i18n.js';
 import MUNDIAIS from '../nacional/mundiais.json';
 import SETS from '../nacional/mundiais-sets.json';
 import ou from '../../../src/data/tourteams/gen9ou.json';
@@ -25,20 +26,19 @@ const COMUM = /[ -](Incarnate|Single|Curly|Droopy|Stretchy|Teal|East|West|Resolu
 export const acharPokemon = nome => ACHAR.get(chave(nome.replace(COMUM, '').replace(/ Rapid$/, 'Rapid-Strike').replace(/ Female$/, 'F')));
 
 const PAISES = { ARG: 'AR', AUS: 'AU', AUT: 'AT', BEL: 'BE', BRA: 'BR', CAN: 'CA', CHE: 'CH', CHL: 'CL', CHN: 'CN', COL: 'CO', DEU: 'DE', DNK: 'DK', ESP: 'ES', FIN: 'FI', FRA: 'FR', GBR: 'GB', HKG: 'HK', IRL: 'IE', ITA: 'IT', JPN: 'JP', KOR: 'KR', MEX: 'MX', MYS: 'MY', NLD: 'NL', NOR: 'NO', NZL: 'NZ', PER: 'PE', PHL: 'PH', POL: 'PL', PRT: 'PT', SGP: 'SG', SWE: 'SE', THA: 'TH', TWN: 'TW', USA: 'US', ZAF: 'ZA' };
-const emPt = new Intl.DisplayNames('pt-BR', { type: 'region' });
-const pais = c => { if (!PAISES[c]) throw new Error(`país sem nome: ${c}`); return emPt.of(PAISES[c]); };
+const pais = c => { if (!PAISES[c]) throw new Error(`país sem nome: ${c}`); return new Intl.DisplayNames(locale(), { type: 'region' }).of(PAISES[c]); };
 const equipe = l => l.map(n => { const e = acharPokemon(n); if (!e) throw new Error(`fora da Dex: ${n}`); return e; });
 
 const FORMATOS = [[ou, 'OU'], [uu, 'UU'], [ru, 'RU'], [nu, 'NU'], [pu, 'PU'], [nd, 'National Dex']];
 /** "Smogon Tour Season 38 (Week 7 [SV OU #1])" → "Smogon Tour 38, semana 7". Os outros nomes ficam como estão. */
-export const nomeDoTorneio = s => s.replace(/^Smogon Tour Season (\d+)/, 'Smogon Tour $1').replace(/ \(Week (\d+) .*\)$/, ', semana $1').replace(/( -)? Playoffs$/, ', playoffs');
+export const nomeDoTorneio = s => s.replace(/^Smogon Tour Season (\d+)/, 'Smogon Tour $1').replace(/ \(Week (\d+) .*\)$/, `, ${t('semana {n}', { n: '$1' })}`).replace(/( -)? Playoffs$/, ', playoffs');
 
 /** Cada time: { p: colocação, n: nome, d: detalhe, g: grupo do filtro, u: link da prova, t: equipe }. Do mais novo para o mais antigo. */
 export function mundiais() {
   const l = MUNDIAIS.mundiais;
   return {
-    grupos: l.map(m => [String(m.ano), `Mundial ${m.ano} · ${m.cidade}`, m.url]),
-    times: l.flatMap(m => m.times.map(([p, n, c, suica, t]) => ({ p, n, d: `${pais(c)} · ${suica.replaceAll('-', ' a ')} na fase suíça`, g: String(m.ano), t: equipe(t) }))),
+    grupos: l.map(m => [String(m.ano), `${t('Mundial {ano}', { ano: m.ano })} · ${m.cidade}`, m.url]),
+    times: l.flatMap(m => m.times.map(([p, n, c, suica, time]) => ({ p, n, d: `${pais(c)} · ${t('{placar} na fase suíça', { placar: suica.replaceAll('-', t(' a ')) })}`, g: String(m.ano), t: equipe(time) }))),
   };
 }
 
@@ -52,13 +52,13 @@ export function setsDoMundial() {
     return [k, { u, s: s.map(([i, h, tera, golpes, ...resto], n) => [i && oItem(i), aHabilidade(h === 'As One' ? `As One ${/Ice/.test(equipe[n]) ? 'Glastrier' : 'Spectrier'}` : h), tera.toLowerCase(), golpes.map(oGolpe), ...resto]) }];
   })));
 }
-const mes = d => new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d)).replace(' de ', ' ');
+const mes = d => new Intl.DateTimeFormat(locale(), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d)).replace(' de ', ' ');
 export function smogon() {
   const times = FORMATOS.flatMap(([{ teams, results }, nome]) => {
-    const por = new Map(teams.map(t => [t.id, t]));
+    const por = new Map(teams.map(x => [x.id, x]));
     return results.map(r => ({ p: r.placement === 'champion' ? 1 : 2, n: r.player, d: `${nomeDoTorneio(r.event)} · ${mes(r.date)}`, g: nome, u: r.url, data: r.date, t: equipe(por.get(r.team).members.map(m => m.s + (m.mega || ''))) }));
   }).sort((a, b) => b.data.localeCompare(a.data) || a.d.localeCompare(b.d) || a.p - b.p);
-  return { grupos: FORMATOS.map(([, n]) => [n, n]), times: times.map(({ data, ...t }) => t) };
+  return { grupos: FORMATOS.map(([, n]) => [n, n]), times: times.map(({ data, ...x }) => x) };
 }
 
 const POR_POKEMON = new Map();

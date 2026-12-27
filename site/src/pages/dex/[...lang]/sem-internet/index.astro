@@ -1,0 +1,14 @@
+---
+import Dex from '../../../../layouts/Dex.astro';
+import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { t } from '../../../../../../src/i18n.js';
+export const getStaticPaths = () => nosDoisIdiomas();
+usarIdioma(Astro.params);
+---
+<Dex titulo={t('Sem internet')} descricao={t('Esta página da Dex geral não está guardada neste aparelho.')} aba="" voltar>
+  <section class="win">
+    <div class="win-title"><h1>{t('Sem internet')}</h1></div>
+    <p>{t('Esta página ainda não está guardada neste aparelho. As que você já abriu continuam funcionando.')}</p>
+    <p class="hint">{t('Para ter a Dex inteira sem internet, abra as Configurações quando estiver conectado e toque em “Guardar a Dex”.')}</p>
+  </section>
+</Dex>

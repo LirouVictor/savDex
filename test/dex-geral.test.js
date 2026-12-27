@@ -9,6 +9,9 @@ import { MARCA, POS, na } from '../site/src/geracoes.js';
 import { NOMES } from '../site/src/dados/itens-pt.js';
 import { achar, enderecoDe, DO_DIA, doDia } from '../src/inicio.js';
 import { chave, endereco } from '../site/src/chave.js';
+import { frasesDe } from '../site/src/dados/textos-completos-pt.js';
+import FRASES_PT from '../site/src/dados/textos-completos-pt.json';
+import COMPLETOS from '../site/src/nacional/textos-completos.json';
 
 const especie = (n, f) => ESPECIES.find(e => e.n === n && (e.f || undefined) === f);
 const mega = url => MEGAS.find(m => m.url === url);
@@ -328,18 +331,34 @@ describe('Dex nacional', () => {
     expect(semPt).toEqual([]);
     expect(GOLPES.filter(m => !m.t.length).map(m => m.n)).toEqual(['Nihil Light']); // novo: a fonte ainda não descreve
     const lr = paginaHabilidade(habilidade('Lightning Rod'));
-    expect(na(lr.t, 3)[0]).toContain('Não dá imunidade');
-    expect(na(lr.t, 9)[0]).not.toContain('Não dá imunidade');
+    expect(na(lr.t, 3)[0]).not.toContain('imune');
+    expect(na(lr.t, 9)[0]).toContain('é imune a golpes do tipo Electric');
   });
 
-  it('a tradução do app é ligada pelo nome do golpe: a numeração não é a oficial', () => {
-    // Os textos com porcentagem têm de falar a mesma porcentagem que a fonte
-    const pct = s => (s.match(/\d+(?=%)/g) || []).sort().join();
-    const erradas = GOLPES.filter(m => m.t.length).filter(m => {
-      const [texto, de] = paginaGolpe(m).t.at(-1)[1], en = m.t.at(-1)[1];
-      return de === 'q' && pct(en) && pct(texto) && pct(en) !== pct(texto);
-    }).map(m => m.n);
-    expect(erradas).toEqual(['Floral Healing']); // o texto do app também conta a cura no Grassy Terrain
+  it('o português por extenso diz o mesmo que a fonte, em cada geração: os mesmos números e os mesmos nomes', () => {
+    // A tradução vai frase por frase (textos-completos-pt.json): número trocado ou nome esquecido é erro de tradução
+    const numeros = s => (s.match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(',', '.')).sort().join(' ');
+    // "one additional PP" vira "1 PP a mais", "are 0" vira "sem mudanças", e a conta do Belly Drum antigo sobe "de 2 em 2"
+    const poremExtenso = /one additional PP|stat stages are 0|it is raised by 2, and if its|does not reset upon/;
+    expect(Object.entries(FRASES_PT).filter(([en, pt]) => !poremExtenso.test(en) && numeros(en) !== numeros(pt)).map(([en]) => en)).toEqual([]);
+    const nomes = [...GOLPES, ...HABILIDADES, ...ITENS].map(x => x.n).filter(n => / /.test(n)).concat(tiposEm(9).map(t => `${t}-type`));
+    const esquecidos = Object.entries(FRASES_PT).flatMap(([en, pt]) => nomes.filter(n => en.includes(n) && !pt.includes(n.replace('-type', ''))).map(n => `${n}: ${en}`));
+    expect(esquecidos).toEqual([]);
+    for (const [tipo, l, pagina] of [['golpes', GOLPES, paginaGolpe], ['habilidades', HABILIDADES, paginaHabilidade]]) for (const x of l) if (COMPLETOS[tipo][x.n]) {
+      expect(pagina(x).t.map(([g]) => g), x.n).toEqual(COMPLETOS[tipo][x.n].map(([g]) => g));
+      for (const [, [s]] of pagina(x).t) if (/\{L\}|,? (and|or) |\.\.|undefined/.test(s)) throw new Error(`${x.n}: ${s}`);
+    }
+  });
+
+  it('a frase da habilidade na lista é a da geração escolhida', () => {
+    const frase = (n, g) => linhasHabilidades(g).find(x => x[1] === n)[3];
+    expect([3, 9].map(g => /Utility Umbrella/.test(frase('Chlorophyll', g)))).toEqual([false, true]);
+    expect([3, 9].map(g => /Ghost/.test(frase('Arena Trap', g)))).toEqual([false, true]);
+  });
+
+  it('nenhuma frase traduzida sobra sem uso', () => {
+    const usadas = new Set([['golpes', GOLPES], ['habilidades', HABILIDADES]].flatMap(([k, l]) => l.flatMap(x => (COMPLETOS[k][x.n] || x.t).flatMap(([, s]) => frasesDe(s).map(([f]) => f)))));
+    expect(Object.keys(FRASES_PT).filter(f => !usadas.has(f))).toEqual([]);
   });
 
   it('item: gerações, TM por geração, evolução, Mega Stone e Z-Crystal', () => {

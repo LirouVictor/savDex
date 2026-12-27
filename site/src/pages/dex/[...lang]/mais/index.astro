@@ -1,0 +1,25 @@
+---
+import Dex from '../../../../layouts/Dex.astro';
+import { DexOffline } from '../../../../../../src/pecas/DexOffline.jsx';
+import { raiz } from '../../../../../../src/ui/raiz.js';
+import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { t } from '../../../../../../src/i18n.js';
+export const getStaticPaths = () => nosDoisIdiomas();
+usarIdioma(Astro.params);
+const partes = [
+  ['habilidades/', t('Habilidades'), 'spark', t('O que cada uma faz e quem tem.')],
+  ['naturezas/', t('Naturezas'), 'folha', t('O stat que sobe e o que cai.')],
+  ['itens/', t('Itens'), 'bolsa', t('Efeito de cada um, geração por geração.')],
+  ['versus/', 'Versus', 'versus', t('Dois Pokémon lado a lado.')],
+];
+---
+<Dex titulo={t('Mais')} descricao={t('As outras partes da Dex: habilidades, naturezas, itens e versus.')} aba="mais/">
+  <section class="win" aria-labelledby="mais-h">
+    <div class="win-title"><h1 id="mais-h">{t('Mais')}</h1></div>
+    <ul class="dex-partes">{partes.map(([url, nome, ico, texto]) => <li><a href={raiz() + url}><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg><span><b>{nome}</b><small>{texto}</small></span></a></li>)}</ul>
+  </section>
+  <section class="win" aria-labelledby="off-h">
+    <div class="win-title"><h2 id="off-h">{t('Sem internet')}</h2></div>
+    <DexOffline client:load />
+  </section>
+</Dex>

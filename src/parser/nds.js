@@ -245,7 +245,7 @@ export function ndsTables(T, G, N, gen) {
     moves[id] = [moves[id] ? moves[id][0] : t('Golpe {n}', { n: id }), type];
     moveDetails[id] = [power, accuracy, pp, category];
   });
-  return { ...T, moves, moveDetails, typechart: G.typechart, nds: N };
+  return { ...T, moves, moveDetails, typechart: G.typechart, nds: N, gen };
 }
 
 /** Espécie (Dex Nacional + nº da forma) com tipos e stats da geração do save (nds.json), no formato do app. */

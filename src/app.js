@@ -12,6 +12,7 @@ import { DEX_TABS, desenharPagina } from './save/Pagina.jsx';
 import { ImagemDaEquipe } from './save/ImagemDaEquipe.jsx';
 import { desenharDetalhe } from './save/Detalhe.jsx';
 import { makeResolver } from './parser/describe.js';
+import { Efeito } from './pecas/Efeito.jsx';
 import { montar } from './pecas/montar.js';
 import { saveKey, signature, diffSaves, orderSaves, evolutionCheck } from './history/diff.js';
 import { Mudancas, PrimeiraVersao, Versoes } from './history/Mudancas.jsx';
@@ -333,7 +334,7 @@ async function abilitiesState() {
     const entryOf = m => byKey.get(`${m.speciesId}|${m.species.form || ''}`) || byKey.get(`${m.speciesId}|`) || null;
     const rows = A.abilityRows(pd.entries, cur.all, entryOf);
     const ctx = tipCtx();
-    await Promise.all(rows.map(r => abilityText(r.name, ctx).then(x => { r.text = x.text; r.note = x.note; })));
+    await Promise.all(rows.map(r => abilityText(r.name, ctx).then(x => { r.text = x.text; r.note = x.note; r.curto = x.curto; })));
     cur.abilitydex = { A, pd, entryOf, minhas: ownedEntries(entryOf), rows, list: [] };
   }
   return cur.abilitydex;
@@ -556,7 +557,7 @@ function confirmSend(mod, prep, opener, semAviso) {
   });
 }
 
-// Descrição do golpe: carrega o arquivo de textos na primeira vez que um golpe é aberto (o da época nos oficiais)
+// Descrição do golpe: carrega o arquivo de textos na primeira vez que um golpe é aberto (o do jogo do save)
 document.addEventListener('toggle', async e => {
   const det = e.target;
   if (!(det instanceof HTMLDetailsElement) || !det.open || !det.classList.contains('move')) return;
@@ -565,8 +566,7 @@ document.addEventListener('toggle', async e => {
   p.dataset.loaded = '1';
   let r;
   try { r = await moveText(+p.dataset.move, tipCtx()); } catch { delete p.dataset.loaded; return; }
-  p.textContent = r.text || t('Sem descrição para este golpe.');
-  if (r.note) p.append(Object.assign(document.createElement('small'), { className: 'tip-note', textContent: r.note }));
+  montar(p, h(Efeito, { texto: r.text || t('Sem descrição para este golpe.'), nota: r.note }));
 }, true);
 
 // Nomes de golpes e habilidades com a descrição ao tocar (ui/tips.js), no jogo do save aberto

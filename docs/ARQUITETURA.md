@@ -54,7 +54,7 @@ O app só lê: nenhum caminho grava no arquivo do usuário.
 - **Descrições ao tocar**: as peças de `src/pecas/Dica.jsx` marcam o que se toca e `src/ui/tips.js` mostra o balão. Explicação longa vai num `Info` (ⓘ).
 - **Estilo**: tudo em `src/styles/main.css`, com variáveis de cor para claro e escuro. `var(--pixel)` em botões, abas, títulos, rótulos e números; fonte do sistema no texto corrido. O estilo Arredondado é `src/styles/redondo.css`, que só vale com `data-estilo="redondo"` no `<html>` e troca fonte, cantos e barras. Um script no `<head>` aplica estilo e tema salvos antes da primeira pintura; `src/ui/config.js` cuida das trocas. O significado de cada cor está no [DESIGN.md](../DESIGN.md).
 - **Imagens**: sprites por URL do repositório PokeAPI/sprites (`src/ui/sprites.js`), com silhueta quando falta.
-- **Texto**: todo texto passa por `t('texto em português')`. A chave é o próprio texto; a tradução fica em `src/i18n/en.js`. No texto fixo da página inicial, `data-i18n` e `data-i18n-attr`. Os dados do parser ficam em português e são traduzidos ao mostrar.
+- **Texto**: todo texto passa por `t('texto em português')`. A chave é o próprio texto; a tradução fica em `src/i18n/en.js`. No texto fixo da página inicial, `data-i18n` e `data-i18n-attr`. As páginas da Dex geral saem prontas nos dois idiomas (`site/src/idioma.js`), e as descrições em inglês são as frases originais da fonte. Os dados do parser ficam em português e são traduzidos ao mostrar.
 
 ## Dex geral sem internet
 

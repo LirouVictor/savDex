@@ -7,16 +7,17 @@ import ESP from '../nacional/especies.json';
 import GOL from '../nacional/golpes.json';
 import HAB from '../nacional/habilidades.json';
 import ITE from '../nacional/itens.json';
-import golpesDoApp from '../../../src/data/moves.json';
-import golpesPt from '../../../src/data/move-text-pt.json';
-import habilidadesPt from '../../../src/data/ability-text-pt.json';
+import COMPLETOS from '../nacional/textos-completos.json';
 import { chave, endereco, vizinhoDaLista } from '../chave.js';
 import { ATUAL, COM_HABILIDADE, GERACOES, MARCA, na } from '../geracoes.js';
 import { emPortugues } from './textos-pt.js';
+import { completoEmPortugues, resumoEmPortugues } from './textos-completos-pt.js';
 import { itemEmPortugues } from './itens-pt.js';
 import { comoEvolui } from './evolucao.js';
 import { danoRecebido } from './dano.js';
+import { nomeDaCategoria } from '../../../src/pecas/base.jsx';
 import { montarUso } from './uso.js';
+import { getLang, t as traduzir } from '../../../src/i18n.js';
 import { porcentagem } from '../../../src/ui/stats-barra.js';
 
 const GS = GERACOES.map(x => x.g).sort((a, b) => a - b);
@@ -63,20 +64,55 @@ export const nomesDeTudo = () => ({ pokemon: [...nomes(), ...MEGAS.map(etiquetaM
 
 // ---------- Textos ----------
 
-/** Dá prioridade à tradução feita da frase da própria geração; a do app (Pokémon Quetzal) só vale para o efeito atual. */
-function textos(t, pt, outra) {
-  return t.map(([g, en], i) => {
-    const nosso = emPortugues(en) || outra?.(en);
-    if (nosso) return [g, [nosso, '']];
-    if (i === t.length - 1 && pt) return [g, [pt, 'q']];
-    return [g, [en, 'en']];
+/** Descrição curta, para as listas e "O que mudou". `completo` é o texto por extenso da mesma fonte, em inglês: o começo dele
+ *  entra quando a frase curta não tem tradução própria. */
+function textos(t, completo, outra) {
+  const l = emPt(t, completo, outra);
+  if (getLang() !== 'en') return l;
+  // Em inglês vale a frase da fonte. Ela às vezes só foi reescrita de uma geração para outra; se a tradução é a mesma, o
+  // efeito não mudou, e vale a frase mais nova.
+  const en = t.map(([, x]) => (/^(N\/A|- - -)$/.test(x) ? traduzir('Sem descrição na fonte.') : x.replace(/^\(Gen \d\) /, '')));
+  for (let i = en.length - 2; i >= 0; i--) if (l[i][1][0] === l[i + 1][1][0]) en[i] = en[i + 1];
+  return t.map(([g], i) => [g, [en[i], '']]);
+}
+function emPt(t, completo, outra) {
+  return t.map(([g, en]) => {
+    const pt = emPortugues(en) || outra?.(en) || (completo && resumoEmPortugues(na(completo, t.find(([x]) => x > g)?.[0] - 1 || ATUAL)));
+    return [g, pt ? [pt, ''] : [en, 'en']];
   });
 }
-// A tradução está na numeração do app (pokeemerald-expansion), que se afasta da numeração oficial nos golpes da geração 8:
-// a ligação é pelo nome. Do 848 em diante o Quetzal tem golpes próprios (PT_SAME_ID, em src/ui/tips.js).
-const idNoApp = new Map(golpesDoApp.moves.map((x, id) => [x && chave(x[0]), id]).filter(([k, id]) => k && id <= 847));
-const textoGolpe = m => textos(m.t, m.k ? null : golpesPt[idNoApp.get(chave(m.n))]);
-const textoHabilidade = a => textos(a.t, habilidadesPt[chave(a.n)]);
+/** Quem não está na tabela tem a frase curta igual ao texto por extenso. */
+const fonte = (tipo, x) => COMPLETOS[tipo][x.n] || x.t;
+const textoGolpe = m => textos(m.t, fonte('golpes', m));
+const textoHabilidade = a => textos(a.t, fonte('habilidades', a));
+/** A frase da habilidade na lista da geração. A frase curta da fonte às vezes é uma só para todas as gerações, e a tradução
+ *  tirada do texto por extenso precisa ser a desta: Shed Shell e Utility Umbrella não existem na 3. */
+const fraseDaLista = (a, g) => {
+  const curta = na(a.t, g), completo = na(fonte('habilidades', a), g);
+  if (getLang() !== 'en' && curta && completo && !emPortugues(curta)) return resumoEmPortugues(completo) || na(textoHabilidade(a), g)[0];
+  return na(textoHabilidade(a), g)?.[0] || '';
+};
+/** O efeito por extenso, para a página de cada um; listas e "O que mudou" ficam com a frase curta. Os itens só têm em inglês. */
+const porExtenso = (tipo, x, curto) => {
+  if (getLang() === 'en') return COMPLETOS[tipo][x.n]?.map(([g, s]) => [g, [s, '']]) || curto;
+  const l = tipo !== 'itens' && fonte(tipo, x).map(([g, s]) => [g, [completoEmPortugues(s), '']]);
+  return l && l.every(([, [s]]) => s) ? l : curto;
+};
+const SAVES = [9, 8, 5, 4, 3];
+/** Os textos que a Dex do save usa fora do Quetzal (site/tools/gerar-textos-do-save.mjs), no idioma atual, por geração:
+ *  { golpes: { nome: texto }, habilidades: { nome: texto ou [texto, frase da lista] } }. A 9 tem tudo; as outras, só o que
+ *  é diferente dela. */
+export function textosDoSave() {
+  const out = {};
+  for (const g of SAVES) {
+    const doTipo = (tipo, l, curto) => Object.fromEntries(l.filter(x => x.t.length && x.g <= g && !/^(N\/A|- - -)$/.test(x.t[0][1])).map(x => {
+      const c = curto(x), texto = (na(porExtenso(tipo, x, c), g) || porExtenso(tipo, x, c)[0][1])[0], frase = tipo === 'habilidades' ? fraseDaLista(x, g) : texto;
+      return [chave(x.n), frase === texto ? texto : [texto, frase]];
+    }).filter(([n, v]) => g === 9 || JSON.stringify(v) !== JSON.stringify(out[9][tipo][n])));
+    out[g] = { golpes: doTipo('golpes', GOLPES, textoGolpe), habilidades: doTipo('habilidades', HABILIDADES, textoHabilidade) };
+  }
+  return out;
+}
 const textoItem = i => textos(i.t, null, en => itemEmPortugues(i.n, en));
 
 // ---------- Pokémon ----------
@@ -174,7 +210,7 @@ export function mudancasEspecie(e) {
     const [g, [tipos, stats, hs]] = e.v[i], [ga, [ta, sa, ha]] = e.v[i - 1], l = [];
     if (tipos.join() !== ta.join()) l.push(['Tipo', ta, tipos]);
     // Na geração 1, Sp. Atk e Sp. Def eram um stat só
-    if (ga === 1 && g > 1) l.push(['Special', String(sa[3]), `Sp. Atk ${stats[3]} e Sp. Def ${stats[4]}`]);
+    if (ga === 1 && g > 1) l.push(['Special', String(sa[3]), `Sp. Atk ${stats[3]} ${traduzir('e')} Sp. Def ${stats[4]}`]);
     stats.forEach((v, k) => { if (v !== sa[k] && !(ga === 1 && (k === 3 || k === 4))) l.push([NOME_STAT[k], String(sa[k]), String(v)]); });
     if (ha && hs) ROTULO_HAB.forEach((r, k) => {
       if (ha[k] === hs[k]) return;
@@ -293,7 +329,7 @@ export function mudancasGolpe(m) {
     const a = na(m.v, g - 1), b = na(m.v, g), l = [];
     b.forEach((v, k) => {
       if (v === a[k]) return;
-      const mostrar = x => (k === 0 ? [x] : k === 1 ? ['Físico', 'Especial', 'Status'][x] : k === 3 ? (x ? `${x}%` : 'não erra') : k === 5 ? (x > 0 ? `+${x}` : String(x)) : x ? String(x) : 'nenhum');
+      const mostrar = x => (k === 0 ? [x] : k === 1 ? nomeDaCategoria(x) : k === 3 ? (x ? `${x}%` : traduzir('não erra')) : k === 5 ? (x > 0 ? `+${x}` : String(x)) : x ? String(x) : traduzir('nenhum'));
       l.push([NOME_VALOR[k], mostrar(a[k]), mostrar(v)]);
     });
     const ta = na(t, g - 1), tb = na(t, g);
@@ -318,7 +354,7 @@ function comoZ(m) {
   }
   const { b, e } = m.z;
   const partes = b ? Object.entries(b) : [];
-  const texto = e ? EFEITO_Z[e] : partes.length === 5 ? `sobe em ${partes[0][1]} o Attack, a Defense, o Sp. Atk, a Sp. Def e a Speed` : `sobe em ${partes[0][1]} ${partes.map(([k]) => NIVEL[k]).join(' e ')}`;
+  const texto = e ? traduzir(EFEITO_Z[e]) : partes.length === 5 ? traduzir('sobe em {n} o Attack, a Defense, o Sp. Atk, a Sp. Def e a Speed', { n: partes[0][1] }) : traduzir('sobe em {n} {stats}', { n: partes[0][1], stats: partes.map(([k]) => (/^(acc|eva)/.test(k) ? traduzir(NIVEL[k]) : NIVEL[k])).join(` ${traduzir('e')} `) });
   return texto ? { texto } : null;
 }
 const itemDoZ = new Map(ITENS.filter(i => i.z).map(i => [i.z[0], i]));
@@ -331,7 +367,7 @@ export function paginaGolpe(m) {
   const dono = m.k === 'gmax' ? ESPECIES.filter(e => (e.x || []).some(x => x.golpe && chave(x.golpe) === chave(m.n))).map(etiqueta) : null;
   const max = m.max && maxDoTipo.get(na(m.v, 8)[0]);
   return {
-    url: m.url, viz: vizinhos(GOLPES, m.i), nome: m.n, g: m.g, k: m.k || null, novo: !!m.novo, so: m.so || null, fora: m.fora || [], v: m.v, t: textoGolpe(m), mudou: mudancasGolpe(m), tm,
+    url: m.url, viz: vizinhos(GOLPES, m.i), nome: m.n, g: m.g, k: m.k || null, novo: !!m.novo, so: m.so || null, fora: m.fora || [], v: m.v, t: porExtenso('golpes', m, textoGolpe(m)), mudou: mudancasGolpe(m), tm,
     z, zSigla: ITENS.filter(i => i.z?.[1] === m.i).map(i => [[GOLPES[i.z[0]].url, GOLPES[i.z[0]].n], [i.url, i.n]]),
     max: max ? { poder: m.max, golpe: [max.url, max.n] } : null,
     cristal: cristal ? { item: [cristal.url, cristal.n], base: cristal.z[1] != null ? [GOLPES[cristal.z[1]].url, GOLPES[cristal.z[1]].n] : null } : null, dono,
@@ -350,13 +386,12 @@ for (const e of ESPECIES) for (const g of GS) {
   for (const x of e.x || []) if (x.k !== 'gmax' && transformacaoEm(x, g)) for (const a of listaHabs(x.v.at(-1)[1][2])) por(a, 3);
 }
 export const linhasHabilidades = g => HABILIDADES.filter(a => a.g <= g && g >= COM_HABILIDADE).map(a => {
-  const t = na(textoHabilidade(a), g);
-  return [a.url, a.n, quantos(quemTem[a.i][g]), t ? t[0] : '', soMudancas(textoHabilidade(a)).length > 1 ? 1 : 0, a.g, !quemTem[a.i][g]?.[0].length && quemTem[a.i][g]?.[1].length ? 1 : 0];
+  return [a.url, a.n, quantos(quemTem[a.i][g]), fraseDaLista(a, g), soMudancas(textoHabilidade(a)).length > 1 ? 1 : 0, a.g, !quemTem[a.i][g]?.[0].length && quemTem[a.i][g]?.[1].length ? 1 : 0];
 });
 export function paginaHabilidade(a) {
   const t = textoHabilidade(a), mudou = [];
   for (let i = 1; i < t.length; i++) if (t[i][1][0] !== t[i - 1][1][0]) mudou.push([t[i][0], [['Efeito', t[i - 1][1][0], t[i][1][0]]]]);
-  return { url: a.url, viz: vizinhos(HABILIDADES, a.i), nome: a.n, g: a.g, novo: !!a.novo, t, mudou, quem: Object.fromEntries(Object.entries(quemTem[a.i]).map(([g, l]) => [g, compacto(l)])), amostra: amostra(quemTem[a.i][ATUAL]) };
+  return { url: a.url, viz: vizinhos(HABILIDADES, a.i), nome: a.n, g: a.g, novo: !!a.novo, t: porExtenso('habilidades', a, t), mudou, quem: Object.fromEntries(Object.entries(quemTem[a.i]).map(([g, l]) => [g, compacto(l)])), amostra: amostra(quemTem[a.i][ATUAL]) };
 }
 
 // ---------- Itens ----------
@@ -368,13 +403,13 @@ const golpeDoTm = (i, g) => { const g2 = i.tm && Object.keys(i.tm).map(Number).f
 
 export const linhasItens = g => ITENS.filter(i => i.gs[0] <= g).map(i => {
   const t = na(textoItem(i), g), m = golpeDoTm(i, g);
-  return [i.url, i.n, i.c, m ? `Ensina ${m.n}.` : t ? t[0] : '', i.id && !i.tm ? i.id : '', i.gs.includes(g) ? 0 : 1, i.gs[0]];
+  return [i.url, i.n, i.c, m ? traduzir('Ensina {golpe}.', { golpe: m.n }) : t ? t[0] : '', i.id && !i.tm ? i.id : '', i.gs.includes(g) ? 0 : 1, i.gs[0]];
 });
 export function paginaItem(i) {
   const t = textoItem(i), mudou = [];
   for (let k = 1; k < t.length; k++) if (t[k][1][0] !== t[k - 1][1][0]) mudou.push([t[k][0], [['Efeito', t[k - 1][1][0], t[k][1][0]]]]);
   return {
-    url: i.url, viz: vizinhos(ITENS, i.i), nome: i.n, sprite: i.id && !i.tm ? i.id : null, grupo: GRUPOS_ITEM[i.c], g: i.gs[0], gs: i.gs, novo: !!i.novo, t, mudou,
+    url: i.url, viz: vizinhos(ITENS, i.i), nome: i.n, sprite: i.id && !i.tm ? i.id : null, grupo: traduzir(GRUPOS_ITEM[i.c]), g: i.gs[0], gs: i.gs, novo: !!i.novo, t: porExtenso('itens', i, t), mudou,
     tm: Object.entries(i.tm || {}).map(([g, [, m]]) => [+g, GOLPES[m].url, GOLPES[m].n]),
     evolui: (evoluiCom.get(chave(i.n)) || []).map(e => [etiqueta(ESPECIES[e.evo.de]), etiqueta(e), comoEvolui(e.evo), e.g]),
     mega: MEGAS.filter(m => m.x.item && chave(m.x.item) === chave(i.n)).map(etiquetaMega),

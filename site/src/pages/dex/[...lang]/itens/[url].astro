@@ -1,0 +1,14 @@
+---
+import Dex from '../../../../layouts/Dex.astro';
+import { Item } from '../../../../ilhas/Detalhes.jsx';
+import { ITENS, paginaItem } from '../../../../dados/dex.js';
+import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { t } from '../../../../../../src/i18n.js';
+export const getStaticPaths = () => nosDoisIdiomas(ITENS.map(x => ({ params: { url: x.url }, props: { i: x.i } })));
+usarIdioma(Astro.params);
+const dados = paginaItem(ITENS[Astro.props.i]);
+const nome = dados.nome;
+---
+<Dex titulo={nome} descricao={t('{nome}: o que o item faz e em quais gerações aparece.', { nome })} aba="itens/" voltar>
+  <Item client:load json={JSON.stringify(dados)} />
+</Dex>

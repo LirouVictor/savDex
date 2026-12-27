@@ -3,13 +3,14 @@ import { useMemo, useState } from 'preact/hooks';
 import { danoRecebido, tiposEm } from '../dados/dano.js';
 import { guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
 import { LinhaPokemon } from '../../../src/pecas/Linhas.jsx';
+import { t } from '../../../src/i18n.js';
 import { FiltroGeracao, GradeTipos, Menu, MenuDaFila, BotaoFiltros, Busca, Contagem, Atalho, Falha, MostrarMais, Nada, maiuscula, tocarTipo, useAosPoucos, useFiltros, semAcento, link, soma, srcDe, BotaoVersus } from './pecas.jsx';
 import { vizinhoDaLista } from '../chave.js';
 import { MARCA } from '../geracoes.js';
 
 const STATS = [['0', 'HP'], ['1', 'Atk'], ['2', 'Def'], ['3', 'SpA'], ['4', 'SpD'], ['5', 'Spe']];
 // [filtro, nome, gerações em que aparece]
-const ATALHOS = [['lendario', 'Lendários'], ['evolui', 'Ainda evolui'], ['mega', 'Mega', [6, 7, 9]], ['gmax', 'Gigantamax', [8]], ['jogos', 'Disponível']];
+const ATALHOS = [['lendario', 'Lendários'], ['evolui', 'Ainda evolui'], ['mega', 'Mega', [6, 7, 9]], ['gmax', 'Gigantamax', [8]], ['jogos']];
 const CATEGORIAS = [['regional', 'Só formas regionais'], ['base', 'Sem formas'], ['comum', 'Sem lendários'], ['final', 'Não evolui mais']];
 const VAZIO = { q: '', tipo: '', tipo2: '', um: '', cat: '', golpe: '', resiste: '', stat: 'bst', min: '', so: '', ordem: 'dex' };
 const NA_GAVETA = ['tipo', 'um', 'cat', 'golpe', 'resiste', 'min'];
@@ -67,7 +68,7 @@ export default function ListaPokemon({ inicio, total }) {
       if (f.so && !(f.so === 'jogos' ? !(marcas & MARCA.fora) : marcas & MARCA[f.so])) return false;
       if (termos.length) {
         const texto = semAcento([nome, forma, nat, ...habs.map(h => base.habs[h])].join(' '));
-        if (!termos.every(t => texto.includes(t))) return false;
+        if (!termos.every(x => texto.includes(x))) return false;
       }
       return true;
     });
@@ -84,37 +85,37 @@ export default function ListaPokemon({ inicio, total }) {
 
   return (
     <section class="win solta" aria-labelledby="lista-h">
-      <div class="win-title"><h1 id="lista-h">Pokédex</h1><small>{quantos} Pokémon e formas</small></div>
+      <div class="win-title"><h1 id="lista-h">Pokédex</h1><small>{t('{n} Pokémon e formas', { n: quantos })}</small></div>
       <div class="search-form">
         <div class="dex-busca">
-          <Busca rotulo="Pokémon ou habilidade" valor={f.q} mudar={q => mudar({ q })} />
+          <Busca rotulo={t('Pokémon ou habilidade')} valor={f.q} mudar={q => mudar({ q })} />
           <BotaoVersus />
         </div>
         <div class="pdx-quick dex-fila">
           <BotaoFiltros aberto={aberto} emUso={NA_GAVETA.some(k => f[k])} tocar={() => setAberto(!aberto)} />
           <FiltroGeracao so={so} />
-          <MenuDaFila aria-label="Tipo" valor={f.tipo} mudar={tipo => mudar({ tipo, tipo2: '' })} opcoes={[['', 'Tipos'], ...tiposEm(g).map(t => [t, maiuscula(t)])]} />
-          <MenuDaFila id="ordem" aria-label="Ordem" neutro="dex" valor={f.ordem} mudar={ordem => mudar({ ordem })}
-            opcoes={[['dex', 'Ordem: nº'], ['nome', 'Ordem: nome'], ['bst', 'Ordem: total'], ...STATS.map(([k, nome]) => [k, `Ordem: ${nome}`])]} />
-          {ATALHOS.filter(([k, , gs]) => (k === 'jogos' ? !so : !so || !gs || gs.includes(so))).map(([k, nome]) => <Atalho key={k} ligado={f.so === k} onClick={() => mudar({ so: f.so === k ? '' : k })}>{k === 'jogos' ? `${nome} na geração ${g}` : nome}</Atalho>)}
+          <MenuDaFila aria-label={t('Tipo')} valor={f.tipo} mudar={tipo => mudar({ tipo, tipo2: '' })} opcoes={[['', t('Tipos')], ...tiposEm(g).map(k => [k, maiuscula(k)])]} />
+          <MenuDaFila id="ordem" aria-label={t('Ordem')} neutro="dex" valor={f.ordem} mudar={ordem => mudar({ ordem })}
+            opcoes={[['dex', t('Ordem: nº')], ['nome', t('Ordem: nome')], ['bst', t('Ordem: total')], ...STATS.map(([k, nome]) => [k, t('Ordem: {s}', { s: nome })])]} />
+          {ATALHOS.filter(([k, , gs]) => (k === 'jogos' ? !so : !so || !gs || gs.includes(so))).map(([k, nome]) => <Atalho key={k} ligado={f.so === k} onClick={() => mudar({ so: f.so === k ? '' : k })}>{k === 'jogos' ? t('Disponível na geração {g}', { g }) : t(nome)}</Atalho>)}
         </div>
         <div class="dex-gaveta" id="filtros" hidden={!aberto}>
-          <GradeTipos valores={[f.tipo, f.tipo2]} tocar={k => mudar(tocarTipo(f, k))} g={g} rotulo="Tipo, até dois" />
-          <div class="pdx-quick"><Atalho ligado={f.um} onClick={() => mudar({ um: f.um ? '' : '1' })}>Só um tipo</Atalho></div>
+          <GradeTipos valores={[f.tipo, f.tipo2]} tocar={k => mudar(tocarTipo(f, k))} g={g} rotulo={t('Tipo, até dois')} />
+          <div class="pdx-quick"><Atalho ligado={f.um} onClick={() => mudar({ um: f.um ? '' : '1' })}>{t('Só um tipo')}</Atalho></div>
           <div class="dex-campos">
-            <label>Aprende o golpe<input type="search" placeholder="Surf, Ice Beam" autocomplete="off" value={f.golpe} onInput={e => mudar({ golpe: e.currentTarget.value })} /></label>
-            <label>Resiste a<Menu valor={f.resiste} mudar={resiste => mudar({ resiste })} opcoes={[['', 'Qualquer tipo'], ...tiposEm(g).map(t => [t, maiuscula(t)])]} /></label>
-            <label>Categoria<Menu valor={f.cat} mudar={cat => mudar({ cat })} opcoes={[['', 'Todas'], ...CATEGORIAS]} /></label>
-            <div class="dex-min"><label>Stat<Menu valor={f.stat} mudar={stat => mudar({ stat })} opcoes={[['bst', 'Total'], ...STATS]} /></label>
-              <label>Mínimo<input type="number" inputmode="numeric" min="0" max="999" placeholder="0" value={f.min} onInput={e => mudar({ min: e.currentTarget.value })} /></label></div>
+            <label>{t('Aprende o golpe')}<input type="search" placeholder="Surf, Ice Beam" autocomplete="off" value={f.golpe} onInput={e => mudar({ golpe: e.currentTarget.value })} /></label>
+            <label>{t('Resiste a')}<Menu valor={f.resiste} mudar={resiste => mudar({ resiste })} opcoes={[['', t('Qualquer tipo')], ...tiposEm(g).map(k => [k, maiuscula(k)])]} /></label>
+            <label>{t('Categoria')}<Menu valor={f.cat} mudar={cat => mudar({ cat })} opcoes={[['', t('Todas')], ...CATEGORIAS.map(([k, nome]) => [k, t(nome)])]} /></label>
+            <div class="dex-min"><label>Stat<Menu valor={f.stat} mudar={stat => mudar({ stat })} opcoes={[['bst', t('Total')], ...STATS]} /></label>
+              <label>{t('Mínimo')}<input type="number" inputmode="numeric" min="0" max="999" placeholder="0" value={f.min} onInput={e => mudar({ min: e.currentTarget.value })} /></label></div>
           </div>
         </div>
       </div>
       {filtrando ? <Contagem n={linhas.length} limpar={() => mudar(VAZIO)} /> : null}
       {erro ? <Falha repetir={repetir} /> : null}
       {f.golpe.trim() && listaGolpes.erro ? <Falha repetir={listaGolpes.repetir} /> : null}
-      {esperando ? <p class="hint" role="status">Carregando os golpes…</p> : null}
-      {!base && !erro ? <p class="hint" role="status">Carregando a lista…</p> : null}
+      {esperando ? <p class="hint" role="status">{t('Carregando os golpes…')}</p> : null}
+      {!base && !erro ? <p class="hint" role="status">{t('Carregando a lista…')}</p> : null}
       <ul class="results" onClick={() => guardarOrdem('pokemon', linhas.map(l => vizinhoDaLista(l[0], l[3], l[5], l[9] & MARCA.mega ? l[2] : null)))}>
         {linhas.slice(0, n).map((l, i) => {
           const [url, nome, forma, sprite, , nat, tipos, stats, , marcas] = l;
@@ -122,13 +123,13 @@ export default function ListaPokemon({ inicio, total }) {
           const sub = forma && anterior && anterior[5] === nat;
           const separa = f.ordem === 'dex' && f.so !== 'mega' && f.so !== 'gmax' && antigo(l) && !(anterior && antigo(anterior));
           return (<Fragment key={url}>
-            {separa ? <li class="dex-sep"><h2>Formas novas de Pokémon antigos</h2></li> : null}
+            {separa ? <li class="dex-sep"><h2>{t('Formas novas de Pokémon antigos')}</h2></li> : null}
             <li><LinhaPokemon abre={{ href: link('pokemon', url) }} src={srcDe(sprite)} nome={nome} forma={forma} num={nat} sub={sub} tipos={tipos} bst={soma(stats, g)}
               etiqueta={marcas & MARCA.gmax ? <span class="dex-m">Gmax</span> : null} /></li></Fragment>
           );
         })}
       </ul>
-      {dados && !linhas.length ? <Nada texto="Nenhum Pokémon com esses filtros." so={so} /> : null}
+      {dados && !linhas.length ? <Nada texto={t('Nenhum Pokémon com esses filtros.')} so={so} /> : null}
       <MostrarMais n={n} total={linhas.length} mais={mais} />
     </section>
   );

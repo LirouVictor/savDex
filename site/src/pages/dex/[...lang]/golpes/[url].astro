@@ -1,0 +1,14 @@
+---
+import Dex from '../../../../layouts/Dex.astro';
+import { Golpe } from '../../../../ilhas/Detalhes.jsx';
+import { GOLPES, paginaGolpe } from '../../../../dados/dex.js';
+import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { t } from '../../../../../../src/i18n.js';
+export const getStaticPaths = () => nosDoisIdiomas(GOLPES.map(x => ({ params: { url: x.url }, props: { i: x.i } })));
+usarIdioma(Astro.params);
+const dados = paginaGolpe(GOLPES[Astro.props.i]);
+const nome = dados.nome;
+---
+<Dex titulo={nome} descricao={t('{nome}: tipo, poder, precisão, efeito, quem aprende e o que mudou em cada geração.', { nome })} aba="golpes/" voltar>
+  <Golpe client:load json={JSON.stringify(dados)} />
+</Dex>

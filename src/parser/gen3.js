@@ -256,7 +256,7 @@ export function gen3Tables(T, G) {
     moves[id] = [moves[id][0], type];
     moveDetails[id] = [power, accuracy, pp, power === 0 ? 2 : PHYSICAL.has(T.types[type]) ? 0 : 1];
   });
-  return { ...T, moves, moveDetails, typechart: G.typechart, gen3: G };
+  return { ...T, moves, moveDetails, typechart: G.typechart, gen3: G, gen: 3 };
 }
 
 /** Espécie pela numeração interna da Gen 3 (gen3.json), no formato do app. */

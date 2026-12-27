@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { t } from '../i18n.js';
 import { Abas, Atalho, Busca, Contagem, MenuDaFila, MostrarMais, Parte, useAosPoucos } from '../pecas/base.jsx';
+import { Efeito } from '../pecas/Efeito.jsx';
 import { LinhaHabilidade } from '../pecas/Linhas.jsx';
 import { montar } from '../pecas/montar.js';
 import { GruposDeEspecies, GruposDoSave, TemNoSave } from '../pokedex/DoSave.jsx';
@@ -32,7 +33,7 @@ export function ListaHabilidades({ ad, abrir }) {
     </div>
     {f.q || f.mine || f.slot ? <Contagem n={lista.length} limpar={() => setF({ ...VAZIO, sort: f.sort })} /> : <p class="pdx-count hint" role="status">{t('{n} habilidades', { n: lista.length })}</p>}
     <ul class="results" id="ab-results">{lista.slice(0, n).map(r => (
-      <li key={r.key}><LinhaHabilidade abre={{ onClick: ev => abrir(r, ev.currentTarget) }} nome={r.name} texto={r.text} quantos={r.species}
+      <li key={r.key}><LinhaHabilidade abre={{ onClick: ev => abrir(r, ev.currentTarget) }} nome={r.name} texto={r.curto} quantos={r.species}
         marca={<><TemNoSave tem={r.mine.length} pode={r.could.length} dizTem={t('Pokémon do save que têm')} dizPode={t('Pokémon do save que podem ter (outra habilidade da espécie)')} />
           {soOculta(r) ? <span class="dex-m">{t('só oculta')}</span> : null}</>} /></li>
     ))}</ul>
@@ -51,7 +52,7 @@ export function Habilidade({ r, all, entryOf, minhas, free, nav, aba = 'mine', a
       <div class="mon-hero">
         <h2 id="detail-title">{r.name}</h2>
         {soOculta(r) || r.mine.length ? <ul class="pdx-chips">{soOculta(r) ? <li class="pdx-chip">{t('só oculta')}</li> : null}{r.mine.length ? <li class="pdx-chip on">✓ {t('{n} do save têm', { n: r.mine.length })}</li> : null}</ul> : null}
-        <p class="dx-text">{r.text || t('Sem descrição para esta habilidade.')}{r.note ? <small class="tip-note">{r.note}</small> : null}</p>
+        <Efeito texto={r.text || t('Sem descrição para esta habilidade.')} nota={r.note} />
       </div>
       <Abas abas={[['mine', t('No seu save'), nMeus], ['who', t('Quem tem'), r.species]]} atual={atual} mudar={k => { setAba(k); aoMudarAba(k); }} />
       <Parte k="mine" atual={atual}><GruposDoSave grupos={meus} abrir={abrirMon} vazio={t('Nenhum Pokémon do save tem esta habilidade.')} /></Parte>

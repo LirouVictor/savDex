@@ -5,6 +5,7 @@ import { t } from '../i18n.js';
 import { Abas, Atalho, Busca, Contagem, MenuDaFila, MostrarMais, Parte, maiuscula, nomeDaCategoria, useAosPoucos } from '../pecas/base.jsx';
 import { Info } from '../pecas/Dica.jsx';
 import { LinhaGolpe } from '../pecas/Linhas.jsx';
+import { Efeito } from '../pecas/Efeito.jsx';
 import { montar } from '../pecas/montar.js';
 import { TopoGolpe } from '../pecas/TopoGolpe.jsx';
 import { GruposDeEspecies, GruposDoSave, TemNoSave } from '../pokedex/DoSave.jsx';
@@ -63,7 +64,7 @@ export function Golpe({ r, dex, learners, all, entryOf, minhas, texto, nav, aba 
     <div class="mon mv-detail">
       <TopoGolpe titulo={['h2', 'detail-title']} nome={x.name} tipo={x.type} cat={x.category} poder={x.power} precisao={x.accuracy} pp={x.pp}
         etiquetas={r.know ? <li class="pdx-chip on">✓ {t('{n} do save sabem', { n: r.know })}</li> : null}>
-        <p class="dx-text">{texto.text || t('Sem descrição para este golpe.')}{texto.note ? <small class="tip-note">{texto.note}</small> : null}</p>
+        <Efeito texto={texto.text || t('Sem descrição para este golpe.')} nota={texto.note} />
       </TopoGolpe>
       <Abas abas={[['mine', t('No seu save'), nMeus], ['who', t('Quem aprende'), r.species]]} atual={atual} mudar={k => { setAba(k); aoMudarAba(k); }} />
       <Parte k="mine" atual={atual}><GruposDoSave grupos={meus} abrir={abrirMon} vazio={t('Nenhum Pokémon do save sabe ou aprende este golpe.')} /></Parte>

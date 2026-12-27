@@ -1,4 +1,5 @@
 import { NATURES, natureFromId } from '../../../src/parser/natures.js';
+import { t } from '../../../src/i18n.js';
 import { useFiltros } from './pecas.jsx';
 
 const STATS = [['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['spd', 'SpD'], ['spe', 'Spe']];
@@ -15,10 +16,10 @@ export default function Naturezas() {
   );
   return (
     <section class="win" aria-labelledby="lista-h">
-      <div class="win-title"><h1 id="lista-h">Naturezas</h1><small>{linhas.length} de 25</small></div>
-      <p class="hint">Cada natureza aumenta um stat em 10% e reduz outro em 10%. As neutras não mudam nada. O HP nunca muda. Existem desde a geração 3 e nunca mudaram. Desde a geração 8, um Mint muda o efeito nos stats sem trocar a natureza.</p>
-      {escolha('mais', 'Quero mais')}{escolha('menos', 'Pode cair')}
-      <table class="dex-nat"><thead><tr><th scope="col">Natureza</th><th scope="col">Aumenta</th><th scope="col">Reduz</th></tr></thead>
+      <div class="win-title"><h1 id="lista-h">{t('Naturezas')}</h1><small>{t('{i} de {n}', { i: linhas.length, n: 25 })}</small></div>
+      <p class="hint">{t('Cada natureza aumenta um stat em 10% e reduz outro em 10%. As neutras não mudam nada. O HP nunca muda. Existem desde a geração 3 e nunca mudaram. Desde a geração 8, um Mint muda o efeito nos stats sem trocar a natureza.')}</p>
+      {escolha('mais', t('Quero mais'))}{escolha('menos', t('Pode cair'))}
+      <table class="dex-nat"><thead><tr><th scope="col">{t('Natureza')}</th><th scope="col">{t('Aumenta')}</th><th scope="col">{t('Reduz')}</th></tr></thead>
         <tbody>{linhas.map(n => (
           <tr key={n.name}><th scope="row">{n.name}</th>
             <td>{n.plus ? <span class="dex-mais10">+{ROTULO[n.plus]}</span> : '—'}</td><td>{n.minus ? <span class="dex-menos10">−{ROTULO[n.minus]}</span> : '—'}</td></tr>
