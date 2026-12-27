@@ -1,22 +1,25 @@
-// Peças que as páginas da Dex dividem. O visual vem das classes do app (src/styles/main.css).
+// Peças que só as páginas da Dex geral dividem: links, gerações e listas baixadas. As que o save também usa vêm de
+// src/pecas/ e são repassadas daqui.
 
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { iconUrl, spriteUrl, SPRITE_BASE, SILHOUETTE } from '../../../src/ui/sprites.js';
+import { setLang } from '../../../src/i18n.js';
+import { TIPOS, GradeTipos as Grade, Menu, MenuDaFila, Sprite, Tipo } from '../../../src/pecas/base.jsx';
+import { MiniPokemon } from '../../../src/pecas/Linhas.jsx';
 import { GERACOES } from '../geracoes.js';
 import { useLista, useVizinhos, escolherGeracao, escolherGeracaoDaLista } from './estado.js';
 
+export { Abas, Atalho, BotaoFiltros, Busca, Categoria, Contagem, Menu, MenuDaFila, MostrarMais, Parte, Tipo, maiuscula, semAcento, tocarTipo, useAosPoucos } from '../../../src/pecas/base.jsx';
+
+// A Dex geral só existe em português: sem isto, um navegador em inglês trocaria a vírgula dos números
+setLang('pt');
+
 export const RAIZ = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const link = (tipo, url) => `${RAIZ}${tipo}/${url}/`;
-export const TIPOS = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
 export const CATEGORIA = ['Físico', 'Especial', 'Status'];
-export const semAcento = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-export const Tipo = ({ t }) => <span class={`type t-${t}`}>{t}</span>;
-export const Categoria = ({ c }) => (c == null ? null : <span class={`cat-chip cat-${c}`}><i aria-hidden="true" />{CATEGORIA[c]}</span>);
-export const Icone = ({ sprite, icone, ajustar }) => (
-  <img data-sprite="1" {...(ajustar ? { 'data-fit': '' } : {})} src={!sprite ? SILHOUETTE : icone ? iconUrl(sprite) : spriteUrl(sprite)} class={icone ? 'ico' : undefined}
-    alt="" decoding="async" loading="lazy" crossorigin="anonymous" />
-);
+export const srcDe = (sprite, icone) => (!sprite ? SILHOUETTE : icone ? iconUrl(sprite) : spriteUrl(sprite));
+export const Icone = ({ sprite, icone }) => <Sprite src={srcDe(sprite, icone)} class={icone ? 'ico' : undefined} />;
 const ITENS_BASE = SPRITE_BASE.replace(/\/pokemon$/, '/items');
 /** Imagem do item. A que não existir no PokeAPI some (Dex.astro). */
 export const IconeItem = ({ id }) => (id ? <img class="dex-ii" data-item="1" src={`${ITENS_BASE}/${id.replace(/--held$/, '')}.png`} width="30" height="30" alt="" decoding="async" loading="lazy" /> : <span class="dex-ii" />);
@@ -30,13 +33,7 @@ export const soma = (v, g) => v.reduce((a, b, i) => (g === 1 && i === 4 ? a : a 
 /** Abre o versus; `de` = o endereço de quem já entra nele. */
 export const BotaoVersus = ({ de }) => <a class="btn btn-ghost dex-vs-bt" href={`${RAIZ}versus/${de ? `?a=${de}` : ''}`} aria-label={de ? 'Comparar com outro Pokémon' : 'Comparar dois Pokémon'} title="Comparar">VS</a>;
 
-/** O menu da Dex geral. `opcoes` = [[valor, nome], …]; o desenho vem do molde de `select` em src/styles/main.css. */
-export const Menu = ({ opcoes, valor, mudar, ...resto }) => (
-  <select {...resto} value={String(valor)} onChange={e => mudar(e.currentTarget.value)}>
-    {opcoes.map(([v, nome]) => <option key={v} value={String(v)}>{nome}</option>)}
-  </select>
-);
-export const GERACOES_DO_MENU = [...GERACOES].reverse().map(x => [x.g, `Geração ${x.g}`]);
+const GERACOES_DO_MENU = [...GERACOES].reverse().map(x => [x.g, `Geração ${x.g}`]);
 
 /** Geração dos valores numa página. `gs` = as que têm dados nela. */
 export function EscolhaGeracao({ g, pedida, gs, oque, children }) {
@@ -49,14 +46,7 @@ export function EscolhaGeracao({ g, pedida, gs, oque, children }) {
   );
 }
 /** Filtro de geração das listas: só o que surgiu nela. */
-export function FiltroGeracao({ so, children }) {
-  return (
-    <div class="dex-jogo search-form">
-      <label for="geracao">Mostrar</label>
-      <Menu id="geracao" valor={so ?? ''} mudar={v => escolherGeracaoDaLista(Number(v) || null)} opcoes={[['', 'Todas as gerações'], ...GERACOES_DO_MENU]} />{children}
-    </div>
-  );
-}
+export const FiltroGeracao = ({ so }) => <MenuDaFila id="geracao" aria-label="Geração" valor={so ?? ''} mudar={v => escolherGeracaoDaLista(Number(v) || null)} opcoes={[['', 'Gerações'], ...GERACOES_DO_MENU]} />;
 
 /** Anterior e próximo, na ordem da lista de onde a pessoa veio. */
 export function Vizinhos({ tipo, url, viz }) {
@@ -85,16 +75,6 @@ export function Mudancas({ mudou, g, vazio }) {
   );
 }
 
-/** Lista desenhada aos poucos: só o que coube na tela mais o que a pessoa pediu. */
-export function useAosPoucos(total, chave, passo = 60) {
-  const [n, setN] = useState(passo);
-  useEffect(() => setN(passo), [chave]);
-  return [Math.min(n, total), () => setN(n + passo)];
-}
-/** O botão diz quantos entram no toque, e não quantos faltam. */
-export const MostrarMais = ({ n, total, mais, passo = 60 }) => (n < total ? (
-  <div class="dex-mais"><p class="hint" role="status">Mostrando {n} de {total}</p>
-    <button type="button" class="btn btn-ghost" onClick={mais}>Mostrar mais {Math.min(passo, total - n)}</button></div>) : null);
 /** Busca sem resultado numa geração: o que a pessoa quer pode ser de outra. */
 export const Nada = ({ texto, so }) => <p class="hint">{texto} {so ? <button type="button" class="btn btn-ghost btn-small" onClick={() => escolherGeracaoDaLista(null)}>Procurar em todas as gerações</button> : null}</p>;
 
@@ -115,26 +95,14 @@ export function useFiltros(vazio) {
   return [f, mudar];
 }
 
-export const Atalho = ({ ligado, onClick, children }) => <button type="button" class="pdx-qchip" aria-pressed={String(!!ligado)} onClick={onClick}>{children}</button>;
-
-/** Botões dos tipos que existem na geração; `tocar(tipo)` decide o que ligar. */
-export function GradeTipos({ valores, tocar, g, rotulo = 'Tipo' }) {
-  const existe = t => (t === 'fairy' ? g >= 6 : t === 'dark' || t === 'steel' ? g >= 2 : true);
-  return (
-    <div class="pdx-tgrid" role="group" aria-label={rotulo}>
-      {TIPOS.filter(existe).map(t => (
-        <button key={t} type="button" class={`type t-${t}`} aria-pressed={String(valores.includes(t))} onClick={() => tocar(t)}>{t}</button>
-      ))}
-    </div>
-  );
-}
+/** Os tipos que existem na geração; `tocar(tipo)` decide o que ligar. */
+export const GradeTipos = ({ g, ...resto }) => <Grade tipos={TIPOS.filter(k => (k === 'fairy' ? g >= 6 : k === 'dark' || k === 'steel' ? g >= 2 : true))} {...resto} />;
 
 export const Falha = ({ repetir }) => <p class="error" role="alert">Não consegui baixar a lista. <button type="button" class="btn btn-ghost btn-small" onClick={repetir}>Tentar de novo</button></p>;
 
 export const Mon = ({ e, nivel, children }) => {
   const [url, nome, forma, sprite, icone] = e;
-  const sub = [forma, nivel != null ? (nivel === 0 ? 'Evo.' : `Nv. ${nivel}`) : null].filter(Boolean).join(' · ');
-  return <a class="sp-chip" href={link('pokemon', url)}><Icone sprite={sprite} icone={icone} /><span><b>{nome}</b>{sub ? <small>{sub}</small> : null}{children}</span></a>;
+  return <MiniPokemon abre={{ href: link('pokemon', url) }} src={srcDe(sprite, icone)} icone={icone} nome={nome} forma={forma} nivel={nivel}>{children}</MiniPokemon>;
 };
 
 const LIMITE = 24;
@@ -162,16 +130,3 @@ export function GruposDePokemon({ grupos, amostra, vazio, chave }) {
     </div>
   ));
 }
-
-export function Abas({ abas, atual, mudar }) {
-  return (
-    <div class="bt-tabs pdx-tabs" role="tablist" aria-label="Partes da página">
-      {abas.map(([k, nome]) => (
-        <button key={k} type="button" role="tab" class="pdx-tab" id={`aba-${k}`} aria-controls={`parte-${k}`} aria-selected={String(k === atual)} onClick={() => mudar(k)}>
-          {nome}
-        </button>
-      ))}
-    </div>
-  );
-}
-export const Parte = ({ k, atual, children }) => <div class="pdx-pane" role="tabpanel" id={`parte-${k}`} aria-labelledby={`aba-${k}`} hidden={k !== atual}>{children}</div>;

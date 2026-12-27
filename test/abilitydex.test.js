@@ -3,7 +3,12 @@ import { describe as suite, it, expect } from 'vitest';
 import BASE from '../src/data/tables.js';
 import Q from '../src/data/quetzal.json';
 import { pokedexEntries } from '../src/pokedex/view.js';
-import { abilityRows, filterAbilities, abilityRow, abilityDetail } from '../src/abilitydex/view.js';
+import { abilityRows, filterAbilities, meusDaHabilidade } from '../src/abilitydex/view.js';
+import { Habilidade, ListaHabilidades } from '../src/abilitydex/pecas.jsx';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
+import EN from '../src/i18n/en.js';
+import { setLang, missing } from '../src/i18n.js';
 
 const TQ = { ...BASE, quetzal: Q };
 
@@ -33,14 +38,21 @@ suite('Dex de habilidades', () => {
     expect(filterAbilities(rows, { mine: 'has' }).map(r => r.name)).toEqual(['Keen Eye']);
     expect(filterAbilities(rows, { mine: 'could' }).map(r => r.name).sort()).toEqual(['Drizzle', 'Keen Eye', 'Rain Dish']);
     expect(filterAbilities(rows, { sort: 'species' })[0].species).toBeGreaterThan(20);
-    expect(abilityRow(drizzle, 0)).toContain('Invoca Chuva');
+    expect(desenhar(h(ListaHabilidades, { ad: { rows } }))).toContain('só oculta');
   });
 
   it('detalhe: o item para trocar a habilidade no jogo', () => {
-    const { html, lists } = abilityDetail(drizzle, { all, entries, entryOf, free: 'patch', nav: null });
+    const props = { r: drizzle, all, entryOf, minhas: new Set([pelipper]), free: 'patch' };
+    const html = desenhar(h(Habilidade, props));
     expect(html).toContain('dê uma Ability Capsule');
-    expect(lists.length).toBe(2); // comum e oculta (Politoed)
-    const rd = abilityDetail(rows.find(r => r.key === 'raindish'), { all, entries, entryOf, free: 'patch', nav: null });
-    expect(rd.html).toContain('Ability Patch');
+    expect(html).toContain('Habilidade comum');
+    expect(html).toContain('Habilidade oculta'); // Politoed
+    expect(meusDaHabilidade(rows.find(r => r.key === 'raindish'), all, entryOf, 'patch')[1].linhas[0].etiquetas[0][0]).toBe('Ability Patch');
+    setLang('en', EN);
+    missing.clear();
+    const en = desenhar(h(Habilidade, props)) + desenhar(h(ListaHabilidades, { ad: { rows } }));
+    setLang('pt');
+    expect(en).toContain('Who has it');
+    expect([...missing]).toEqual([]);
   });
 });

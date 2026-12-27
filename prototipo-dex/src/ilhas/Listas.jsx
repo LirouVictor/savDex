@@ -2,8 +2,10 @@
 
 import { useMemo } from 'preact/hooks';
 import { COM_HABILIDADE } from '../geracoes.js';
+import { tiposEm } from '../dados/dano.js';
 import { guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
-import { FiltroGeracao, Tipo, Categoria, GradeTipos, Menu, Atalho, Falha, MostrarMais, Nada, IconeItem, useAosPoucos, useFiltros, semAcento, link, CATEGORIA } from './pecas.jsx';
+import { LinhaGolpe, LinhaHabilidade } from '../../../src/pecas/Linhas.jsx';
+import { FiltroGeracao, MenuDaFila, maiuscula, Atalho, Busca, Contagem, Falha, MostrarMais, Nada, IconeItem, useAosPoucos, useFiltros, semAcento, link, CATEGORIA } from './pecas.jsx';
 
 /** O que as três têm em comum: geração, busca, contagem e lista aos poucos. */
 /** `nasceu(linha)` = a geração em que surgiu */
@@ -23,14 +25,12 @@ function Lista({ tipo, titulo, unidade, busca, inicio, total, vazio, passa, nasc
   return (
     <section class="win" aria-labelledby="lista-h">
       <div class="win-title"><h1 id="lista-h">{titulo}</h1><small>{dados ? linhas.length : total} {unidade}</small></div>
-      <FiltroGeracao so={so} />
-      {nada ? <p class="hint">{nada}</p> : <>
+      {nada ? <><div class="pdx-quick dex-fila"><FiltroGeracao so={so} /></div><p class="hint">{nada}</p></> : <>
         <div class="search-form">
-          <label class="sr" for="busca">{busca}</label>
-          <input id="busca" type="search" placeholder={busca} autocomplete="off" enterkeyhint="search" value={f.q} onInput={e => mudar({ q: e.currentTarget.value })} />
-          {filtros(f, mudar, so)}
+          <Busca rotulo={busca} valor={f.q} mudar={q => mudar({ q })} />
+          <div class="pdx-quick dex-fila"><FiltroGeracao so={so} />{filtros(f, mudar, so)}</div>
         </div>
-        {filtrando ? <p class="pdx-count hint" role="status">{linhas.length} {linhas.length === 1 ? 'resultado' : 'resultados'} <button type="button" class="pdx-fchip pdx-fclear" onClick={() => mudar(vazio)}>Limpar</button></p> : null}
+        {filtrando ? <Contagem n={linhas.length} limpar={() => mudar(vazio)} /> : null}
         {erro ? <Falha repetir={repetir} /> : null}
         {!base && !erro ? <p class="hint" role="status">Carregando a lista…</p> : null}
         <ul class="results" onClick={() => guardarOrdem(tipo, linhas.map(l => l[0]))}>{linhas.slice(0, n).map(l => <li key={l[0]}>{linha(l, g)}</li>)}</ul>
@@ -42,7 +42,6 @@ function Lista({ tipo, titulo, unidade, busca, inicio, total, vazio, passa, nasc
 }
 
 const alterna = (f, mudar, k, v) => mudar({ [k]: f[k] === v ? '' : v });
-const num = v => (v > 1 ? v : '—');
 const Fora = ({ sim, g }) => (sim ? <span class="dex-m">Fora da ger. {g}</span> : null);
 const NOME_K = { z: 'Z-Move', max: 'Max Move', gmax: 'G-Max' };
 
@@ -51,24 +50,17 @@ export const ListaGolpes = p => (
     passa={([, nome, tipo, cat, poder, , , , k], f, q) => (!q || semAcento(nome).includes(q)) && (!f.tipo || tipo === f.tipo) && (!f.cat || String(cat) === f.cat) && (!(+f.min) || (!k && poder >= +f.min)) && (!f.k || (f.k === 'z' ? k === 'z' : k === 'max' || k === 'gmax'))}
     ordenar={(l, f) => (f.ordem === 'nome' ? l : [...l].sort((a, b) => b[+f.ordem] - a[+f.ordem]))}
     filtros={(f, mudar, so) => <>
-      <div class="pdx-quick">
-        {CATEGORIA.map((c, i) => <Atalho key={c} ligado={f.cat === String(i)} onClick={() => alterna(f, mudar, 'cat', String(i))}>{c}</Atalho>)}
-        {!so || so === 7 ? <Atalho ligado={f.k === 'z'} onClick={() => alterna(f, mudar, 'k', 'z')}>Z-Moves</Atalho> : null}
-        {!so || so === 8 ? <Atalho ligado={f.k === 'max'} onClick={() => alterna(f, mudar, 'k', 'max')}>Dynamax</Atalho> : null}
-      </div>
-      <details class="dex-filtros fold"><summary>Mais filtros e ordem{f.tipo || f.min || f.ordem !== 'nome' ? ' (em uso)' : ''}</summary>
-        <GradeTipos valores={[f.tipo]} tocar={t => alterna(f, mudar, 'tipo', t)} g={so ?? 9} />
-        <div class="dex-campos"><label>Poder mínimo<input type="number" inputmode="numeric" min="0" max="999" placeholder="0" value={f.min} onInput={e => mudar({ min: e.currentTarget.value })} /></label>  <label>Ordem<Menu id="ordem" valor={f.ordem} mudar={ordem => mudar({ ordem })}
-          opcoes={[['nome', 'Nome'], ['4', 'Poder'], ['5', 'Precisão'], ['6', 'PP'], ['7', 'Mais Pokémon aprendem']]} /></label>
-          </div>
-      </details>
+      <MenuDaFila aria-label="Tipo" valor={f.tipo} mudar={tipo => mudar({ tipo })} opcoes={[['', 'Tipos'], ...tiposEm(so ?? 9).map(k => [k, maiuscula(k)])]} />
+      <MenuDaFila id="ordem" aria-label="Ordem" neutro="nome" valor={f.ordem} mudar={ordem => mudar({ ordem })}
+        opcoes={[['nome', 'Ordem: nome'], ['4', 'Ordem: poder'], ['5', 'Ordem: precisão'], ['6', 'Ordem: PP'], ['7', 'Ordem: quantos aprendem']]} />
+      {CATEGORIA.map((c, i) => <Atalho key={c} ligado={f.cat === String(i)} onClick={() => alterna(f, mudar, 'cat', String(i))}>{c}</Atalho>)}
+      <MenuDaFila aria-label="Poder mínimo" valor={f.min} mudar={min => mudar({ min })} opcoes={[['', 'Poder'], ...['60', '80', '100', '120'].map(p => [p, `Poder ${p} ou mais`])]} />
+      {!so || so === 7 ? <Atalho ligado={f.k === 'z'} onClick={() => alterna(f, mudar, 'k', 'z')}>Z-Moves</Atalho> : null}
+      {!so || so === 8 ? <Atalho ligado={f.k === 'max'} onClick={() => alterna(f, mudar, 'k', 'max')}>Dynamax</Atalho> : null}
     </>}
     linha={([url, nome, tipo, cat, poder, precisao, pp, , k, fora], g) => (
-      <a class={`result mv-row t-${tipo}`} href={link('golpes', url)}>
-        <span class="r-main"><span class="dx-name"><b>{nome}</b></span>
-          <span class="r-sub mv-sub"><Tipo t={tipo} />{k ? null : <Categoria c={cat} />}{k ? <span class="dex-m">{NOME_K[k]}</span> : <Fora sim={fora} g={g} />}</span></span>
-        <span class="mv-nums"><span>{num(poder)}<small>Poder</small></span><span>{num(k ? 0 : precisao)}<small>Prec.</small></span><span>{num(pp)}<small>PP</small></span></span>
-      </a>)} />
+      <LinhaGolpe abre={{ href: link('golpes', url) }} nome={nome} tipo={tipo} cat={k ? null : cat} poder={poder} precisao={k ? 0 : precisao} pp={pp}
+        etiqueta={k ? <span class="dex-m">{NOME_K[k]}</span> : <Fora sim={fora} g={g} />} />)} />
 );
 
 export const ListaHabilidades = p => (
@@ -76,27 +68,20 @@ export const ListaHabilidades = p => (
     aviso={g => (g < COM_HABILIDADE ? 'Habilidades só existem a partir da geração 3.' : null)}
     passa={([, nome, , texto, mudou, , oculta], f, q) => (!q || semAcento(nome).includes(q) || semAcento(texto).includes(q)) && (!f.so || mudou) && (!f.tipo || (f.tipo === 'oculta') === !!oculta)}
     ordenar={(l, f) => (f.ordem === 'nome' ? l : [...l].sort((a, b) => b[2] - a[2]))}
-    filtros={(f, mudar) => (
-      <div class="pdx-quick">
+    filtros={(f, mudar) => <>
+        <MenuDaFila id="ordem" aria-label="Ordem" neutro="nome" valor={f.ordem} mudar={ordem => mudar({ ordem })} opcoes={[['nome', 'Ordem: nome'], ['n', 'Ordem: quantos têm']]} />
         <Atalho ligado={f.so === 'mudou'} onClick={() => alterna(f, mudar, 'so', 'mudou')}>Mudaram de efeito</Atalho>
         <Atalho ligado={f.tipo === 'comum'} onClick={() => alterna(f, mudar, 'tipo', 'comum')}>Comum</Atalho>
         <Atalho ligado={f.tipo === 'oculta'} onClick={() => alterna(f, mudar, 'tipo', 'oculta')}>Só oculta</Atalho>
-        <Atalho ligado={f.ordem === 'n'} onClick={() => mudar({ ordem: f.ordem === 'n' ? 'nome' : 'n' })}>Mais Pokémon primeiro</Atalho>
-      </div>)}
+    </>}
     linha={([url, nome, n, texto]) => (
-      <a class="result dex-hab" href={link('habilidades', url)}>
-        <span class="r-main"><span class="dx-name"><b>{nome}</b></span><span class="r-sub">{texto || 'Ainda sem descrição.'}</span></span>
-        <span class="pdx-bst">{n}<small>Pokémon</small></span>
-      </a>)} />
+      <LinhaHabilidade abre={{ href: link('habilidades', url) }} nome={nome} texto={texto} quantos={n} />)} />
 );
 
 export const ListaItens = ({ grupos, ...p }) => (
   <Lista {...p} tipo="itens" titulo="Itens" unidade="itens" busca="Nome ou efeito" vazio={{ q: '', grupo: '' }} nasceu={l => l[6]}
     passa={([, nome, grupo, texto], f, q) => (!q || semAcento(nome).includes(q) || semAcento(texto).includes(q)) && (!f.grupo || String(grupo) === f.grupo)}
-    filtros={(f, mudar) => (
-      <div class="pdx-quick">
-        {grupos.map((n, i) => <Atalho key={n} ligado={f.grupo === String(i)} onClick={() => alterna(f, mudar, 'grupo', String(i))}>{n}</Atalho>)}
-      </div>)}
+    filtros={(f, mudar) => grupos.map((n, i) => <Atalho key={n} ligado={f.grupo === String(i)} onClick={() => alterna(f, mudar, 'grupo', String(i))}>{n}</Atalho>)}
     linha={([url, nome, , texto, sprite, fora], g) => (
       <a class="result dex-item" href={link('itens', url)}>
         <IconeItem id={sprite} />

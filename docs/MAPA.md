@@ -43,11 +43,13 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 |---|---|
 | Área, abas e endereço | `src/app.js` (`openDexArea`, `applyDex`), `src/ui/render.js` (`dexHead`) |
 | Lista de espécies de cada jogo | `src/pokedex/entries.js` |
-| Filtros, detalhe e comparação de espécies | `src/pokedex/view.js` |
+| Lista e filtros de espécies | `src/pokedex/Lista.jsx`; as contas, em `src/pokedex/view.js` |
+| Detalhe e comparação de espécies | `src/pokedex/pecas.jsx` |
+| Barra do detalhe, Pokémon do save e grade de espécies | `src/pokedex/DoSave.jsx` |
 | Onde encontrar, com mapa (Quetzal) | `src/pokedex/wild.js`, `src/data/maps/` |
 | Uso no competitivo | `src/pokedex/usage.js` |
-| Golpes | `src/movedex/view.js` |
-| Habilidades | `src/abilitydex/view.js` |
+| Golpes | `src/movedex/pecas.jsx`; as contas, em `src/movedex/view.js` |
+| Habilidades | `src/abilitydex/pecas.jsx`; as contas, em `src/abilitydex/view.js` |
 | Montar equipe | `src/builder/` ([MONTADOR.md](MONTADOR.md)) |
 | Com IA | `src/ai/` |
 
@@ -64,7 +66,7 @@ Astro e Preact, com as dependências no `package.json` da raiz. Todos os Pokémo
 | Descrições dos itens em português | `prototipo-dex/src/dados/itens-pt.js` |
 | Competitivo (estatísticas do Smogon por geração) | `prototipo-dex/src/dados/uso.js`, `prototipo-dex/src/ilhas/Uso.jsx` |
 | Página de Mega e Primal (o Gigantamax fica na do Pokémon) | `prototipo-dex/src/ilhas/Mega.jsx`, `paginaMega` em `prototipo-dex/src/dados/dex.js` |
-| Topo comum às páginas de Pokémon e de Mega | `prototipo-dex/src/ilhas/palco.jsx` |
+| Vizinhos da lista no topo das páginas de Pokémon e de Mega | `prototipo-dex/src/ilhas/palco.jsx` |
 | Versus (dois Pokémon lado a lado) | `prototipo-dex/src/ilhas/Versus.jsx`, `linhasVersus` em `prototipo-dex/src/dados/dex.js` |
 | Tipos, um ou dois combinados | `prototipo-dex/src/ilhas/Tipos.jsx`, `prototipo-dex/src/dados/tipos-combinados.js` |
 | Times (Mundial e finais do Smogon) | `prototipo-dex/src/ilhas/Times.jsx`, `prototipo-dex/src/dados/times.js` |
@@ -82,7 +84,14 @@ Astro e Preact, com as dependências no `package.json` da raiz. Todos os Pokémo
 |---|---|
 | Stats base em barras | `src/pecas/StatsBase.jsx`; as contas, em `src/ui/stats-barra.js` |
 | Dano recebido, com a escolha da habilidade | `src/pecas/DanoRecebido.jsx` |
-| Onde o detalhe da espécie, na Dex do save, usa as duas | `src/pokedex/pecas.jsx` (`montarPecas`) |
+| Tipo, categoria, menu, busca, atalho, grade de tipos, abas, "Mostrar mais" | `src/pecas/base.jsx` |
+| Linhas das listas (Pokémon, golpe, habilidade) e a miniatura de Pokémon | `src/pecas/Linhas.jsx` |
+| Topo da página de um Pokémon (sprite, vizinhos, nome) e o botão Brilhante | `src/pecas/Palco.jsx` |
+| Topo da página de um golpe | `src/pecas/TopoGolpe.jsx` |
+| Dois Pokémon lado a lado | `src/pecas/Comparacao.jsx` |
+| Ordem dos tipos | `src/pecas/tipos.js` |
+| Gatilhos do balão de descrição | `src/pecas/Dica.jsx` |
+| Desenhar uma peça numa janela que telas em texto também usam | `src/pecas/montar.js` |
 
 ## Comum e publicação
 

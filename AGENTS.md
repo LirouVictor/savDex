@@ -42,7 +42,7 @@ Para ver o app com dados, toque em "Ver um save de exemplo" (`#demo`). No Playwr
 
 | Para criar | Siga |
 |---|---|
-| Recurso com lista, filtros e detalhe | `src/abilitydex/view.js` e `setupAbilities` em `src/app.js` |
+| Recurso com lista, filtros e detalhe | `src/abilitydex/` (contas em `view.js`, telas em `pecas.jsx`) e `DEX_LISTS` em `src/app.js` |
 | Leitor de save | `src/parser/soulgold.js` e `test/soulgold.test.js` |
 | Gerador de tabela a partir da ROM | `tools/build-soulgold.mjs` (acha por assinatura, confere e para se não bater) |
 | Gerador de save sintético | `test/helpers/make-soulgold.js` |

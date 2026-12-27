@@ -59,15 +59,17 @@ O app só lê: nenhum caminho grava no arquivo do usuário.
 ## Peças em Preact
 
 - Componente que serve ao save e à Dex geral fica em `src/pecas/` e usa `t()`. Na Dex geral, que só tem português, `t()` devolve o próprio texto.
-- Onde a tela ainda é string, ela deixa um elemento vazio e o `pecas.jsx` do recurso desenha ali com `render` (molde: `src/pokedex/pecas.jsx`). A função que monta devolve a que desfaz: chame-a antes de trocar o conteúdo.
+- O que se toca recebe `abre`: `{ href }` na Dex geral, onde cada Pokémon tem página, e `{ onClick }` no save, onde abre a janela do detalhe.
+- `src/app.js` ainda é JS puro: chama as funções `desenhar…` do `pecas.jsx` de cada recurso, que usam `montar` (`src/pecas/montar.js`). A janela `#detail` também recebe telas em texto por `innerHTML`, e `montar` limpa o que ficou da anterior.
+- Parte que ainda é texto dentro de uma tela em Preact (evolução, golpes, onde encontrar, competitivo) fica num elemento sem filhos, que o Preact não toca e `src/app.js` preenche depois.
 - Importe o `pecas.jsx` junto do pacote do recurso, para o Preact não pesar em quem só abre o save.
 - No teste, `preact-render-to-string` desenha o componente no Node.
 
 ## Como criar um recurso novo
 
-Molde: a Dex de habilidades (`src/abilitydex/view.js` e `setupAbilities` em `src/app.js`).
+Molde: a Dex de habilidades (`src/abilitydex/` e `DEX_LISTS` em `src/app.js`).
 
-1. Crie a pasta com um `view.js` de funções puras: uma monta as linhas a partir de `data` e `T`, outra filtra, outra devolve o HTML. Escape com `esc` tudo o que vem do save.
+1. Crie a pasta com um `view.js` de funções puras (uma monta as linhas a partir de `data` e `T`, outra filtra) e um `pecas.jsx` com as telas em Preact, que já escapa o texto. Onde a tela ainda for string, escape com `esc` tudo o que vem do save.
 2. Desenhe a janela vazia em `src/ui/render.js` e ligue os eventos em `src/app.js`, com o pacote carregado ao abrir:
    ```js
    let mod = null;
@@ -75,8 +77,8 @@ Molde: a Dex de habilidades (`src/abilitydex/view.js` e `setupAbilities` em `src
    ```
    O `catch` permite tentar de novo depois de uma falha de rede.
 3. Depois de cada `await`, confira se o save ainda é o mesmo (`const cur = state; … if (state !== cur) return;`).
-4. Se for lista com filtros, use `foldFilters` em `src/app.js` e reaproveite `detailBar`, `detailTabs` e os blocos de espécie de `src/movedex/view.js`.
-5. Traduza em `src/i18n/en.js` e desenhe a tela nova no teste "telas em inglês" de `test/i18n.test.js`.
+4. Se for lista com filtros, monte com as peças de `src/pecas/base.jsx` e `src/pecas/Linhas.jsx`, e o detalhe com `BarraDoDetalhe` e os grupos de `src/pokedex/DoSave.jsx`.
+5. Traduza em `src/i18n/en.js` e desenhe a tela nova em inglês no teste do recurso (molde: `test/abilitydex.test.js`).
 6. Teste as funções puras com um save sintético e confira a tela no navegador.
 7. Atualize [MAPA.md](MAPA.md) e as Novidades.
 

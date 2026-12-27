@@ -30,10 +30,10 @@
 :root[data-estilo="redondo"] {
   /* Maiúsculas são da fonte pixelada */
   & * { text-transform: none !important; letter-spacing: 0 !important; }
-  & :is(.type, .pdx-tgrid button:not(.pdx-mono), .move .mt, .pdx-shiny) { text-transform: capitalize !important; }
-  & :is(h1, h2, .pixel, .mon-name, .trainer-name, .btn, .pdx-row .r-main b, .ptile-name, .sum-v, .dex-nome h1) { font-weight: 600; }
+  & :is(.type, .pdx-tgrid button, .move .mt) { text-transform: capitalize !important; }
+  & :is(h1, h2, .pixel, .mon-name, .trainer-name, .btn, .pdx-row .r-main b, .ptile-name, .sum-v, .dex-nome :is(h1, h2)) { font-weight: 600; }
   & :is(h3, .dsec > h2, .dsec > h3, .pdx-qchip, .type, .nav button, .dex-tabs a, .dex-tabs button, .bt-tabs button, .troca > *, .home-atalhos a, .cfg legend, .pdx-no, .pdx-bst, .dex-lado, .fold > summary) { font-weight: 500; }
-  & .dex-main .dex-nome h1 { font-weight: 600; }
+  & .dex-nome :is(h1, h2) { font-weight: 600; }
 
   /* Janelas, botões e cartões: a borda (--b) segue a curva */
   & .win:not(.solta) { border-radius: 18px; box-shadow: 0 0 0 4px var(--b); }
@@ -43,10 +43,11 @@
   & .fold > summary { border-radius: 16px; box-shadow: 0 0 0 3px var(--b); }
   & :is(input:not([type="radio"]), select, .cfg-op span) { border-radius: 22px; }
   & .cfg-op span { border-radius: 18px; }
-  & :is(.pdx-qchip, .type, .chip, .badge, .pdx-chip, .pdx-fchip, .cat-chip, .dex-m, .own-pill, .how-tag, .mu-x, .ptile-types i, .learn-count, .games span, .tc-n i, .ab-tag) { border-radius: 99px; }
+  & :is(.pdx-qchip, .type, .chip, .badge, .pdx-chip, .pdx-fchip, .cat-chip, .dex-m, .own-pill, .how-tag, .mu-x, .ptile-types i, .learn-count, .games span, .tc-n i) { border-radius: 99px; }
   & :is(.type, .chip, .pdx-chip, .how-tag, .cat-chip, .dex-m, .learn-count, .games span) { padding-inline: 8px; }
   & .ptile-types i { padding: 2px 6px 1px; }
   & .pdx-qchip { padding-inline: 14px; }
+  & .cat-chip { padding-block: 1px 2px; }
   & select::picker(select) { padding: 6px; border-radius: 22px; box-shadow: 0 0 0 2px var(--edge), 0 8px 24px rgb(0 0 0 / .18); }
   & select option { border-radius: 16px; }
   & .type { box-shadow: none; }
@@ -83,7 +84,7 @@
   & :is(.sb-b, .sb-tot) b { font-weight: 600; }
   & .dex-tabs[role="tablist"] { border-radius: 25px; overflow: hidden; }
   & .dex-tabs[role="tablist"] button { border-radius: 22px; }
-  & :is(.pdx-shiny, .info-btn, .pdx-mono) { border-radius: 99px; }
+  & :is(.info-btn) { border-radius: 99px; }
 
   /* Barras: claras no tema claro; a de cima toma a cor do tipo na página de um Pokémon */
   & .topbar { box-shadow: none; }
@@ -92,7 +93,7 @@
   & .troca { background: var(--bar); border-radius: 99px; }
   & .top-tipo .troca { background: color-mix(in srgb, var(--soft) 70%, transparent); }
   & .troca > * { border-radius: 99px; }
-  & .dex-main .mon-hero.dex-palco { border-radius: 0 0 34px 34px; }
+  & .mon-hero.dex-palco { border-radius: 0 0 34px 34px; }
 }
 /* As partes da Dex só ficam numa barra embaixo até 999 px (estilo.css da Dex); acima disso são abas */
 @media (max-width: 999px) {

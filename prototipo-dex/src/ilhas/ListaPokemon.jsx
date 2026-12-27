@@ -1,8 +1,9 @@
 import { Fragment } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { danoRecebido, tiposEm } from '../dados/dano.js';
-import { escolherGeracaoDaLista, guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
-import { Tipo, Icone, GERACOES_DO_MENU, GradeTipos, Menu, Atalho, Falha, MostrarMais, Nada, useAosPoucos, useFiltros, semAcento, link, soma, BotaoVersus } from './pecas.jsx';
+import { guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
+import { LinhaPokemon } from '../../../src/pecas/Linhas.jsx';
+import { FiltroGeracao, GradeTipos, Menu, MenuDaFila, BotaoFiltros, Busca, Contagem, Atalho, Falha, MostrarMais, Nada, maiuscula, tocarTipo, useAosPoucos, useFiltros, semAcento, link, soma, srcDe, BotaoVersus } from './pecas.jsx';
 import { vizinhoDaLista } from '../chave.js';
 import { MARCA } from '../geracoes.js';
 
@@ -12,7 +13,6 @@ const ATALHOS = [['lendario', 'Lendários'], ['evolui', 'Ainda evolui'], ['mega'
 const CATEGORIAS = [['regional', 'Só formas regionais'], ['base', 'Sem formas'], ['comum', 'Sem lendários'], ['final', 'Não evolui mais']];
 const VAZIO = { q: '', tipo: '', tipo2: '', um: '', cat: '', golpe: '', resiste: '', stat: 'bst', min: '', so: '', ordem: 'dex' };
 const NA_GAVETA = ['tipo', 'um', 'cat', 'golpe', 'resiste', 'min'];
-const maiuscula = t => t[0].toUpperCase() + t.slice(1);
 const REGIONAL = /^(Alola|Galar|Hisui|Paldea)/;
 const naCategoria = (cat, forma, marcas) => (cat === 'regional' ? REGIONAL.test(forma || '') : cat === 'base' ? !forma : cat === 'comum' ? !(marcas & MARCA.lendario) : !(marcas & MARCA.evolui));
 /** Quem aprende todos os golpes escritos ("Surf, Ice Beam"): o nome exato, se houver, ou os que contêm o texto. */
@@ -80,13 +80,6 @@ export default function ListaPokemon({ inicio, total }) {
 
   const filtrando = Object.keys(VAZIO).some(k => k !== 'ordem' && k !== 'stat' && f[k]);
   const [n, mais] = useAosPoucos(linhas.length, `${so}|${JSON.stringify(f)}`);
-  // Dois tipos no máximo: o terceiro toque troca o segundo
-  const tocarTipo = t => {
-    if (f.tipo === t) mudar({ tipo: f.tipo2, tipo2: '' });
-    else if (f.tipo2 === t) mudar({ tipo2: '' });
-    else if (!f.tipo) mudar({ tipo: t });
-    else mudar({ tipo2: t });
-  };
   const quantos = dados ? linhas.length : total;
 
   return (
@@ -94,20 +87,19 @@ export default function ListaPokemon({ inicio, total }) {
       <div class="win-title"><h1 id="lista-h">Pokédex</h1><small>{quantos} Pokémon e formas</small></div>
       <div class="search-form">
         <div class="dex-busca">
-          <label class="sr" for="busca">Pokémon ou habilidade</label>
-          <input id="busca" type="search" placeholder="Pokémon ou habilidade" autocomplete="off" enterkeyhint="search" value={f.q} onInput={e => mudar({ q: e.currentTarget.value })} />
+          <Busca rotulo="Pokémon ou habilidade" valor={f.q} mudar={q => mudar({ q })} />
           <BotaoVersus />
         </div>
         <div class="pdx-quick dex-fila">
-          <button type="button" class="pdx-qchip" aria-expanded={String(aberto)} aria-controls="filtros" onClick={() => setAberto(!aberto)}>Filtros{NA_GAVETA.some(k => f[k]) ? ' (em uso)' : ''}</button>
-          <Menu id="geracao" class="pdx-qchip" aria-label="Geração" data-on={so ? '' : undefined} valor={so ?? ''} mudar={v => escolherGeracaoDaLista(Number(v) || null)} opcoes={[['', 'Gerações'], ...GERACOES_DO_MENU]} />
-          <Menu class="pdx-qchip" aria-label="Tipo" data-on={f.tipo ? '' : undefined} valor={f.tipo} mudar={tipo => mudar({ tipo, tipo2: '' })} opcoes={[['', 'Tipos'], ...tiposEm(g).map(t => [t, maiuscula(t)])]} />
-          <Menu id="ordem" class="pdx-qchip" aria-label="Ordem" data-on={f.ordem !== 'dex' ? '' : undefined} valor={f.ordem} mudar={ordem => mudar({ ordem })}
+          <BotaoFiltros aberto={aberto} emUso={NA_GAVETA.some(k => f[k])} tocar={() => setAberto(!aberto)} />
+          <FiltroGeracao so={so} />
+          <MenuDaFila aria-label="Tipo" valor={f.tipo} mudar={tipo => mudar({ tipo, tipo2: '' })} opcoes={[['', 'Tipos'], ...tiposEm(g).map(t => [t, maiuscula(t)])]} />
+          <MenuDaFila id="ordem" aria-label="Ordem" neutro="dex" valor={f.ordem} mudar={ordem => mudar({ ordem })}
             opcoes={[['dex', 'Ordem: nº'], ['nome', 'Ordem: nome'], ['bst', 'Ordem: total'], ...STATS.map(([k, nome]) => [k, `Ordem: ${nome}`])]} />
           {ATALHOS.filter(([k, , gs]) => (k === 'jogos' ? !so : !so || !gs || gs.includes(so))).map(([k, nome]) => <Atalho key={k} ligado={f.so === k} onClick={() => mudar({ so: f.so === k ? '' : k })}>{k === 'jogos' ? `${nome} na geração ${g}` : nome}</Atalho>)}
         </div>
         <div class="dex-gaveta" id="filtros" hidden={!aberto}>
-          <GradeTipos valores={[f.tipo, f.tipo2]} tocar={tocarTipo} g={g} rotulo="Tipo, até dois" />
+          <GradeTipos valores={[f.tipo, f.tipo2]} tocar={k => mudar(tocarTipo(f, k))} g={g} rotulo="Tipo, até dois" />
           <div class="pdx-quick"><Atalho ligado={f.um} onClick={() => mudar({ um: f.um ? '' : '1' })}>Só um tipo</Atalho></div>
           <div class="dex-campos">
             <label>Aprende o golpe<input type="search" placeholder="Surf, Ice Beam" autocomplete="off" value={f.golpe} onInput={e => mudar({ golpe: e.currentTarget.value })} /></label>
@@ -118,7 +110,7 @@ export default function ListaPokemon({ inicio, total }) {
           </div>
         </div>
       </div>
-      {filtrando ? <p class="pdx-count hint" role="status">{linhas.length} {linhas.length === 1 ? 'resultado' : 'resultados'} <button type="button" class="pdx-fchip pdx-fclear" onClick={() => mudar(VAZIO)}>Limpar</button></p> : null}
+      {filtrando ? <Contagem n={linhas.length} limpar={() => mudar(VAZIO)} /> : null}
       {erro ? <Falha repetir={repetir} /> : null}
       {f.golpe.trim() && listaGolpes.erro ? <Falha repetir={listaGolpes.repetir} /> : null}
       {esperando ? <p class="hint" role="status">Carregando os golpes…</p> : null}
@@ -131,13 +123,8 @@ export default function ListaPokemon({ inicio, total }) {
           const separa = f.ordem === 'dex' && f.so !== 'mega' && f.so !== 'gmax' && antigo(l) && !(anterior && antigo(anterior));
           return (<Fragment key={url}>
             {separa ? <li class="dex-sep"><h2>Formas novas de Pokémon antigos</h2></li> : null}
-            <li><a class={`result pdx-row${sub ? ' pdx-form' : ''} t-${tipos[0]}`} href={link('pokemon', url)}>
-              <Icone sprite={sprite} ajustar />
-              <span class="r-main">{!sub ? <span class="pdx-no">#{String(nat).padStart(4, '0')}</span> : null}
-                <b>{sub ? <><span class="sr">{nome} </span>{forma}</> : nome}</b>{!sub && forma ? <span class="form"> ({forma})</span> : null}
-                <span class="r-sub pdx-sub">{tipos.map(t => <Tipo key={t} t={t} />)}{marcas & MARCA.gmax ? <span class="dex-m">Gmax</span> : null}</span></span>
-              <span class="pdx-bst" title="Total dos stats base">{soma(stats, g)}<small>BST</small></span>
-            </a></li></Fragment>
+            <li><LinhaPokemon abre={{ href: link('pokemon', url) }} src={srcDe(sprite)} nome={nome} forma={forma} num={nat} sub={sub} tipos={tipos} bst={soma(stats, g)}
+              etiqueta={marcas & MARCA.gmax ? <span class="dex-m">Gmax</span> : null} /></li></Fragment>
           );
         })}
       </ul>
