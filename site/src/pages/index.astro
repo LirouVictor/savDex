@@ -48,6 +48,11 @@ import Base from '../layouts/Base.astro';
         </div>
         <p class="hint" data-i18n>O exemplo é um save do Quetzal com Pokémon fictícios. Uma cópia do último save aberto fica neste navegador para abrir sozinha na próxima visita.</p>
       </div>
+      <div class="win">
+        <h2 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#lupa"/></svg><span data-i18n>Seu save funciona?</span></h2>
+        <p data-i18n>Confira se o jogo abre aqui e peça os que faltam.</p>
+        <div class="home-acoes"><a class="btn btn-ghost" href="#funciona" data-i18n>Conferir ou pedir um jogo</a></div>
+      </div>
       <div class="supported">
         <h2 class="pixel" data-i18n>Jogos suportados</h2>
         <p class="games"><span class="games-k">GBA</span><span>Quetzal</span><span>Unbound</span><span>SoulGold</span><span>Emerald</span><span>FireRed / LeafGreen</span><span>Ruby / Sapphire</span></p>
@@ -73,6 +78,8 @@ import Base from '../layouts/Base.astro';
         </details>
       </div>
     </section>
+
+    <section id="funciona" aria-live="polite" hidden></section>
 
     <section class="win saved-note hidden" id="saved-note" aria-label="Save guardado" data-i18n-attr="aria-label">
       <p id="saved-text" role="status"></p>

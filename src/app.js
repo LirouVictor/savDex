@@ -45,6 +45,13 @@ export async function openSave(buffer, fileName, opts = {}) {
   return data;
 }
 
+/** Só confere se o save abre, sem mostrar nada (aba "Seu save funciona?"). Lança SaveError como openSave. */
+export async function conferirSave(buffer) {
+  const { data } = loadSave(buffer, BASE, G3, ...(await extraTables(buffer)));
+  // Save de hack com o formato de um jogo oficial abre como ele: a tela não pode garantir que os nomes batem
+  return { jogo: data.game.name, equipe: data.party.length, hack: ['quetzal', 'unbound', 'soulgold'].includes(data.game.id) };
+}
+
 /** Tabelas de jogos que só alguns saves usam, carregadas sob demanda: [Unbound, DS, Quetzal, SoulGold]. */
 let unboundTables = null, ndsTables = null, quetzalTables = null, soulgoldTables = null;
 async function extraTables(buffer) {

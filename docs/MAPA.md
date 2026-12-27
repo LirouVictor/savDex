@@ -22,6 +22,8 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Texto dos jogos de GBA | `src/parser/charset.js` |
 | Aviso de erro ao abrir | `src/Janelas.jsx` |
 | Save de exemplo | `src/demo/demo.js` |
+| "Seu save funciona?" (`#funciona`): conferir save ou ROM e pedir suporte | `src/pedido/Tela.jsx`; o que se tira do arquivo, em `src/pedido/arquivo.js`; quem abre, `mostrarFunciona` em `src/main.js` |
+| Receber e guardar os pedidos de jogos | `functions/api/pedidos.js`, `tools/pedidos.sql` ([PEDIDOS.md](PEDIDOS.md)) |
 
 ## Página do save
 
