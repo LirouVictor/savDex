@@ -1,7 +1,8 @@
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import EN from '../src/i18n/en.js';
 import ES from '../src/i18n/es.js';
-import DADOS, { FRASES, LUGARES } from '../src/i18n/es-dados.js';
+import DADOS, { FRASES } from '../src/i18n/es-dados.js';
+import LUGARES from '../src/i18n/es-lugares.json';
 import { LANGS, doNavegador, t, setLang, missing } from '../src/i18n.js';
 import { molde, partir } from '../src/i18n/moldes.js';
 import { codeKeys, htmlKeys, keysInCode } from './helpers/i18n-keys.js';
@@ -195,7 +196,8 @@ suite('espanhol dos textos que vêm das tabelas', async () => {
     expect(DADOS.frase('frase que não existe')).toBeNull();
   });
 
-  it('todo lugar tem nome, e a tabela não guarda nada sem uso', () => {
+  it('todo lugar tem o nome da ROM, e a tabela não guarda nada sem uso', () => {
+    expect(['Route 116', 'Abandoned Ship', 'Five Island', 'Water Labyrinth', 'Goldenrod City'].map(DADOS.lugar)).toEqual(['Ruta 116', 'Nao Abandonada', 'Isla Inta', 'Aquarinto', 'Ciudad Trigal']);
     expect(W.places.filter(p => !DADOS.lugar(p[0])).map(p => p[0])).toEqual([]);
     expect(Object.keys(LUGARES).filter(n => !W.places.some(p => p[0] === n))).toEqual([]);
     const usadas = new Set([...evolucoes.flatMap(x => [x, ...x.split(/ ou (?=[A-Z])/)]), ...regras.flatMap(partir)].map(f => molde(f)[0]));

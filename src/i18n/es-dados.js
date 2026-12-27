@@ -1,8 +1,9 @@
 // Espanhol dos textos que vêm prontos nas tabelas (e não passam por t()): como cada um evolui, os encontros únicos e os
 // lugares do Quetzal. As frases são moldes (ver moldes.js); os lugares, pelo nome em inglês. Baixado junto com es.js.
-// Lugares: os nomes oficiais em espanhol; os que não têm um conhecido são tradução literal e estão marcados com "literal".
+// Os nomes dos lugares vêm da ROM (tools/build-quetzal-wild.mjs).
 
 import { traduzirPorMolde } from './moldes.js';
+import LUGARES from './es-lugares.json';
 
 export const FRASES = {
   // Como evolui (src/data/dex.json); mais de um jeito vem com " ou " no meio, e `frase` separa
@@ -239,48 +240,8 @@ export const FRASES = {
 };
 
 /** Palavras em português que caem no "#" por terem maiúscula. */
-export const PALAVRAS = { Fofura: 'Dulzura', Ovo: 'Huevo', Paradoxos: 'Paradojas', Rota: 'Ruta', Ilha: 'Isla', Tenho: 'He', 'Battle Frontier': 'Frente Batalla', 'Pallet Town': 'Pueblo Paleta', Lilycove: 'Ciudad Calagua', 'Sevault Canyon': 'Cañón Sétano' };
-
-export const LUGARES = {
-  // Hoenn
-  'Petalburg Woods': 'Bosque Petalia', 'Rusturf Tunnel': 'Túnel Fervergal', 'Granite Cave': 'Cueva Granito', 'Mt. Pyre': 'Monte Pírico',
-  'Victory Road': 'Calle Victoria', 'Safari Zone': 'Zona Safari', Underwater: 'Bajo el agua', 'Abandoned Ship': 'Barco Abandonado',
-  'Fiery Path': 'Senda Ígnea', 'Meteor Falls': 'Cascada Meteoro', 'Jagged Pass': 'Desfiladero', 'New Mauville': 'Malvalanova',
-  'Seafloor Cavern': 'Caverna Abisal', 'Cave of Origin': 'Cueva Ancestral', 'Shoal Cave': 'Cueva Cardumen', 'Lilycove City': 'Ciudad Calagua',
-  'Dewford Town': 'Pueblo Azuliza', 'Slateport City': 'Ciudad Portual', 'Mossdeep City': 'Ciudad Algaria', 'Pacifidlog Town': 'Pueblo Oromar',
-  'Ever Grande City': 'Ciudad Colosalia', 'Petalburg City': 'Ciudad Petalia', 'Sky Pillar': 'Pilar Celeste', 'Sootopolis City': 'Arrecípolis',
-  'Mauville City': 'Ciudad Malvalona', 'Rustboro City': 'Ciudad Férrica', 'Lavaridge Town': 'Pueblo Lavacalda', 'Verdanturf Town': 'Pueblo Verdegal',
-  'Mt. Chimney': 'Monte Cenizo', 'Island Cave': 'Cueva Insular', 'Ancient Tomb': 'Tumba Antigua', 'Sealed Chamber': 'Cámara Sellada',
-  'Southern Island': 'Isla del Sur', 'Battle Frontier': 'Frente Batalla', 'Faraway Island': 'Isla Suprema', 'Birth Island': 'Isla Origen',
-  'Navel Rock': 'Roca Ombligo', 'Artisan Cave': 'Cueva Artesana', 'Altering Cave': 'Cueva Cambiante', 'Marine Cave': 'Cueva Marina', 'Terra Cave': 'Cueva Terrestre',
-  // literal
-  'Desert Ruins': 'Ruinas del Desierto', 'Magma Hideout': 'Guarida Magma', 'Aqua Hideout': 'Guarida Aqua', 'Mirage Tower': 'Torre Espejismo', 'Desert Underpass': 'Paso del Desierto',
-  // Johto
-  'Azalea Town': 'Pueblo Azalea', 'Blackthorn City': 'Ciudad Endrino', 'Burned Tower': 'Torre Quemada', 'Cherrygrove City': 'Ciudad Cerezo',
-  'Cianwood City': 'Ciudad Orquídea', 'Dark Cave': 'Cueva Oscura', 'Dragon’S Den': 'Guarida Dragón', 'Ecruteak City': 'Ciudad Iris',
-  'Goldenrod City': 'Ciudad Trigal', 'Ice Path': 'Ruta Helada', 'Ilex Forest': 'Encinar', 'Lake of Rage': 'Lago de la Furia', 'Mahogany Town': 'Pueblo Caoba',
-  'Mt. Mortar': 'Monte Mortero', 'Mt. Silver': 'Monte Plateado', 'National Park': 'Parque Nacional', 'New Bark Town': 'Pueblo Primavera',
-  'Olivine City': 'Ciudad Olivo', 'Ruins of Alph': 'Ruinas Alfa', 'Slowpoke Well': 'Pozo Slowpoke', 'Sprout Tower': 'Torre Bellsprout', 'Tin Tower': 'Torre Campana',
-  'Tohjo Falls': 'Cataratas Tohjo', 'Union Cave': 'Cueva Unión', 'Violet City': 'Ciudad Malva', 'Whirl Islands': 'Islas Remolino',
-  Lighthouse: 'Faro de Ciudad Olivo', 'Indigo Plateau': 'Meseta Añil',
-  // literal
-  'Cliff Cave': 'Cueva del Acantilado', 'Rocket Hideout': 'Escondite Rocket', 'Safari Zone Gate': 'Puerta Safari', 'Embedded Tower': 'Torre Oculta',
-  // Kanto
-  'Pallet Town': 'Pueblo Paleta', 'Viridian City': 'Ciudad Verde', 'Pewter City': 'Ciudad Plateada', 'Cerulean City': 'Ciudad Celeste', 'Vermilion City': 'Ciudad Carmín',
-  'Celadon City': 'Ciudad Azulona', 'Fuchsia City': 'Ciudad Fucsia', 'Saffron City': 'Ciudad Azafrán', 'Cinnabar Island': 'Isla Canela', 'Viridian Forest': 'Bosque Verde',
-  'Mt. Moon': 'Mt. Moon', 'S.S. Anne': 'S.S. Anne', 'Diglett’S Cave': 'Cueva Diglett', 'Pokémon Mansion': 'Mansión Pokémon', 'Cerulean Cave': 'Cueva Celeste',
-  'Rock Tunnel': 'Túnel Roca', 'Seafoam Islands': 'Islas Espuma', 'Pokémon Tower': 'Torre Pokémon', 'Power Plant': 'Central Energía', 'Silph Co.': 'Silph S.A.',
-  // Ilhas Sete
-  'One Island': 'Isla Prima', 'Two Island': 'Isla Secunda', 'Three Island': 'Isla Tera', 'Four Island': 'Isla Quarta', 'Five Island': 'Isla Quinta',
-  'Mt. Ember': 'Monte Ascuas', 'Berry Forest': 'Bosque Baya', 'Icefall Cave': 'Cueva Helada', 'Pattern Bush': 'Bosque Trazado', 'Lost Cave': 'Cueva Perdida',
-  'Kindle Road': 'Camino Candente', 'Treasure Beach': 'Playa Tesoro', 'Cape Brink': 'Cabo Extremo', 'Bond Bridge': 'Puente Unión', 'Trainer Tower': 'Torre Desafío', 'Tanoby Ruins': 'Ruinas Sete', 'Sevault Canyon': 'Cañón Sétano',
-  // literal
-  'Three Isle Port': 'Puerto Isla Tera', 'Resort Gorgeous': 'Resort Magnífico', 'Water Labyrinth': 'Laberinto de Agua', 'Five Isle Meadow': 'Prado Isla Quinta',
-  'Memorial Pillar': 'Pilar Conmemorativo', 'Outcast Island': 'Isla Aislada', 'Green Path': 'Camino Verde', 'Water Path': 'Camino de Agua', 'Ruin Valley': 'Valle Ruinas',
-  'Canyon Entrance': 'Entrada del Cañón', 'Ember Spa': 'Termas Ascuas', 'Dotted Hole': 'Cueva de los Puntos', 'Rocket Warehouse': 'Almacén Rocket',
-  'Monean Chamber': 'Cámara Monean', 'Liptoo Chamber': 'Cámara Liptoo', 'Weepth Chamber': 'Cámara Weepth', 'Dilford Chamber': 'Cámara Dilford',
-  'Scufib Chamber': 'Cámara Scufib', 'Rixy Chamber': 'Cámara Rixy', 'Viapois Chamber': 'Cámara Viapois',
-};
+export const PALAVRAS = { Fofura: 'Dulzura', Ovo: 'Huevo', Paradoxos: 'Paradojas', Rota: 'Ruta', Ilha: 'Isla', Tenho: 'He', Lilycove: LUGARES['Lilycove City'],
+  ...Object.fromEntries(['Battle Frontier', 'Pallet Town', 'Sevault Canyon'].map(n => [n, LUGARES[n]])) };
 
 const DE_PALAVRA = new RegExp(`(?<![\\wÀ-ÿ])(?:${Object.keys(PALAVRAS).join('|')})(?![\\wÀ-ÿ])`, 'g');
 const palavras = parte => parte.replace(DE_PALAVRA, p => PALAVRAS[p]);
