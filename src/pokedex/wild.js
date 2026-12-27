@@ -1,7 +1,7 @@
 // Onde encontrar (Quetzal): os lugares da natureza onde a espécie aparece, lidos da ROM (tools/build-quetzal-wild.mjs),
 // no mapa da região como o jogo desenha. A tela é Lugares.jsx. Pacote carregado só ao abrir o detalhe de uma espécie de um save do Quetzal.
 
-import { t, getLang } from '../i18n.js';
+import { t, fraseDe, lugarDe } from '../i18n.js';
 import W from '../data/quetzal-wild.json';
 import LR from '../data/quetzal-legend-rules.json';
 
@@ -23,11 +23,10 @@ export const STATIC = 7;
 export function wildPlaces(id) {
   const rows = W.wild[id] || [];
   if (!rows.length) return [];
-  const en = getLang() === 'en';
   const by = new Map();
   for (const [p, how, min, max, pct] of rows) {
     const pl = W.places[p];
-    if (!by.has(p)) by.set(p, { place: p, region: pl[2], name: en ? pl[0] : pl[1], rows: [] });
+    if (!by.has(p)) by.set(p, { place: p, region: pl[2], name: lugarDe(pl[1], pl[0]), rows: [] });
     by.get(p).rows.push([how, min, max, pct]);
   }
   return [...by.values()];
@@ -100,7 +99,7 @@ export const lv = (a, b) => (!a ? '' : a === b ? `${t('Nv.')} ${a}` : `${t('Nv.'
  * @returns {{ linhas: string[], nota: string }|null}
  */
 export function requisitos(id, region, Q) {
-  const en = getLang() === 'en', r = regionName(region);
+  const r = regionName(region), doIdioma = (pt, en) => pt.map((x, i) => fraseDe(x, en[i]));
   const key = region.startsWith('sevii') ? 'kanto' : region;
   const rule = (LR.legend[key] || {})[id];
   const rom = region === 'johto' ? (W.legend || {})[id] : null;
@@ -109,8 +108,8 @@ export function requisitos(id, region, Q) {
   if (rom && rom.badges) linhas.push(t('{n} insígnias de {r}', { n: rom.badges, r }));
   if (rom && rom.league) linhas.push(t('Ter vencido a Liga de {r}', { r }));
   if (rom && rom.item) linhas.push(t('{item} na mochila', { item: (Q.items || {})[rom.item] || '#' + rom.item }));
-  if (rule) linhas.push(...(en ? rule.en : rule.pt));
-  const vis = rule ? (en ? rule.ven : rule.vpt) : [];
+  if (rule) linhas.push(...doIdioma(rule.pt, rule.en));
+  const vis = rule ? doIdioma(rule.vpt, rule.ven) : [];
   const notas = [t('Lido da ROM do jogo; não conferido no jogo.')];
   if (rule && rule.partial) notas.push(t('Em parte: o app ainda não leu tudo o que este encontro pede.'));
   if (region === 'johto') {

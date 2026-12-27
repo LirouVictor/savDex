@@ -2,6 +2,7 @@
 
 import { NATURES, natureFromId } from './parser/natures.js';
 import { raiz } from './ui/raiz.js';
+import { getLang } from './i18n.js';
 
 /** O nome em português primeiro; depois, outras palavras que valem para o mesmo tipo. */
 const TIPO_PT = {
@@ -9,8 +10,12 @@ const TIPO_PT = {
   poison: ['Venenoso', 'Veneno'], ground: ['Terrestre', 'Terra'], flying: ['Voador'], psychic: ['Psíquico'], bug: ['Inseto'], rock: ['Pedra'],
   ghost: ['Fantasma'], dragon: ['Dragão'], dark: ['Sombrio', 'Noturno'], steel: ['Aço', 'Metal'], fairy: ['Fada'],
 };
-/** O que não vem do arquivo de nomes, porque já está no app: [endereço, nome, detalhe]. */
-const TIPOS = Object.entries(TIPO_PT).map(([t, pt]) => [t, t[0].toUpperCase() + t.slice(1), pt[0]]);
+const TIPO_ES = {
+  normal: 'Normal', fire: 'Fuego', water: 'Agua', electric: 'Eléctrico', grass: 'Planta', ice: 'Hielo', fighting: 'Lucha', poison: 'Veneno', ground: 'Tierra',
+  flying: 'Volador', psychic: 'Psíquico', bug: 'Bicho', rock: 'Roca', ghost: 'Fantasma', dragon: 'Dragón', dark: 'Siniestro', steel: 'Acero', fairy: 'Hada',
+};
+/** O que não vem do arquivo de nomes, porque já está no app: [endereço, nome, detalhe]. O detalhe é o nome no idioma da tela; a busca acha em todos. */
+const tipos = () => Object.keys(TIPO_PT).map(t => [t, t[0].toUpperCase() + t.slice(1), { pt: TIPO_PT[t][0], es: TIPO_ES[t] }[getLang()]]);
 const STAT = { atk: 'Atk', def: 'Def', spe: 'Spe', spa: 'SpA', spd: 'SpD' };
 const NATUREZAS = NATURES.map((n, i) => { const { plus, minus } = natureFromId(i); return plus ? [`?mais=${plus}&menos=${minus}`, n, `+${STAT[plus]} −${STAT[minus]}`] : ['', n]; });
 
@@ -44,7 +49,7 @@ export function achar(indice, texto) {
   return [
     grupo('pokemon', indice.pokemon, x => [x[2] ? `${x[1]} ${x[2]}` : x[1]]),
     // Tipos, naturezas e jogadores só pelo começo da palavra: "ar" não quer dizer Dark
-    grupo('tipos', TIPOS, x => [x[1], ...TIPO_PT[x[0]]], 2),
+    grupo('tipos', tipos(), x => [x[1], ...TIPO_PT[x[0]], TIPO_ES[x[0]]], 2),
     grupo('golpes', indice.golpes), grupo('habilidades', indice.habilidades), grupo('itens', indice.itens),
     grupo('naturezas', NATUREZAS, undefined, 2), grupo('times', indice.times, undefined, 2),
   ].filter(g => g.lista.length).sort((a, b) => a.melhor - b.melhor).map(({ tipo, lista }) => ({ tipo, lista }));

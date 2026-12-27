@@ -2,7 +2,7 @@
 // SoulGold usam as tabelas da ROM (src/ui/evo-rom.js e *-learn.json); os demais, os dados dos jogos oficiais
 // (src/data/dex.json), marcados como "provável". Pacote carregado ao abrir o primeiro detalhe.
 
-import { t, getLang } from '../i18n.js';
+import { t, fraseDe } from '../i18n.js';
 import { moveInfo } from '../parser/describe.js';
 import { DicaGolpe, Info } from '../pecas/Dica.jsx';
 import { CartaoEvo, LinhaEvolutiva } from '../pecas/Evolucao.jsx';
@@ -41,9 +41,8 @@ function dadosDaLinha(m, dex, T) {
   }
   const { pid, sid } = dexIds(m, dex);
   if (!pid) return null;
-  const ingles = getLang() === 'en';
   return {
-    chain: dex.chains[dex.speciesChain[sid]], none: t('Não evolui (nos jogos oficiais).'), hint: <Provavel />, como: ([, , pt, en]) => (ingles ? en : pt),
+    chain: dex.chains[dex.speciesChain[sid]], none: t('Não evolui (nos jogos oficiais).'), hint: <Provavel />, como: ([, , pt, en]) => fraseDe(pt, en),
     mon: ([id]) => { const row = T.species[id]; return { ids: [id], aqui: id === sid, nome: (id <= 905 && row && row[0]) || dex.names[id] || `#${id}`, tipo: row && T.types[row[1]], sprite: id }; },
   };
 }

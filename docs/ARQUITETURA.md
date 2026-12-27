@@ -54,7 +54,7 @@ O app só lê: nenhum caminho grava no arquivo do usuário.
 - **Descrições ao tocar**: as peças de `src/pecas/Dica.jsx` marcam o que se toca e `src/ui/tips.js` mostra o balão. Explicação longa vai num `Info` (ⓘ).
 - **Estilo**: tudo em `src/styles/main.css`, com variáveis de cor para claro e escuro. `var(--pixel)` em botões, abas, títulos, rótulos e números; fonte do sistema no texto corrido. O estilo Arredondado é `src/styles/redondo.css`, que só vale com `data-estilo="redondo"` no `<html>` e troca fonte, cantos e barras. Um script no `<head>` aplica estilo e tema salvos antes da primeira pintura; `src/ui/config.js` cuida das trocas. O significado de cada cor está no [DESIGN.md](../DESIGN.md).
 - **Imagens**: sprites por URL do repositório PokeAPI/sprites (`src/ui/sprites.js`), com silhueta quando falta.
-- **Texto**: todo texto passa por `t('texto em português')`. A chave é o próprio texto; a tradução fica em `src/i18n/en.js`. No texto fixo da página inicial, `data-i18n` e `data-i18n-attr`. As páginas da Dex geral saem prontas nos dois idiomas (`site/src/idioma.js`), e as descrições em inglês são as frases originais da fonte. Os dados do parser ficam em português e são traduzidos ao mostrar.
+- **Texto**: todo texto passa por `t('texto em português')`. A chave é o próprio texto; a tradução fica em `src/i18n/en.js` e `src/i18n/es.js`, com as mesmas chaves na mesma ordem. No texto fixo da página inicial, `data-i18n` e `data-i18n-attr`. As páginas da Dex geral saem prontas em cada idioma (`site/src/idioma.js`): as descrições em inglês são as frases originais da fonte, e as em espanhol saem das em português ([DADOS.md](DADOS.md)). Os dados do parser ficam em português e são traduzidos ao mostrar.
 
 ## Dex geral sem internet
 
@@ -86,7 +86,7 @@ Molde: a Dex de habilidades (`src/abilitydex/` e `DEX_LISTS` em `src/app.js`).
    O `catch` permite tentar de novo depois de uma falha de rede.
 3. Depois de cada `await`, confira se o save ainda é o mesmo (`const cur = state; … if (state !== cur) return;`).
 4. Se for lista com filtros, monte com as peças de `src/pecas/base.jsx` e `src/pecas/Linhas.jsx`, e o detalhe com `BarraDoDetalhe` (`src/save/pecas.jsx`) e os grupos de `src/pokedex/DoSave.jsx`.
-5. Traduza em `src/i18n/en.js` e desenhe a tela nova em inglês no teste do recurso (molde: `test/abilitydex.test.js`).
+5. Traduza em `src/i18n/en.js` e `src/i18n/es.js` e desenhe a tela nova em inglês no teste do recurso (molde: `test/abilitydex.test.js`).
 6. Teste as funções puras com um save sintético e confira a tela no navegador.
 7. Atualize [MAPA.md](MAPA.md) e as Novidades.
 

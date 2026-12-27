@@ -24,7 +24,7 @@ export function Configuracoes({ estilo, tema, idioma, mudarIdioma, fechar }) {
     <h2 class="pixel" id="cfg-title">{t('Configurações')}</h2>
     <Grupo nome="estilo" titulo={t('Estilo')} opcoes={[['pixelado', t('Pixelado'), 'cfg-px'], ['redondo', t('Arredondado'), 'cfg-rd']]} atual={e} mudar={v => { setE(v); mudarEstilo(v); }} />
     <Grupo nome="tema" titulo={t('Tema')} opcoes={[['sistema', t('Do aparelho')], ['light', t('Claro')], ['dark', t('Escuro')]]} atual={m} mudar={v => { setM(v); mudarTema(v); }} />
-    <Grupo nome="idioma" titulo={t('Idioma')} opcoes={[['pt', 'Português'], ['en', 'English']]} atual={idioma} mudar={mudarIdioma} />
+    <Grupo nome="idioma" titulo={t('Idioma')} opcoes={[['pt', 'Português'], ['en', 'English'], ['es', 'Español']]} atual={idioma} mudar={mudarIdioma} />
     <fieldset class="cfg"><legend>{t('Dex geral sem internet')}</legend><DexOffline /></fieldset>
     <p class="hint">{t('As escolhas ficam só neste aparelho.')}</p>
   </>);

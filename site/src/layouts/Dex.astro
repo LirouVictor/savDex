@@ -34,7 +34,7 @@ const emMais = abas.some(([url, , , onde]) => onde && url === aba);
     addEventListener('pagehide', () => { try { sessionStorage.setItem('dex-ultima', location.pathname + location.search); } catch { /* sem armazenamento */ } });
     // Quem foi tocado: sem internet, a página seguinte já abre com o sprite dele, antes de os dados chegarem (dex/avulsa)
     addEventListener('click', e => {
-      const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href*="/dex/pokemon/"], a[href*="/dex/en/pokemon/"]'), id = a?.querySelector<HTMLImageElement>('img[data-sprite]')?.src.match(/\/(\d+)\.png$/)?.[1];
+      const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="/dex/"][href*="/pokemon/"]'), id = a?.querySelector<HTMLImageElement>('img[data-sprite]')?.src.match(/\/(\d+)\.png$/)?.[1];
       try { sessionStorage.setItem('dex-indo', JSON.stringify(id ? { url: a.pathname, sprite: spriteUrl(id), tipo: a.className.match(/\bt-(\w+)/)?.[1] } : null)); } catch { /* sem armazenamento */ }
     }, true);
     // Imagens que carregaram ou falharam antes deste script: a página já vem com elas no HTML

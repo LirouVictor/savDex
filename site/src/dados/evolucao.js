@@ -1,4 +1,5 @@
 import { getLang, t } from '../../../src/i18n.js';
+import { emEspanhol } from './textos-es.js';
 
 // O método de evolução, a partir dos campos do Showdown (evoType, evoLevel, evoItem, evoMove, evoCondition).
 
@@ -20,7 +21,7 @@ const COND = {
 const COND_EN = { 'in Legends: Arceus or Legends: Z-A': 'only in some games', "in Legends: Arceus when there's a full moon": 'during a full moon' };
 
 export function comoEvolui({ t: tipo, nv, item, golpe, cond }) {
-  const en = getLang() === 'en', c = cond ? (en ? COND_EN[cond] || cond : COND[cond] || cond) : '';
+  const lang = getLang(), pt = COND[cond] || cond, c = !cond ? '' : lang === 'en' ? COND_EN[cond] || cond : lang === 'es' ? emEspanhol(pt) || pt : pt;
   const com = s => (c ? `${s}, ${c}` : s);
   if (tipo === 'useItem') return com(item);
   if (tipo === 'trade') return item ? com(t('Troca com {item}', { item })) : c ? `${t('Troca')} ${c}` : t('Troca');

@@ -5,7 +5,7 @@ import { h } from 'preact';
 import { installImageFallback, installIconFit } from './ui/sprites.js';
 import { rememberSave, loadRememberedSave, forgetSave } from './ui/store.js';
 import { t, getLang, loadLang, saveLang, locale } from './i18n.js';
-import { raiz } from './ui/raiz.js';
+import { raiz, raizDe } from './ui/raiz.js';
 import { ligarConfig } from './pecas/Config.jsx';
 import { montar } from './pecas/montar.js';
 import { Erro, Pagina } from './Janelas.jsx';
@@ -18,11 +18,11 @@ const loadApp = () => import('./app.js');
 installImageFallback();
 installIconFit();
 
-// Idioma: em inglês, troca os textos fixos do index.astro (marcados com data-i18n) antes de mostrar a página.
+// Idioma: fora do português, troca os textos fixos do index.astro (marcados com data-i18n) antes de mostrar a página.
 const root = document.documentElement;
 const norm = s => s.trim().replace(/\s+/g, ' ');
 function applyStaticTexts() {
-  root.lang = getLang() === 'en' ? 'en' : 'pt-BR';
+  root.lang = getLang() === 'pt' ? 'pt-BR' : getLang();
   if (getLang() === 'pt') return;
   document.querySelectorAll('a[href^="/dex/"]').forEach(a => { a.href = a.getAttribute('href').replace('/dex/', raiz()); });
   document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(norm(el.innerHTML)); });
@@ -43,7 +43,7 @@ const LUGAR = 'savdex-lugar';
 const guardado = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
 $('#ir-dex').addEventListener('click', e => {
   const ultima = guardado('dex-ultima');
-  if (ultima && ultima.startsWith(raiz()) && (getLang() === 'en' || !ultima.startsWith(raiz('en')))) e.currentTarget.href = ultima;
+  if (ultima && raizDe(ultima) === raiz()) e.currentTarget.href = ultima;
   try {
     sessionStorage.setItem(LUGAR, JSON.stringify({ hash: location.hash, y: scrollY }));
     if (showingDemo) sessionStorage.setItem(DEMO_FLAG, '1');

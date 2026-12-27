@@ -3,9 +3,9 @@ import Dex from '../../../../layouts/Dex.astro';
 import { ListaGolpes } from '../../../../ilhas/Listas.jsx';
 import { linhasGolpes } from '../../../../dados/dex.js';
 import { ATUAL } from '../../../../geracoes.js';
-import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
 import { t } from '../../../../../../src/i18n.js';
-export const getStaticPaths = () => nosDoisIdiomas();
+export const getStaticPaths = () => nosIdiomas();
 usarIdioma(Astro.params);
 const linhas = linhasGolpes(ATUAL);
 ---

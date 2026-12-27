@@ -1,4 +1,4 @@
-// Refaz src/data/textos/: as descrições de golpes e habilidades que a Dex do save mostra fora do Quetzal, nos dois idiomas.
+// Refaz src/data/textos/: as descrições de golpes e habilidades que a Dex do save mostra fora do Quetzal, em cada idioma.
 // São os textos da Dex geral, sem baixar nada. Quem monta é textosDoSave (src/dados/dex.js), que o Node não lê direto: o
 // Vite cuida das peças em JSX e dos JSON.
 
@@ -11,7 +11,7 @@ const vite = await createServer({ root: fileURLToPath(RAIZ), configFile: false, 
 try {
   const { textosDoSave } = await vite.ssrLoadModule('/site/src/dados/dex.js'), { usarIdioma } = await vite.ssrLoadModule('/site/src/idioma.js');
   await mkdir(SAIDA, { recursive: true });
-  for (const lang of ['pt', 'en']) {
+  for (const lang of ['pt', 'en', 'es']) {
     usarIdioma({ lang });
     for (const [g, x] of Object.entries(textosDoSave())) {
       const linhas = Object.entries(x).map(([k, v]) => `${JSON.stringify(k)}: {\n${Object.entries(v).map(([n, s]) => `${JSON.stringify(n)}: ${JSON.stringify(s)}`).join(',\n')}\n}`);

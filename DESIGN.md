@@ -214,7 +214,7 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Do** use os componentes que já existem antes de criar outro.
 - **Do** respeite `prefers-reduced-motion` em qualquer animação.
 - **Do** mostre uma imagem ao autor antes de programar um layout novo.
-- **Do** passe todo texto por `t()`, com tradução em inglês; nomes de golpes, itens e habilidades ficam em inglês.
+- **Do** passe todo texto por `t()`, com tradução em inglês e espanhol; nomes de golpes, itens e habilidades ficam em inglês.
 
 ### Don't:
 - **Don't** use azul para aviso, verde para "ligado" nem o vermelho das barras em botões.

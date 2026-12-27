@@ -7,7 +7,7 @@ export const chave = s => limpo(s).replace(/[^a-z0-9]/g, '');
 export const endereco = s => limpo(s).replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const chaveEspecie = sp => chave(sp.form ? `${sp.name} ${sp.form}` : sp.name);
 
-/** As listas com frases, que existem nos dois idiomas; as outras só têm nomes, iguais nos dois. */
+/** As listas com frases, que existem em cada idioma; as outras só têm nomes, iguais em todos. */
 export const COM_TEXTO = /habilidades|itens|^times-|^pacote-/;
 
 // As páginas para usar sem internet vão em partes: num arquivo só, o celular lia 10 MB a cada Pokémon aberto

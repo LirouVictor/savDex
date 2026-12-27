@@ -2,9 +2,9 @@
 import Dex from '../../../../layouts/Dex.astro';
 import { Habilidade } from '../../../../ilhas/Detalhes.jsx';
 import { HABILIDADES, paginaHabilidade } from '../../../../dados/dex.js';
-import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
 import { t } from '../../../../../../src/i18n.js';
-export const getStaticPaths = () => nosDoisIdiomas(HABILIDADES.map(x => ({ params: { url: x.url }, props: { i: x.i } })));
+export const getStaticPaths = () => nosIdiomas(HABILIDADES.map(x => ({ params: { url: x.url }, props: { i: x.i } })));
 usarIdioma(Astro.params);
 const dados = paginaHabilidade(HABILIDADES[Astro.props.i]);
 const nome = dados.nome;

@@ -80,8 +80,8 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Gerações dos filtros | `site/src/geracoes.js` |
 | Páginas e listas em JSON | `site/src/pages/dex/[...lang]/` |
 | Endereço da Dex no site | `src/ui/raiz.js` |
-| Páginas em português (`/dex/`) e em inglês (`/dex/en/`) | `site/src/idioma.js`, `site/src/pages/dex/[...lang]/`; a ida para o idioma escolhido, em `site/src/layouts/Base.astro` |
-| Textos em inglês que o aparelho recebe | `site/src/pages/assets/` |
+| Páginas em português (`/dex/`), em inglês (`/dex/en/`) e em espanhol (`/dex/es/`) | `site/src/idioma.js`, `site/src/pages/dex/[...lang]/`; a ida para o idioma escolhido, em `site/src/layouts/Base.astro` |
+| Textos de cada idioma que o aparelho recebe | `site/src/pages/assets/` |
 | Sem internet: qualquer página, montada com os dados guardados | `site/src/pages/dex/[...lang]/avulsa/`, `site/src/ilhas/Avulsa.jsx`, `site/src/dados/pacotes.js` |
 | Contorno da página enquanto ela é montada sem internet | `site/src/pecas/Espera.jsx`, `site/src/pages/dex/[...lang]/avulsa/` |
 | Aviso de página que não está guardada | `site/src/pages/dex/[...lang]/sem-internet/` |
@@ -113,7 +113,8 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 
 | Funcionalidade | Onde fica |
 |---|---|
-| Português e inglês | `src/i18n.js`, `src/i18n/en.js` |
+| Português, inglês e espanhol | `src/i18n.js`, `src/i18n/en.js`, `src/i18n/es.js` |
+| Espanhol dos textos que vêm das tabelas | descrições: `site/src/dados/textos-es.json`; evolução e encontros únicos do Quetzal: `src/i18n/es-dados.js`; lugares do Quetzal, da ROM: `src/i18n/es-lugares.json`; como funciona: [DADOS.md](DADOS.md) |
 | Descrição de golpe e habilidade no save: qual texto vale em cada jogo | `src/ui/tips.js`; as tabelas, `src/data/textos/` (`site/tools/gerar-textos-do-save.mjs`) |
 | Sprites, ícones e o que mostrar quando faltam | `src/ui/sprites.js` |
 | Estilo Pixelado (base), claro e escuro | `src/styles/main.css` |

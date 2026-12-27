@@ -4,6 +4,8 @@
 // A ROM NUNCA vai para o repositório (fica em fixtures/rom/, fora do git). Daqui saem:
 //   - src/data/quetzal-wild.json: os lugares (nome em inglês e em português, região, retângulo no mapa) e, por
 //     espécie, onde aparece (lugar, jeito de encontrar, níveis, chance).
+//   - src/i18n/es-lugares.json: o nome de cada lugar em espanhol, pelo nome em inglês. As rotas ficam fora: só muda a
+//     palavra (src/i18n/es-dados.js).
 //   - src/data/maps/quetzal-*.png: o mapa de cada região (Hoenn, Johto, Kanto e as Ilhas Sete), como o jogo desenha.
 //     Exceção à regra "nada de assets dos jogos", decidida pelo autor (2026-10) só para o mapa da região.
 //
@@ -14,7 +16,7 @@
 //   - Mapas (gMapGroups): 40 grupos de ponteiros para cabeçalhos de 28 bytes; o lugar (mapsec) fica em +0x14. Johto
 //     (grupos 34–35) tem a própria tabela de lugares; Hoenn e Kanto usam a mesma.
 //   - Lugares (gRegionMapEntries): 8 bytes = x, y, largura, altura (em quadros de 8 px) e um ponteiro para 4 nomes
-//     (inglês, espanhol, espanhol, português).
+//     (inglês, espanhol da Espanha, espanhol da América, português). O app usa o da Espanha, o dos jogos oficiais.
 //   - Mapas das regiões: blocos 8bpp comprimidos (LZ77, 256 blocos), o mapa dos blocos (64 × 64, um byte por bloco) e
 //     32 cores carregadas a partir da cor 112.
 //
@@ -30,6 +32,7 @@ import { decodeText, encodeText } from '../src/parser/charset.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'src/data/quetzal-wild.json');
 const MAPS = path.join(ROOT, 'src/data/maps');
+const OUT_ES = path.join(ROOT, 'src/i18n/es-lugares.json');
 const fail = msg => { throw new Error(msg); };
 
 // Jeitos de encontrar, na ordem dos ponteiros do cabeçalho. Chances de cada posição: as do pokeemerald (o Quetzal pode
@@ -99,7 +102,7 @@ function png(w, h, rgba) {
 
 /** Nome do lugar: o jogo escreve em maiúsculas; o app mostra "Rota 101", "Caverna Granito", "Pokémon". */
 function nice(s) {
-  const small = new Set(['da', 'de', 'do', 'das', 'dos', 'e', 'of', 'the', 'del', 'la']);
+  const small = new Set(['da', 'de', 'do', 'das', 'dos', 'e', 'of', 'the', 'del', 'la', 'al', 'el']);
   return s.toLowerCase().replace(/pokémon/g, 'Pokémon').split(' ').map((w, i) => {
     if (i && small.has(w)) return w;
     return w.replace(/(^|[.’'-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
@@ -163,7 +166,7 @@ function read(R) {
         return [...Array(count).keys()].map(k => {
           const o = base + k * 8, q = P(u32(o + 4));
           if (q < 0 || [0, 4, 8, 12].some(j => P(u32(q + j)) < 0)) return null;
-          return { en: text(P(u32(q))), pt: text(P(u32(q + 12))), x: R[o], y: R[o + 1], w: R[o + 2], h: R[o + 3] };
+          return { en: text(P(u32(q))), es: text(P(u32(q + 4))), pt: text(P(u32(q + 12))), x: R[o], y: R[o + 1], w: R[o + 2], h: R[o + 3] };
         });
       }
     }
@@ -222,7 +225,7 @@ async function main() {
   const { u16, u32, P } = X;
 
   // Lugares usados: índice próprio no JSON; região pelo grupo do mapa
-  const places = [], placeIdx = new Map();
+  const places = [], placeIdx = new Map(), emEspanhol = {};
   const regionOf = (g, sec) => {
     if (JOHTO_GROUPS.includes(g)) return 'johto';
     if (!KANTO_GROUPS.includes(g)) return 'hoenn';
@@ -238,7 +241,13 @@ async function main() {
     if (!sec || !sec.en) return -1;
     const region = regionOf(g, sec);
     const key = `${johto ? 'j' : 'm'}${n}`;
-    if (!placeIdx.has(key)) { placeIdx.set(key, places.length); places.push([nice(sec.en), nice(sec.pt), region, sec.x, sec.y, sec.w, sec.h]); }
+    if (!placeIdx.has(key)) {
+      placeIdx.set(key, places.length);
+      places.push([nice(sec.en), nice(sec.pt), region, sec.x, sec.y, sec.w, sec.h]);
+      const en = nice(sec.en), es = nice(sec.es), rota = /^Route (\d+)$/.exec(en);
+      if (!es || (rota && es !== `Ruta ${rota[1]}`) || (emEspanhol[en] && emEspanhol[en] !== es)) fail(`Nome em espanhol de "${en}": "${es}"${emEspanhol[en] ? `, e antes "${emEspanhol[en]}"` : ''}.`);
+      if (!rota) emEspanhol[en] = es;
+    }
     return placeIdx.get(key);
   };
 
@@ -468,6 +477,7 @@ async function main() {
     places, wild, legend,
   };
   await writeFile(OUT, JSON.stringify(out) + '\n');
+  await writeFile(OUT_ES, JSON.stringify(emEspanhol, null, 1) + '\n');
   if (noObj.length) console.log(`encontros únicos sem objeto com a flag no mapa: ${noObj.join(" ")}`);
   console.log(`encontros: ${X.wildCount} mapas (${skipped} sem lugar), ${slots} posições, ${statics} únicos, ${Object.keys(wild).length} espécies, ${places.length} lugares`);
 }

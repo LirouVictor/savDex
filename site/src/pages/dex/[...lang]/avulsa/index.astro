@@ -4,9 +4,9 @@
 import Dex from '../../../../layouts/Dex.astro';
 import Avulsa from '../../../../ilhas/Avulsa.jsx';
 import { Espera } from '../../../../pecas/Espera.jsx';
-import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
 import { t } from '../../../../../../src/i18n.js';
-export const getStaticPaths = () => nosDoisIdiomas();
+export const getStaticPaths = () => nosIdiomas();
 usarIdioma(Astro.params);
 ---
 <Dex titulo={t('Dex geral')} descricao={t('Página da Dex geral guardada neste aparelho.')} aba="" voltar>

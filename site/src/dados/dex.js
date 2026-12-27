@@ -11,7 +11,8 @@ import COMPLETOS from '../nacional/textos-completos.json';
 import { chave, endereco, vizinhoDaLista } from '../chave.js';
 import { ATUAL, COM_HABILIDADE, GERACOES, MARCA, na } from '../geracoes.js';
 import { emPortugues } from './textos-pt.js';
-import { completoEmPortugues, resumoEmPortugues } from './textos-completos-pt.js';
+import { completoTraduzido, resumoTraduzido } from './textos-completos-pt.js';
+import { emEspanhol } from './textos-es.js';
 import { itemEmPortugues } from './itens-pt.js';
 import { comoEvolui } from './evolucao.js';
 import { danoRecebido } from './dano.js';
@@ -68,17 +69,20 @@ export const nomesDeTudo = () => ({ pokemon: [...nomes(), ...MEGAS.map(etiquetaM
  *  entra quando a frase curta não tem tradução própria. */
 function textos(t, completo, outra) {
   const l = emPt(t, completo, outra);
-  if (getLang() !== 'en') return l;
+  if (getLang() === 'pt') return l.map(([g, frase]) => [g, frase]);
+  if (getLang() === 'es') return l.map(([g, [pt, falta], inteiro]) => { const es = !falta && (inteiro ? resumoTraduzido(inteiro, 'es') : emEspanhol(pt)); return [g, es ? [es, ''] : [na(t, g), 'en']]; });
   // Em inglês vale a frase da fonte. Ela às vezes só foi reescrita de uma geração para outra; se a tradução é a mesma, o
   // efeito não mudou, e vale a frase mais nova.
   const en = t.map(([, x]) => (/^(N\/A|- - -)$/.test(x) ? traduzir('Sem descrição na fonte.') : x.replace(/^\(Gen \d\) /, '')));
   for (let i = en.length - 2; i >= 0; i--) if (l[i][1][0] === l[i + 1][1][0]) en[i] = en[i + 1];
   return t.map(([g], i) => [g, [en[i], '']]);
 }
+/** [geração, [frase, 'en' se falta tradução], o texto por extenso, quando a frase é o começo dele] */
 function emPt(t, completo, outra) {
   return t.map(([g, en]) => {
-    const pt = emPortugues(en) || outra?.(en) || (completo && resumoEmPortugues(na(completo, t.find(([x]) => x > g)?.[0] - 1 || ATUAL)));
-    return [g, pt ? [pt, ''] : [en, 'en']];
+    const curta = emPortugues(en) || outra?.(en), inteiro = !curta && completo && na(completo, t.find(([x]) => x > g)?.[0] - 1 || ATUAL);
+    const pt = curta || (inteiro && resumoTraduzido(inteiro, 'pt'));
+    return [g, pt ? [pt, ''] : [en, 'en'], inteiro];
   });
 }
 /** Quem não está na tabela tem a frase curta igual ao texto por extenso. */
@@ -89,13 +93,13 @@ const textoHabilidade = a => textos(a.t, fonte('habilidades', a));
  *  tirada do texto por extenso precisa ser a desta: Shed Shell e Utility Umbrella não existem na 3. */
 const fraseDaLista = (a, g) => {
   const curta = na(a.t, g), completo = na(fonte('habilidades', a), g);
-  if (getLang() !== 'en' && curta && completo && !emPortugues(curta)) return resumoEmPortugues(completo) || na(textoHabilidade(a), g)[0];
+  if (getLang() !== 'en' && curta && completo && !emPortugues(curta)) return resumoTraduzido(completo, getLang()) || na(textoHabilidade(a), g)[0];
   return na(textoHabilidade(a), g)?.[0] || '';
 };
 /** O efeito por extenso, para a página de cada um; listas e "O que mudou" ficam com a frase curta. Os itens só têm em inglês. */
 const porExtenso = (tipo, x, curto) => {
   if (getLang() === 'en') return COMPLETOS[tipo][x.n]?.map(([g, s]) => [g, [s, '']]) || curto;
-  const l = tipo !== 'itens' && fonte(tipo, x).map(([g, s]) => [g, [completoEmPortugues(s), '']]);
+  const l = tipo !== 'itens' && fonte(tipo, x).map(([g, s]) => [g, [completoTraduzido(s, getLang()), '']]);
   return l && l.every(([, [s]]) => s) ? l : curto;
 };
 const SAVES = [9, 8, 5, 4, 3];

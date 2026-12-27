@@ -1,9 +1,9 @@
 ---
 import Dex from '../../../../layouts/Dex.astro';
 import Naturezas from '../../../../ilhas/Naturezas.jsx';
-import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
 import { t } from '../../../../../../src/i18n.js';
-export const getStaticPaths = () => nosDoisIdiomas();
+export const getStaticPaths = () => nosIdiomas();
 usarIdioma(Astro.params);
 ---
 <Dex titulo={t('Naturezas')} descricao={t('As 25 naturezas de Pokémon: qual stat cada uma aumenta e qual reduz.')} aba="naturezas/">

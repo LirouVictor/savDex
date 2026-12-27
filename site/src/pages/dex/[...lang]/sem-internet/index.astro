@@ -1,8 +1,8 @@
 ---
 import Dex from '../../../../layouts/Dex.astro';
-import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
 import { t } from '../../../../../../src/i18n.js';
-export const getStaticPaths = () => nosDoisIdiomas();
+export const getStaticPaths = () => nosIdiomas();
 usarIdioma(Astro.params);
 ---
 <Dex titulo={t('Sem internet')} descricao={t('Esta página da Dex geral não está guardada neste aparelho.')} aba="" voltar>

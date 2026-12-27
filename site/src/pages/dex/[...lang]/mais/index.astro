@@ -2,9 +2,9 @@
 import Dex from '../../../../layouts/Dex.astro';
 import { DexOffline } from '../../../../../../src/pecas/DexOffline.jsx';
 import { raiz } from '../../../../../../src/ui/raiz.js';
-import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
 import { t } from '../../../../../../src/i18n.js';
-export const getStaticPaths = () => nosDoisIdiomas();
+export const getStaticPaths = () => nosIdiomas();
 usarIdioma(Astro.params);
 const partes = [
   ['habilidades/', t('Habilidades'), 'spark', t('O que cada uma faz e quem tem.')],
