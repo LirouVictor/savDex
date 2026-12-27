@@ -13,7 +13,7 @@
 
 Grátis, sem cadastro e sem instalar nada.
 
-**Português** · [English](README.en.md)
+**Português** · [English](README.en.md) · [Español](README.es.md)
 
 <img src="docs/img/pt/capa.png" alt="savDex no computador, com a página do Garchomp na Dex geral, e no celular, com o resumo de um save">
 

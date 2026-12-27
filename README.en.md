@@ -13,7 +13,7 @@
 
 Free, with no sign-up and nothing to install.
 
-[Português](README.md) · **English**
+[Português](README.md) · **English** · [Español](README.es.md)
 
 <img src="docs/img/en/capa.png" alt="savDex on desktop, showing Garchomp's page in the Full Dex, and on a phone, showing a save summary">
 
