@@ -1,7 +1,8 @@
 // Descrição de golpes e habilidades ao tocar no nome, em qualquer tela (detalhe, Pokédex, montador...).
 // Os textos ficam em pacotes à parte, carregados só no primeiro toque:
 //   - Quetzal: em português, o texto da tradução dele (move-text-pt.json, ability-text-pt.json, lidos da ROM PT-BR:
-//     npm run texts-pt); em inglês, o do pokeemerald-expansion (move-text.json, ability-text.json), a base da hack;
+//     npm run texts-pt); em inglês, o do pokeemerald-expansion (move-text.json, ability-text.json), a base da hack; em espanhol, que
+//     nenhum dos dois tem, o do Showdown, com a nota de que a hack pode ter mudado o efeito;
 //   - os outros: o do Pokémon Showdown na geração do jogo (data/textos/, o mesmo da Dex geral). Nas hacks a nota avisa que
 //     o jogo pode ter mudado o efeito. As habilidades próprias do SoulGold vêm da ROM (soulgold-ability-text.json);
 //   - o que o Showdown não descreve cai no texto do Quetzal ou do expansion, com a nota.
@@ -17,6 +18,9 @@ import { montar } from '../pecas/montar.js';
 // O Unbound segue as regras da geração 8, a mesma das estatísticas dele (FORMATS em src/builder/smogon.js)
 const GERACAO = { emerald: 3, rs: 3, frlg: 3, dp: 4, pt: 4, hgss: 4, bw: 5, b2w2: 5, unbound: 8, soulgold: 9 };
 const HACKS = ['unbound', 'soulgold'];
+const podeTerMudado = game => HACKS.includes(game) || game === 'quetzal'; // o expansion, sim, é a base do Quetzal
+/** O Quetzal tem texto próprio, menos em espanhol. */
+const usaShowdown = game => game !== 'quetzal' || getLang() === 'es';
 export const normName = s => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 
 const cache = new Map();
@@ -32,7 +36,8 @@ const abilityPt = () => load('abilities-pt', () => import('../data/ability-text-
 /** Último golpe da tradução que tem o mesmo ID no app (o 848 do Quetzal é o Nihil Light, próprio dele). */
 const PT_SAME_ID = 847;
 const showdown = { pt: { 3: () => import('../data/textos/pt-3.json'), 4: () => import('../data/textos/pt-4.json'), 5: () => import('../data/textos/pt-5.json'), 8: () => import('../data/textos/pt-8.json'), 9: () => import('../data/textos/pt-9.json') },
-  en: { 3: () => import('../data/textos/en-3.json'), 4: () => import('../data/textos/en-4.json'), 5: () => import('../data/textos/en-5.json'), 8: () => import('../data/textos/en-8.json'), 9: () => import('../data/textos/en-9.json') } };
+  en: { 3: () => import('../data/textos/en-3.json'), 4: () => import('../data/textos/en-4.json'), 5: () => import('../data/textos/en-5.json'), 8: () => import('../data/textos/en-8.json'), 9: () => import('../data/textos/en-9.json') },
+  es: { 3: () => import('../data/textos/es-3.json'), 4: () => import('../data/textos/es-4.json'), 5: () => import('../data/textos/es-5.json'), 8: () => import('../data/textos/es-8.json'), 9: () => import('../data/textos/es-9.json') } };
 /** O texto do Showdown na geração do jogo, ou undefined. A tabela de cada geração só tem o que é diferente da 9. */
 async function doShowdown(tipo, nome, game) {
   const g = GERACAO[game] || 9, lang = getLang(), de = x => load(`${lang}-${x}`, showdown[lang][x]), k = normName(nome);
@@ -53,15 +58,15 @@ function moveIdByName(name, T) {
 
 /** Descrição de um golpe no jogo do save: { text, note } (text null = sem descrição). */
 export async function moveText(id, { game, T }) {
-  if (game !== 'quetzal') {
-    const nome = (id > 0 && T.moves[id]?.[0]) || moveInfo(id, T).name, text = nome && await doShowdown('golpes', nome, game);
-    if (text) return { text, note: HACKS.includes(game) ? t('Texto do Pokémon Showdown; este jogo pode ter mudado o golpe.') : null };
+  if (usaShowdown(game)) {
+    const nome = (id > 0 && game !== 'quetzal' && T.moves[id]?.[0]) || moveInfo(id, T).name, text = nome && await doShowdown('golpes', nome, game);
+    if (text) return { text, note: podeTerMudado(game) ? t('Texto do Pokémon Showdown; este jogo pode ter mudado o golpe.') : null };
   }
   if (getLang() === 'pt' && id > 0 && (id <= PT_SAME_ID || (game === 'quetzal' && T && T.quetzal))) {
     const text = (await movePt())[id];
     if (text) return { text, note: game === 'quetzal' ? null : t('Texto do Pokémon Quetzal; neste jogo o golpe pode ser diferente.') };
   }
-  const text = id > 0 ? (await moveTexts())[id] || null : null;
+  const text = id > 0 && (game !== 'quetzal' || id <= PT_SAME_ID) ? (await moveTexts())[id] || null : null;
   return { text, note: text && HACKS.includes(game) ? t('Texto do pokeemerald-expansion; este jogo pode ter mudado o golpe.') : null };
 }
 
@@ -70,11 +75,11 @@ export async function abilityText(name, { game }) {
   const k = normName(name), em = getLang();
   const propria = game === 'soulgold' ? (await soulgoldAbilities())[k] : null;
   if (propria && em === 'en') return { text: propria, note: null, curto: propria };
-  if (game !== 'quetzal') {
+  if (usaShowdown(game)) {
     const x = await doShowdown('habilidades', name, game);
     if (x) {
       const [text, curto] = Array.isArray(x) ? x : [x, x];
-      return { text, note: HACKS.includes(game) ? t('Texto do Pokémon Showdown; este jogo pode ter mudado a habilidade.') : null, curto };
+      return { text, note: podeTerMudado(game) ? t('Texto do Pokémon Showdown; este jogo pode ter mudado a habilidade.') : null, curto };
     }
   }
   const pt = em === 'pt' ? (await abilityPt())[k] : null;

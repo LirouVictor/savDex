@@ -1398,6 +1398,8 @@ body.dex-mode #out > .grp:not(#grp-dex), body.dex-mode #saved-note { display: no
   font: min(.69rem, 2.8vw) var(--pixel); text-transform: uppercase;
 }
 .dex-tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* "Movimientos" não cabe no celular com o espaço entre as letras */
+@media (max-width: 759px) { .dex-tabs button:lang(es) { letter-spacing: 0; padding-inline: 1px; } }
 .dex-tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 .dex-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
 .nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }

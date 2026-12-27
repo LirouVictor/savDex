@@ -85,7 +85,7 @@ No save at hand? Tap **See an example save**.
 <img src="docs/img/en/estilos.png" alt="Gengar's page in the Pixel and Rounded styles, each in the light and dark themes">
 
 - **Two styles**, Pixel and Rounded, with light and dark themes.
-- **Portuguese and English**. The names of Pokémon, moves, items and abilities stay in English in both.
+- **Portuguese, English and Spanish**. The names of Pokémon, moves, items and abilities stay in English in all of them.
 - **Phone and computer**. You can install it as an app from the browser.
 - **Offline**: pages you have already seen keep opening, and in Settings you can save the whole Full Dex to your device.
 

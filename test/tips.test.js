@@ -10,6 +10,7 @@ import movePt from '../src/data/move-text-pt.json';
 import species from '../src/data/species.json';
 import nds from '../src/data/nds.json';
 import unbound from '../src/data/unbound.json';
+import quetzal from '../src/data/quetzal.json';
 import soulgold from '../src/data/soulgold.json';
 import { textosDoSave } from '../site/src/dados/dex.js';
 import { usarIdioma } from '../site/src/idioma.js';
@@ -75,7 +76,7 @@ describe('Descrições em português', () => {
       soulgold: nomes(soulgold.abilities).filter(n => abilityTexts[normName(n)]) }; // as próprias dele não têm texto em lugar nenhum
     // No Showdown, As One e Embody Aspect são uma habilidade para cada forma, com o nome dela junto
     const DUAS = ['As One', 'Embody Aspect'];
-    for (const lang of ['pt', 'en']) {
+    for (const lang of ['pt', 'en', 'es']) {
       setLang(lang);
       const [hab, gol] = lang === 'pt' ? [abilityPt, movePt] : [abilityTexts, moveTexts];
       const sem = {};
@@ -91,11 +92,26 @@ describe('Descrições em português', () => {
   });
 
   it('as tabelas de src/data/textos/ são as da Dex geral de hoje (npm run textos)', () => {
-    for (const lang of ['pt', 'en']) {
+    for (const lang of ['pt', 'en', 'es']) {
       usarIdioma({ lang });
       for (const [g, x] of Object.entries(textosDoSave())) expect(x, `${lang}-${g}`).toEqual(JSON.parse(readFileSync(new URL(`../src/data/textos/${lang}-${g}.json`, import.meta.url), 'utf8')));
     }
     setLang('pt');
+  });
+
+  it('Quetzal em espanhol: o texto do Showdown, com aviso', async () => {
+    setLang('es');
+    const golpe = await moveText(645, ctx('quetzal')), hab = await abilityText('Drizzle', ctx('quetzal'));
+    setLang('pt');
+    expect([golpe.text, hab.text].join(' ')).toMatch(/el usuario.*llover/);
+    expect([golpe.note, hab.note].every(n => /Showdown/.test(n))).toBe(true);
+  });
+
+  it('o golpe próprio do Quetzal (848, Nihil Light) só tem texto em português, e não pega o de outro golpe', async () => {
+    const daHack = { game: 'quetzal', T: { ...BASE, quetzal } }, textos = [];
+    for (const lang of ['pt', 'en', 'es']) { setLang(lang); textos.push((await moveText(848, daHack)).text); }
+    setLang('pt');
+    expect(textos).toEqual([movePt[848], null, null]);
   });
 
   it('todas as habilidades da Dex Nacional têm texto em português', () => {

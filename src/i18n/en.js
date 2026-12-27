@@ -17,6 +17,7 @@ export default {
   'Dex geral ou save': 'Full Dex or save',
   'Dex<span class="troca-extra"> geral</span>': '<span class="troca-extra">Full </span>Dex',
   'Dex do jogo': 'Game Dex',
+  'Save': 'Save',
   // src/inicio.js
   'Nada na Dex com esse nome.': 'Nothing in the Dex with that name.',
   'Não consegui baixar a busca.': 'Could not download the search.',

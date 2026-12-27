@@ -1,17 +1,19 @@
-// A Dex geral em inglês (/dex/en/): os textos que vêm dos dados e as telas, sem nada em português.
+// A Dex geral em inglês (/dex/en/) e em espanhol (/dex/es/): os textos que vêm dos dados e as telas, sem nada em português.
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
 import EN from '../src/i18n/en.js';
+import ES from '../src/i18n/es.js';
 import { missing, setLang } from '../src/i18n.js';
 import { raiz } from '../src/ui/raiz.js';
 import { achar, enderecoDe } from '../src/busca.js';
 import COMPLETOS from '../site/src/nacional/textos-completos.json';
+import MOLDES from '../site/src/dados/textos-es.json';
 import { COM_TEXTO } from '../site/src/chave.js';
 import { na } from '../site/src/geracoes.js';
 import { dividir } from '../src/pecas/Efeito.jsx';
-import { nosDoisIdiomas, textosDaDex, usarIdioma } from '../site/src/idioma.js';
+import { nosIdiomas, textosDaDex, usarIdioma } from '../site/src/idioma.js';
 import { ESPECIES, GOLPES, GRUPOS_ITEM, HABILIDADES, ITENS, MEGAS, linhasGolpes, linhasHabilidades, linhasItens, linhasPokemon, nomesDeTudo, paginaGolpe, paginaHabilidade, paginaItem, paginaMega } from '../site/src/dados/dex.js';
 import { dadosDaEspecie } from '../site/src/dados/pacotes.js';
 import { mundiais, setsDoMundial, smogon } from '../site/src/dados/times.js';
@@ -28,13 +30,15 @@ import Versus from '../site/src/ilhas/Versus.jsx';
 
 const de = (l, n) => l.find(x => x.n === n);
 const tela = (Peca, dados) => desenhar(h(Peca, { json: JSON.stringify(dados) }));
-// Rótulos de "O que mudou" que são nomes do jogo, iguais nos dois idiomas
+// Rótulos de "O que mudou" que são nomes do jogo, iguais em todos os idiomas
 const DO_JOGO = /^(HP|PP|Attack|Defense|Speed|Special|Mega|Sp\. (Atk|Def))$/;
 const semTraducao = () => [...missing].filter(k => !DO_JOGO.test(k));
-// Letras e palavras que só o português tem; os nomes com acento saem antes
-const emPortugues = s => /[ãõçêô]|\b(não|geração|golpes?|habilidades?|quando|nível|uma|dos|pelo)\b/i.exec(s.replace(/<[^>]+>/g, ' '))?.[0];
-
-const INGLES = new Set(Object.values(EN));
+// Letras e palavras que o português tem e o outro idioma não; em espanhol, também as que denunciam um texto que ficou em inglês
+const DE_FORA = {
+  en: /[ãõçêô]|\b(não|geração|golpes?|habilidades?|quando|nível|uma|dos|pelo)\b/i,
+  es: /[ãõçêô]|(?<![\wÀ-ÿ])([Nn]ão|[Qq]uando|nível|uma|pela|em|[Qq]uem|você|[Oo]u|seu|sua|também|mais|itens|alvo|oponentes?|[Ee]quipe|batalha|[Tt]his|[Ww]ith|[Ww]hen|user|holder|foes?)(?![\wÀ-ÿ])| com /,
+};
+const DICS = { en: EN, es: ES };
 
 describe('Dex geral em inglês', () => {
   beforeAll(() => { usarIdioma({ lang: 'en' }); missing.clear(); });
@@ -72,20 +76,27 @@ describe('Dex geral em inglês', () => {
     expect(soltos).toEqual([]);
   });
 
-  it('"O que mudou" traz as mesmas gerações nos dois idiomas', () => {
+});
+
+describe.each(['en', 'es'])('Dex geral em outro idioma: %s', lang => {
+  const DIC = DICS[lang], DELE = new Set(Object.values(DIC)), sobra = s => DE_FORA[lang].exec(s.replace(/<[^>]+>/g, ' '))?.[0];
+  beforeAll(() => { usarIdioma({ lang }); missing.clear(); });
+  afterAll(() => setLang('pt'));
+
+  it('"O que mudou" traz as mesmas gerações que em português', () => {
     const quais = () => [...GOLPES.map(paginaGolpe), ...HABILIDADES.map(paginaHabilidade), ...ITENS.map(paginaItem)].map(p => [p.url, p.mudou.map(([g, l]) => [g, l.map(x => x[0])])]);
-    const en = quais();
+    const daqui = quais();
     setLang('pt');
     const pt = quais();
-    setLang('en');
-    expect(en).toEqual(pt);
+    setLang(lang);
+    expect(daqui).toEqual(pt);
   });
 
   it('todas as páginas se desenham sem texto em português', () => {
     const erros = [];
     // Um rótulo inteiro igual a uma frase do dicionário também é português, mesmo sem acento ("muda", "supera")
-    const rotulo = html => html.split(/<[^>]+>/).map(x => x.trim()).find(x => Object.hasOwn(EN, x) && EN[x] !== x && !INGLES.has(x) && x !== 'Abra'); // Abra é o Pokémon
-    const ver = (nome, html) => { const p = emPortugues(html) || rotulo(html); if (p) erros.push(`${nome}: ${p}`); };
+    const rotulo = html => html.split(/<[^>]+>/).map(x => x.trim()).find(x => Object.hasOwn(DIC, x) && DIC[x] !== x && !DELE.has(x) && x !== 'Abra'); // Abra é o Pokémon
+    const ver = (nome, html) => { const p = sobra(html) || rotulo(html); if (p) erros.push(`${nome}: ${p}`); };
     for (const e of ESPECIES) ver(e.url, tela(Especie, dadosDaEspecie(e)));
     for (const m of MEGAS) ver(m.url, tela(Mega, paginaMega(m)));
     for (const [l, pagina, Peca] of [[GOLPES, paginaGolpe, Golpe], [HABILIDADES, paginaHabilidade, Habilidade], [ITENS, paginaItem, Item]]) for (const x of l) ver(x.url, tela(Peca, pagina(x)));
@@ -98,42 +109,43 @@ describe('Dex geral em inglês', () => {
     const semNomes = f => ({ ...f, times: f.times.map(x => ({ ...x, n: 'x' })) }); // o nome de quem jogou pode ter acento
     const html = [
       desenhar(h(ListaPokemon, { inicio: { linhas: p.linhas.slice(0, 40), habs: p.habs }, total: p.linhas.length })), desenhar(h(ListaGolpes, lista(linhasGolpes(9)))),
-      desenhar(h(ListaHabilidades, lista(linhasHabilidades(9)))), desenhar(h(ListaItens, { ...lista(linhasItens(9)), grupos: GRUPOS_ITEM.map(x => EN[x]) })),
+      desenhar(h(ListaHabilidades, lista(linhasHabilidades(9)))), desenhar(h(ListaItens, { ...lista(linhasItens(9)), grupos: GRUPOS_ITEM.map(x => DIC[x]) })),
       desenhar(h(Times, { mundial: JSON.stringify(semNomes(mundiais())) })), ...[Tipos, Naturezas, Versus, BuscaGeral].map(P => desenhar(h(P))), JSON.stringify([semNomes(smogon()), linhasHabilidades(3), linhasItens(4)]),
     ];
-    expect(html.map(emPortugues).filter(Boolean)).toEqual([]);
+    expect(html.map(sobra).filter(Boolean)).toEqual([]);
     expect(semTraducao()).toEqual([]);
-    expect(mundiais().times[0].d).toBe('Japan · 9–2 in Swiss rounds');
-    expect(smogon().times.some(x => /Smogon Tour \d+, week \d+ · \w{3} \d{4}$/.test(x.d))).toBe(true);
+    expect(mundiais().times[0].d).toBe({ en: 'Japan · 9–2 in Swiss rounds', es: 'Japón · 9 a 2 en la fase suiza' }[lang]);
+    expect(smogon().times.some(x => ({ en: /Smogon Tour \d+, week \d+ · \w{3} \d{4}$/, es: /Smogon Tour \d+, semana \d+ · \w{3,4} \d{4}$/ })[lang].test(x.d))).toBe(true);
   });
 
   it('método de evolução, Z-Move e troca de Special', () => {
     const como = n => { const acha = no => (no.e[1] === n ? no.como : no.f.map(acha).find(Boolean)); return acha(dadosDaEspecie(de(ESPECIES, n)).evo); };
-    expect(['Umbreon', 'Steelix', 'Escavalier', 'Sirfetch’d', 'Mr. Rime', 'Wyrdeer'].map(como)).toEqual(['High friendship, at night', 'Trade holding Metal Coat', 'Trade with a Shelmet', 'Land 3 critical hits in 1 battle', 'Lv. 42', 'Use Agile style Psyshield Bash 20 times']);
-    expect(paginaGolpe(de(GOLPES, 'Splash')).z).toEqual({ texto: 'raises Attack by 3' });
+    expect(['Umbreon', 'Steelix', 'Escavalier', 'Sirfetch’d', 'Mr. Rime', 'Wyrdeer'].map(como)).toEqual({ en: ['High friendship, at night', 'Trade holding Metal Coat', 'Trade with a Shelmet', 'Land 3 critical hits in 1 battle', 'Lv. 42', 'Use Agile style Psyshield Bash 20 times'],
+      es: ['Amistad alta, de noche', 'Intercambio con Metal Coat', 'Intercambio por un Shelmet', 'Asestar 3 golpes críticos en el mismo combate', 'Nv. 42', 'Usar Psyshield Bash 20 veces con estilo rápido'] }[lang]);
+    expect(paginaGolpe(de(GOLPES, 'Splash')).z).toEqual({ texto: { en: 'raises Attack by 3', es: 'sube en 3 Attack' }[lang] });
   });
 
   it('endereços: cada idioma tem as suas páginas, e os links ficam nele', () => {
-    expect([raiz(), raiz('pt')]).toEqual(['/dex/en/', '/dex/']);
-    expect(enderecoDe(achar(nomesDeTudo(), 'Thunderbolt')[0].lista[0])).toBe('/dex/en/golpes/thunderbolt/');
-    expect(tela(Especie, dadosDaEspecie(de(ESPECIES, 'Garchomp')))).not.toMatch(/href="\/dex\/(?!en\/)/);
-    expect(nosDoisIdiomas([{ params: { url: 'x' }, props: { i: 1 } }])).toEqual([undefined, 'en'].map(lang => ({ params: { url: 'x', lang }, props: { i: 1 } })));
+    expect([raiz(), raiz('pt')]).toEqual([`/dex/${lang}/`, '/dex/']);
+    expect(enderecoDe(achar(nomesDeTudo(), 'Thunderbolt')[0].lista[0])).toBe(`/dex/${lang}/golpes/thunderbolt/`);
+    expect(tela(Especie, dadosDaEspecie(de(ESPECIES, 'Garchomp')))).not.toMatch(new RegExp(`href="/dex/(?!${lang}/)`));
+    expect(nosIdiomas([{ params: { url: 'x' }, props: { i: 1 } }])).toEqual([undefined, 'en', 'es'].map(lang => ({ params: { url: 'x', lang }, props: { i: 1 } })));
   });
 
-  it('as listas que servem aos dois idiomas não têm frases', () => {
-    const semFrase = [linhasPokemon(9), linhasGolpes(9), nomesDeTudo(), setsDoMundial()], en = JSON.stringify(semFrase);
+  it('as listas que servem a todos os idiomas não têm frases', () => {
+    const semFrase = [linhasPokemon(9), linhasGolpes(9), nomesDeTudo(), setsDoMundial()], daqui = JSON.stringify(semFrase);
     setLang('pt');
     const pt = JSON.stringify([linhasPokemon(9), linhasGolpes(9), nomesDeTudo(), setsDoMundial()]);
-    setLang('en');
-    expect(en).toBe(pt);
+    setLang(lang);
+    expect(daqui).toBe(pt);
     expect(['g3-habilidades', 'g9-itens', 'times-smogon', 'pacote-golpes-1'].every(x => COM_TEXTO.test(x))).toBe(true);
     expect(['g3-golpes', 'g3-pokemon', 'g3-aprende', 'nomes', 'versus', 'busca', 'imagens', 'sets-mundial'].some(x => COM_TEXTO.test(x))).toBe(false);
   });
 
   it('o aparelho recebe só os textos que a Dex usa, e nenhum que ela use falta', () => {
-    const textos = textosDaDex();
-    expect(Object.keys(textos).length).toBeLessThan(Object.keys(EN).length / 2);
-    for (const k of ['Carregando a lista…', 'Lendários', 'Mega Evolução', 'Poder', 'Guardar a Dex', 'Mostrar mais {n}']) expect(textos[k]).toBe(EN[k]);
+    const textos = textosDaDex(lang);
+    expect(Object.keys(textos).length).toBeLessThan(Object.keys(DIC).length / 2);
+    for (const k of ['Carregando a lista…', 'Lendários', 'Mega Evolução', 'Poder', 'Guardar a Dex', 'Mostrar mais {n}']) expect(textos[k]).toBe(DIC[k]);
   });
 });
 
@@ -148,5 +160,34 @@ describe('ordem dos cartões na página', () => {
   it('golpe: o anterior e o próximo aparecem uma vez em cada tamanho de tela', () => {
     const html = tela(Golpe, paginaGolpe(de(GOLPES, 'Thunderbolt')));
     for (const onde of ['estreito', 'largo']) expect(html.split(`dex-viz so-${onde}`).length - 1, onde).toBe(1);
+  });
+});
+
+describe('espanhol das descrições', () => {
+  beforeAll(() => usarIdioma({ lang: 'es' }));
+  afterAll(() => setLang('pt'));
+  // "um terço" e "uma vez" viram palavra num idioma e número no outro; os outros números têm de ser os mesmos
+  const numeros = s => (s.match(/\d+(?:[.,/]\d+)*/g) || []).sort().join(' ');
+
+  it('todas estão traduzidas, com os números e os nomes do português', () => {
+    const erros = [];
+    for (const [l, pagina] of [[GOLPES, paginaGolpe], [HABILIDADES, paginaHabilidade], [ITENS, paginaItem]]) for (const x of l) {
+      const es = pagina(x).t;
+      setLang('pt');
+      const pt = pagina(x).t;
+      setLang('es');
+      pt.forEach(([g, v], i) => { if (v && (es[i][0] !== g || es[i][1][1] !== v[1] || numeros(es[i][1][0]) !== numeros(v[0]))) erros.push(`${x.n} (${g}): ${v[0]} => ${es[i][1][0]}`); });
+    }
+    expect(erros).toEqual([]);
+  });
+
+  it('nenhuma frase da tabela perdeu ou ganhou uma parte', () => {
+    expect(Object.entries(MOLDES).filter(([pt, es]) => pt.split('#').length !== es.split('#').length || pt.split('{#}').length !== es.split('{#}').length)).toEqual([]);
+  });
+
+  it('listas de nomes e de stats seguem a língua', () => {
+    const texto = (l, pagina, n) => pagina(de(l, n)).t.at(-1)[1][0];
+    expect(texto(GOLPES, paginaGolpe, 'Thunderbolt')).toBe('10% de probabilidad de paralizar al objetivo.');
+    expect([...GOLPES.map(paginaGolpe), ...HABILIDADES.map(paginaHabilidade)].flatMap(p => p.t.map(([, [s]]) => s)).filter(s => /, [A-Z][\w' -]+ (e|ou|and|or) [A-Z]/.test(s))).toEqual([]);
   });
 });

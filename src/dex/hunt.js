@@ -3,7 +3,7 @@
 // ali e ainda falta. Quem não aparece na natureza entra pela pré-evolução mais próxima que aparece ("capture e
 // evolua"). A tela é PorLugar.jsx. Pacote carregado só ao abrir a aba "Por lugar" da janela do que falta.
 
-import { getLang } from '../i18n.js';
+import { lugarDe } from '../i18n.js';
 import { SPRITE_BASE, iconUrl } from '../ui/sprites.js';
 import { formName } from '../export.js';
 import W from '../data/quetzal-wild.json';
@@ -22,7 +22,6 @@ const LAST_ICON = 898;
 export function huntPlaces(info, Q) {
   const natOf = id => (id <= LAST_ICON ? id : Q.species[id]?.[5] ?? null);
   const want = new Set(info.missing);
-  const en = getLang() === 'en';
   const places = new Map(); // lugar -> Map(id -> espécie)
   const add = (p, id, nat, via, row) => {
     if (!places.has(p)) places.set(p, new Map());
@@ -72,7 +71,7 @@ export function huntPlaces(info, Q) {
     const list = [...mons.values()].sort((a, b) => (a.via != null) - (b.via != null) || a.nat - b.nat || a.id - b.id);
     const count = new Set(list.map(m => m.nat)).size;
     if (!regions.has(pl[2])) regions.set(pl[2], []);
-    regions.get(pl[2]).push({ place: p, name: en ? pl[0] : pl[1], mons: list, count });
+    regions.get(pl[2]).push({ place: p, name: lugarDe(pl[1], pl[0]), mons: list, count });
   }
   for (const list of regions.values()) list.sort((a, b) => b.count - a.count || a.place - b.place);
   const found = new Set([...direct, ...via]);

@@ -9,6 +9,7 @@ import { MARCA, POS, na } from '../site/src/geracoes.js';
 import { NOMES } from '../site/src/dados/itens-pt.js';
 import { DO_DIA, doDia } from '../src/inicio.js';
 import { achar, enderecoDe } from '../src/busca.js';
+import { setLang } from '../src/i18n.js';
 import { chave, endereco } from '../site/src/chave.js';
 import { frasesDe } from '../site/src/dados/textos-completos-pt.js';
 import FRASES_PT from '../site/src/dados/textos-completos-pt.json';
@@ -400,9 +401,13 @@ describe('Dex nacional', () => {
       expect(busca('  ')).toEqual([]);
       expect(busca('zzzz')).toEqual([]);
     });
-    it('acha os tipos em inglês e em português, só pelo começo da palavra', () => {
+    it('acha os tipos em inglês, em português e em espanhol, só pelo começo da palavra', () => {
       expect(busca('fogo')).toEqual([['tipos', 'Fire (Fogo)']]);
       expect([abre('fogo'), abre('agua'), abre('Dragão'), abre('fairy')]).toEqual(['fire', 'water', 'dragon', 'fairy'].map(x => `/dex/tipos/?tipo=${x}`));
+      expect([abre('fuego'), abre('siniestro'), abre('bicho')]).toEqual(['fire', 'dark', 'bug'].map(x => `/dex/tipos/?tipo=${x}`));
+      setLang('es');
+      expect(busca('fogo')).toEqual([['tipos', 'Fire (Fuego)']]);
+      setLang('pt');
       expect(busca('ark').some(g => g[0] === 'tipos')).toBe(false);
       for (const tipo of tiposEm(9)) expect(abre(tipo)).toBe(`/dex/tipos/?tipo=${tipo}`);
     });

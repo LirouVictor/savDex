@@ -1,6 +1,6 @@
 // Service worker (gerado no build a partir de src/sw-template.js, por site/publicar.mjs).
 // - App: na instalação, só o essencial (PRECACHE); navegação responde do cache e atualiza em segundo plano.
-// - Pacotes sob demanda (LAZY: tabelas de cada jogo, IA, inglês…): guardados na primeira vez que forem usados,
+// - Pacotes sob demanda (LAZY: tabelas de cada jogo, IA, outros idiomas…): guardados na primeira vez que forem usados,
 //   num cache que passa de uma versão para a outra (os nomes têm hash) e perde o que saiu do build.
 // - Sprites (PokeAPI/sprites): cache-first, guardando os que já foram vistos para uso offline.
 // - Dex geral (/dex/): a página vem da internet e fica guardada; sem internet, abre a que já foi vista. Quem toca em
@@ -19,9 +19,10 @@ const VISTAS_CACHE = 'qsv-dex-vistas-' + VERSION;
 const MAX_VISTAS = 80;
 // A Dex guardada inteira, com a lista do que está nela. Mesmos nomes de src/ui/dex-offline.js
 const DEX_CACHE = 'qsv-dex-v1';
-// Uma lista para cada idioma guardado; o que os dois usam (nomes, golpes, imagens, códigos) está nas duas
-const DEX_LISTAS = { pt: '/dex/offline.json', en: '/dex/en/offline.json' };
-const raizDe = pathname => (pathname.startsWith('/dex/en/') ? '/dex/en/' : '/dex/');
+// Uma lista para cada idioma guardado; o que todos usam (nomes, golpes, imagens, códigos) está em todas
+const DEX_LISTAS = { pt: '/dex/offline.json', en: '/dex/en/offline.json', es: '/dex/es/offline.json' };
+const raizDe = pathname => /^\/dex\/(?:(?:en|es)\/)?/.exec(pathname)[0];
+const idiomaDe = pathname => Object.keys(DEX_LISTAS).find(l => DEX_LISTAS[l] === `${raizDe(pathname)}offline.json`);
 // Sprites e ícones da Dex guardada. À parte de SPRITE_CACHE, que descarta os mais antigos
 const DEX_IMAGENS = 'qsv-dex-imagens-v1';
 const ESPERA = 4000;
@@ -85,9 +86,9 @@ async function appFirst(request, event) {
 
 /** A lista do que está guardado num idioma, ou nada. */
 const guardada = async lang => { const r = await caches.match(DEX_LISTAS[lang], { cacheName: DEX_CACHE }); return r && r.json(); };
-/** Um arquivo da Dex guardada; só vale se a lista do idioma chegou inteira. As listas de nomes servem aos dois. */
+/** Um arquivo da Dex guardada; só vale se a lista do idioma chegou inteira. As listas de nomes servem a todos. */
 const daGuardada = async url => {
-  const listas = raizDe(url) === '/dex/en/' ? ['en'] : /^\/dex\/dados\//.test(url) ? ['pt', 'en'] : ['pt'];
+  const listas = /^\/dex\/dados\//.test(url) ? Object.keys(DEX_LISTAS) : [idiomaDe(url)];
   for (const l of listas) if (await caches.match(DEX_LISTAS[l], { cacheName: DEX_CACHE })) { const r = await caches.match(url, { cacheName: DEX_CACHE }); if (r) return r; }
   return null;
 };
@@ -104,7 +105,7 @@ async function dex(request, event) {
     return res;
   });
   const daqui = async () => await caches.match(pathname, { cacheName: VISTAS_CACHE }) || await daGuardada(pathname)
-    || (/^\/dex\/(?:en\/)?(pokemon|golpes|habilidades|itens)\/[^/]+\/$/.test(pathname) ? await daGuardada(`${raizDe(pathname)}avulsa/`) : null);
+    || (/^\/dex\/(?:(?:en|es)\/)?(pokemon|golpes|habilidades|itens)\/[^/]+\/$/.test(pathname) ? await daGuardada(`${raizDe(pathname)}avulsa/`) : null);
   try {
     const res = await Promise.race([rede, new Promise(ok => setTimeout(ok, ESPERA))]);
     if (res) return res;
@@ -125,13 +126,14 @@ async function guardarDex(lang, avisar = () => {}) {
   await guardarImagens((feito, total) => avisar({ feito: total + feito, total: total * 2 }));
 }
 async function guardarDados(lang, avisar) {
-  const lista = DEX_LISTAS[lang], outra = lang === 'en' ? 'pt' : 'en';
+  const lista = DEX_LISTAS[lang];
   const nova = await fetch(lista, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
   const velha = await guardada(lang);
   if (velha && velha.v === nova.v) return;
-  const cache = await caches.open(DEX_CACHE), daOutra = (await guardada(outra))?.arquivos || {};
+  const cache = await caches.open(DEX_CACHE), outras = await Promise.all(Object.keys(DEX_LISTAS).filter(l => l !== lang).map(guardada));
+  const temNoutra = (f, v) => outras.some(o => o?.arquivos[f] && (!v || o.arquivos[f] === v));
   // As páginas ficam para o fim: se a internet cair no meio, as antigas ainda acham os arquivos delas
-  const falta = Object.keys(nova.arquivos).filter(f => velha?.arquivos[f] !== nova.arquivos[f] && daOutra[f] !== nova.arquivos[f]).sort((a, b) => a.endsWith('/') - b.endsWith('/'));
+  const falta = Object.keys(nova.arquivos).filter(f => velha?.arquivos[f] !== nova.arquivos[f] && !temNoutra(f, nova.arquivos[f])).sort((a, b) => a.endsWith('/') - b.endsWith('/'));
   let feito = 0;
   const um = async f => {
     const res = await fetch(f, { cache: 'no-cache' });
@@ -142,7 +144,7 @@ async function guardarDados(lang, avisar) {
   const paginas = falta.filter(f => f.endsWith('/')), resto = falta.filter(f => !f.endsWith('/'));
   for (const l of [resto, paginas]) for (let i = 0; i < l.length; i += 6) await Promise.all(l.slice(i, i + 6).map(um));
   await cache.put(lista, new Response(JSON.stringify(nova), { headers: { 'content-type': 'application/json' } }));
-  for (const req of await cache.keys()) { const p = new URL(req.url).pathname; if (!Object.values(DEX_LISTAS).includes(p) && !nova.arquivos[p] && !daOutra[p]) await cache.delete(req); }
+  for (const req of await cache.keys()) { const p = new URL(req.url).pathname; if (!Object.values(DEX_LISTAS).includes(p) && !nova.arquivos[p] && !temNoutra(p)) await cache.delete(req); }
 }
 /** Os sprites são de outro site: os que falharem ficam para a próxima, sem perder a Dex. */
 async function guardarImagens(avisar) {

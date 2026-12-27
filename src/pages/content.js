@@ -1,4 +1,4 @@
-// Textos das janelas Privacidade, Termos de uso e Novidades (português e inglês).
+// Textos das janelas Privacidade, Termos de uso e Novidades (português, inglês e espanhol).
 // Carregado só quando uma delas é aberta. Ao mudar o que o app guarda ou envia, atualizar a Privacidade.
 
 export const UPDATED = '2026-12-27';
@@ -8,6 +8,7 @@ export const NEWS = [
   {
     date: '2026-12-27',
     pt: [
+      'Espanhol: o site inteiro agora também está em espanhol, com as descrições completas de golpes, habilidades e itens. Segue o idioma do navegador ou o escolhido nas Configurações.',
       'Dex geral no computador: as partes da Dex ficam numa faixa própria do cabeçalho, o topo do Pokémon vai de ponta a ponta, com o nome ao lado do sprite, e abas, stats e evolução ocupam a largura toda, com menos espaço vazio.',
       'Dex geral: busca geral na lupa do topo de todas as páginas. Acha Pokémon, tipos (também em português), golpes, habilidades, itens, naturezas e jogadores dos times, separados por assunto. A busca da tela inicial mostra os mesmos resultados.',
       'Dex geral em inglês: páginas, descrições e filtros seguem o idioma do navegador ou o escolhido nas Configurações. Funciona também sem internet, com a Dex guardada em cada idioma.',
@@ -37,6 +38,7 @@ export const NEWS = [
       'Dex geral: Kleavor, Ursaluna e outros Pokémon ligados a Hisui não travam mais a página ao escolher a geração 8.',
     ],
     en: [
+      'Spanish: the whole site is now also in Spanish, with the full descriptions of moves, abilities and items. It follows your browser language or the one chosen in Settings.',
       'Full Dex on desktop: the Dex sections now have their own band in the header, the Pokémon banner runs edge to edge with the name next to the sprite, and tabs, stats and evolution use the full width, with less empty space.',
       'Full Dex: search everything from the magnifying glass at the top of every page. It finds Pokémon, types, moves, abilities, items, natures and the players behind the teams, grouped by subject. The home page search shows the same results.',
       'Full Dex in English: pages, descriptions and filters follow your browser language or the one chosen in Settings. It also works offline, with the Dex saved in each language.',
@@ -65,6 +67,36 @@ export const NEWS = [
       'Menus: they all open with the same look, in the Full Dex and in the save, following the chosen style.',
       'Full Dex: Kleavor, Ursaluna and other Pokémon tied to Hisui no longer break the page when generation 8 is chosen.',
     ],
+    es: [
+      'Español: todo el sitio está ahora también en español, con las descripciones completas de movimientos, habilidades y objetos. Sigue el idioma del navegador o el elegido en Ajustes.',
+      'Dex general en el ordenador: las partes de la Dex tienen su propia franja en la cabecera, la parte de arriba del Pokémon va de lado a lado, con el nombre junto al sprite, y las pestañas, las características y la evolución ocupan todo el ancho, con menos espacio vacío.',
+      'Dex general: búsqueda general en la lupa de arriba de todas las páginas. Encuentra Pokémon, tipos, movimientos, habilidades, objetos, naturalezas y jugadores de los equipos, separados por tema. La búsqueda de la pantalla inicial muestra los mismos resultados.',
+      'Dex general en inglés: páginas, descripciones y filtros siguen el idioma del navegador o el elegido en Ajustes. También funciona sin internet, con la Dex guardada en cada idioma.',
+      'Dex general, movimientos y habilidades: la descripción ahora es el texto completo de Pokémon Showdown, en portugués y en inglés, con el efecto de cada generación. Lo que es largo queda en "Ver más".',
+      'Dex de la partida: fuera de Quetzal, los movimientos y las habilidades también usan el texto de Pokémon Showdown, en la generación del juego. En Unbound y SoulGold, un aviso recuerda que el hack puede haber cambiado el efecto. Quetzal sigue con su texto.',
+      'Cambiar el estilo, el tema o el idioma y volver atrás: la pantalla anterior ya se abre con la nueva elección.',
+      'Daño recibido: Delta Stream, Desolate Land, Primordial Sea, Dark Aura y Fairy Aura ahora entran en el cálculo. En las generaciones 3 y 4, Lightning Rod y Storm Drain ya no aparecen como inmunidad.',
+      'La ficha de habilidad y las filas de movimientos, objetos y MT se abren tocando en cualquier punto, no solo en el nombre.',
+      'Página del Pokémon: cada característica muestra el valor dentro de la barra, con pestañas para las características base y el rango en los niveles 50 y 100, y el daño recibido queda justo debajo de las habilidades. Igual en la Dex general y en la de la partida.',
+      'Dex de la partida con el aspecto de la Dex general: sprite grande con el anterior y el siguiente a los lados, secciones en tarjetas, filtros en una sola fila y listas que crecen con "Mostrar más". En las dos, movimientos y habilidades tienen la misma fila de filtros.',
+      'Tus Pokémon con la misma página de la Dex: sprite grande, el anterior y el siguiente del equipo, de la caja o de la búsqueda a los lados, y las características en barras con IV y EV. La búsqueda del PC tiene la fila de filtros de la Dex.',
+      'Montar equipo, equipos guardados y Qué cambió con las mismas tarjetas y filas del resto de la partida. Tocar un miembro del equipo montado abre su página, con los demás del equipo a los lados.',
+      'Dex general sin internet: las páginas que ya has visto se abren sin conexión, y se pueden guardar todas en el dispositivo, con los sprites, en Ajustes o en la página Más.',
+      'Logo nuevo, arriba en el sitio y en el icono de la app.',
+      'Al tocar un botón o un enlace, ya no parpadea el azul del navegador: lo que tocas solo se oscurece un poco.',
+      'Estilo Pixelado entero en píxel: los textos largos, los campos y las listas también usan una fuente pixelada, y botones, campos y pestañas siguen el mismo dibujo.',
+      'Línea evolutiva en tarjetas grandes, del color del tipo de cada Pokémon, con el nivel o el objeto entre uno y otro.',
+      'Pantalla inicial con el Pokémon del día, que lleva a su página en la Dex general.',
+      'Dex general, Tipos: elige uno o dos tipos y mira qué es fuerte y débil contra ellos en cada generación, y qué Pokémon tienen la combinación.',
+      'Dex general, Equipos: equipos de la fase final del Mundial de 2023 a 2026, con objeto, habilidad, movimientos y, cuando se publicaron, naturaleza y EV; y finales de torneo de Smogon. Se puede filtrar por Pokémon.',
+      'Dex general, megas nuevas: 42 ya tienen tipos, características y habilidad confirmados. Darkrai, Zygarde, Magearna y Zeraora siguen como "probable".',
+      'Dex general: cada Mega y cada Primal tiene su tarjeta en la lista y su propia página, con la piedra, la habilidad, lo que cambia en las características y el daño recibido. También aparecen en la búsqueda y en los filtros. Las otras formas, como las regionales, ahora también aparecen con sprite en la página del Pokémon.',
+      'Dex general, Competitivo: en la generación 9, el formato oficial de dobles va primero, y National Dex queda como segunda opción. Los datos ahora son de noviembre de 2026, también al montar equipos.',
+      'Dex general, movimientos: la página del movimiento muestra también quién ya lo sabía antes de evolucionar, como Basculegion con Last Respects.',
+      'Lista de Pokémon: el dibujo queda centrado por el cuerpo, sin que la cola o el ala lo empujen hacia un lado. En el selector de arriba, la Dex general va primero.',
+      'Menús: todos se abren con el mismo dibujo, en la Dex general y en la partida, siguiendo el estilo elegido.',
+      'Dex general: Kleavor, Ursaluna y otros Pokémon ligados a Hisui ya no bloquean la página al elegir la generación 8.',
+    ],
   },
   {
     date: '2026-12-26',
@@ -92,6 +124,18 @@ export const NEWS = [
       'Phones: removed the empty gap below the navigation bar in some browsers.',
       'Pokédex: the "shiny" button now sits below the portrait, without covering the Pokémon.',
     ],
+    es: [
+      'Aspecto nuevo: fondo crema, azul en lugar del café y la mostaza, y tarjetas del color del tipo de cada Pokémon. El logo también cambió.',
+      'Ajustes, en el engranaje de arriba: elige entre los estilos Pixelado y Redondeado, el tema y el idioma.',
+      'Dex general, aún en prototipo: Pokémon, movimientos, habilidades, naturalezas y objetos de la generación 1 a la 9, con lo que cambió en cada una. No necesita partida guardada y, por ahora, solo existe en portugués.',
+      'Pantalla inicial nueva: la búsqueda de la Dex general va primero, y abrir la partida queda justo debajo.',
+      'Montar equipo en SoulGold: 80 especies que existen en el juego (Kingambit, Gholdengo, Great Tusk, Annihilape…) aparecían como "no existe" en los equipos de referencia y ahora se reconocen.',
+      'Lectura mejor en el móvil: letras pequeñas más grandes, colores de los tipos con más contraste y filtros rápidos más altos.',
+      'Ficha del equipo: el nombre queda siempre dentro de la franja de color, también cuando el Pokémon está herido.',
+      'Tema claro: ya no sale oscuro en móviles con el modo oscuro forzado en el navegador.',
+      'Móvil: desapareció el hueco vacío debajo de la barra de navegación en algunos navegadores.',
+      'Pokédex: el botón "variocolor" queda debajo del retrato, sin tapar al Pokémon.',
+    ],
   },
   {
     date: '2026-12-25',
@@ -103,6 +147,10 @@ export const NEWS = [
       'New colors across the site, in coffee, cream and mustard tones, in both the light and dark themes. Mustard marks what is on or selected.',
       'The logo now uses the new colors too, including the installed app icon and the team image.',
     ],
+    es: [
+      'Colores nuevos en todo el sitio, en tonos café, crema y mostaza, en el tema claro y en el oscuro. La mostaza marca lo que está activado o elegido.',
+      'El logo lleva los colores nuevos, también en el icono de la app instalada y en la imagen del equipo.',
+    ],
   },
   {
     date: '2026-11-06',
@@ -111,6 +159,9 @@ export const NEWS = [
     ],
     en: [
       'Quetzal Pokédex: Koraidon, Miraidon, Maushold, Squawkabilly, Tatsugiri and Dudunsparce were missing from the list and now show up.',
+    ],
+    es: [
+      'Pokédex de Quetzal: Koraidon, Miraidon, Maushold, Squawkabilly, Tatsugiri y Dudunsparce faltaban en la lista y ahora aparecen.',
     ],
   },
   {
@@ -121,6 +172,9 @@ export const NEWS = [
     en: [
       'Search now lives inside the PC: type or tap a filter and the list of the whole party and every box replaces the box; "Back to the box" returns.',
     ],
+    es: [
+      'Buscar ahora está dentro del PC: escribe o toca un filtro y la lista de todo el equipo y de todas las cajas aparece en lugar de la caja; "Ver la caja" vuelve.',
+    ],
   },
   {
     date: '2026-11-04',
@@ -129,6 +183,9 @@ export const NEWS = [
     ],
     en: [
       'Search is back on the save page, right under the PC (the Dex keeps Pokémon, Moves, Abilities and Build).',
+    ],
+    es: [
+      'Buscar volvió a la página de la partida, justo debajo del PC (la Dex se queda con Pokémon, Movimientos, Habilidades y Montar).',
     ],
   },
   {
@@ -143,6 +200,11 @@ export const NEWS = [
       'Moves and Abilities now work like the Pokédex: shortcuts under the search (Your Pokémon learn, Physical, Special, Status; Your Pokémon have/can have, Hidden only) and, for moves, the types in a colored grid.',
       'Pokémon in the Pokédex list are centered, and the icon in the detail bar shows whole.',
     ],
+    es: [
+      'Montar equipo y Buscar también son ahora pestañas de la Dex (la sección Herramientas desapareció; Exportar está al final del PC y los Equipos guardados en Equipo). La Dex ya no tiene botón de volver: sal por la barra de abajo o con el botón Atrás del móvil.',
+      'Movimientos y Habilidades quedaron como la Pokédex: atajos debajo de la búsqueda (Tus Pokémon lo aprenden, Físico, Especial, Estado; Tus Pokémon la tienen/pueden tenerla, Solo oculta) y, en los movimientos, los tipos en una cuadrícula de colores.',
+      'Los Pokémon de la lista de la Pokédex quedan centrados, y el icono de la barra del detalle aparece entero.',
+    ],
   },
   {
     date: '2026-11-02',
@@ -151,6 +213,9 @@ export const NEWS = [
     ],
     en: [
       'Pokédex, Moves and Abilities now live together in the Dex, a full-screen area with one tab for each. On phones it has a button in the bottom bar; on computers, a “Dex” button at the top. The phone’s Back button leaves the Dex, and its address (#dex) can be bookmarked.',
+    ],
+    es: [
+      'Pokédex, Movimientos y Habilidades ahora están juntos en la Dex, un área propia a pantalla completa con una pestaña para cada uno. En el móvil tiene un botón en la barra de abajo; en el ordenador, un botón “Dex” arriba. El botón Atrás del móvil sale de la Dex, y la dirección (#dex) se puede guardar en favoritos.',
     ],
   },
   {
@@ -165,6 +230,11 @@ export const NEWS = [
       'In a species’ details, each stat shows its range at Lv. 100 or 50 (lowest to highest possible) and how high it ranks among the game’s species; the portrait has a button to see the shiny; the Moves tab is now a table (level, move, type, category, power) and tapping a move opens its details.',
       'On phones, swipe the details sideways to go to the next species. On computers, the details open next to the list instead of covering the page.',
     ],
+    es: [
+      'Pokédex más práctica: atajos debajo de la búsqueda (No capturados, Aparece en el juego, Legendarios, Megas, Regionales, Aún evoluciona) y los tipos en una cuadrícula de colores en “Filtros” (toca hasta dos). Los iconos de la lista son más grandes.',
+      'En el detalle de la especie, cada característica muestra el rango en Nv. 100 o 50 (del menor al mayor posible) y si es alta entre las especies del juego; el retrato tiene un botón para ver el variocolor; la pestaña Movimientos pasó a ser una tabla (nivel, movimiento, tipo, categoría, potencia) y tocar un movimiento abre su detalle.',
+      'En el móvil, arrastra el detalle hacia un lado para ir a la especie siguiente. En el ordenador, el detalle se abre junto a la lista, sin tapar la página.',
+    ],
   },
   {
     date: '2026-10-31',
@@ -176,6 +246,10 @@ export const NEWS = [
       'Moves and Abilities now look like the Pokédex: filters sit behind the “Filters” button (the active ones show as chips with ✕), the list is more compact and the move category has its own tag (physical, special, status).',
       'A move or ability’s details show type, category, power, accuracy, PP and the description at the top, and the rest in tabs: “In your save” (split into who already knows it, who can learn it now and who needs training) and “Who learns it”/“Who has it”, with smaller species tiles showing name and level side by side.',
     ],
+    es: [
+      'Movimientos y Habilidades con el aspecto de la Pokédex: los filtros están tras el botón “Filtros” (los activos aparecen como etiquetas con ✕), la lista es más compacta y la categoría del movimiento tiene su propia etiqueta (físico, especial, estado).',
+      'En el detalle de un movimiento o de una habilidad, la parte de arriba muestra tipo, categoría, potencia, precisión, PP y la descripción, y el resto está en pestañas: “En tu partida” (separado entre quien ya lo sabe, quien lo aprende ahora y quien necesita entrenamiento) y “Quién lo aprende”/“Quién la tiene”, con las especies en bloques más pequeños, nombre y nivel lado a lado.',
+    ],
   },
   {
     date: '2026-10-30',
@@ -186,6 +260,10 @@ export const NEWS = [
     en: [
       'Move and ability descriptions in Portuguese (with the Portuguese interface), from the Pokémon Quetzal translation. Names stay in English, as in the game. Outside Quetzal, the description says where the text comes from and, in the official games, also shows the text from that generation.',
       'The new “Abilities” tool lists every ability of the game’s species, with its description, search by name or effect (e.g. “rain”) and how many Pokémon in your save have each one. The detail shows who in the save has it, who can have it (and whether with an Ability Capsule or Ability Patch) and every species that has it, regular or hidden.',
+    ],
+    es: [
+      'Descripciones de movimientos y habilidades en portugués (con la interfaz en portugués), con el texto de la traducción de Pokémon Quetzal. Los nombres siguen en inglés, como en el juego. Fuera de Quetzal, la descripción avisa de que es su texto y, en los juegos oficiales, muestra también el texto de la época.',
+      'Nueva herramienta “Habilidades”: todas las habilidades de las especies del juego, con la descripción, búsqueda por el nombre o por el efecto (ej.: “lluvia”) y cuántos Pokémon de tu partida tienen cada una. El detalle muestra quién de la partida la tiene, quién puede tenerla (y si es con Ability Capsule o Ability Patch) y todas las especies que la tienen, normal u oculta.',
     ],
   },
   {
@@ -202,6 +280,12 @@ export const NEWS = [
       'Team builder (Quetzal and SoulGold): each member’s card shows the competitive nature and EVs for its moves, says whether your Pokémon already matches (or which Mint to give) and flags IVs below 31 in the stats that matter. Copy (Showdown) includes the nature and EVs.',
       'Pokédex: the Competitive tab also shows the most used natures and EV spreads.',
     ],
+    es: [
+      'Nueva herramienta “Movimientos”: todos los movimientos del juego de la partida, con tipo, categoría, potencia, precisión y PP, y filtros por nombre, tipo, categoría y por los movimientos que tus Pokémon saben o aprenden.',
+      'El detalle de un movimiento trae la descripción, quién de tu partida ya lo sabe o puede aprenderlo (y cómo: por nivel, tutor, MT o huevo) y todas las especies que lo aprenden; tocar una de ellas abre la Pokédex.',
+      'Montar equipo (Quetzal y SoulGold): la ficha de cada miembro muestra la naturaleza y los EV más usados en el competitivo para sus movimientos, dice si tu Pokémon ya está así (o qué Mint darle) y avisa de los IV por debajo de 31 en las características que importan. Copiar (Showdown) lleva la naturaleza y los EV.',
+      'Pokédex: la pestaña Competitivo muestra también las naturalezas y los repartos de EV más usados.',
+    ],
   },
   {
     date: '2026-10-28',
@@ -216,6 +300,12 @@ export const NEWS = [
       'The evolution line fits on phones; lines with many branches (Eevee, Applin) show as a grid under the first stage.',
       'Long explanations sit behind the “i” button next to the title; active filters show as tags with ✕ above the list, and forms are indented under their species.',
       'On a computer, the details use two columns and the Where to find map sits beside the list of places. When comparing, the notice stays pinned at the bottom and damage taken shows what differs first.',
+    ],
+    es: [
+      'Pokédex con aspecto nuevo: el detalle de la especie está en pestañas (Resumen, Dónde encontrarlo, Movimientos, Competitivo), con capturado, generación, género y el total de las características en etiquetas arriba y la posición en la lista (6/1274) entre las flechas.',
+      'La línea evolutiva cabe en el móvil; las que se dividen en muchas (Eevee, Applin) quedan en una cuadrícula debajo de la forma inicial.',
+      'Las explicaciones largas están en el botón “i” junto al título; los filtros activos aparecen como etiquetas con ✕ encima de la lista, y las formas quedan sangradas debajo de la especie.',
+      'En el ordenador, el detalle usa dos columnas y el mapa de Dónde encontrarlo queda junto a la lista de lugares. Al comparar, el aviso queda fijo abajo en la pantalla y el daño recibido muestra primero lo que cambia.',
     ],
   },
   {
@@ -234,6 +324,13 @@ export const NEWS = [
       'Compare two species: “VS” in the details and then another species from the list shows both side by side (base stats, abilities and damage taken by type).',
       'A saved Pokémon’s details count its ability in damage taken (a Bronzong with Levitate shows as immune to Ground).',
     ],
+    es: [
+      'Pokédex: los filtros están tras el botón “Filtros” (en el móvil, la lista aparece justo debajo de la búsqueda), con el número de filtros activos en el botón.',
+      'Quetzal: filtro “Dónde conseguirlo” en la Pokédex: solo las especies que aparecen en el juego (naturaleza y encuentros únicos leídos de la ROM), las que evolucionan de ellas, o las que no aparecen. Regalos, huevos e intercambios no entran.',
+      'Detalle de la especie: botones ‹ › (y las flechas del teclado) para recorrer la lista filtrada; tocar una etapa de la línea evolutiva abre su detalle; el daño recibido puede contar la habilidad (Levitate, Thick Fat, Filter…); y la nueva sección “Uso en el competitivo”, con los movimientos, objetos y habilidades más usados y los compañeros más comunes (estadísticas de Smogon; tocar un compañero abre su detalle).',
+      'Comparar dos especies: “VS” en el detalle y después otra especie de la lista muestra las dos lado a lado (características base, habilidades y daño recibido por tipo).',
+      'El detalle de un Pokémon de la partida cuenta su habilidad en el daño recibido (un Bronzong con Levitate aparece inmune a Ground).',
+    ],
   },
   {
     date: '2026-10-26',
@@ -245,6 +342,10 @@ export const NEWS = [
       'Open the updated save with one tap: in Chrome (Android or computer), the .sav you pick is remembered and, after playing, the “Refresh” button reads the file again without browsing to the emulator folder. On a computer, with the app installed, the new version opens by itself.',
       'Pokémon icons are back: the image repository the app uses deleted its small icons, and several forms (Megas, Rotom, Galarian Darmanitan…) showed the silhouette. Arceus and Silvally also get the picture of each type.',
     ],
+    es: [
+      'Abrir la partida actualizada con un toque: en Chrome (Android u ordenador), se recuerda el .sav elegido y, después de jugar, el botón “Actualizar” lee el archivo de nuevo, sin buscar la carpeta del emulador. En el ordenador, con la app instalada, la versión nueva se abre sola.',
+      'Los iconos de los Pokémon volvieron: el repositorio de imágenes que usa la app borró los iconos pequeños, y varias formas (megas, Rotom, Darmanitan de Galar…) aparecían con la silueta. Arceus y Silvally también tienen la imagen de cada tipo.',
+    ],
   },
   {
     date: '2026-10-25',
@@ -253,6 +354,9 @@ export const NEWS = [
     ],
     en: [
       'Quetzal: “Pokédex: what’s missing” has a new “Where to catch” tab: what your Pokédex still lacks, place by place, on the region map (places with the most species first). Each species shows the method (grass, surfing, rods, Rock Smash, DexNav, one-time encounter), level and chance; species that don’t appear in the wild come through their pre-evolution (“catch Pikachu and evolve it”). All read from the ROM.',
+    ],
+    es: [
+      'Quetzal: “Pokédex: lo que falta” tiene ahora la pestaña “Dónde capturar”: lo que aún falta en tu Pokédex, lugar por lugar, en el mapa de la región (los lugares con más especies primero). Cada especie muestra la manera (hierba, surf, caña, Rock Smash, DexNav, encuentro único), el nivel y la probabilidad; quien no aparece en la naturaleza entra por la preevolución (“captura a Pikachu y haz que evolucione”). Todo leído de la ROM.',
     ],
   },
   {
@@ -283,6 +387,19 @@ export const NEWS = [
       'Visual fixes: on phones, the party and saved-team buttons and “Compare with another version” fit on one line; on computers, the members of a saved team fit in one row; the PC square legend only shows when some Pokémon has the mark.',
       'More compact party analysis: weaknesses are now a grid of types (tap a type to see who is weak, resists or is immune) and coverage shows the party’s move types and all 18 types, with the ones no move hits super effectively greyed out; the Build team card only turns green when its window is open, like the others. “What changed” is split into tabs (new, evolved, leveled up…) and saved-team members show as tiles, with level and place below.',
     ],
+    es: [
+      'Nueva ventana Pokédex (en Herramientas): todas las especies del juego de la partida, con búsqueda por nombre o habilidad, por movimiento (“quién aprende Surf”), por tipo y por capturados. Cada especie muestra características base, habilidades, daño recibido, línea evolutiva, movimientos por nivel, tutor/MT y huevo, y los Pokémon de ella que tienes.',
+      'Pokédex: lo que falta: tocar una especie abre sus datos.',
+      'Quetzal: cada especie de la Pokédex muestra dónde encontrarla, en el mapa de la región tal como lo dibuja el juego (Hoenn, Johto, Kanto e Islas Sete), con la manera (hierba, surf, caña, Rock Smash, DexNav), los niveles y la probabilidad. Quien no aparece en la naturaleza muestra la preevolución que hay que capturar.',
+      'Ajustes visuales: los nombres largos en la línea evolutiva ya no se cortan en el móvil (la línea empieza en el Pokémon abierto), el nombre aparece en la barra de arriba del detalle de la especie al desplazarse, y las listas y los botones del inicio y de la Pokédex quedaron alineados.',
+      'Nueva disposición: Montar equipo, Pokédex y Buscar pasan a ser tarjetas en Herramientas (tocar abre y cierra la ventana); el resultado del montador está en pestañas (Equipo, Cambios, Estrategia, Original); en el ordenador, el detalle del Pokémon y de la especie se abre en dos columnas; la lista de la Pokédex muestra los tipos, el total de características base y a quién ya has capturado; el inicio es más corto, con la partida de ejemplo junto al botón de abrir.',
+      'Pokédex con más filtros (en “Más filtros”): segundo tipo (o solo un tipo), tipo que resiste, generación, si aún evoluciona, legendarios/megas/formas regionales y característica base mínima (ej.: Spe 100 o más); orden por cualquier característica; varios movimientos a la vez (“Surf, Ice Beam”). El detalle de la especie muestra la generación, la proporción de género y si es legendario, mega o forma regional.',
+      'Tocar el nombre de una habilidad o de un movimiento muestra la descripción, en el detalle del Pokémon (equipo, PC, búsqueda), en la Pokédex y en las fichas del montador. En los juegos oficiales, el texto es el de la época (Emerald, Platinum, Black 2/White 2).',
+      'Quetzal: los legendarios y otros encuentros únicos (Mewtwo, Lugia, Ho-Oh, Kyogre, Regis…) aparecen en “Dónde encontrarlo”, con el lugar y el nivel leídos de la ROM, y el detalle dice si la Pokédex de la partida ya marca la especie como capturada.',
+      'Quetzal: “Dónde encontrarlo” muestra cómo hacer aparecer a cada legendario, todo leído de la ROM del juego. En Johto, medallas, Liga, objeto y las reglas de equipo de los 106 encuentros (como Wailord en el puesto 1 y Relicanth en el 6 para los Regis); en Hoenn y Kanto, las reglas de las funciones que comprueban cada encuentro (Articuno cambia de región a región: 5 o 6 Pokémon de tipo Ice en Hoenn). Lo que la app aún no ha leído entero (marcas de la historia, algunos encuentros de guion) aparece como “en parte”. Nada de esto se ha comprobado aún en el juego.',
+      'Ajustes visuales: en el móvil, los botones del equipo, de los equipos guardados y “Comparar con otra versión” quedan en una sola línea; en el ordenador, los miembros de un equipo guardado quedan en una fila; la leyenda del cuadradito del PC solo aparece cuando algún Pokémon tiene la marca.',
+      'Análisis del equipo más compacto: las debilidades son una cuadrícula de tipos (tocar un tipo muestra quién es débil, resiste o es inmune) y la cobertura muestra los tipos de los movimientos del equipo y los 18 tipos, con los que ningún movimiento golpea fuerte apagados; la tarjeta Montar equipo solo se pone verde cuando la ventana está abierta, como las otras. “Qué cambió” está en pestañas (nuevos, evolucionaron, subieron de nivel…) y los miembros de los equipos guardados aparecen en bloques, con el nivel y el lugar debajo.',
+    ],
   },
   {
     date: '2026-10-23',
@@ -291,6 +408,9 @@ export const NEWS = [
     ],
     en: [
       'Installed app on Android: the launch screen is now all dark blue, with the logo in the middle. Before, the icon showed as a dark square on the light background.',
+    ],
+    es: [
+      'App instalada en Android: la pantalla de apertura ahora es toda azul oscuro, con el logo en medio. Antes aparecía el icono como un cuadrado oscuro sobre el fondo claro.',
     ],
   },
   {
@@ -302,6 +422,10 @@ export const NEWS = [
     en: [
       'SoulGold: the app now reads from the game’s ROM the moves each Pokémon learns by TM/HM, from tutors and by breeding. The Pokémon detail has new “TM/HM moves” (with the TM number), “Tutor moves” and “Egg moves” lists.',
       'Build team in SoulGold: the app now picks the 4 moves, the item and the ability of each Pokémon, as in Quetzal, instead of keeping the save’s moves (Growl, Tackle…). Each move shows where it comes from (“TM13”, “tutor”, “level” or the level it is learned at), and the next steps say which TM or tutor to get. Since in SoulGold you must get the TM or find the tutor, these moves weigh more in the preparation than the ones from the Quetzal menu.',
+    ],
+    es: [
+      'SoulGold: la app ahora lee de la ROM del juego los movimientos que cada Pokémon aprende por MT/MO, por tutor y por huevo. El detalle del Pokémon tiene las listas “Movimientos por MT/MO” (con el número de la MT), “Movimientos por tutor” y “Movimientos huevo”.',
+      'Montar equipo en SoulGold: la app pasa a elegir los 4 movimientos, el objeto y la habilidad de cada Pokémon, como en Quetzal, en vez de quedarse con los movimientos de la partida (Growl, Tackle…). Cada movimiento muestra de dónde viene (“MT13”, “tutor”, “nivel” o el nivel en que lo aprende), y los próximos pasos dicen qué MT o tutor conseguir. Como en SoulGold hay que conseguir la MT o encontrar al tutor, esos movimientos pesan más en la preparación que los del menú de Quetzal.',
     ],
   },
   {
@@ -318,6 +442,12 @@ export const NEWS = [
       'Pokémon detail: the PC notes about calculated level and stats are gone.',
       'Build team: “Comment with AI” is gone. The team, the swaps and the strategy already come from the app’s own checked math; the AI is still optional under “With AI”, to rate your party or build one.',
     ],
+    es: [
+      'Montar equipo en SoulGold: ahora también parte de los equipos del competitivo (ejemplos y finales de torneo de Smogon de la Gen 9, la misma generación de SoulGold) y los adapta a tus Pokémon. Quien no existe en la Pokédex de Johto del juego aparece como “no existe”. Cada juego solo recibe equipos de su generación: los oficiales y Unbound siguen con el montaje libre hasta que entren los equipos de la suya.',
+      'Equipos guardados y “Qué cambió”: un Pokémon solo cuenta como “evolucionó” a una especie que es evolución suya de verdad. Un Golisopod que cambió de naturaleza aparecía como un Goodra de Hisui que “evolucionó de Golisopod” (los dos tenían todos los IV a 31, la misma naturaleza, Ball y género); ahora se encuentra al Golisopod donde está.',
+      'Detalle del Pokémon: desaparecieron los avisos del PC sobre nivel y características calculadas.',
+      'Montar equipo: desapareció “Comentar con IA”. El equipo, los cambios y la estrategia ya vienen de los cálculos de la app, comprobados; la IA sigue siendo opcional en “Con IA”, para analizar tu equipo o montar uno.',
+    ],
   },
   {
     date: '2026-10-20',
@@ -329,6 +459,10 @@ export const NEWS = [
       'Build team: teams with more of your Pokémon come first (one with 5 of the 6 shows up before one with 2), and the “Change team” window splits the list into groups (“You have 5 of the 6”). The score left the screen: it comes from the app’s own math, so it only orders the list.',
       'Look: on computers, open Search and Build team use the full width (the team shows as 6 blocks in a row and search results in columns); the start screen is centered; on phones, the Export buttons and the search pages no longer spill out of the window, and an empty gap before Export is gone.',
     ],
+    es: [
+      'Montar equipo: los equipos con más Pokémon tuyos van primero (uno con 5 de los 6 aparece antes que uno con 2), y la ventana “Cambiar equipo” separa la lista en grupos (“Tienes 5 de los 6”). La nota salió de la pantalla: viene de los cálculos de la propia app, así que solo sirve para ordenar.',
+      'Aspecto: en el ordenador, Buscar y Montar equipo abiertas usan todo el ancho (el equipo aparece en 6 bloques en una fila y los resultados de la búsqueda en columnas); la pantalla inicial queda centrada; en el móvil, los botones de Exportar y la paginación de la búsqueda ya no se salen de la ventana, y desapareció un espacio vacío antes de Exportar.',
+    ],
   },
   {
     date: '2026-10-19',
@@ -337,6 +471,9 @@ export const NEWS = [
     ],
     en: [
       'Build team: the chosen team sits in a bar, and the “Change team” button opens a window with every compatible team (filter by tournament finals or samples, with the order explained); teams not built yet are adapted on the spot. The cards’ X sits inside the colored block, the move legend is gone (each move already says “tutor” or “level”) and so is the “No legendaries or mythicals” option. And a fix: two different automatic weathers (Sand Stream and Snow Warning, for example) are no longer put on the same team, since one erases the other (Alolan Ninetales’ Aurora Veil failed alongside Tyranitar).',
+    ],
+    es: [
+      'Montar equipo: el equipo elegido queda en una barra, y el botón “Cambiar equipo” abre una ventana con todos los equipos compatibles (filtro por finales de torneo o de ejemplo, y el orden explicado); el que aún no se ha montado se adapta al momento. La X de las fichas queda dentro del bloque de color, la leyenda de los movimientos desapareció (cada movimiento ya dice “tutor” o “nivel”) y la opción “Sin legendarios ni singulares” también. Y una corrección: dos equipos con climas automáticos distintos (Sand Stream y Snow Warning, por ejemplo) ya no se montan juntos, porque un clima borra al otro (la Aurora Veil de la Ninetales de Alola fallaba con Tyranitar).',
     ],
   },
   {
@@ -347,6 +484,9 @@ export const NEWS = [
     en: [
       'Build team is simpler on phones: teams show up in a list, one per row, and each team shows the original first and then your adapted one, with the Pokémon in blocks like the Team section. Tap a Pokémon from the original to see whether you have it, what it does in the team and what the format usually runs on it; tap one from your team to see moves, item and what to teach. Swaps and the strategy come below. The request field, next steps, team math and interactions are gone.',
     ],
+    es: [
+      'Montar equipo más sencillo en el móvil: los equipos aparecen en una lista, uno por línea, y cada equipo muestra primero el original y después el tuyo adaptado, con los Pokémon en bloques como en la sección Equipo. Toca un Pokémon del original para ver si lo tienes, qué hace en el equipo y qué suele usar el formato con él; toca uno de tu equipo para ver movimientos, objeto y qué enseñarle. Debajo están los cambios y la estrategia. Desaparecieron el campo de petición, los próximos pasos, los cálculos y las interacciones.',
+    ],
   },
   {
     date: '2026-10-17',
@@ -355,6 +495,9 @@ export const NEWS = [
     ],
     en: [
       'Build team: Smogon tournament final teams (champions and finalists) now join too, with the replay of the final as proof. The tab says “Champion” or “Finalist”, and “Original team” shows the tournament, the final’s score and links to the replay and the thread. Since a replay only shows what came up in the game, each Pokémon’s roles are the ones it showed in the final.',
+    ],
+    es: [
+      'Montar equipo: ahora entran también equipos de finales de torneo de Smogon (campeones y finalistas), con la repetición de la final como prueba. La pestaña dice “Campeón” o “Finalista”, y “Equipo original” trae el torneo, el marcador de la final y los enlaces de la repetición y del tema. Como la repetición solo muestra lo que apareció en la partida, los papeles de cada Pokémon son los que mostró en la final.',
     ],
   },
   {
@@ -365,6 +508,9 @@ export const NEWS = [
     en: [
       'Build team: the window is simpler. The options that no longer make sense with reference teams (Preparation, No item restriction, Game threats) and the “Build from scratch” button are gone. Mega Stones now always count (the app just says which stone to give), and building from scratch only shows up when no reference team fits your save, with a notice. Also: Pokémon with Air Lock or Cloud Nine (Rayquaza, Golduck…) no longer join weather teams, since they cancel their own team’s weather.',
     ],
+    es: [
+      'Montar equipo: la ventana es más sencilla. Desaparecieron las opciones que ya no tienen sentido con los equipos de referencia (Preparación, Sin restricción de objetos, Amenazas del juego) y el botón “Montar desde cero”. La megapiedra ahora siempre cuenta (la app solo dice qué piedra dar), y el montaje desde cero solo aparece cuando ningún equipo de referencia encaja con tu partida, con el aviso. También: los Pokémon con Air Lock o Cloud Nine (Rayquaza, Golduck…) ya no entran en equipos de clima, porque anulan el clima de su propio equipo.',
+    ],
   },
   {
     date: '2026-10-15',
@@ -374,6 +520,9 @@ export const NEWS = [
     en: [
       'Build team (Quetzal), reference teams: the Pokémon kept from the original team now keep the role they had there when they can (Corviknight clears hazards with Defog again, the pivot gets U-turn back), if the whole team scores higher that way. In the test saves, kept Pokémon now fill 86% of their original roles (68% before). The screen says which role each one kept and with which move, or why it lost it: the team scores higher without it, or it cannot learn the move in the game.',
     ],
+    es: [
+      'Montar equipo (Quetzal), equipos de referencia: los Pokémon que quedan del equipo original ahora mantienen el papel que tenían en él cuando pueden (Corviknight vuelve a quitar hazards con Defog, el pivote vuelve a tener U-turn), si el equipo entero rinde más así. En las partidas de prueba, los Pokémon mantenidos pasaron a cumplir el 86% de los papeles del original (antes, el 68%). La pantalla dice el papel que mantuvo cada uno y con qué movimiento, o por qué lo perdió: el equipo rinde más sin él o no aprende el movimiento en el juego.',
+    ],
   },
   {
     date: '2026-10-14',
@@ -382,6 +531,9 @@ export const NEWS = [
     ],
     en: [
       'Build team (Quetzal): the starting point is now real competitive teams. The app compares 64 Smogon sample teams (Gen 9: National Dex, Ubers, OU, UU, RU, NU and PU, collected by the pkmn/smogon project) with your save, keeps the Pokémon you have and replaces the missing ones with your own, chosen together for the whole team while trying to preserve the original plan, strategies and roles. Each team shows the original (with the link to the Smogon thread and what was checked), your adapted version (who stayed, who replaced whom and what was lost) and what is missing to rebuild the original. Sample teams are not tournament winners, and the screen says so. If no team fits your save, the app tells you; building from scratch is still available with “Build from scratch”.',
+    ],
+    es: [
+      'Montar equipo (Quetzal): ahora el punto de partida son equipos de verdad del competitivo. La app compara 64 equipos de ejemplo de Smogon (Gen 9: National Dex, Ubers, OU, UU, RU, NU y PU, reunidos por el proyecto pkmn/smogon) con tu partida, mantiene los Pokémon que tienes y cambia los que faltan por Pokémon tuyos, elegidos juntos por el equipo entero e intentando conservar el plan, las estrategias y los papeles del original. Cada equipo muestra el original (con el enlace del tema de Smogon y lo que se comprobó), tu versión adaptada (quién quedó, quién entró en lugar de quién y qué se perdió) y lo que falta para reproducir el original. Los equipos de ejemplo no son campeones de torneo, y la pantalla lo dice. Si ningún equipo encaja con tu partida, la app avisa; el montaje desde cero sigue en el botón “Montar desde cero”.',
     ],
   },
   {
@@ -393,6 +545,10 @@ export const NEWS = [
     en: [
       'Comment with AI (Quetzal): the AI now proposes up to 3 strategies for the team, known competitive ones and new ideas, explaining how to execute them and what each Pokémon needs. The app checks every move, item and ability before showing them: it marks what is known and checked, what is a new idea (not proven yet) and what the AI got wrong, such as a move the Pokémon does not learn.',
       'Build team (Quetzal): known competitive strategies (pivots, hazards with removal, screens for setup sweepers, Belly Drum with priority, Fire/Water/Grass and Dragon/Steel/Fairy cores…) and ability, item and move combinations (Toxic Orb + Poison Heal, Flame Orb + Guts…) now count in the score. Only complete strategies count, and the builder also starts from whoever runs each one and looks in your PC for whoever is missing. On the author’s save, the rain team became Pelipper, Basculegion and Rillaboom with pivots.',
+    ],
+    es: [
+      'Comentar con IA (Quetzal): la IA ahora propone hasta 3 estrategias para el equipo, las conocidas del competitivo e ideas nuevas, explicando cómo ejecutarlas y qué necesita tener cada Pokémon. La app comprueba cada movimiento, objeto y habilidad antes de mostrarlo: marca lo que es conocido y comprobado, lo que es idea nueva (aún sin demostrar) y en qué se equivocó la IA, como un movimiento que el Pokémon no aprende.',
+      'Montar equipo (Quetzal): las estrategias conocidas del competitivo (pivotes, hazards con quien los quita, pantallas para quien sube las características, Belly Drum con prioridad, núcleos Fire/Water/Grass y Dragon/Steel/Fairy…) y las combinaciones de habilidad, objeto y movimientos (Toxic Orb + Poison Heal, Flame Orb + Guts…) ahora cuentan en la nota. Solo cuenta la estrategia completa, y el montaje también parte de quien ejecuta cada una y busca en tu PC a quien falta. En la partida del autor, la lluvia pasó a Pelipper, Basculegion y Rillaboom con pivotes.',
     ],
   },
   {
@@ -410,6 +566,13 @@ export const NEWS = [
       'Build team (Quetzal): each Pokémon now comes with the item and ability competitive play (Smogon) uses most. The ability counts in the team’s calculations (Alolan Ninetales with Snow Warning opens a snow team) and the screen says to change it with an Ability Capsule or Ability Patch; the item shows on the card (“give” when it is not holding it yet) and in the next steps, matching the moves (no Choice Band on a Swords Dance set). Whoever sets the plan’s weather gets the weather rock. Copy (Showdown) already includes item and ability.',
       'Build team (Quetzal): the app now picks the 4 moves of each team member, from the ones it already knows, the ones it learns by level and the tutor ones. In Quetzal, the Pokémon menu (NEW MOVE) teaches any tutor move and the level moves up to the current level right away and for free, so the app builds the moveset from competitive play: the moves Smogon sets of that species use most (if it learns them in the game), filled in by calculations (same-type moves, coverage, setup, recovery, hazards, pivoting) for those without data. Each card shows the 4 moves (marked “tutor”, “level” or the level it learns them at), the next steps say what to teach, and “Copy (Showdown)” and “Comment with AI” take that moveset along. In simulated battles, teams with the moveset beat the previous ones of the same plan in 84% of the games.',
       'Build team (Quetzal): the moveset changes with the plan. In rain, Thunder and Hurricane (which never miss) and Water Weather Ball; in sun, Solar Beam without charging; in snow, Blizzard and Aurora Veil (which only works there); on terrains, Rising Voltage, Expanding Force and Grassy Glide; in Trick Room, no speed boosts; in Hyper Offense, more setup and hazards. And the team is built already counting on it.',
+    ],
+    es: [
+      'Montar equipo (Quetzal): nuevo panel “Estrategias del equipo”. Explica cómo jugar el plan (lluvia, sol, Trick Room, Hiperofensivo…) y qué lo rompe, y muestra las estrategias conocidas del competitivo que el equipo ejecuta con los movimientos y objetos sugeridos: pivotes con U-turn y Volt Switch, hazards con quien los quita, pantallas para quien sube las características, Belly Drum con prioridad, núcleos Fire/Water/Grass y Dragon/Steel/Fairy y otras. Cuando falta poco, dice qué enseñar o qué objeto dar.',
+      'Montar equipo (Quetzal): la app reconoce combinaciones de habilidad, objeto y movimientos, como Toxic Orb + Poison Heal, Flame Orb + Guts, Life Orb + Magic Guard y Focus Sash + Reversal. La ficha muestra la combinación y la parte “Interacciones” explica qué pasa en el combate. El objeto sugerido también tiene que funcionar con los movimientos y la habilidad: nada de Electric Seed sin Electric Terrain ni Flame Orb en un Pokémon de Fire.',
+      'Montar equipo (Quetzal): cada Pokémon viene ahora con el objeto y la habilidad que más usa el competitivo (Smogon). La habilidad entra en los cálculos del equipo (Ninetales de Alola con Snow Warning abre un equipo de nieve) y la pantalla dice que la cambies con Ability Capsule o Ability Patch; el objeto aparece en la ficha (“dar” cuando aún no lo lleva) y en los próximos pasos, a juego con los movimientos (nada de Choice Band en un set con Swords Dance). Quien pone el clima del plan lleva la piedra del clima. Copiar (Showdown) ya sale con objeto y habilidad.',
+      'Montar equipo (Quetzal): la app ahora elige los 4 movimientos de cada Pokémon del equipo, entre los que ya sabe, los que aprende por nivel y los del tutor. En Quetzal, el menú del Pokémon (NOVO MOV.) enseña al momento y gratis cualquier movimiento del tutor y los de nivel hasta el nivel actual, así que la app monta el moveset según el competitivo: los movimientos que más usan los sets de Smogon de esa especie (si los aprende en el juego), completados con cálculos (movimientos de su propio tipo, cobertura, setup, recuperación, hazards, pivote) para quien no tiene datos. Cada ficha muestra los 4 movimientos (con la marca “tutor”, “nivel” o el nivel en que lo aprende), los próximos pasos dicen qué enseñar, y “Copiar (Showdown)” y “Comentar con IA” llevan ese moveset. En combates simulados, los equipos con el moveset ganaron a los de antes del mismo plan en el 84% de los combates.',
+      'Montar equipo (Quetzal): el moveset cambia con el plan. Con lluvia, Thunder y Hurricane (que no fallan) y Weather Ball de Water; con sol, Solar Beam sin cargar; con nieve, Blizzard y Aurora Veil (que solo funciona ahí); en los campos, Rising Voltage, Expanding Force y Grassy Glide; en Trick Room, nada de subir la velocidad; en el Hiperofensivo, más setup y hazards. Y el equipo se monta ya contando con ello.',
     ],
   },
   {
@@ -439,6 +602,19 @@ export const NEWS = [
       'A more polished look: dropdowns (like the builder’s Preparation, now “I can train” and “Ready to use” with the explanation below) share the same style across the app; checkboxes got the app’s look, with the option name highlighted and what it does below; the Export, Party and builder result buttons line up in a grid; the Search filters became compact chips; the builder score shows as chips (green adds, red subtracts) and the plan tabs stay on one line. Offline, badges show as diamonds instead of broken images.',
       'Build team and Assistant are now a single window (“Build a team”, in Tools), with one request for both. The app builds on its own, without AI, as before; the AI is under “With AI (optional)”, at the end of the window, and gained a way to combine both methods: “Comment with AI”, below the team the app built, sends that team to the AI with the plan and each member’s role, and it explains how the team plays, points out risks, suggests up to 2 swaps and gives move and item tips (the team and the score stay the app’s). “Rate my party” and “Build with AI” are still there. In the request, the app recognizes Pokémon named in the middle of a sentence (“I want Lucario and Charizard; rain team”).',
       'Pokémon details: the evolution line is now a tree, with each branch on its own row and arrows between stages. Lines with a regional form (Goomy → Sliggoo → Goodra and, below, Hisuian Sliggoo → Hisuian Goodra) or several branches (Eevee, Wurmple) are no longer jumbled; on a narrow screen the tree scrolls sideways instead of wrapping.',
+    ],
+    es: [
+      'Detalle del Pokémon (Quetzal): dos listas nuevas, sacadas de la ROM del juego. “Movimientos por tutor” muestra todo lo que enseña el menú NOVO MOV. → TUTOR del juego (cualquier movimiento, en cualquier momento), y “Movimientos huevo”, los que se pasan en la crianza.',
+      'Montar equipo: en los PC muy grandes (más de 500 Pokémon), la búsqueda mira el doble de candidatos. Pokémon fuertes que perdían el puesto frente a los legendarios ahora entran, y los equipos que cambiaron ganaron a los de antes del mismo plan en combates simulados (simulador de Pokémon Showdown). En los PC más pequeños no cambia nada.',
+      'Montar equipo: nuevo plan “Hiperofensivo”, el más usado en el competitivo de individuales. Un Pokémon abre camino con hazards (Stealth Rock, Spikes…) o pantallas (Reflect, Light Screen, Aurora Veil) y 3 o más atacantes fuertes suben las características (Swords Dance, Dragon Dance, Nasty Plot…) y barren. Aparece cuando la partida tiene quien lo haga (también enseñando movimientos que aprenden por nivel), y la pantalla dice qué enseñar.',
+      'Montar equipo más al grano: cada Pokémon muestra la función y hasta 3 motivos cortos (ej.: “Drizzle · pivote, recuperación”), los puntos fuertes y débiles se quedan en los 3 más importantes, los próximos pasos van justo después, el ideal del competitivo y las amenazas caben en una línea por elemento, y los cálculos detallados quedan plegados en “Cálculos del equipo”. La nota muestra solo las partes que no son cero.',
+      'Montar equipo: nuevo panel “Ideal del competitivo × lo que tienes”. Para cada equipo, la app busca a quién usaría el competitivo con él y no tienes (Barraskewda con tu Pelipper, por ejemplo), dice en qué puesto entraría y cuánto subiría la nota, y muestra lo más parecido que ya tienes en la partida, con la nota que queda al equipo con él. Los legendarios y singulares quedan fuera, y el panel avisa de que es una estimación. “Comentar con IA” lleva esas líneas, y la IA dice si vale la pena capturar el ideal o usar la alternativa.',
+      'Montar equipo: la nota tiene ahora la parte “Competitivo”, hecha con las estadísticas públicas de uso de Smogon (combates de Pokémon Showdown). Las parejas que aparecen juntas en los equipos del competitivo mucho más que el azar suman puntos (Pelipper + Basculegion, ≈9×), y las que casi nunca juegan juntas los quitan. Cada juego usa el formato de su generación (Gen 3 OU en Emerald, Gen 8 National Dex en Unbound, Gen 9 National Dex en Quetzal…); los Pokémon sin datos (sin evolucionar, propios del hack, poco usados) cuentan como neutros. El peso es pequeño: debilidades, cobertura y plan siguen mandando. Los puntos fuertes y débiles de cada equipo muestran las parejas.',
+      'Montar equipo: nueva casilla “Tener en cuenta las amenazas del juego” (desactivada por defecto). Marcada, la nota suma la parte “Amenazas” y la pantalla muestra los Pokémon fuertes del juego (del propio juego o de la ROM del hack): a cuántos golpea fuerte el equipo, a cuántos debilita en dos golpes y, lo que más importa, contra cuántos alguien entra en el campo y gana el 1 contra 1. Un movimiento supereficaz por sí solo no cuenta como respuesta. Es una estimación (nivel 50, sin objetos ni EV, movimientos que las amenazas aprenden por nivel), y el panel dice lo que no sabe. El montaje es más lento con la casilla marcada.',
+      'Imagen del equipo: los nombres largos (Basculegion, Corviknight) se reducen para caber, en vez de aparecer cortados. Equipos guardados: los botones están en cuadrícula y Borrar en rojo. Ventana de error al abrir el archivo con las dos salidas a todo el ancho.',
+      'Aspecto más cuidado: las listas de selección (como la Preparación del montador, ahora con “Puedo entrenar” y “Listos para usar” y la explicación debajo) siguen el mismo estilo en toda la app; las casillas tienen el aspecto de la app, con el nombre de la opción destacado y lo que hace debajo; los botones de Exportar, del Equipo y del resultado del montador están alineados en cuadrícula; los filtros de la Búsqueda pasaron a ser etiquetas compactas; la nota del montador aparece en etiquetas (verde suma, rojo resta) y las pestañas de los planes quedan en una sola línea. Sin internet, las medallas aparecen como rombos en vez de imágenes rotas.',
+      'Montar equipo y Asistente son ahora una sola ventana (“Montar equipo”, en Herramientas), con una petición para los dos. La app monta sola, sin IA, como antes; la IA está en “Con IA (opcional)”, al final de la ventana, y tiene una forma de juntar los dos métodos: “Comentar con IA”, debajo del equipo que montó la app, manda ese equipo a la IA con el plan y la función de cada miembro, y ella explica cómo juega el equipo, señala riesgos, sugiere hasta 2 cambios y da consejos de movimientos y objetos (el equipo y la nota siguen siendo los de la app). “Analizar mi equipo” y “Montar con IA” siguen ahí. En la petición, la app reconoce a los Pokémon citados en medio de la frase (“quiero a Lucario y a Charizard; equipo de lluvia”).',
+      'Detalle del Pokémon: la línea evolutiva es ahora un árbol, con cada rama en su fila y flechas entre las etapas. Las líneas con forma regional (Goomy → Sliggoo → Goodra y, debajo, Sliggoo de Hisui → Goodra de Hisui) o con varias ramas (Eevee, Wurmple) ya no salen mezcladas; en pantallas estrechas, el árbol se desplaza hacia un lado en vez de partirse.',
     ],
   },
   {
@@ -481,6 +657,25 @@ export const NEWS = [
       'Assistant: on weather teams, Fire moves count as benefiting from sun (and Water moves from rain); a Water weakness on a sun team (or Fire on a rain team) no longer counts as a problem, since the weather halves it; the app’s adjustment no longer brings in members that hurt the weather and, in Quetzal, Unbound and SoulGold, counts the evolved form of members that haven’t evolved yet, with an “evolve” note; and with two Mega Stones, the app says to Mega Evolve the one that sets the weather.',
       'Assistant: team building now starts from a plan (weather or terrain, Trick Room, setup offense or balance) and gives each member a function. The app works out each Pokémon’s roles (pivot, setup, priority, tank…), who sets and who abuses each weather (Mega Stones included, like Mega Charizard Y), who the weather protects, and warns when something gets in the way (e.g. a Fire-weak member on a sun team). In Quetzal, the tips can suggest a Tera type.',
     ],
+    es: [
+      'Nuevo en Herramientas: “Montar equipo”, sin IA. La propia app busca entre todos tus Pokémon (equipo y PC) el mejor equipo para cada plan que permite la partida (sol, lluvia, arena, nieve, campo, Trick Room o equilibrado) y muestra la nota de cada uno, de dónde viene y la función de cada miembro. Cuenta habilidades que anulan tipos (Lightning Rod…), a quien aún no ha evolucionado por la forma evolucionada, a quien lleva la megapiedra por los tipos y la habilidad de la mega (Quetzal, Unbound y SoulGold) y los movimientos que cada uno aprende por nivel (ej.: quien aprende Trick Room abre el plan de Trick Room, y la pantalla dice qué enseñar). Acepta hasta dos megapiedras. Funciona sin clave, sin internet y sin cuota; se pueden pedir Pokémon que quieras en el equipo.',
+      'Montar equipo: nueva opción “Sin legendarios ni singulares” (Mewtwo, Kyogre, Calyrex…), para montar con el resto del PC. Quien pidas en el campo de arriba entra aunque sea legendario.',
+      'Montar equipo: los movimientos débiles del principio del juego (Tackle, Ember, Quick Attack…) ya no cuentan como cobertura ni como prioridad. Antes, un Goomy o un Dreepy de nivel bajo entraba contando con la forma evolucionada aunque no tuviera movimientos para combatir. Ahora cuentan los movimientos de potencia 70 o más, los que pegan más de lo que dice el número (Acrobatics, Knock Off…) y los de prioridad de su propio tipo. Agility ya no se sugiere a quien no ataca fuerte.',
+      'Montar equipo: la habilidad ahora cuenta junto con los movimientos. Technician refuerza movimientos débiles (Bullet Punch en Scizor), igual que Iron Fist, Strong Jaw, Mega Launcher, Sharpness, Aerilate y otras; con Contrary, Close Combat y Leaf Storm pasan a ser setup. Quien lleva la megapiedra cuenta también con la habilidad de antes de megaevolucionar (Lightning Rod en Raichu, Intimidate en Staraptor). Nueva opción “Sin restricción de objetos”, en Quetzal, Unbound y SoulGold: cuenta con la megapiedra de quien tiene mega, aunque aún no la lleve (Mega Staraptor), y dice qué piedra dar.',
+      'Montar equipo: nueva elección de preparación. “Puedo entrenar” cuenta lo que se puede conseguir evolucionando y enseñando movimientos (como antes); “Listos para usar” prefiere a quien ya está listo: evolucionar, enseñar movimientos y los niveles que faltan pesan más, sin quitar a quien aún compensa. La nota muestra esa parte por separado (“Preparación”).',
+      'Montar equipo: hasta 3 opciones por plan (toca en "Ver otras opciones de este plan"), con un máximo de 3 Pokémon en común y nota cercana a la mejor. Solo se calculan cuando las pides, y los equipos principales aparecen más rápido.',
+      'Montar equipo: un plan solo aparece con sinergia de verdad. Rain Dance o Sunny Day con movimientos del tipo no bastan; hace falta quien lo aproveche por la habilidad (Swift Swim, Chlorophyll…), por la megapiedra o por un movimiento propio (Thunder, Solar Beam…); los movimientos del tipo con STAB cuentan cuando el clima llega sin gastar turno (Drizzle, Drought). Trick Room necesita a quien lo ponga y a 3 lentos más que ataquen.',
+      'Montar equipo: con dos megapiedras, la nota cuenta que solo una megaevoluciona por combate (antes contaba las dos juntas). Raichu con Raichunite Y vuelve a frenar movimientos Electric con Lightning Rod cuando quien megaevoluciona es la otra.',
+      'Montar equipo: las partes de la nota (Defensa, Ataque, Plan…) ahora suman la nota mostrada. En los planes de sol con quien es débil a Fire, como Venusaur, sumaban 4 u 8 de más; los equipos y las notas no cambian.',
+      'Montar equipo: quien tiene menos de 2 movimientos de daño completa con los que aprende por nivel (los de su propio tipo primero, como el Brave Bird de Staraptor), y la pantalla dice qué enseñar y en qué nivel. Al pedir un Pokémon con la opción “Sin restricción de objetos”, entra la versión que más rinde (con o sin la megapiedra).',
+      'Asistente: equipos con hasta dos megapiedras (solo una megaevoluciona por combate; la otra queda para otro combate).',
+      'Medallas con sus propias imágenes en la tarjeta del entrenador (las que faltan aparecen apagadas), en Quetzal, en SoulGold, en la Gen 3 oficial y en Diamond/Pearl, Platinum y HG/SS. En Unbound y en Black/White siguen los pines.',
+      'Quetzal: corregido el recuento de medallas, que podía mostrar una de más (7 en una partida con 6). Ahora es el mismo de la pantalla del juego, comprobado en el emulador con varias partidas.',
+      'El icono de la Pokédex volvió a aparecer en la tarjeta del entrenador.',
+      'Asistente (Gemini): cuando se acaba la cuota gratuita del día, la app pasa sola a un modelo Lite, que tiene cuota propia, y avisa en la respuesta. Antes, solo pedía esperar un minuto.',
+      'Asistente: en equipos de clima, los movimientos Fire cuentan como quien aprovecha el sol (y Water, la lluvia); la debilidad a Water en un equipo de sol (o a Fire en uno de lluvia) ya no cuenta como problema, porque el clima la reduce a la mitad; el ajuste de la app no pone a quien estorba al clima y, en Quetzal, Unbound y SoulGold, cuenta con la forma evolucionada de quien aún no ha evolucionado, avisando “evoluciona”; y, con dos megapiedras, la app dice que megaevolucione la que pone el clima.',
+      'Asistente: el montaje de equipo ahora parte de un plan (clima o campo, Trick Room, ofensivo con setup o equilibrado) y da una función a cada miembro. La app calcula los papeles de cada Pokémon (pivote, setup, prioridad, tanque…), quién pone y quién aprovecha cada clima (también por la megapiedra, como Mega Charizard Y), a quién protege el clima y avisa cuando algo estorba (ej.: un miembro débil a Fire en un equipo de sol). En Quetzal, los consejos pueden sugerir el teratipo.',
+    ],
   },
   {
     date: '2026-10-09',
@@ -495,6 +690,12 @@ export const NEWS = [
       'Assistant: when the team built by the AI has a type that hits 3 or more members super effectively, the app itself swaps up to 2 members for Pokémon of yours that resist it, changing as little as possible (never removing the ones you asked for or the ones holding up the team’s weather), and shows the swap. The AI also only builds a weather, terrain or Trick Room team if an available Pokémon really sets it (by the ability it has, not the one the species usually has). Fixed the suggested team’s name, which showed up squeezed on phones.',
       'Saved teams: keep the current party (“Save team” button in the Party section) or one built by the AI. They live in Tools → Saved teams, on this device only and only for their own save, and show where each member is now when you open a newer version of the save (in the party, in which box, whether it evolved or is no longer there), with weaknesses, coverage, a Showdown copy and an image.',
       'Assistant: when building a team, the AI follows an order of priorities (a strategy that works together, few shared weaknesses, coverage, balance; base stats only as a tiebreaker) and, when the PC does not fit whole in the request (on Groq, for example), those who set or benefit from weather, terrain and Trick Room and the best of each type go in first, not just the ones with the highest base stats.',
+    ],
+    es: [
+      'Asistente: “Modo libre” en Quetzal, en SoulGold (Ability Capsule y Ability Patch) y en Unbound (Ability Capsule). Activado, la IA puede contar con las otras habilidades de cada Pokémon (ej.: un Torkoal que pasa a Drought) y dice en los consejos qué habilidad usar y con qué objeto.',
+      'Asistente: cuando el equipo montado por la IA tiene un tipo que golpea fuerte a 3 o más miembros, la propia app cambia hasta 2 miembros por Pokémon tuyos que lo resisten, tocando lo mínimo (sin quitar a quien pediste ni a quien sostiene el clima del equipo), y muestra el cambio. La IA tampoco monta un equipo de clima, campo o Trick Room si ningún Pokémon disponible lo pone de verdad (por la habilidad que tiene, no por la que suele tener la especie). Corregido el nombre del equipo sugerido, que aparecía apretado en el móvil.',
+      'Equipos guardados: guarda el equipo actual (botón “Guardar equipo” en la sección Equipo) o uno montado por la IA. Están en Herramientas → Equipos guardados, solo en este dispositivo y solo para su partida, y muestran dónde está ahora cada miembro cuando abres una versión más nueva de la partida (en el equipo, en qué caja, si evolucionó o si ya no está), con debilidades, cobertura, copia para Showdown e imagen.',
+      'Asistente: al montar equipos, la IA sigue un orden de prioridades (estrategia en conjunto, pocas debilidades en común, cobertura, equilibrio; características base solo para desempatar) y, cuando el PC no cabe entero en la petición (en Groq, por ejemplo), entran primero quienes ponen o aprovechan clima, campo y Trick Room y los mejores de cada tipo, no solo los de características base más altas.',
     ],
   },
   {
@@ -512,6 +713,13 @@ export const NEWS = [
       'Quetzal: fixed the PC showing nonsense Pokémon and data (odd species, “Move 1022”, “Item 964”) in the English Quetzal, which stores the PC in a smaller format (no HP or PP) and has 45 boxes. Also fixed reading boxes past the first ones in any Quetzal save with a fuller PC.',
       'Visit counting with Cloudflare Web Analytics, with no cookies and nothing from your save: only the page opened, where you came from, browser, device and country. Details in Privacy.',
       'Ruby/Sapphire checked against real saves: the summary (play time, money, badges and Pokédex) is no longer “probable”. Also fixed a Ruby/Sapphire save that showed up as Emerald, with the wrong money.',
+    ],
+    es: [
+      'Quetzal: lee también el PC compacto de 67 cajas (sin motes, PS ni PP), que antes aparecía con Pokémon y datos sin sentido, y la Pokédex y las medallas de quien está jugando en Johto o Kanto, comprobadas en el propio juego.',
+      'Pokédex: en la tarjeta del entrenador, “Ver lo que falta” muestra las especies que faltan por capturar, por generación, marcando las que se pueden conseguir evolucionando un Pokémon que ya tienes (equipo o PC) y, en Unbound y SoulGold, las que ya has visto.',
+      'Quetzal: corregido el PC que aparecía con Pokémon y datos sin sentido (especies raras, “Movimiento 1022”, “Objeto 964”) en Quetzal en inglés, que guarda el PC en un formato más pequeño (sin PS ni PP) y tiene 45 cajas. También se corrigió la lectura de las cajas más allá de las primeras en cualquier partida de Quetzal con el PC más lleno.',
+      'Recuento de visitas con Cloudflare Web Analytics, sin cookies y sin nada de tu partida: solo la página abierta, de dónde vino, navegador, dispositivo y país. Detalles en Privacidad.',
+      'Ruby/Sapphire comprobados con partidas reales: el resumen (tiempo de juego, dinero, medallas y Pokédex) dejó de ser “probable”. Corregida también una partida de Ruby/Sapphire que aparecía como Emerald, con el dinero equivocado.',
     ],
   },
   {
@@ -538,6 +746,17 @@ export const NEWS = [
       'New game: Pokémon SoulGold (an Emerald hack set in Johto). Shows trainer, party, PC and the summary (play time, money, badges and the Johto Pokédex), checked against the game itself. The PC has not been checked with Pokémon in it yet, and the ability shows as “probable”.',
       'Unbound: money, badges, play time and Pokédex in the save summary are now checked against the game itself, without the “probable” tag. The Pokédex counts like the game’s: the National Dex goes up to Melmetal (809).',
     ],
+    es: [
+      'Detalle del Pokémon renovado: cabecera del color del tipo, barra arriba con copiar y cerrar siempre a mano, naturaleza/objeto/habilidad/Ball en dos columnas, potencia y precisión ya en la línea de cada movimiento y barras de características de colores (de la más débil a la más fuerte).',
+      'Debilidades y resistencias: tocar un tipo muestra, justo debajo, quién es débil, resiste o es inmune, con el multiplicador de cada uno.',
+      'Aspecto nuevo: el texto corrido ahora usa la fuente del dispositivo, mucho más fácil de leer; la fuente pixelada queda en los títulos, botones y números.',
+      'Barra abajo para ir directo al Resumen, al Equipo, al PC o a las Herramientas (Asistente y Exportar). En el ordenador, Equipo y PC quedan lado a lado.',
+      'Tarjetas del equipo con los tipos y una barra de PS cuando el Pokémon está herido; tarjeta del entrenador más limpia; los detalles técnicos de cada Pokémon pasaron a "Avanzado"; la lista de juegos de la pantalla inicial quedó compacta.',
+      'SoulGold: la evolución y los movimientos por nivel en el detalle de cada Pokémon ahora vienen del propio juego, sin el “probable”, con las condiciones de SoulGold (ej.: Magnezone subiendo de nivel en Railway Cave o con Thunder Stone).',
+      'SoulGold: corregida la lectura de equipos con más de un Pokémon (la partida no se abría). La habilidad ahora viene de la partida (la 2.ª y la oculta también), y el PC se comprobó en el propio juego, sin el aviso de “probable”.',
+      'Nuevo juego: Pokémon SoulGold (hack de Emerald ambientado en Johto). Muestra entrenador, equipo, PC y el resumen (tiempo de juego, dinero, medallas y la Pokédex de Johto), comprobados en el propio juego. El PC aún no se ha comprobado con Pokémon dentro, y la habilidad aparece como “probable”.',
+      'Unbound: dinero, medallas, tiempo de juego y Pokédex del resumen de la partida ahora están comprobados en el propio juego, sin el “probable”. La Pokédex cuenta como la del juego: la Nacional llega hasta Melmetal (809).',
+    ],
   },
   {
     date: '2026-10-06',
@@ -561,6 +780,16 @@ export const NEWS = [
       'Lighter: on the first visit (and on each update) the app downloads only the essentials to work offline, about a third of what it downloaded before. Each game’s tables, the AI assistant and the English texts are only downloaded and stored when you use them.',
       'Quetzal: the level-up moves in each Pokémon’s details (and the ones the AI assistant uses) now come from the game itself, without the “probable” tag. The details also load lighter.',
     ],
+    es: [
+      'Unbound: el resumen de la partida ahora muestra también dinero, medallas y Pokédex (capturados), marcados como “probable” hasta que se comprueben con la pantalla del juego.',
+      'Unbound: la evolución y los movimientos por nivel en el detalle de cada Pokémon ahora vienen del propio juego, con los métodos de Unbound (ej.: Gallade con Dawn Stone solo para macho, Magnezone subiendo de nivel en Thundercap Mt., Lycanroc Dusk de 17 h a 20 h), sin el “probable”. El asistente de IA también usa esa lista.',
+      'Unbound: tipo, potencia, precisión, PP y categoría de los movimientos ahora son los del propio juego, que cambió varios (ej.: Flamethrower 95, Leech Life 20, Recover con 10 PP).',
+      'Unbound: objetos clave y MT con los nombres del propio juego (ej.: Dynamax Band, Mega Ring), Ursaluna con los tipos en el orden correcto (Ground/Normal) y corregido el nombre de la habilidad As One de Calyrex.',
+      'Quetzal: tipo, potencia, precisión y categoría de los movimientos ahora vienen del propio juego (ej.: en Quetzal, Growth es Grass y Nihil Light es Dragon especial de potencia 200).',
+      'Movimientos por nivel con aspecto nuevo: el título es un botón que muestra cuántos movimientos hay, cada movimiento aparece como una tarjeta con el tipo, la categoría y la potencia, y una línea marca el nivel actual del Pokémon.',
+      'Más ligero: en la primera visita (y en cada actualización) la app descarga solo lo esencial para funcionar sin conexión, cerca de un tercio de lo que descargaba antes. Las tablas de cada juego, el asistente de IA y los textos en inglés solo se descargan y guardan cuando los usas.',
+      'Quetzal: los movimientos por nivel en el detalle de cada Pokémon (y los que usa el asistente de IA) ahora son los del propio juego, sin el “probable”. El detalle también carga más ligero.',
+    ],
   },
   {
     date: '2026-10-05',
@@ -572,6 +801,10 @@ export const NEWS = [
       'Quetzal: items, moves and Pokémon with Quetzal-specific IDs now come from the game’s own tables. Every item shows its correct name (before, from 511 on they were “probable” or “not mapped”), over 600 regional forms, Megas and Gen 9 Pokémon are recognized with Quetzal’s types, stats and abilities, the female Basculegion is identified and the “Red style” Pikachu has the right stats.',
       'Quetzal: the evolution line in each Pokémon’s details now shows the game’s own methods, which changed many evolutions (no friendship evolutions, Eevee only by stones, Alolan Raichu for a Pikachu that knows Surf, trades with a level-up-holding-the-item alternative…).',
     ],
+    es: [
+      'Quetzal: objetos, movimientos y Pokémon con ID propio ahora vienen de las tablas del propio juego. Todos los objetos aparecen con el nombre correcto (antes, del 511 en adelante eran “probables” o “sin identificar”), más de 600 formas regionales, megas y Pokémon de la Gen 9 se reconocen con los tipos, características y habilidades de Quetzal, se identifica a la Basculegion hembra y el Pikachu “estilo Red” tiene las características correctas.',
+      'Quetzal: la línea evolutiva en el detalle de cada Pokémon ahora muestra los métodos del propio juego, que cambió varias evoluciones (sin evolución por amistad, Eevee solo por piedras, Raichu de Alola para el Pikachu que sabe Surf, intercambios con la alternativa de subir de nivel llevando el objeto…).',
+    ],
   },
   {
     date: '2026-10-04',
@@ -582,6 +815,10 @@ export const NEWS = [
     en: [
       'Assistant (AI), Quetzal and Unbound: the app checks the moves the AI suggests against each Pokémon’s level-up list and marks "learns by level" or warns when it is not on the list. The built team also flags members whose level is well below the rest, and the AI no longer suggests what the Pokémon already has.',
       'Assistant (AI): “Build a team” now has two steps. After picking the 6, a much smaller second request, with only that team and the app’s calculations about it (plus the level-up moves in Quetzal/Unbound), writes the weaknesses and tips, which now address the gaps the check shows. The result says when it came from a lighter model due to overload, and terrain names (Grassy Terrain, Trick Room…) are no longer checked as moves.',
+    ],
+    es: [
+      'Asistente (IA), Quetzal y Unbound: la app compara los movimientos que sugiere la IA con la lista de movimientos por nivel de cada Pokémon y marca "lo aprende por nivel" o avisa cuando no está en la lista. El equipo montado también avisa de quién tiene el nivel muy por debajo del resto, y la IA deja de sugerir lo que el Pokémon ya tiene.',
+      'Asistente (IA): “Montar equipo” ahora tiene dos etapas. Después de elegir a los 6, un segundo envío mucho menor, solo con ese equipo y los cálculos de la app sobre él (y los movimientos por nivel en Quetzal/Unbound), escribe los puntos débiles y los consejos, que pasan a atacar los huecos que muestra la comprobación. El resultado avisa cuando vino de un modelo más ligero por sobrecarga, y los nombres de campo (Grassy Terrain, Trick Room…) ya no se comprueban como movimiento.',
     ],
   },
   {
@@ -618,6 +855,22 @@ export const NEWS = [
       'English version: follows your browser language, or use the EN/PT button.',
       'Privacy and terms of use pages, and this list of what’s new.',
     ],
+    es: [
+      'Resumen de la partida en la tarjeta del entrenador: tiempo de juego, dinero, medallas y Pokédex en los juegos oficiales (también en Quetzal; en Unbound, por ahora solo el tiempo de juego). El tiempo de juego y las medallas también aparecen en la imagen del equipo.',
+      'Qué cambió: la comparación va siempre de la partida más antigua a la más nueva (por el tiempo de juego), y los Pokémon con IV, naturaleza o habilidad cambiados aparecen como "entrenados" en vez de "nuevos" y "salieron". La búsqueda muestra 15 por página.',
+      'Asistente (IA): el análisis usa criterios fijos para la nota, recibe más cálculos de la app (velocidad, movimientos físicos/especiales, megapiedras, clima), solo sugiere movimientos por el nombre si el Pokémon los aprende (Quetzal/Unbound) y manda solo los 50 Pokémon del PC que más ayudan al equipo, gastando mucho menos.',
+      'Asistente (IA): “Montar equipo” sigue criterios fijos (físicos × especiales, velocidad o Trick Room, como máximo una megapiedra, ningún tipo que golpee fuerte a 3 o más), recibe las pistas de clima/campo/Trick Room del PC, manda una copia de cada especie y muestra los cálculos de la app sobre el equipo sugerido. Los consejos solo aparecen cuando cambian algo concreto.',
+      'Asistente (IA): las megapiedras van marcadas para la IA, la comprobación del equipo montado avisa cuando incumple un criterio pedido (ej.: un tipo que golpea fuerte a 3 miembros), movimientos como Grassy Glide y Weather Ball cuentan en las pistas de clima/campo, y la IA ya no afirma recuentos de debilidades que la app ya muestra.',
+      'Detalle del Pokémon: PS actuales cuando está herido (juegos oficiales, Unbound y Quetzal, también en el PC de Quetzal).',
+      'Compatibilidad con Pokémon Unbound (versión 2.1 en adelante): equipo y las 25 cajas del PC, con las especies, formas, características y objetos de Unbound.',
+      'Juegos de DS: Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White y Black 2/White 2 (.dsv de DeSmuME y exportaciones de Action Replay DS, .duc), con tipos, características y movimientos como eran en su época.',
+      'El error al abrir una partida aparece en una ventana en medio de la pantalla, con el motivo.',
+      'Asistente y Buscar quedan plegados hasta que los abres; la búsqueda muestra los resultados en páginas.',
+      'Qué cambió: al abrir la partida después de jugar, la app muestra quién llegó, evolucionó, subió de nivel, aprendió movimientos o salió, comparando con la versión anterior. El historial se queda solo en este dispositivo.',
+      'Imagen del equipo: genera un PNG del equipo para compartir o descargar.',
+      'Versión en inglés: sigue el idioma del navegador, o usa el botón EN/PT.',
+      'Páginas de privacidad y términos de uso, y esta lista de novedades.',
+    ],
   },
   {
     date: '2026-10-02',
@@ -637,6 +890,14 @@ export const NEWS = [
       'Pokémon details: damage taken by type, evolution line and level-up moves.',
       'New name (savDex) and icon; party shown as a sprite grid.',
     ],
+    es: [
+      'Antes de hablar con la IA, la app muestra exactamente lo que se va a enviar.',
+      'Partida de ejemplo, para probar sin el juego.',
+      'Compatibilidad con Pokémon Emerald, FireRed/LeafGreen y Ruby/Sapphire, y con exportaciones de GameShark (.sps). Una partida de un juego no compatible muestra un aviso.',
+      'Quetzal: shiny, género y naturaleza del equipo leídos de la partida.',
+      'Detalle del Pokémon: daño recibido por tipo, línea evolutiva y movimientos por nivel.',
+      'Nombre nuevo (savDex) e icono; equipo en cuadrícula de sprites.',
+    ],
   },
   {
     date: '2026-10-01',
@@ -651,6 +912,12 @@ export const NEWS = [
       'Open the save from the Android Share menu.',
       'Search and filters across party and PC, weakness and coverage analysis, move details.',
       'First version: Pokémon Quetzal trainer, party and PC, export to spreadsheet, Showdown and JSON, and offline use.',
+    ],
+    es: [
+      'Asistente con IA (Gemini o Groq, con tu clave gratis): evalúa el equipo y monta un equipo con tus Pokémon.',
+      'Abrir la partida desde el menú Compartir de Android.',
+      'Búsqueda y filtros en el equipo y en el PC, análisis de debilidades y cobertura, detalles de los movimientos.',
+      'Primera versión: entrenador, equipo y PC de Pokémon Quetzal, exportación a hoja de cálculo, Showdown y JSON, y funcionamiento sin conexión.',
     ],
   },
 ];
@@ -718,6 +985,37 @@ const PRIVACY = {
 <h3>Visit counting</h3>
 <p>savDex uses <b>Cloudflare Web Analytics</b> to know how many people use the site. A small Cloudflare script (static.cloudflareinsights.com) sends, for each page opened, the page address, the site you came from, the browser, the operating system, the device type and the load time. The country is derived from the IP address, which is not stored. It <b>uses no cookies</b>, stores nothing on your device, does not track you across sites and <b>nothing from your save</b> (not even the file name) goes with it. Ad blockers often block this script; the app works the same.</p>`,
   },
+  es: {
+    title: 'Privacidad',
+    html: `
+<p>savDex está hecho para funcionar en tu dispositivo. No tiene cuentas, registro, anuncios ni cookies.</p>
+<h3>Tu partida</h3>
+<ul>
+  <li>El archivo se lee en el navegador. <b>No se envía</b> a ningún servidor, ni siquiera al de savDex.</li>
+  <li>Una copia de la última partida abierta se guarda <b>solo en este navegador</b> (IndexedDB), para abrirse sola en la próxima visita. Cuando el navegador lo permite, se guarda también una referencia al archivo elegido, para que el botón <b>Actualizar</b> lea la versión nueva; el navegador solo deja leer ese archivo. El botón <b>Olvidar esta partida</b> borra la copia y la referencia. La partida de ejemplo no se guarda.</li>
+  <li><b>Historial</b>: cada vez que abres la partida después de jugar, una versión de ella se guarda en este navegador (hasta 30 por partida), para que la app muestre lo que cambió. El botón <b>Borrar el historial de esta partida</b>, en la ventana Historial, borra esas versiones.</li>
+  <li><b>Equipos guardados</b>: cuando tocas <b>Guardar equipo</b>, los datos de los Pokémon de ese equipo (especie, movimientos, objeto, naturaleza, IVs, dónde estaban) se guardan en este navegador (hasta 20 por partida), para que la app muestre dónde está cada uno en las próximas versiones de la partida. El botón <b>Borrar</b> de cada equipo, en Herramientas → Equipos guardados, borra el equipo.</li>
+  <li>La <b>imagen del equipo</b> se dibuja en el dispositivo; solo sale de aquí si tú la compartes.</li>
+  <li>Cuando abres la partida desde el menú Compartir de Android, el archivo pasa por la caché del navegador solo hasta que la página lo lee.</li>
+</ul>
+<h3>Qué se guarda en este dispositivo</h3>
+<ul>
+  <li>Preferencias: estilo visual, tema, idioma, generación elegida en la Dex general, qué ventanas (Asistente, Buscar) quedan abiertas y los ajustes del asistente (servicio, modelo y si debe mostrar lo que se va a enviar).</li>
+  <li>Hasta que cierres la pestaña: la última página vista en la Dex general, el orden de la lista y el punto en el que estabas en la partida, para volver al mismo sitio.</li>
+  <li>Las claves de IA que pegues (localStorage). El botón <b>Borrar clave de este dispositivo</b> quita la clave.</li>
+  <li>Los archivos de la app (lo esencial en la primera visita; el resto, como las tablas de cada juego, cuando se usa) y los sprites ya vistos (caché), para funcionar sin conexión.</li>
+  <li>Las últimas páginas de la Dex general que abriste y, si tocas <b>Guardar la Dex</b>, los datos de toda ella y los sprites, para abrirla sin internet. El botón <b>Borrar la Dex guardada</b> borra esos datos.</li>
+</ul>
+<p>Borrar los datos del sitio en el navegador elimina todo esto.</p>
+<h3>Conexiones que hace la app</h3>
+<ul>
+  <li><b>Alojamiento</b>: el sitio se sirve desde Cloudflare Pages. Como en cualquier sitio, el servidor recibe datos técnicos del acceso (como la dirección IP).</li>
+  <li><b>Sprites</b>: las imágenes de los Pokémon y de las medallas vienen del repositorio PokeAPI/sprites, en GitHub (raw.githubusercontent.com), que recibe esas peticiones de imagen.</li>
+  <li><b>Asistente (IA), opcional</b>: solo cuando tocas <b>Analizar mi equipo</b> o <b>Montar con IA</b>, el navegador envía directamente al servicio elegido (Google Gemini o Groq), con <b>tu</b> clave, la lista de tus Pokémon (especie, mote, tipos, habilidad, objeto, naturaleza, características base, IVs y movimientos), cálculos de la app sobre el equipo (debilidades, cobertura, velocidad base), en Quetzal y Unbound la lista pública de los movimientos que cada miembro aprende por nivel, y tu petición, si la hay. <b>Montar con IA</b> hace dos envíos: el primero elige a los 6; el segundo, más pequeño, lleva solo ese equipo y las cuentas de la app sobre él, para los puntos débiles y los consejos. No se envían: el archivo .sav, tu nombre de entrenador, ID y SID, el nombre del archivo, nivel, EVs ni PID. Antes de enviar, la app muestra el texto exacto del primer envío; el del segundo aparece junto con el resultado. El uso de esos datos sigue la política del servicio elegido; en el plan gratuito, Google puede usar lo que recibe para mejorar sus productos.</li>
+</ul>
+<h3>Recuento de visitas</h3>
+<p>savDex usa <b>Cloudflare Web Analytics</b> para saber cuántas personas usan el sitio. Un script pequeño de Cloudflare (static.cloudflareinsights.com) envía, con cada página abierta, la dirección de la página, el sitio desde el que llegaste, el navegador, el sistema, el tipo de dispositivo y el tiempo de carga. El país se obtiene de la dirección IP, que no se guarda. <b>No usa cookies</b>, no guarda nada en el dispositivo, no te sigue entre sitios y <b>nada de tu partida</b> (ni el nombre del archivo) va incluido. Los bloqueadores de anuncios suelen frenar ese script; la app funciona igual.</p>`,
+  },
 };
 
 const TERMS = {
@@ -747,20 +1045,38 @@ const TERMS = {
   <li>These terms and the privacy page may change; the date of the last update is shown below.</li>
 </ul>`,
   },
+  es: {
+    title: 'Términos de uso',
+    html: `
+<ul>
+  <li>savDex es un <b>proyecto de fans</b>, gratuito y sin relación con Nintendo, Creatures, GAME FREAK, The Pokémon Company ni con los autores de los hacks (como Quetzal). Pokémon y los nombres relacionados son marcas de sus propietarios.</li>
+  <li>La app <b>solo lee</b> la partida: nunca modifica tu archivo. Aun así, guarda copias de tus partidas.</li>
+  <li>Se ofrece <b>tal cual</b>, sin garantía. Los formatos de partida se estudiaron a partir de documentación pública y de partidas reales; lo que aún no se ha confirmado aparece como <b>probable</b> o <b>no leído</b>. Los hacks pueden cambiar especies, movimientos y objetos.</li>
+  <li>La parte «Competitivo» del montador de equipos usa números sacados de las estadísticas públicas de uso de Smogon (combates de Pokémon Showdown), sin relación con ellos. Dice lo que los jugadores del competitivo suelen usar junto, no lo que gana en tu juego.</li>
+  <li>Las respuestas del asistente las genera una IA y pueden estar equivocadas. El uso de Gemini y de Groq sigue los términos de cada servicio; la clave es tuya y queda bajo tu responsabilidad.</li>
+  <li>Usa la app con tus propias partidas.</li>
+  <li>Estos términos y la página de privacidad pueden cambiar; la fecha de la última actualización aparece abajo.</li>
+</ul>`,
+  },
 };
 
-const fmtDate = (iso, lang) => new Date(iso + 'T12:00:00').toLocaleDateString(lang === 'en' ? 'en-US' : 'pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+const PAGINA = {
+  pt: { locale: 'pt-BR', novidades: 'Novidades', atualizado: 'Atualizado em' },
+  en: { locale: 'en-US', novidades: 'What’s new', atualizado: 'Last updated' },
+  es: { locale: 'es-ES', novidades: 'Novedades', atualizado: 'Actualizado el' },
+};
+const fmtDate = (iso, lang) => new Date(iso + 'T12:00:00').toLocaleDateString(PAGINA[lang].locale, { day: 'numeric', month: 'long', year: 'numeric' });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Título e HTML de uma janela no idioma pedido (null se a página não existe). */
 export function page(id, lang) {
-  const L = lang === 'en' ? 'en' : 'pt';
-  const updated = `<p class="hint">${L === 'en' ? 'Last updated' : 'Atualizado em'} ${fmtDate(UPDATED, L)}.</p>`;
+  const L = PAGINA[lang] ? lang : 'pt';
+  const updated = `<p class="hint">${PAGINA[L].atualizado} ${fmtDate(UPDATED, L)}.</p>`;
   if (id === 'privacidade') return { title: PRIVACY[L].title, html: PRIVACY[L].html + updated };
   if (id === 'termos') return { title: TERMS[L].title, html: TERMS[L].html + updated };
   if (id === 'novidades') {
     return {
-      title: L === 'en' ? 'What’s new' : 'Novidades',
+      title: PAGINA[L].novidades,
       html: NEWS.map(n => `<section class="news"><h3><time datetime="${n.date}">${fmtDate(n.date, L)}</time></h3>
         <ul>${n[L].map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join(''),
     };

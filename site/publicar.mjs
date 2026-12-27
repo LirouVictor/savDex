@@ -9,8 +9,8 @@ import { COM_TEXTO } from './src/chave.js';
 const TEMPLATE = new URL('../src/sw-template.js', import.meta.url);
 const sha = (texto, forma) => createHash('sha256').update(texto).digest(forma);
 
-// A Dex geral em português e em inglês
-const RAIZES = ['dex/', 'dex/en/'];
+// A Dex geral em cada idioma
+const RAIZES = ['dex/', 'dex/en/', 'dex/es/'];
 
 /** O que o app do save precisa para abrir: a entrada, src/app.js e o que os dois importam direto. */
 function essencial(pacotes) {
@@ -29,7 +29,7 @@ function essencial(pacotes) {
 
 /**
  * Na instalação, o service worker guarda só o essencial para abrir o app (página, entrada, app e o que eles importam
- * direto, CSS, fontes, ícones, manifest); tabelas e pacotes carregados sob demanda (jogos, IA, inglês, a Dex geral…) são
+ * direto, CSS, fontes, ícones, manifest); tabelas e pacotes carregados sob demanda (jogos, IA, outros idiomas, a Dex geral…) são
  * guardados na primeira vez que forem usados. Leveza: quem só abre saves do Quetzal nunca baixa as tabelas de DS.
  */
 function serviceWorker(dist, pacotes) {
@@ -56,7 +56,7 @@ function serviceWorker(dist, pacotes) {
 const PESO_DA_IMAGEM = 875;
 
 /**
- * dist/dex/offline.json e dist/dex/en/offline.json: o que "Guardar a Dex" baixa, com a marca do conteúdo de cada arquivo. São as listas, os dados de
+ * O offline.json de cada idioma (dist/dex/, dist/dex/en/…): o que "Guardar a Dex" baixa, com a marca do conteúdo de cada arquivo. São as listas, os dados de
  * todas as páginas em pacotes e a página avulsa que os desenha; as milhares de páginas prontas ficam de fora.
  */
 function dexInteira(dist, pacotes, raiz) {
@@ -68,7 +68,7 @@ function dexInteira(dist, pacotes, raiz) {
   writeFileSync(avulsa, html.replace('</head>', () => `${[...precisa].map(f => `<link rel="modulepreload" href="/${f}">`).join('')}</head>`));
 
   const paginas = readdirSync(dist + raiz, { withFileTypes: true }).filter(e => e.isDirectory() && !RAIZES.includes(`${raiz}${e.name}/`) && existsSync(`${dist}${raiz}${e.name}/index.html`)).map(e => `${raiz}${e.name}/`).concat(raiz);
-  // As listas sem frases são as mesmas nos dois idiomas
+  // As listas sem frases são as mesmas em todos os idiomas
   const listas = readdirSync(`${dist}dex/dados`).map(f => `${COM_TEXTO.test(f) ? raiz : 'dex/'}dados/${f}`);
   const nomes = new Set([...paginas, ...listas]);
   const somar = f => { if (nomes.has(f)) return; nomes.add(f); (pacotes[f]?.importa || []).forEach(somar); };

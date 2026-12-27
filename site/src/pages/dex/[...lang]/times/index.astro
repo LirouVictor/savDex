@@ -2,9 +2,9 @@
 import Dex from '../../../../layouts/Dex.astro';
 import Times from '../../../../ilhas/Times.jsx';
 import { mundiais } from '../../../../dados/times.js';
-import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
 import { t } from '../../../../../../src/i18n.js';
-export const getStaticPaths = () => nosDoisIdiomas();
+export const getStaticPaths = () => nosIdiomas();
 usarIdioma(Astro.params);
 ---
 <Dex titulo={t('Times')} descricao={t('Times de Pokémon que chegaram à fase final do Mundial e campeões de torneios do Smogon, com filtro por Pokémon.')} aba="times/">
