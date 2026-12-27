@@ -212,6 +212,8 @@ body:has(#out.hidden) .troca { display: none; }
 }
 @media (max-width: 379px) { .troca { margin-left: 4px; } .troca > * { padding: 0 9px; } }
 @media (max-width: 349px) { .troca-extra { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* "Dex general | Partida" é mais largo e cobria o logo num celular de 360 px */
+@media (max-width: 389px) { .troca-extra:lang(es) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 /* Em inglês, a página fica escondida até os textos serem trocados (ver Base.astro e main.js) */
 html[data-lang-wait] body { visibility: hidden; }
 
@@ -307,6 +309,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
 .home-atalhos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .home-atalhos a { min-height: 60px; display: grid; justify-items: center; align-content: center; gap: 7px; padding: 4px 2px; font: .69rem var(--pixel); letter-spacing: -.02em; text-transform: uppercase; color: var(--ink); text-decoration: none; background: var(--win-2); clip-path: var(--degrau); }
 .home-atalhos a:hover { background: var(--sel); }
+/* "Movimientos" pede mais que um terço da tela: cada coluna fica do tamanho do seu nome */
+@media (max-width: 359px) { .home-atalhos:lang(es) { grid-template-columns: repeat(3, auto); } }
 .home-atalhos svg { width: 20px; height: 20px; }
 :is(.home-atalhos a, .home-busca input):focus-visible { outline-offset: -4px; }
 /* Pokémon do dia: de borda a borda embaixo da barra, como o topo da página de um Pokémon */
@@ -368,6 +372,7 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
 }
 .st-dex { --c: var(--accent-t); }
 .sum dt { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--muted); font-size: .8rem; white-space: nowrap; }
+@media (max-width: 349px) { .sum dt { white-space: normal; line-height: 1.2; } }
 .sum-ico { flex: none; color: var(--c); }
 .sum dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 /* Valor grande, mas sempre dentro do bloco: a fonte diminui conforme o número de caracteres (--n) */
@@ -1325,6 +1330,10 @@ button.evo-node { width: 100%; padding: 0; border: 0; background: none; font: in
 .mv-row .r-main b { font-weight: 650; }
 .mv-sub { display: flex; gap: 6px; align-items: center; }
 .mv-sub .type { font-size: .69rem; }
+/* "Fora da ger." não cabe ao lado do tipo e da categoria: desce, em vez de cobrir o poder */
+.mv-sub:has(.dex-m) { flex-wrap: wrap; }
+.mv-sub .dex-m { white-space: normal; }
+@media (max-width: 379px) { .mv-sub { flex-wrap: wrap; } } /* "Fighting" com "Especial" cortava a etiqueta */
 .mv-row .mv-nums { grid-row: auto; grid-column: auto; display: grid; grid-template-columns: repeat(3, 40px); gap: 0; text-align: right; font: .72rem var(--pixel); }
 .mv-nums small { display: block; font: .69rem var(--body); color: var(--muted); text-transform: uppercase; }
 @media (min-width: 520px) { .mv-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -1564,7 +1573,8 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 .mon-golpes .mv-row .mv-nums { grid-template-columns: repeat(3, 36px); }
 @media (max-width: 380px) { .mon-golpes .mv-row .mv-nums { grid-template-columns: repeat(3, 32px); gap: 0; } }
 /* "Potencia" é mais larga que "Poder" e encostava em "Prec." */
-.mv-row .mv-nums:lang(es), .mon-golpes .mv-row .mv-nums:lang(es) { grid-template-columns: 46px 34px 20px; }
+.mv-row .mv-nums:lang(es), .mon-golpes .mv-row .mv-nums:lang(es) { grid-template-columns: 46px 34px 24px; }
+@media (max-width: 380px) { .mon-golpes .mv-row .mv-nums:lang(es) { grid-template-columns: 44px 32px 20px; } }
 /* As listas de golpes que ele aprende: o cartão é o próprio botão que abre, sem uma caixa dentro da outra */
 .pdx-detail .dex-slot { display: grid; gap: 12px; }
 .pdx-detail .dsec.learn.learn.learn { padding: 0; }
