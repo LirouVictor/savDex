@@ -71,7 +71,7 @@ describe('Dex geral em inglês', () => {
   it('nenhuma peça recebe um texto em português direto, sem passar por t()', () => {
     const pastas = ['site/src/ilhas', 'site/src/pecas', 'src/pecas'], soltos = [];
     for (const p of pastas) for (const f of readdirSync(p).filter(x => x.endsWith('.jsx'))) {
-      for (const [, nome, valor] of readFileSync(`${p}/${f}`, 'utf8').matchAll(/\s(lado|titulo|rotulo|vazio|coluna|falta|oque|nome|placeholder|title|alt|aria-label)="([^"]+)"/g)) if (!/^(h[1-6]|[lr]|TM|Pokémon|Surf, Ice Beam|0|Shiny|estilo|tema|idioma)$/.test(valor)) soltos.push(`${f}: ${nome}="${valor}"`);
+      for (const [, nome, valor] of readFileSync(`${p}/${f}`, 'utf8').matchAll(/\s(lado|titulo|rotulo|vazio|coluna|falta|oque|nome|placeholder|title|alt|aria-label)="([^"]+)"/g)) if (!/^(h[1-6]|[lr]|TM|Pokémon|Surf, Ice Beam|0|Shiny|estilo|tema|idioma|contagem)$/.test(valor)) soltos.push(`${f}: ${nome}="${valor}"`);
     }
     expect(soltos).toEqual([]);
   });

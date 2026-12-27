@@ -122,6 +122,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Estilo Pixelado (base), claro e escuro | `src/styles/main.css` |
 | Estilo Arredondado (só as diferenças) | `src/styles/redondo.css` |
 | Guardar no aparelho | `src/ui/store.js` |
+| Contagem de uso (jogos e funções, por dia) | `src/uso/contar.js`, `src/uso/eventos.js`; quem recebe, `functions/api/uso.js` e `tools/uso.sql` ([USO.md](USO.md)) |
 | Privacidade, Termos e Novidades | `src/pages/content.js`, `src/pages/latest.js` |
 | Offline, cache, service worker e regra de segurança dos scripts | `src/sw-template.js`, `site/publicar.mjs` |
 | Geração do site e dos testes | `site/astro.config.mjs`, `vitest.config.js` |

@@ -92,7 +92,7 @@ Sem um save à mão? Toque em **Ver um save de exemplo**.
 ## Privacidade
 
 - O arquivo do save não sai do aparelho. Uma cópia do último fica guardada só no seu navegador, e o botão **Esquecer este save** a apaga.
-- Não há conta, anúncios nem cookies. O site conta visitas com o Cloudflare Web Analytics, que não recebe nada do seu save.
+- Não há conta, anúncios nem cookies. O site conta visitas com o Cloudflare Web Analytics, que não recebe nada do seu save, e soma por dia quais jogos e funções são usados, sem identificar ninguém. Essa soma pode ser desligada nas Configurações.
 - **Com IA**, no Montar equipe, é opcional. Se você usar, a lista dos seus Pokémon (nunca o arquivo) vai para o serviço que você escolher, Google Gemini ou Groq, com a sua própria chave.
 
 O texto completo está em [Privacidade](https://savdex.pages.dev/#privacidade), no site.
