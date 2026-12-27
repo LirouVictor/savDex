@@ -55,6 +55,7 @@ function voltaDaDex() {
   let lugar = null;
   try { lugar = JSON.parse(guardado(LUGAR)); } catch { /* guardado inválido */ }
   history.replaceState(null, '', location.pathname + location.search + (lugar ? lugar.hash : ''));
+  mostrarFunciona();
   return lugar || { y: 0 };
 }
 const ready = loadLang().catch(e => console.error(e)).then(() => {
@@ -73,9 +74,9 @@ if (CSS.supports('-webkit-touch-callout', 'none')) document.querySelector('meta[
 
 
 // Abrir arquivo
-function showError(msg) {
+function showError(msg, pedir) {
   const dlg = $('#err');
-  montar(dlg, h(Erro, { texto: msg, fechar: () => dlg.close() }));
+  montar(dlg, h(Erro, { texto: msg, pedir, fechar: () => dlg.close() }));
   dlg.showModal();
 }
 
@@ -107,6 +108,7 @@ async function openBytes(buf, name, opts = {}) {
   const app = await loadApp();
   await app.openSave(buf, name, { history: !opts.demo });
   showingDemo = !!opts.demo;
+  if (!opts.fromCopy && location.hash === FUNCIONA) location.hash = ''; // "Trocar save" com a aba "Seu save funciona?" aberta
   $('#intro').classList.add('hidden');
   $('#reopen').classList.remove('hidden');
   if (opts.fromCopy) showSavedNote(name, opts.fromCopy);
@@ -131,7 +133,7 @@ async function load(file, handle) {
     console.error(e);
     showError(e && e.name === 'SaveError'
       ? e.message
-      : t('Não consegui ler este arquivo. Confira se é o .sav (ou .sps) de um jogo suportado e tente de novo.'));
+      : t('Não consegui ler este arquivo. Confira se é o .sav (ou .sps) de um jogo suportado e tente de novo.'), () => pedirJogo(file));
     if ($('#out').classList.contains('hidden')) $('#intro').classList.remove('hidden');
   }
 }
@@ -283,12 +285,45 @@ $('#page').addEventListener('close', () => {
 addEventListener('hashchange', pageFromHash);
 ready.then(() => { syncNewsMark(); pageFromHash(); });
 
+// "Seu save funciona?" (#funciona): confere um save ou uma ROM aqui mesmo e, se o jogo não abrir, monta o pedido de suporte.
+// É um endereço com # porque o service worker responde a página inicial em toda navegação fora de /dex/.
+const FUNCIONA = '#funciona';
+let arquivoDoPedido = null, soltarNoPedido = null;
+async function mostrarFunciona() {
+  const el = $('#funciona'), abrir = location.hash === FUNCIONA;
+  document.body.classList.toggle('funciona-mode', abrir);
+  el.hidden = !abrir;
+  if (!abrir) { montar(el, null); soltarNoPedido = null; return; }
+  const arquivo = arquivoDoPedido;
+  arquivoDoPedido = null;
+  try {
+    const { Funciona } = await import('./pedido/Tela.jsx');
+    if (location.hash !== FUNCIONA) return;
+    montar(el, h(Funciona, {
+      arquivo,
+      conferirSave: async buf => (await loadApp()).conferirSave(buf),
+      abrirSave: file => { location.hash = ''; load(file); },
+      receber: f => { soltarNoPedido = f; },
+    }));
+  } catch (e) {
+    console.error(e);
+    el.textContent = t('Não consegui abrir esta parte. Confira a internet e tente de novo.');
+  }
+  scrollTo(0, 0);
+}
+function pedirJogo(file) {
+  arquivoDoPedido = file;
+  location.hash = FUNCIONA;
+}
+addEventListener('hashchange', mostrarFunciona);
+ready.then(mostrarFunciona);
+
 const drop = $('#drop');
 ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')));
 // Soltar o arquivo em qualquer lugar da página (inclusive na área acima) abre o save
 addEventListener('dragover', e => e.preventDefault());
-addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) load(f); });
+addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) (soltarNoPedido || load)(f); });
 
 // Pré-carrega o resto do app quando o navegador estiver ocioso (fica pronto e entra no cache offline).
 (window.requestIdleCallback || (cb => setTimeout(cb, 1500)))(() => loadApp());

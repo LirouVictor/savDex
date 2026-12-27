@@ -135,5 +135,5 @@ export function loadSave(input, T, G, U = null, N = null, Q = null, SG = null) {
     const TS = { ...T, soulgold: SG }; // dados dos golpes da ROM (moveInfo)
     return { data: describeSoulGold(parseSoulGold(bytes), TS, SG), T: TS };
   }
-  throw new SaveError(unsupported());
+  throw Object.assign(new SaveError(unsupported()), { desconhecido: true }); // a aba "Seu save funciona?" troca a lista de jogos por uma frase curta
 }

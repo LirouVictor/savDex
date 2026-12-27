@@ -8,6 +8,7 @@ export const NEWS = [
   {
     date: '2026-12-27',
     pt: [
+      'Seu save funciona?: na tela inicial, confira se um save abre no savDex e, se não abrir, peça o jogo. O pedido já vem preenchido com o que dá para ler do save ou da ROM, e nenhum dos dois é enviado.',
       'Aba do navegador: o ícone do savDex não tem mais o fundo azul e foi redesenhado para ficar nítido nesse tamanho.',
       'Celular estreito: em espanhol, o nome das partes não cobre mais o logo nem encosta no vizinho. Nos três idiomas, a lista de golpes não corta mais as etiquetas, e "Fora da ger." não cobre mais o poder.',
       'Espanhol: o site inteiro agora também está em espanhol, com as descrições completas de golpes, habilidades e itens. Segue o idioma do navegador ou o escolhido nas Configurações.',
@@ -42,6 +43,7 @@ export const NEWS = [
       'Dex geral: Kleavor, Ursaluna e outros Pokémon ligados a Hisui não travam mais a página ao escolher a geração 8.',
     ],
     en: [
+      'Does your save work?: on the home screen, check whether a save opens in savDex and, if it does not, request the game. The request comes filled in with what can be read from the save or the ROM, and neither of them is sent.',
       'Browser tab: the savDex icon no longer has the blue background and was redrawn to stay sharp at that size.',
       'Narrow phones: in Spanish, section names no longer cover the logo or touch each other. In all three languages, the move list no longer cuts off its tags, and "Not in gen" no longer covers the power.',
       'Spanish: the whole site is now also in Spanish, with the full descriptions of moves, abilities and items. It follows your browser language or the one chosen in Settings.',
@@ -76,6 +78,7 @@ export const NEWS = [
       'Full Dex: Kleavor, Ursaluna and other Pokémon tied to Hisui no longer break the page when generation 8 is chosen.',
     ],
     es: [
+      '¿Funciona tu partida?: en la pantalla de inicio, comprueba si una partida se abre en savDex y, si no se abre, pide el juego. La petición ya viene rellena con lo que se puede leer de la partida o de la ROM, y ninguna de las dos se envía.',
       'Pestaña del navegador: el icono de savDex ya no tiene el fondo azul y se rediseñó para verse nítido en ese tamaño.',
       'Móviles estrechos: en español, los nombres de las secciones ya no tapan el logo ni se tocan entre sí. En los tres idiomas, la lista de movimientos ya no corta las etiquetas, y "Fuera de la gen." ya no tapa la potencia.',
       'Español: todo el sitio está ahora también en español, con las descripciones completas de movimientos, habilidades y objetos. Sigue el idioma del navegador o el elegido en Ajustes.',
@@ -955,12 +958,14 @@ const PRIVACY = {
   <li>As chaves de IA que você colar (localStorage). O botão <b>Apagar chave deste aparelho</b> remove a chave.</li>
   <li>Os arquivos do app (o essencial na primeira visita; o resto, como as tabelas de cada jogo, quando é usado) e os sprites já vistos (cache), para funcionar offline.</li>
   <li>As últimas páginas da Dex geral que você abriu e, se você tocar em <b>Guardar a Dex</b>, os dados dela inteira e os sprites, para abrir sem internet. O botão <b>Apagar a Dex guardada</b> apaga esses dados.</li>
+  <li>Os nomes dos jogos que você já pediu, para não pedir duas vezes.</li>
 </ul>
 <p>Limpar os dados do site no navegador apaga tudo isso.</p>
 <h3>Conexões que o app faz</h3>
 <ul>
   <li><b>Hospedagem</b>: o site é servido pelo Cloudflare Pages. Como em qualquer site, o servidor recebe dados técnicos do acesso (como o endereço IP).</li>
   <li><b>Sprites</b>: as imagens dos Pokémon e das insígnias vêm do repositório PokeAPI/sprites, no GitHub (raw.githubusercontent.com), que recebe esses pedidos de imagem.</li>
+  <li><b>Pedir suporte a um jogo, opcional</b>: só quando você toca em <b>Pedir suporte</b>, em Seu save funciona?, o navegador envia ao savDex os dados que aparecem na tela (nome do jogo, versão, página do hack e, conforme o arquivo, tamanho, console, código do jogo, título e SHA-1 da ROM) e o idioma do site. O save, a ROM e o nome do arquivo <b>não vão</b>. Os pedidos ficam num banco no Cloudflare, que só o autor do savDex vê. Para barrar pedidos repetidos, o endereço IP é transformado num código misturado a um segredo que é descartado depois daquele dia; o IP não é guardado.</li>
   <li><b>Assistente (IA), opcional</b>: só quando você toca em <b>Analisar minha equipe</b> ou <b>Montar com IA</b>, o navegador envia direto ao serviço escolhido (Google Gemini ou Groq), com a <b>sua</b> chave, a lista dos seus Pokémon (espécie, apelido, tipos, habilidade, item, natureza, stats base, IVs e golpes), cálculos do app sobre a equipe (fraquezas, cobertura, velocidade base), no Quetzal e no Unbound a lista pública dos golpes que cada membro aprende por nível, e o seu pedido, se houver. <b>Montar com IA</b> faz dois envios: o primeiro escolhe os 6; o segundo, menor, leva só essa equipe e as contas do app sobre ela, para os pontos fracos e as dicas. Não vão: o arquivo .sav, seu nome de treinador, ID e SID, o nome do arquivo, nível, EVs nem PID. Antes de enviar, o app mostra o texto exato do primeiro envio; o do segundo aparece junto com o resultado. O uso desses dados segue a política do serviço escolhido; no plano grátis, o Google pode usar o que recebe para melhorar os produtos dele.</li>
 </ul>
 <h3>Contagem de visitas</h3>
@@ -986,12 +991,14 @@ const PRIVACY = {
   <li>The AI keys you paste (localStorage). The <b>Delete key from this device</b> button removes a key.</li>
   <li>The app files (the essentials on the first visit; the rest, such as each game’s tables, when used) and the sprites you have already seen (cache), so it works offline.</li>
   <li>The last Full Dex pages you opened and, if you tap <b>Save the Dex</b>, the data of the whole Dex and the sprites, so it opens offline. The <b>Delete the saved Dex</b> button deletes that data.</li>
+  <li>The names of the games you already requested, so you do not request them twice.</li>
 </ul>
 <p>Clearing the site data in your browser erases all of this.</p>
 <h3>Connections the app makes</h3>
 <ul>
   <li><b>Hosting</b>: the site is served by Cloudflare Pages. As with any website, the server receives technical data about the visit (such as the IP address).</li>
   <li><b>Sprites</b>: Pokémon and badge images come from the PokeAPI/sprites repository on GitHub (raw.githubusercontent.com), which receives those image requests.</li>
+  <li><b>Requesting support for a game, optional</b>: only when you tap <b>Request support</b>, in Does your save work?, the browser sends savDex the details shown on the screen (game name, version, hack page and, depending on the file, size, console, game code, title and SHA-1 of the ROM) and the site language. The save, the ROM and the file name are <b>not sent</b>. Requests are kept in a database on Cloudflare that only the author of savDex sees. To block repeated requests, the IP address is turned into a code mixed with a secret that is discarded after that day; the IP is not stored.</li>
   <li><b>Assistant (AI), optional</b>: only when you tap <b>Rate my party</b> or <b>Build with AI</b>, the browser sends directly to the chosen service (Google Gemini or Groq), with <b>your</b> key, the list of your Pokémon (species, nickname, types, ability, item, nature, base stats, IVs and moves), the app’s calculations about the team (weaknesses, coverage, base Speed), in Quetzal and Unbound the public list of moves each member learns by level, and your request, if any. <b>Build with AI</b> sends two requests: the first picks the 6; the second, smaller, carries only that team and the app’s calculations about it, for the weaknesses and tips. Not sent: the .sav file, your trainer name, ID and SID, the file name, level, EVs or PID. Before sending, the app shows the exact text of the first request; the second one is shown with the result. That data is handled under the chosen service’s policy; on the free tier, Google may use what it receives to improve its products.</li>
 </ul>
 <h3>Visit counting</h3>
@@ -1017,12 +1024,14 @@ const PRIVACY = {
   <li>Las claves de IA que pegues (localStorage). El botón <b>Borrar clave de este dispositivo</b> quita la clave.</li>
   <li>Los archivos de la app (lo esencial en la primera visita; el resto, como las tablas de cada juego, cuando se usa) y los sprites ya vistos (caché), para funcionar sin conexión.</li>
   <li>Las últimas páginas de la Dex general que abriste y, si tocas <b>Guardar la Dex</b>, los datos de toda ella y los sprites, para abrirla sin internet. El botón <b>Borrar la Dex guardada</b> borra esos datos.</li>
+  <li>Los nombres de los juegos que ya has pedido, para no pedirlos dos veces.</li>
 </ul>
 <p>Borrar los datos del sitio en el navegador elimina todo esto.</p>
 <h3>Conexiones que hace la app</h3>
 <ul>
   <li><b>Alojamiento</b>: el sitio se sirve desde Cloudflare Pages. Como en cualquier sitio, el servidor recibe datos técnicos del acceso (como la dirección IP).</li>
   <li><b>Sprites</b>: las imágenes de los Pokémon y de las medallas vienen del repositorio PokeAPI/sprites, en GitHub (raw.githubusercontent.com), que recibe esas peticiones de imagen.</li>
+  <li><b>Pedir compatibilidad con un juego, opcional</b>: solo cuando tocas <b>Pedir compatibilidad</b>, en ¿Funciona tu partida?, el navegador envía a savDex los datos que aparecen en la pantalla (nombre del juego, versión, página del hack y, según el archivo, tamaño, consola, código del juego, título y SHA-1 de la ROM) y el idioma del sitio. La partida, la ROM y el nombre del archivo <b>no se envían</b>. Las peticiones se guardan en una base de datos en Cloudflare que solo ve el autor de savDex. Para frenar peticiones repetidas, la dirección IP se convierte en un código mezclado con un secreto que se descarta después de ese día; la IP no se guarda.</li>
   <li><b>Asistente (IA), opcional</b>: solo cuando tocas <b>Analizar mi equipo</b> o <b>Montar con IA</b>, el navegador envía directamente al servicio elegido (Google Gemini o Groq), con <b>tu</b> clave, la lista de tus Pokémon (especie, mote, tipos, habilidad, objeto, naturaleza, características base, IVs y movimientos), cálculos de la app sobre el equipo (debilidades, cobertura, velocidad base), en Quetzal y Unbound la lista pública de los movimientos que cada miembro aprende por nivel, y tu petición, si la hay. <b>Montar con IA</b> hace dos envíos: el primero elige a los 6; el segundo, más pequeño, lleva solo ese equipo y las cuentas de la app sobre él, para los puntos débiles y los consejos. No se envían: el archivo .sav, tu nombre de entrenador, ID y SID, el nombre del archivo, nivel, EVs ni PID. Antes de enviar, la app muestra el texto exacto del primer envío; el del segundo aparece junto con el resultado. El uso de esos datos sigue la política del servicio elegido; en el plan gratuito, Google puede usar lo que recibe para mejorar sus productos.</li>
 </ul>
 <h3>Recuento de visitas</h3>

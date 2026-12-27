@@ -8,6 +8,7 @@
 | [MAPA.md](MAPA.md) | Para achar o arquivo de uma funcionalidade |
 | [ARQUITETURA.md](ARQUITETURA.md) | Para criar um recurso, suportar um jogo ou mudar o que passa de um módulo para outro |
 | [MONTADOR.md](MONTADOR.md) | Para mexer no Montar equipe ou na parte "Com IA" |
+| [PEDIDOS.md](PEDIDOS.md) | Para mexer nos pedidos de jogos, criar o banco ou ver o que pediram |
 | [DADOS.md](DADOS.md) | Para regenerar uma tabela, usar ROM ou saves reais, ou conferir algo no próprio jogo |
 | [formatos/quetzal-save.md](formatos/quetzal-save.md) | Leitura do save do Quetzal |
 | [formatos/quetzal-rom.md](formatos/quetzal-rom.md) | IDs, golpes, evoluções, encontros e lendários do Quetzal |
