@@ -1,54 +1,109 @@
-# savDex
+<div align="center">
 
-**Abra o save do seu jogo de Pokémon no navegador e veja tudo o que tem nele.**
+<a href="https://savdex.pages.dev/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-fundo-escuro.svg">
+    <img src="docs/img/logo-fundo-claro.svg" width="372" alt="savDex">
+  </picture>
+</a>
 
-👉 **Acesse: <https://savdex.pages.dev/>**
+**Uma Pokédex completa e um leitor de saves de Pokémon, direto no navegador.**
 
-O savDex lê o arquivo de save do emulador e mostra o treinador, a equipe e todas as caixas do PC, com stats, IVs, EVs, natureza, habilidade e golpes de cada Pokémon. Também tem uma Pokédex do jogo, um montador de equipes a partir das equipes do competitivo e exportação para planilha, Pokémon Showdown ou JSON.
+### [👉 Abrir o savDex](https://savdex.pages.dev/)
 
-Tudo roda no seu aparelho: o save **não é enviado para nenhum servidor**. Funciona no celular, no computador e offline depois da primeira visita (dá para instalar como app).
+Grátis, sem cadastro e sem instalar nada.
 
-Não tem um save à mão? Toque em **Ver um save de exemplo** na tela inicial.
+**Português** · [English](README.en.md)
+
+<img src="docs/img/pt/capa.png" alt="savDex no computador, com a página do Garchomp na Dex geral, e no celular, com o resumo de um save">
+
+</div>
+
+O savDex tem duas partes, que você troca no topo da tela:
+
+- **Dex geral**: Pokémon, golpes, habilidades, tipos, itens e naturezas dos jogos oficiais, da geração 1 à 9. Não precisa de save.
+- **Save**: abra o arquivo de save do seu jogo e veja o treinador, a equipe e todas as caixas do PC. Funciona com jogos oficiais de GBA e DS e com as ROM hacks Quetzal, Unbound e SoulGold.
+
+O save é lido no seu aparelho e **não é enviado para nenhum servidor**. O app só lê o arquivo, nunca o altera.
+
+## Dex geral
 
 <p align="center">
-  <img src="docs/img/celular-inicio.png" width="24%" alt="Tela inicial: abrir o save ou ver um save de exemplo">
-  <img src="docs/img/celular-save.png" width="24%" alt="Resumo do treinador: tempo de jogo, dinheiro, insígnias e Pokédex">
-  <img src="docs/img/celular-pc.png" width="24%" alt="Caixa do PC com busca e filtros">
-  <img src="docs/img/celular-pokedex.png" width="24%" alt="Pokédex do jogo">
+  <img src="docs/img/pt/dex-pokemon.png" width="170" alt="Página do Charizard: tipos, habilidades e dano recebido">
+  <img src="docs/img/pt/dex-versus.png" width="170" alt="Garchomp e Dragonite lado a lado, com os stats comparados">
+  <img src="docs/img/pt/dex-tipos.png" width="170" alt="Tipos Water e Ground combinados, com fraquezas e resistências">
+  <img src="docs/img/pt/dex-times.png" width="170" alt="Times do Mundial de 2026, por colocação">
 </p>
 
-## Jogos suportados
+- **Por geração**: escolha uma geração e veja stats, tipos, golpes e habilidades como eram nela, com uma aba para o que mudou.
+- **Página de cada Pokémon**: habilidades, dano recebido, stats base e nos níveis 50 e 100, linha evolutiva, golpes e a versão brilhante. Megas e Primals têm página própria.
+- **Versus**: dois Pokémon lado a lado.
+- **Tipos**: um tipo ou dois combinados, com o que é forte e fraco contra eles e quais Pokémon têm a combinação.
+- **Competitivo**: golpes, itens, habilidades e parceiros mais usados, pelas estatísticas do Smogon (gerações 3, 4, 5, 8 e 9).
+- **Times**: equipes da fase final do Mundial de 2023 a 2026 e de finais de torneio do Smogon.
+- **Busca geral**: a lupa do topo procura em tudo de uma vez.
+
+## Seu save
+
+<p align="center">
+  <img src="docs/img/pt/save-resumo.png" width="170" alt="Resumo do save: tempo de jogo, dinheiro, insígnias, Pokédex e equipe">
+  <img src="docs/img/pt/save-pc.png" width="170" alt="Uma caixa do PC, com busca e filtros">
+  <img src="docs/img/pt/save-pokemon.png" width="170" alt="Detalhe de um Garchomp do save: natureza, item, habilidade e golpes">
+  <img src="docs/img/pt/save-montar.png" width="170" alt="Equipe do competitivo adaptada aos Pokémon do save">
+</p>
+
+- **Resumo**: tempo de jogo, dinheiro, insígnias e o que ainda falta na Pokédex.
+- **Equipe e PC**: stats, IVs, EVs, natureza, habilidade, item, Hidden Power e golpes de cada Pokémon, com busca e filtros em todas as caixas.
+- **Análise da equipe**: fraquezas, resistências e cobertura dos golpes.
+- **Dex do jogo**: os Pokémon, golpes e habilidades do jogo do seu save, incluindo os das ROM hacks. No Quetzal, mostra no mapa onde encontrar cada Pokémon.
+- **Montar equipe**: no Quetzal e no SoulGold, parte de equipes reais do competitivo e adapta com os Pokémon que você tem, dizendo o que ensinar e qual item dar. Nos outros jogos, monta a equipe só com os seus Pokémon.
+- **O que mudou**: ao abrir o save depois de jogar, mostra quem chegou, evoluiu, subiu de nível ou aprendeu golpes.
+- **Guardar e compartilhar**: equipes salvas, imagem da equipe e exportação para planilha (CSV), Pokémon Showdown ou JSON.
+
+### Jogos suportados
 
 | | Jogos |
 |---|---|
-| **ROM hacks** | Pokémon Quetzal, Pokémon Unbound, Pokémon SoulGold |
-| **GBA** | Emerald, FireRed / LeafGreen, Ruby / Sapphire |
+| **ROM hacks de GBA** | Quetzal (testado na Alpha 9), Unbound (2.1 em diante), SoulGold |
+| **GBA** | Ruby / Sapphire, Emerald, FireRed / LeafGreen |
 | **DS** | Diamond / Pearl, Platinum, HeartGold / SoulSilver, Black / White, Black 2 / White 2 |
 
-Aceita o `.sav` do emulador, o `.dsv` do DeSmuME e os exports do GameShark/SharkPort (`.sps`) e do Action Replay DS (`.duc`). Todos os formatos foram conferidos com saves reais; um arquivo que não é de um jogo suportado mostra um aviso em vez de dados errados.
+Um arquivo de outro jogo mostra um aviso, em vez de dados errados.
 
-## O que dá para fazer
+### Como abrir o save
 
-- **Resumo do save**: tempo de jogo, dinheiro, insígnias e Pokédex, com a lista do que ainda falta capturar (e quem você consegue evoluindo).
-- **Equipe e PC**: uma caixa por vez, com o detalhe de cada Pokémon: stats, IVs, EVs, natureza, habilidade, Hidden Power, dano recebido por tipo, linha evolutiva e golpes que ele aprende.
-- **Busca**: por nome, espécie, golpe, habilidade ou item em todas as caixas, com filtros (shiny, habilidade oculta, gênero, 6 IVs 31, tipo).
-- **Análise da equipe**: fraquezas, resistências e cobertura dos golpes.
-- **Dex**: Pokédex, golpes e habilidades do jogo do save, com filtros, comparação lado a lado e, no Quetzal, onde encontrar cada Pokémon no mapa.
-- **Montar equipe**: parte de equipes reais do competitivo (Smogon, inclusive finais de torneio) e adapta com os Pokémon que você tem, dizendo o que ensinar, qual item dar e como a equipe joga.
-- **O que mudou**: ao abrir o save de novo, mostra quem chegou, evoluiu, subiu de nível ou aprendeu golpes.
-- **Equipes salvas** e **imagem da equipe** para compartilhar.
-- **Exportar**: planilha (CSV), texto do Pokémon Showdown ou JSON.
-- **Português e inglês** (nas Configurações, a engrenagem do topo).
+1. Ache o arquivo no seu emulador. No Android, ele costuma ficar na pasta de saves do My Boy!, do Pizza Boy ou do RetroArch.
+2. Entre em <https://savdex.pages.dev/> e toque em **Abrir meu save**. No computador, dá para arrastar o arquivo até a página.
+3. Na próxima visita, o último save abre sozinho.
 
-<p align="center">
-  <img src="docs/img/computador-save.png" width="49%" alt="Página do save no computador: treinador, equipe e PC">
-  <img src="docs/img/computador-montar.png" width="49%" alt="Montar equipe: equipe do competitivo adaptada ao save">
-</p>
+São aceitos `.sav`, `.dsv` (DeSmuME), `.sps` (GameShark) e `.duc` (Action Replay DS).
+
+Sem um save à mão? Toque em **Ver um save de exemplo**.
+
+## Do seu jeito
+
+<img src="docs/img/pt/estilos.png" alt="A página do Gengar nos estilos Pixelado e Arredondado, cada um no tema claro e no escuro">
+
+- **Dois estilos**, Pixelado e Arredondado, com tema claro e escuro.
+- **Português e inglês**. Os nomes de Pokémon, golpes, itens e habilidades ficam em inglês nos dois.
+- **Celular e computador**. Dá para instalar como app pelo navegador.
+- **Sem internet**: as páginas que você já viu continuam abrindo, e em Configurações dá para guardar a Dex geral inteira no aparelho.
 
 ## Privacidade
 
-O save é lido no navegador. Uma cópia do último save fica guardada só no seu aparelho para abrir sozinha na próxima visita (dá para apagar). A única coisa que sai do aparelho é opcional: a parte "Com IA" do montador, que manda a lista dos Pokémon (nunca o arquivo) ao serviço que você escolher, com a sua própria chave.
+- O arquivo do save não sai do aparelho. Uma cópia do último fica guardada só no seu navegador, e o botão **Esquecer este save** a apaga.
+- Não há conta, anúncios nem cookies. O site conta visitas com o Cloudflare Web Analytics, que não recebe nada do seu save.
+- **Com IA**, no Montar equipe, é opcional. Se você usar, a lista dos seus Pokémon (nunca o arquivo) vai para o serviço que você escolher, Google Gemini ou Groq, com a sua própria chave.
 
----
+O texto completo está em [Privacidade](https://savdex.pages.dev/#privacidade), no site.
 
-Projeto de fã, sem vínculo com Nintendo, Game Freak, The Pokémon Company ou com os autores dos ROM hacks. Sprites do repositório [PokeAPI/sprites](https://github.com/PokeAPI/sprites). Os detalhes técnicos ficam em [`docs/INDEX.md`](docs/INDEX.md).
+## Por dentro
+
+Site estático feito com [Astro](https://astro.build/) e [Preact](https://preactjs.com/), publicado no Cloudflare Pages. Para mexer no código, comece pelo [`AGENTS.md`](AGENTS.md) e pelo [índice dos documentos](docs/INDEX.md).
+
+## Créditos
+
+- Dados: [Pokémon Showdown](https://pokemonshowdown.com/), [PokeAPI](https://pokeapi.co/), [Smogon](https://www.smogon.com/) e [Victory Road](https://victoryroad.pro/).
+- Sprites: [PokeAPI/sprites](https://github.com/PokeAPI/sprites).
+
+Projeto de fã, sem vínculo com Nintendo, Game Freak, The Pokémon Company ou com os autores das ROM hacks.
