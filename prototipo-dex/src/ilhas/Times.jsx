@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { useDados, useLista } from './estado.js';
 import { endereco } from '../chave.js';
-import { Falha, Icone, MostrarMais, Tipo, link, semAcento, useAosPoucos, useFiltros } from './pecas.jsx';
+import { Falha, Icone, Menu, MostrarMais, Tipo, link, semAcento, useAosPoucos, useFiltros } from './pecas.jsx';
 
 const PASSO = 20, ACHADOS = 6;
 const FONTES = [['mundial', 'Mundial (duplas)'], ['smogon', 'Smogon (individual)']];
@@ -83,9 +83,7 @@ export default function Times({ mundial }) {
       <div class="win-title"><h1 id="times-h">Times</h1>{fonte ? <small>{l.length} {l.length === 1 ? 'time' : 'times'}</small> : null}</div>
       <div class="bt-tabs time-fontes" role="group" aria-label="De onde são os times">{FONTES.map(([k, nome]) => <button key={k} type="button" aria-pressed={String(f.de === k)} aria-selected={String(f.de === k)} onClick={() => mudar({ de: k, grupo: '' })}>{nome}</button>)}</div>
       <div class="search-form time-form">
-        <select aria-label={noSmogon ? 'Formato' : 'Ano'} value={f.grupo} onChange={e => mudar({ grupo: e.currentTarget.value })}>
-          <option value="">{noSmogon ? 'Todos os formatos' : 'Todos os anos'}</option>{grupos.map(([k, nome]) => <option key={k} value={k}>{nome}</option>)}
-        </select>
+        <Menu aria-label={noSmogon ? 'Formato' : 'Ano'} valor={f.grupo} mudar={grupo => mudar({ grupo })} opcoes={[['', noSmogon ? 'Todos os formatos' : 'Todos os anos'], ...grupos]} />
         <Escolha times={doGrupo} atual={f.pokemon} escolher={pokemon => mudar({ pokemon })} />
       </div>
     </section>

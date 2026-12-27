@@ -122,7 +122,7 @@ function ListaDeGolpes({ titulo, linhas, dic, g, aberta, coluna }) {
         <li class={`lm lm-head${c}`} aria-hidden="true">{coluna ? <span>{coluna}</span> : null}<span>Golpe</span><span>Tipo</span><span>Cat.</span><span>Poder</span></li>
         {linhas.map(([rotulo, i], n) => {
           const [url, nome, v] = dic[i];
-          const [tipo, cat, poder] = na(v, g);
+          const [tipo, cat, poder] = na(v, g) || v[0][1];
           return (
             <li class={`lm${c}`} key={n}>
               {coluna ? <span class="lm-lv">{rotulo === '0' ? 'Evo.' : rotulo || '—'}</span> : null}
@@ -151,6 +151,7 @@ function Golpes({ golpes, dic, g }) {
       <ListaDeGolpes titulo="Por tutor" linhas={l[2]} dic={dic} g={de} />
       <ListaDeGolpes titulo="De ovo" linhas={l[3]} dic={dic} g={de} />
       <ListaDeGolpes titulo="Só antes de evoluir" linhas={l[4]} dic={dic} g={de} />
+      {l.flat().some(([, i]) => !na(dic[i][2], de)) ? <p class="hint">Alguns destes golpes só têm valores da geração 9 na nossa fonte, e são esses que aparecem.</p> : null}
     </>
   );
 }

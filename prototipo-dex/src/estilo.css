@@ -139,7 +139,7 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
 .dex-fila { gap: 8px; margin-right: -16px; padding-right: 16px; }
 .dex-gaveta { display: grid; gap: 8px; padding: 12px; background: var(--win); clip-path: var(--degrau); }
 .dex-gaveta[hidden] { display: none; }
-.dex-gaveta :is(input, select) { background: var(--win-2) !important; }
+.dex-gaveta :is(input, select) { background-color: var(--win-2) !important; }
 .dex-gaveta .pdx-qchip { background-color: var(--win-2); }
 .dex-gaveta .pdx-qchip[aria-pressed="true"] { background-color: var(--accent); }
 /* Página do Pokémon: o topo vai de borda a borda, com a cor do tipo, e cada seção é um cartão */

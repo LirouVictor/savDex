@@ -250,6 +250,12 @@ describe('Dex nacional', () => {
     // A mega nunca muda o HP: serve de prova de que a forma de origem está certa
     for (const m of MEGAS) { const p = paginaMega(m); expect(p.v.at(-1)[1][1][0], m.url).toBe(p.base.at(-1)[1][0]); }
   });
+  it('todo golpe da lista de um Pokémon tem ao menos um valor, mesmo os de Hisui que a fonte só conhece na 9', () => {
+    const p = paginaEspecie(especie('Kleavor')), stone = p.dic.find(d => d[1] === 'Stone Axe');
+    expect(na(stone[2], 8)).toBeNull(); // a tela usa stone[2][0], sem parar
+    expect(stone[2][0][1]).toEqual(['rock', 0, 65]);
+    for (const e of ESPECIES) for (const d of paginaEspecie(e).dic) if (!d[2][0]?.[1]) throw new Error(`${e.n}: ${d[1]}`);
+  });
   it('outras formas vêm com sprite, tipos e BST, inclusive as regionais', () => {
     const f = (n, forma) => paginaEspecie(especie(n, forma)).formas;
     expect(f('Vulpix')).toEqual([{ url: 'vulpix-alola', nome: 'Alola', sp: 10103, g: 7, tipos: [[7, ['ice']]], bst: [[7, 299]] }]);

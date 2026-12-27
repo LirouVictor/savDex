@@ -533,7 +533,7 @@ main > *, #out > * { min-width: 0; }
 .box-nav { display: grid; grid-template-columns: 50px 1fr 50px; gap: 4px; /* 44px do botão e 3px de margem de cada lado */ align-items: center; margin-bottom: 14px; }
 .box-nav select {
   min-height: 44px; width: 100%; padding: 6px 10px; font: .95rem var(--pixel); text-transform: uppercase;
-  color: var(--ink); background: var(--win-2); border: 0; clip-path: var(--degrau); border-radius: 0;
+  color: var(--ink); background-color: var(--win-2); border: 0; clip-path: var(--degrau); border-radius: 0;
 }
 .box-grid {
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px;
@@ -676,7 +676,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 ::placeholder { color: var(--muted); opacity: 1; }
 .search-form input, .search-form select {
   min-height: 44px; width: 100%; padding: 6px 10px; font: inherit; color: var(--ink);
-  background: var(--win-2); border: 0; border-radius: 0; clip-path: var(--degrau);
+  background-color: var(--win-2); border: 0; border-radius: 0; clip-path: var(--degrau);
 }
 .search-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 /* Filtros da busca como os filtros da Pokédex e as abas do montador (antes, botões grandes em três fileiras tortas) */
@@ -1023,25 +1023,30 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 }
 
 /*
- * Listas de seleção no estilo do app, todas iguais (busca, caixa do PC, serviço de IA, preparo do montador). Com select
- * personalizável, a lista aberta também; nos outros navegadores, a seta desenhada aqui no lugar da do sistema.
+ * Menus (todo `select` do save e da Dex geral): um molde só, preso ao elemento. Quem precisa de outro tamanho ou cor muda
+ * só isso; `appearance` e a seta são daqui. Com select personalizável, a lista aberta também é nossa; nos outros
+ * navegadores a lista é a do sistema, com a seta desenhada aqui.
  */
-.search-form select, .box-nav select, select.ai-input {
-  appearance: none; padding-right: 30px; cursor: pointer;
-  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
-  background-size: 6px 6px; background-position: calc(100% - 16px) 50%, calc(100% - 10px) 50%; background-repeat: no-repeat;
-}
-@supports (appearance: base-select) {
-  .search-form select, .box-nav select, select.ai-input { appearance: base-select; padding-right: 10px; background-image: none; align-items: center; }
-  .search-form select::picker-icon, .box-nav select::picker-icon, select.ai-input::picker-icon { color: var(--ink); }
-  .search-form select::picker(select), .box-nav select::picker(select), select.ai-input::picker(select) {
-    appearance: base-select; border: 0; padding: 4px; background: var(--win); color: var(--ink);
-    box-shadow: inset 0 0 0 3px var(--edge); max-height: 60vh;
+select { cursor: pointer; }
+@supports not (appearance: base-select) {
+  select {
+    appearance: none; padding-right: 30px !important; background: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 16px) 50% / 6px 6px no-repeat, linear-gradient(135deg, currentColor 50%, transparent 50%) calc(100% - 10px) 50% / 6px 6px no-repeat;
   }
-  .search-form select option, .box-nav select option, select.ai-input option { padding: 8px 10px; min-height: 40px; }
-  .search-form select option:checked, .box-nav select option:checked, select.ai-input option:checked { background: var(--accent); color: var(--accent-ink); }
-  .search-form select option:hover, .box-nav select option:hover, select.ai-input option:hover { background: var(--win-2); }
-  .search-form select option::checkmark, .box-nav select option::checkmark, select.ai-input option::checkmark { display: none; }
+}
+select option { background: var(--win); color: var(--ink); font: 1rem var(--body); letter-spacing: normal; text-transform: none; }
+@supports (appearance: base-select) {
+  select, select::picker(select) { appearance: base-select; }
+  select { align-items: center; }
+  select::picker-icon { color: currentColor; }
+  select::picker(select) {
+    border: 0; margin: 6px 3px; padding: 4px; max-height: min(60vh, 100% - 12px); /* 100% = o espaço que há até a borda da tela, menos a margem; o navegador escolhe o lado maior */ background: var(--win); color: var(--ink);
+    box-shadow: -3px 0 0 var(--edge), 3px 0 0 var(--edge), 0 -3px 0 var(--edge), 0 3px 0 var(--edge);
+  }
+  select:not(:has(option:nth-child(7)))::picker(select) { position-try-order: normal; } /* lista curta: para baixo, se couber */
+  select option { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; }
+  select option::checkmark { display: none; }
+  select option:is(:hover, :focus-visible) { background: var(--win-2); outline: 0; }
+  select option:checked { background: var(--accent); color: var(--accent-ink); }
 }
 
 /* O que mudou (histórico) */
@@ -1773,12 +1778,7 @@ body.dex-mode #out > .grp:not(#grp-dex), body.dex-mode #saved-note { display: no
 .pdx-form .r-main b { font-size: .88rem; padding-right: 84px; display: block; }
 
 /* Seletor com cara de filtro rápido */
-select.pdx-qchip {
-  appearance: none; field-sizing: content; border-radius: 0; padding-right: 26px; cursor: pointer;
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
-  background-size: 5px 5px; background-position: right 14px center, right 9px center; background-repeat: no-repeat;
-}
-select.pdx-qchip option { background: var(--win); color: var(--ink); font-family: var(--body); text-transform: none; }
+select.pdx-qchip { field-sizing: content; border-radius: 0; }
 .search-form select.pdx-qchip[data-on], .pdx-qchip[aria-expanded="true"] { background-color: var(--accent); color: var(--accent-ink); }
 
 /* Configurações (src/ui/config.js) */

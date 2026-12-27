@@ -4,8 +4,8 @@ import { useMemo } from 'preact/hooks';
 import { atacando, defendendo } from '../dados/tipos-combinados.js';
 import { tiposEm } from '../dados/dano.js';
 import { GERACOES, MARCA } from '../geracoes.js';
-import { escolherGeracao, useGeracao, useLista } from './estado.js';
-import { Falha, Mon, MostrarMais, RAIZ, Tipo, useAosPoucos, useFiltros, vezes } from './pecas.jsx';
+import { useGeracao, useLista } from './estado.js';
+import { EscolhaGeracao, Falha, Mon, MostrarMais, RAIZ, Tipo, useAosPoucos, useFiltros, vezes } from './pecas.jsx';
 
 const TODAS = GERACOES.map(x => x.g);
 const PASSO = 24;
@@ -45,12 +45,7 @@ export default function Tipos() {
   return <>
     <section class="win" aria-labelledby="tipos-h">
       <div class="win-title"><h1 id="tipos-h">Tipos</h1><small>{nome || 'escolha um ou dois'}</small></div>
-      <div class="dex-jogo search-form">
-        <label for="geracao">Ver como na</label>
-        <select id="geracao" value={String(g)} onChange={e => escolherGeracao(Number(e.currentTarget.value))}>
-          {TODAS.map(x => <option key={x} value={String(x)}>Geração {x}</option>)}
-        </select>
-      </div>
+      <EscolhaGeracao g={g} gs={TODAS} />
       <div class="dex-tipos" role="group" aria-label="Tipos, até dois">
         {existem.map(t => <button key={t} type="button" class={`t-${t}`} aria-pressed={String(tipos.includes(t))} onClick={() => tocar(t)}>{t}</button>)}
       </div>
