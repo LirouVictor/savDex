@@ -4,8 +4,13 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
+import { COM_TEXTO } from './src/chave.js';
+
 const TEMPLATE = new URL('../src/sw-template.js', import.meta.url);
 const sha = (texto, forma) => createHash('sha256').update(texto).digest(forma);
+
+// A Dex geral em português e em inglês
+const RAIZES = ['dex/', 'dex/en/'];
 
 /** O que o app do save precisa para abrir: a entrada, src/app.js e o que os dois importam direto. */
 function essencial(pacotes) {
@@ -30,7 +35,8 @@ function essencial(pacotes) {
 function serviceWorker(dist, pacotes) {
   const base = essencial(pacotes);
   // A página que diz que não há internet precisa do script do cabeçalho
-  for (const [f] of readFileSync(`${dist}dex/sem-internet/index.html`, 'utf8').matchAll(/assets\/[\w.-]+\.js/g)) { base.add(f); pacotes[f]?.importa.forEach(i => base.add(i)); }
+  const avisos = RAIZES.map(r => `${r}sem-internet/`);
+  for (const p of avisos) for (const [f] of readFileSync(`${dist}${p}index.html`, 'utf8').matchAll(/assets\/[\w.-]+\.js/g)) { base.add(f); pacotes[f]?.importa.forEach(i => base.add(i)); }
   const arquivos = readdirSync(dist, { recursive: true, withFileTypes: true }).filter(e => e.isFile())
     .map(e => `${e.parentPath}/${e.name}`.replaceAll('//', '/').slice(dist.length));
   // .woff só é usado em navegadores muito antigos
@@ -38,9 +44,9 @@ function serviceWorker(dist, pacotes) {
   // O que não é JS é pequeno e entra sempre; as imagens do pacote (mapas das regiões do Quetzal) e a fonte do estilo
   // Arredondado, só quando forem usadas
   const ja = f => (f.endsWith('.js') ? base.has(f) : !(f.startsWith('assets/') && (f.endsWith('.png') || /fredoka/.test(f))));
-  const lista = ['./', './dex/sem-internet/', ...fora.filter(ja).sort().map(f => './' + f)], depois = fora.filter(f => !ja(f)).sort().map(f => './' + f);
+  const lista = ['./', ...avisos.map(p => `./${p}`), ...fora.filter(ja).sort().map(f => './' + f)], depois = fora.filter(f => !ja(f)).sort().map(f => './' + f);
   // Os nomes em assets/ mudam com o conteúdo; a página e o que vem de public/, não
-  const versao = sha([...lista, ...depois].join('\n') + ['index.html', 'dex/sem-internet/index.html', ...fora.filter(f => !f.startsWith('assets/'))].map(f => sha(readFileSync(dist + f), 'hex')).join(''), 'hex').slice(0, 12);
+  const versao = sha([...lista, ...depois].join('\n') + ['index.html', ...avisos.map(p => `${p}index.html`), ...fora.filter(f => !f.startsWith('assets/'))].map(f => sha(readFileSync(dist + f), 'hex')).join(''), 'hex').slice(0, 12);
   writeFileSync(`${dist}sw.js`, readFileSync(TEMPLATE, 'utf8').replace('__VERSION__', versao)
     .replace('__PRECACHE__', () => JSON.stringify(lista)).replace('__LAZY__', () => JSON.stringify(depois)));
   return `service worker: ${lista.length} arquivos na instalação, ${depois.length} sob demanda`;
@@ -50,19 +56,21 @@ function serviceWorker(dist, pacotes) {
 const PESO_DA_IMAGEM = 875;
 
 /**
- * dist/dex/offline.json: o que "Guardar a Dex" baixa, com a marca do conteúdo de cada arquivo. São as listas, os dados de
+ * dist/dex/offline.json e dist/dex/en/offline.json: o que "Guardar a Dex" baixa, com a marca do conteúdo de cada arquivo. São as listas, os dados de
  * todas as páginas em pacotes e a página avulsa que os desenha; as milhares de páginas prontas ficam de fora.
  */
-function dexInteira(dist, pacotes) {
+function dexInteira(dist, pacotes, raiz) {
   // Sem isto o aparelho descobre os códigos da página avulsa um de cada vez, e ela demora mais a aparecer
-  const avulsa = `${dist}dex/avulsa/index.html`, html = readFileSync(avulsa, 'utf8'), precisa = new Set();
+  const avulsa = `${dist}${raiz}avulsa/index.html`, html = readFileSync(avulsa, 'utf8'), precisa = new Set();
   const juntar = f => { if (precisa.has(f)) return; precisa.add(f); (pacotes[f]?.importa || []).forEach(juntar); };
   for (const [, f] of html.matchAll(/(?:component|renderer)-url="\/(assets\/[\w.-]+\.js)"/g)) juntar(f);
   if (precisa.size < 3) throw new Error('não achei os códigos da página avulsa');
   writeFileSync(avulsa, html.replace('</head>', () => `${[...precisa].map(f => `<link rel="modulepreload" href="/${f}">`).join('')}</head>`));
 
-  const paginas = readdirSync(`${dist}dex`, { withFileTypes: true }).filter(e => e.isDirectory() && existsSync(`${dist}dex/${e.name}/index.html`)).map(e => `dex/${e.name}/`).concat('dex/');
-  const nomes = new Set([...paginas, ...readdirSync(`${dist}dex/dados`).map(f => `dex/dados/${f}`)]);
+  const paginas = readdirSync(dist + raiz, { withFileTypes: true }).filter(e => e.isDirectory() && !RAIZES.includes(`${raiz}${e.name}/`) && existsSync(`${dist}${raiz}${e.name}/index.html`)).map(e => `${raiz}${e.name}/`).concat(raiz);
+  // As listas sem frases são as mesmas nos dois idiomas
+  const listas = readdirSync(`${dist}dex/dados`).map(f => `${COM_TEXTO.test(f) ? raiz : 'dex/'}dados/${f}`);
+  const nomes = new Set([...paginas, ...listas]);
   const somar = f => { if (nomes.has(f)) return; nomes.add(f); (pacotes[f]?.importa || []).forEach(somar); };
   for (const p of paginas) for (const [f] of readFileSync(`${dist}${p}index.html`, 'utf8').matchAll(/assets\/[\w.-]+\.(js|css)/g)) somar(f);
   for (const f of readdirSync(`${dist}assets`)) if (/\.woff2$/.test(f)) nomes.add(`assets/${f}`);
@@ -74,8 +82,8 @@ function dexInteira(dist, pacotes) {
     arquivos[`/${f}`] = sha(b, 'hex').slice(0, 10);
   }
   const mb = Math.round(bytes / 1e5) / 10;
-  writeFileSync(`${dist}dex/offline.json`, JSON.stringify({ v: sha(JSON.stringify(arquivos), 'hex').slice(0, 12), mb, arquivos }));
-  return `Dex sem internet: ${nomes.size} arquivos, ${mb} MB`;
+  writeFileSync(`${dist}${raiz}offline.json`, JSON.stringify({ v: sha(JSON.stringify(arquivos), 'hex').slice(0, 12), mb, arquivos }));
+  return `Dex sem internet (/${raiz}): ${nomes.size} arquivos, ${mb} MB`;
 }
 
 /** A regra de segurança (CSP) precisa do hash de cada script embutido nas páginas; sem ele o navegador os bloqueia. */
@@ -115,7 +123,7 @@ export default function publicar() {
       'astro:build:done': ({ dir, logger }) => {
         const dist = fileURLToPath(dir);
         logger.info(seguranca(dist));
-        logger.info(dexInteira(dist, pacotes));
+        for (const r of RAIZES) logger.info(dexInteira(dist, pacotes, r));
         logger.info(serviceWorker(dist, pacotes));
       },
     },

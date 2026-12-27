@@ -6,6 +6,7 @@ import { useRef, useState } from 'preact/hooks';
 import { t } from './i18n.js';
 import { achar, doDia, enderecoDe } from './inicio.js';
 import { Sprite, Tipo } from './pecas/base.jsx';
+import { raiz } from './ui/raiz.js';
 import { iconUrl, spriteUrl } from './ui/sprites.js';
 
 const ICONE = { golpes: 'bolt', habilidades: 'spark', itens: 'bolsa' };
@@ -55,7 +56,7 @@ function Busca() {
   };
   const ir = async e => {
     e.preventDefault();
-    if (!campo.current.value.trim()) { location.href = '/dex/'; return; }
+    if (!campo.current.value.trim()) { location.href = raiz(); return; }
     const x = await mostrar();
     if (x) location.href = enderecoDe(x);
   };

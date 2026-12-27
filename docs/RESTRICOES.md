@@ -43,7 +43,10 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **Dados novos na página de um Pokémon, golpe, habilidade ou item da Dex geral** precisam entrar também em `site/src/dados/pacotes.js`; senão a página funciona na internet e sai incompleta sem ela.
 - **Dados de muitas páginas não vão num arquivo só**: com 10 MB, o aparelho lia tudo a cada Pokémon aberto sem internet, e a tela demorava a aparecer. Por isso as partes (`PARTES`, em `site/src/chave.js`).
 - **Parte interativa que só existe no aparelho (`client:only`) sai vazia do servidor**: ponha um `slot="fallback"` com o aviso de espera.
-- **Os nomes dos caches da Dex** (`qsv-dex-v1`, `qsv-dex-imagens-v1`, `offline.json`) estão em `src/sw-template.js` e em `src/ui/dex-offline.js`. Mudou num, mude no outro.
+- **`t()` na Dex geral só dentro de função**: a geração do site faz as páginas em português e em inglês no mesmo processo, e uma constante do módulo ficaria no idioma da primeira. Pelo mesmo motivo, toda página nova chama `usarIdioma(Astro.params)` antes de montar os dados, e o endereço vem de `raiz()`.
+- **Lista nova com frases em `/dex/dados/`** precisa entrar em `COM_TEXTO` (`site/src/chave.js`); senão a Dex em inglês baixa a portuguesa.
+- **O `astro preview` manda `Vary: Origin`**, e sem internet o navegador não acha os códigos guardados. Teste o uso sem internet com um servidor de arquivos simples sobre o `dist/`.
+- **Os nomes dos caches da Dex** (`qsv-dex-v1`, `qsv-dex-imagens-v1`, os dois `offline.json`) estão em `src/sw-template.js` e em `src/ui/dex-offline.js`. Mudou num, mude no outro.
 
 ## Compatibilidade
 

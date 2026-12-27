@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { ATUAL, GERACOES } from '../geracoes.js';
-import { RAIZ } from '../raiz.js';
+import { COM_TEXTO } from '../chave.js';
+import { raiz } from '../../../src/ui/raiz.js';
 
 // A geração dos valores nas páginas e a que filtra as listas. Só a escolha na lista muda as duas: ver o Charizard na
 // geração 1 não pode deixar a lista filtrada na volta.
@@ -80,7 +81,7 @@ export function useVizinhos(tipo, url, daPagina) {
 const listas = new Map();
 /** Uma lista ("g3-golpes", "nomes"), baixada uma vez por página. */
 function baixar(nome) {
-  if (!listas.has(nome)) listas.set(nome, fetch(`${RAIZ}dados/${nome}.json`)
+  if (!listas.has(nome)) listas.set(nome, fetch(`${COM_TEXTO.test(nome) ? raiz() : raiz('pt')}dados/${nome}.json`)
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .catch(e => { listas.delete(nome); throw e; }));
   return listas.get(nome);

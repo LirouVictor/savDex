@@ -6,17 +6,22 @@ import '../../../src/styles/main.css';
 import '../estilo.css';
 import '../../../src/styles/redondo.css';
 import Icones from '../pecas/Icones.astro';
-import { RAIZ } from '../raiz.js';
+import { raiz } from '../../../src/ui/raiz.js';
+import { SCRIPT_EN } from '../idioma.js';
+import { getLang, setLang, t } from '../../../src/i18n.js';
 
 /** `lado` = "save" ou "dex"; `tipo` pinta o cabeçalho com a cor do tipo do Pokémon. */
 const { titulo, descricao, lado, tipo, indexar = true } = Astro.props;
 const save = lado === 'save';
+// A página do save sai em português, e src/main.js troca os textos (data-i18n); as da Dex saem prontas nos dois idiomas
+if (save) setLang('pt');
+const en = getLang() === 'en';
 // Na página do save, a tela inicial é ela mesma: o logo não é link
 const Marca = save ? 'div' : 'a';
-const daMarca = save ? {} : { href: '/', 'aria-label': 'savDex, tela inicial' };
+const daMarca = save ? {} : { href: '/', 'aria-label': t('savDex, tela inicial') };
 ---
 <!doctype html>
-<html lang="pt-BR">
+<html lang={en ? 'en' : 'pt-BR'} data-idioma={save ? undefined : getLang()}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,23 +52,33 @@ const daMarca = save ? {} : { href: '/', 'aria-label': 'savDex, tela inicial' };
       r.dataset.langWait = '';
       setTimeout(() => { delete r.dataset.langWait; }, 3000);
     }
-  </script> : null}
+  </script> : <script is:inline>
+    // Cada página existe nos dois idiomas: abre no escolhido nas Configurações ou, sem escolha, no do navegador (igual a
+    // src/i18n.js). Sem internet fica como está, porque a outra pode não estar guardada.
+    try {
+      let quer = null;
+      try { quer = localStorage.getItem('lang'); } catch {}
+      if (quer !== 'pt' && quer !== 'en') quer = /^pt\b/i.test(navigator.language || 'pt') ? 'pt' : 'en';
+      if (quer !== document.documentElement.dataset.idioma && navigator.onLine !== false) location.replace(location.pathname.replace(/^\/dex\/(en\/)?/, quer === 'en' ? '/dex/en/' : '/dex/') + location.search + location.hash);
+    } catch {}
+  </script>}
+  {en ? <script is:inline src={`/assets/${SCRIPT_EN}.js`}></script> : null}
 </head>
 <body>
-  <a class="skip" href="#main" data-i18n>Pular para o conteúdo</a>
+  <a class="skip" href="#main" data-i18n>{t('Pular para o conteúdo')}</a>
   <Icones />
   <header class={`topbar${tipo ? ` top-tipo t-${tipo}` : ''}`}>
     <Marca class="brand dex-marca" {...daMarca}>
       <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg>
       <span class="brand-name">sav<b>Dex</b></span>
     </Marca>
-    <nav class="troca" aria-label="Dex geral ou save" data-i18n-attr="aria-label">
-      {save ? <><a href={RAIZ} id="ir-dex" data-i18n>Dex<span class="troca-extra"> geral</span></a><span aria-current="page">Save</span></>
-        : <><span aria-current="page">Dex<span class="troca-extra"> geral</span></span><a href="/#save">Save</a></>}
+    <nav class="troca" aria-label={t('Dex geral ou save')} data-i18n-attr="aria-label">
+      {save ? <><a href={raiz()} id="ir-dex" data-i18n>Dex<span class="troca-extra"> geral</span></a><span aria-current="page">Save</span></>
+        : <><span aria-current="page" set:html={t('Dex<span class="troca-extra"> geral</span>')} /><a href="/#save">Save</a></>}
     </nav>
     <div class="topbar-actions">
       <slot name="acoes" />
-      <button class="btn btn-small btn-ghost btn-icon" id="config" type="button" aria-label="Configurações" title="Configurações" data-i18n-attr="aria-label,title">
+      <button class="btn btn-small btn-ghost btn-icon" id="config" type="button" aria-label={t('Configurações')} title={t('Configurações')} data-i18n-attr="aria-label,title">
         <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#gear"/></svg>
       </button>
     </div>

@@ -1,4 +1,6 @@
-// O método de evolução em português, a partir dos campos do Showdown (evoType, evoLevel, evoItem, evoMove, evoCondition).
+import { getLang, t } from '../../../src/i18n.js';
+
+// O método de evolução, a partir dos campos do Showdown (evoType, evoLevel, evoItem, evoMove, evoCondition).
 
 const COND = {
   'at night': 'à noite', 'during the day': 'de dia', 'during rain': 'na chuva', 'with an Atk stat > its Def stat': 'com Attack maior que Defense', 'with an Atk stat < its Def stat': 'com Attack menor que Defense',
@@ -14,16 +16,19 @@ const COND = {
   'Level up with 999 Coins in the bag': 'Subir de nível com 999 Gimmighoul Coins',
 };
 
-export function comoEvolui({ t, nv, item, golpe, cond }) {
-  const c = cond ? COND[cond] || cond : '';
+// Em inglês a condição é a própria frase do Showdown, menos nestas, que citam o jogo
+const COND_EN = { 'in Legends: Arceus or Legends: Z-A': 'only in some games', "in Legends: Arceus when there's a full moon": 'during a full moon' };
+
+export function comoEvolui({ t: tipo, nv, item, golpe, cond }) {
+  const en = getLang() === 'en', c = cond ? (en ? COND_EN[cond] || cond : COND[cond] || cond) : '';
   const com = s => (c ? `${s}, ${c}` : s);
-  if (t === 'useItem') return com(item);
-  if (t === 'trade') return item ? com(`Troca com ${item}`) : c ? `Troca ${c}` : 'Troca';
-  if (t === 'levelFriendship') return com('Amizade alta');
-  if (t === 'levelHold') return com(`Subir de nível com ${item}`);
-  if (t === 'levelMove') return com(`Subir de nível sabendo ${golpe}`);
-  if (t === 'levelExtra') return com('Subir de nível');
-  if (t === 'other') return c || 'Condição especial';
-  return com(nv ? `Nv. ${nv}` : 'Subir de nível');
+  if (tipo === 'useItem') return com(item);
+  if (tipo === 'trade') return item ? com(t('Troca com {item}', { item })) : c ? `${t('Troca')} ${c}` : t('Troca');
+  if (tipo === 'levelFriendship') return com(t('Amizade alta'));
+  if (tipo === 'levelHold') return com(t('Subir de nível com {item}', { item }));
+  if (tipo === 'levelMove') return com(t('Subir de nível sabendo {golpe}', { golpe }));
+  if (tipo === 'levelExtra') return com(t('Subir de nível'));
+  if (tipo === 'other') return c ? c[0].toUpperCase() + c.slice(1) : t('Condição especial');
+  return com(nv ? `${t('Nv.')} ${nv}` : t('Subir de nível'));
 }
 export const CONDICOES = COND;

@@ -7,7 +7,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 
 const files = dir => readdirSync(dir).flatMap(f => {
   const full = path.join(dir, f);
-  return statSync(full).isDirectory() ? files(full) : /\.jsx?$/.test(full) ? [full] : [];
+  return statSync(full).isDirectory() ? files(full) : /\.(jsx?|astro)$/.test(full) ? [full] : [];
 });
 
 /** Lê um literal de texto ('…', "…" ou `…` sem ${}) a partir de src[i]; devolve [texto, fim] ou null. */
@@ -25,14 +25,14 @@ function literal(src, i) {
   return null;
 }
 
-/** Chaves usadas em t(...) num trecho de código. */
+/** Chaves usadas em t(...), ou traduzir(...) onde t já é outra coisa, num trecho de código. */
 export function keysInCode(src) {
   const keys = [];
-  const re = /(?<![\w.$])t\(/g;
+  const re = /(?<![\w.$])(?:t|traduzir)\(/g;
   for (const m of src.matchAll(re)) {
     // Percorre o 1º argumento (até a vírgula ou o parêntese do nível 0) e pega os literais desse nível
     let depth = 0;
-    for (let i = m.index + 2; i < src.length; i++) {
+    for (let i = m.index + m[0].length; i < src.length; i++) {
       const c = src[i];
       const lit = depth === 0 ? literal(src, i) : null;
       if (lit) { keys.push(lit[0]); i = lit[1] - 1; continue; }
@@ -47,7 +47,7 @@ export function keysInCode(src) {
 
 export function codeKeys() {
   const keys = new Set();
-  for (const f of files(path.join(ROOT, 'src'))) {
+  for (const f of ['src', 'site/src'].flatMap(d => files(path.join(ROOT, d)))) {
     if (f.includes(`${path.sep}i18n${path.sep}`) || f.endsWith(`${path.sep}i18n.js`)) continue;
     for (const k of keysInCode(readFileSync(f, 'utf8'))) keys.add(k);
   }
@@ -55,7 +55,8 @@ export function codeKeys() {
 }
 
 export function htmlKeys() {
-  const html = ['layouts/Base.astro', 'pages/index.astro'].map(f => readFileSync(path.join(ROOT, 'site/src', f), 'utf8')).join('\n');
+  const html = ['layouts/Base.astro', 'pages/index.astro'].map(f => readFileSync(path.join(ROOT, 'site/src', f), 'utf8')).join('\n')
+    .replace(/=\{t\('([^']+)'\)\}/g, '="$1"').replace(/\{t\('([^']+)'\)\}/g, '$1'); // o cabeçalho é dos dois lados: t() na Dex, data-i18n no save
   const norm = s => s.trim().replace(/\s+/g, ' ');
   const keys = new Set();
   for (const m of html.matchAll(/<(\w+)\b[^>]*\sdata-i18n(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/g)) keys.add(norm(m[2]));

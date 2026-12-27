@@ -1,0 +1,11 @@
+---
+import Dex from '../../../../layouts/Dex.astro';
+import Tipos from '../../../../ilhas/Tipos.jsx';
+import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { t } from '../../../../../../src/i18n.js';
+export const getStaticPaths = () => nosDoisIdiomas();
+usarIdioma(Astro.params);
+---
+<Dex titulo={t('Tipos')} descricao={t('Tabela de tipos de Pokémon em cada geração: forças e fraquezas de um tipo ou de dois combinados, e quem tem cada combinação.')} aba="tipos/">
+  <Tipos client:load />
+</Dex>

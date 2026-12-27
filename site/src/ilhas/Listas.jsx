@@ -4,8 +4,10 @@ import { useMemo } from 'preact/hooks';
 import { COM_HABILIDADE } from '../geracoes.js';
 import { tiposEm } from '../dados/dano.js';
 import { guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
+import { nomeDaCategoria } from '../../../src/pecas/base.jsx';
 import { LinhaGolpe, LinhaHabilidade } from '../../../src/pecas/Linhas.jsx';
-import { FiltroGeracao, MenuDaFila, maiuscula, Atalho, Busca, Contagem, Falha, MostrarMais, Nada, IconeItem, useAosPoucos, useFiltros, semAcento, link, CATEGORIA } from './pecas.jsx';
+import { t } from '../../../src/i18n.js';
+import { FiltroGeracao, MenuDaFila, maiuscula, Atalho, Busca, Contagem, Falha, MostrarMais, Nada, IconeItem, useAosPoucos, useFiltros, semAcento, link } from './pecas.jsx';
 
 /** O que as três têm em comum: geração, busca, contagem e lista aos poucos. */
 /** `nasceu(linha)` = a geração em que surgiu */
@@ -32,9 +34,9 @@ function Lista({ tipo, titulo, unidade, busca, inicio, total, vazio, passa, nasc
         </div>
         {filtrando ? <Contagem n={linhas.length} limpar={() => mudar(vazio)} /> : null}
         {erro ? <Falha repetir={repetir} /> : null}
-        {!base && !erro ? <p class="hint" role="status">Carregando a lista…</p> : null}
+        {!base && !erro ? <p class="hint" role="status">{t('Carregando a lista…')}</p> : null}
         <ul class="results" onClick={() => guardarOrdem(tipo, linhas.map(l => l[0]))}>{linhas.slice(0, n).map(l => <li key={l[0]}>{linha(l, g)}</li>)}</ul>
-        {dados && !linhas.length ? <Nada texto="Nada com esses filtros." so={so} /> : null}
+        {dados && !linhas.length ? <Nada texto={t('Nada com esses filtros.')} so={so} /> : null}
         <MostrarMais n={n} total={linhas.length} mais={mais} />
       </>}
     </section>
@@ -42,19 +44,19 @@ function Lista({ tipo, titulo, unidade, busca, inicio, total, vazio, passa, nasc
 }
 
 const alterna = (f, mudar, k, v) => mudar({ [k]: f[k] === v ? '' : v });
-const Fora = ({ sim, g }) => (sim ? <span class="dex-m">Fora da ger. {g}</span> : null);
+const Fora = ({ sim, g }) => (sim ? <span class="dex-m">{t('Fora da ger. {g}', { g })}</span> : null);
 const NOME_K = { z: 'Z-Move', max: 'Max Move', gmax: 'G-Max' };
 
 export const ListaGolpes = p => (
-  <Lista {...p} tipo="golpes" titulo="Golpes" unidade="golpes" busca="Nome do golpe" vazio={{ q: '', tipo: '', cat: '', k: '', min: '', ordem: 'nome' }} nasceu={l => l[10]}
+  <Lista {...p} tipo="golpes" titulo={t('Golpes')} unidade={t('golpes')} busca={t('Nome do golpe')} vazio={{ q: '', tipo: '', cat: '', k: '', min: '', ordem: 'nome' }} nasceu={l => l[10]}
     passa={([, nome, tipo, cat, poder, , , , k], f, q) => (!q || semAcento(nome).includes(q)) && (!f.tipo || tipo === f.tipo) && (!f.cat || String(cat) === f.cat) && (!(+f.min) || (!k && poder >= +f.min)) && (!f.k || (f.k === 'z' ? k === 'z' : k === 'max' || k === 'gmax'))}
     ordenar={(l, f) => (f.ordem === 'nome' ? l : [...l].sort((a, b) => b[+f.ordem] - a[+f.ordem]))}
     filtros={(f, mudar, so) => <>
-      <MenuDaFila aria-label="Tipo" valor={f.tipo} mudar={tipo => mudar({ tipo })} opcoes={[['', 'Tipos'], ...tiposEm(so ?? 9).map(k => [k, maiuscula(k)])]} />
-      <MenuDaFila id="ordem" aria-label="Ordem" neutro="nome" valor={f.ordem} mudar={ordem => mudar({ ordem })}
-        opcoes={[['nome', 'Ordem: nome'], ['4', 'Ordem: poder'], ['5', 'Ordem: precisão'], ['6', 'Ordem: PP'], ['7', 'Ordem: quantos aprendem']]} />
-      {CATEGORIA.map((c, i) => <Atalho key={c} ligado={f.cat === String(i)} onClick={() => alterna(f, mudar, 'cat', String(i))}>{c}</Atalho>)}
-      <MenuDaFila aria-label="Poder mínimo" valor={f.min} mudar={min => mudar({ min })} opcoes={[['', 'Poder'], ...['60', '80', '100', '120'].map(p => [p, `Poder ${p} ou mais`])]} />
+      <MenuDaFila aria-label={t('Tipo')} valor={f.tipo} mudar={tipo => mudar({ tipo })} opcoes={[['', t('Tipos')], ...tiposEm(so ?? 9).map(k => [k, maiuscula(k)])]} />
+      <MenuDaFila id="ordem" aria-label={t('Ordem')} neutro="nome" valor={f.ordem} mudar={ordem => mudar({ ordem })}
+        opcoes={[['nome', t('Ordem: nome')], ['4', t('Ordem: poder')], ['5', t('Ordem: precisão')], ['6', t('Ordem: PP')], ['7', t('Ordem: quantos aprendem')]]} />
+      {[0, 1, 2].map((c, i) => <Atalho key={c} ligado={f.cat === String(i)} onClick={() => alterna(f, mudar, 'cat', String(i))}>{nomeDaCategoria(c)}</Atalho>)}
+      <MenuDaFila aria-label={t('Poder mínimo')} valor={f.min} mudar={min => mudar({ min })} opcoes={[['', t('Poder')], ...['60', '80', '100', '120'].map(p => [p, t('Poder {p} ou mais', { p })])]} />
       {!so || so === 7 ? <Atalho ligado={f.k === 'z'} onClick={() => alterna(f, mudar, 'k', 'z')}>Z-Moves</Atalho> : null}
       {!so || so === 8 ? <Atalho ligado={f.k === 'max'} onClick={() => alterna(f, mudar, 'k', 'max')}>Dynamax</Atalho> : null}
     </>}
@@ -64,27 +66,27 @@ export const ListaGolpes = p => (
 );
 
 export const ListaHabilidades = p => (
-  <Lista {...p} tipo="habilidades" titulo="Habilidades" unidade="habilidades" busca="Nome ou efeito" vazio={{ q: '', so: '', tipo: '', ordem: 'nome' }} nasceu={l => l[5]}
-    aviso={g => (g < COM_HABILIDADE ? 'Habilidades só existem a partir da geração 3.' : null)}
+  <Lista {...p} tipo="habilidades" titulo={t('Habilidades')} unidade={t('habilidades')} busca={t('Nome ou efeito')} vazio={{ q: '', so: '', tipo: '', ordem: 'nome' }} nasceu={l => l[5]}
+    aviso={g => (g < COM_HABILIDADE ? t('Habilidades só existem a partir da geração 3.') : null)}
     passa={([, nome, , texto, mudou, , oculta], f, q) => (!q || semAcento(nome).includes(q) || semAcento(texto).includes(q)) && (!f.so || mudou) && (!f.tipo || (f.tipo === 'oculta') === !!oculta)}
     ordenar={(l, f) => (f.ordem === 'nome' ? l : [...l].sort((a, b) => b[2] - a[2]))}
     filtros={(f, mudar) => <>
-        <MenuDaFila id="ordem" aria-label="Ordem" neutro="nome" valor={f.ordem} mudar={ordem => mudar({ ordem })} opcoes={[['nome', 'Ordem: nome'], ['n', 'Ordem: quantos têm']]} />
-        <Atalho ligado={f.so === 'mudou'} onClick={() => alterna(f, mudar, 'so', 'mudou')}>Mudaram de efeito</Atalho>
-        <Atalho ligado={f.tipo === 'comum'} onClick={() => alterna(f, mudar, 'tipo', 'comum')}>Comum</Atalho>
-        <Atalho ligado={f.tipo === 'oculta'} onClick={() => alterna(f, mudar, 'tipo', 'oculta')}>Só oculta</Atalho>
+        <MenuDaFila id="ordem" aria-label={t('Ordem')} neutro="nome" valor={f.ordem} mudar={ordem => mudar({ ordem })} opcoes={[['nome', t('Ordem: nome')], ['n', t('Ordem: quantos têm')]]} />
+        <Atalho ligado={f.so === 'mudou'} onClick={() => alterna(f, mudar, 'so', 'mudou')}>{t('Mudaram de efeito')}</Atalho>
+        <Atalho ligado={f.tipo === 'comum'} onClick={() => alterna(f, mudar, 'tipo', 'comum')}>{t('Comum')}</Atalho>
+        <Atalho ligado={f.tipo === 'oculta'} onClick={() => alterna(f, mudar, 'tipo', 'oculta')}>{t('Só oculta')}</Atalho>
     </>}
     linha={([url, nome, n, texto]) => (
       <LinhaHabilidade abre={{ href: link('habilidades', url) }} nome={nome} texto={texto} quantos={n} />)} />
 );
 
 export const ListaItens = ({ grupos, ...p }) => (
-  <Lista {...p} tipo="itens" titulo="Itens" unidade="itens" busca="Nome ou efeito" vazio={{ q: '', grupo: '' }} nasceu={l => l[6]}
+  <Lista {...p} tipo="itens" titulo={t('Itens')} unidade={t('itens')} busca={t('Nome ou efeito')} vazio={{ q: '', grupo: '' }} nasceu={l => l[6]}
     passa={([, nome, grupo, texto], f, q) => (!q || semAcento(nome).includes(q) || semAcento(texto).includes(q)) && (!f.grupo || String(grupo) === f.grupo)}
     filtros={(f, mudar) => grupos.map((n, i) => <Atalho key={n} ligado={f.grupo === String(i)} onClick={() => alterna(f, mudar, 'grupo', String(i))}>{n}</Atalho>)}
     linha={([url, nome, , texto, sprite, fora], g) => (
       <a class="result dex-item" href={link('itens', url)}>
         <IconeItem id={sprite} />
-        <span class="r-main"><span class="dx-name"><b>{nome}</b><Fora sim={fora} g={g} /></span><span class="r-sub">{texto || 'Ainda sem descrição.'}</span></span>
+        <span class="r-main"><span class="dx-name"><b>{nome}</b><Fora sim={fora} g={g} /></span><span class="r-sub">{texto || t('Ainda sem descrição.')}</span></span>
       </a>)} />
 );

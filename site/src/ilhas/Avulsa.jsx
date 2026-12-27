@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { RAIZ } from '../raiz.js';
+import { raiz } from '../../../src/ui/raiz.js';
 import { parteDe } from '../chave.js';
 import { Espera } from '../pecas/Espera.jsx';
 import { Falha } from './pecas.jsx';
@@ -12,10 +12,10 @@ const PECA = { pokemon: d => (d.base ? Mega : Especie), golpes: () => Golpe, hab
 /** A página do endereço aberto, com os dados do pacote que o service worker guardou (src/sw-template.js). */
 export default function Avulsa() {
   const [d, setD] = useState(null), [erro, setErro] = useState(false);
-  const [tipo, url] = location.pathname.slice(RAIZ.length).split('/');
+  const [tipo, url] = location.pathname.slice(raiz().length).split('/');
   const abrir = () => {
     setErro(false);
-    fetch(`${RAIZ}dados/pacote-${tipo}-${parteDe(tipo, url)}.json`).then(r => r.json()).then(p => { if (!p[url]) throw new Error('fora do pacote'); setD(p[url]); }).catch(() => setErro(true));
+    fetch(`${raiz()}dados/pacote-${tipo}-${parteDe(tipo, url)}.json`).then(r => r.json()).then(p => { if (!p[url]) throw new Error('fora do pacote'); setD(p[url]); }).catch(() => setErro(true));
   };
   useEffect(abrir, []);
   useEffect(() => {

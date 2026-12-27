@@ -1,0 +1,11 @@
+---
+import Dex from '../../../../layouts/Dex.astro';
+import Versus from '../../../../ilhas/Versus.jsx';
+import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { t } from '../../../../../../src/i18n.js';
+export const getStaticPaths = () => nosDoisIdiomas();
+usarIdioma(Astro.params);
+---
+<Dex titulo="Versus" descricao={t('Dois Pokémon lado a lado: tipos, stats, habilidades e dano recebido em cada geração.')} aba="" voltar>
+  <Versus client:load />
+</Dex>

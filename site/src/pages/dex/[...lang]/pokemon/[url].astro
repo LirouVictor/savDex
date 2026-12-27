@@ -1,0 +1,18 @@
+---
+import Dex from '../../../../layouts/Dex.astro';
+import Especie from '../../../../ilhas/Especie.jsx';
+import Mega from '../../../../ilhas/Mega.jsx';
+import { ESPECIES, MEGAS, paginaMega } from '../../../../dados/dex.js';
+import { dadosDaEspecie } from '../../../../dados/pacotes.js';
+import { nosDoisIdiomas, usarIdioma } from '../../../../idioma.js';
+import { t } from '../../../../../../src/i18n.js';
+export const getStaticPaths = () => nosDoisIdiomas([...ESPECIES.map(x => ({ params: { url: x.url }, props: { i: x.i } })), ...MEGAS.map((m, mega) => ({ params: { url: m.url }, props: { mega } }))]);
+usarIdioma(Astro.params);
+const mega = Astro.props.mega != null ? paginaMega(MEGAS[Astro.props.mega]) : null;
+const dados = mega || dadosDaEspecie(ESPECIES[Astro.props.i]);
+const nome = dados.forma ? `${dados.nome} (${dados.forma})` : dados.nome;
+const oque = t(mega ? '{nome}: tipos, stats, habilidade, fraquezas e como transformar.' : '{nome}: tipos, stats, habilidades, evolução, fraquezas, golpes e o que mudou em cada geração.', { nome });
+---
+<Dex titulo={nome} descricao={oque} aba="" voltar tipo={dados.v.at(-1)[1][0][0]}>
+  {mega ? <Mega client:load json={JSON.stringify(dados)} /> : <Especie client:load json={JSON.stringify(dados)} />}
+</Dex>

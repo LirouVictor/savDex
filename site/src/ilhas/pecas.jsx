@@ -1,23 +1,23 @@
 // Peças que só as páginas da Dex geral dividem: links, gerações e listas baixadas. As que o save também usa vêm de
 // src/pecas/ e são repassadas daqui.
 
+import { Fragment } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { iconUrl, spriteUrl, SPRITE_BASE, SILHOUETTE } from '../../../src/ui/sprites.js';
-import { setLang } from '../../../src/i18n.js';
+import { t } from '../../../src/i18n.js';
+import { raiz } from '../../../src/ui/raiz.js';
 import { TIPOS, GradeTipos as Grade, Menu, MenuDaFila, Sprite, Tipo } from '../../../src/pecas/base.jsx';
 import { MiniPokemon } from '../../../src/pecas/Linhas.jsx';
 import { GERACOES } from '../geracoes.js';
-import { RAIZ } from '../raiz.js';
 import { useLista, useVizinhos, escolherGeracao, escolherGeracaoDaLista } from './estado.js';
 
-export { RAIZ };
+export { raiz };
 export { Abas, Atalho, BotaoFiltros, Busca, Categoria, Contagem, Menu, MenuDaFila, MostrarMais, Parte, Tipo, maiuscula, semAcento, tocarTipo, useAosPoucos } from '../../../src/pecas/base.jsx';
 
-// A Dex geral só existe em português: sem isto, um navegador em inglês trocaria a vírgula dos números
-setLang('pt');
+/** Frase com pedaços da página no meio: <Frase texto="Vira {golpe}." golpe={<b>Surf</b>} />. */
+export const Frase = ({ texto, ...partes }) => texto.split(/\{(\w+)\}/).map((x, i) => (i % 2 ? <Fragment key={i}>{partes[x]}</Fragment> : x));
 
-export const link = (tipo, url) => `${RAIZ}${tipo}/${url}/`;
-export const CATEGORIA = ['Físico', 'Especial', 'Status'];
+export const link = (tipo, url) => `${raiz()}${tipo}/${url}/`;
 
 export const srcDe = (sprite, icone) => (!sprite ? SILHOUETTE : icone ? iconUrl(sprite) : spriteUrl(sprite));
 export const Icone = ({ sprite, icone }) => <Sprite src={srcDe(sprite, icone)} class={icone ? 'ico' : undefined} />;
@@ -32,44 +32,44 @@ export const soma = (v, g) => v.reduce((a, b, i) => (g === 1 && i === 4 ? a : a 
 
 
 /** Abre o versus; `de` = o endereço de quem já entra nele. */
-export const BotaoVersus = ({ de }) => <a class="btn btn-ghost dex-vs-bt" href={`${RAIZ}versus/${de ? `?a=${de}` : ''}`} aria-label={de ? 'Comparar com outro Pokémon' : 'Comparar dois Pokémon'} title="Comparar">VS</a>;
+export const BotaoVersus = ({ de }) => <a class="btn btn-ghost dex-vs-bt" href={`${raiz()}versus/${de ? `?a=${de}` : ''}`} aria-label={de ? t('Comparar com outro Pokémon') : t('Comparar dois Pokémon')} title={t('Comparar')}>VS</a>;
 
-const GERACOES_DO_MENU = [...GERACOES].reverse().map(x => [x.g, `Geração ${x.g}`]);
+const geracao = n => t('Geração {n}', { n });
 
 /** Geração dos valores numa página. `gs` = as que têm dados nela. */
 export function EscolhaGeracao({ g, pedida, gs, oque, children }) {
   return (
     <div class="dex-jogo search-form">
-      <label for="geracao">Ver como na</label>
-      <Menu id="geracao" valor={g} mudar={v => escolherGeracao(Number(v))} opcoes={gs.map(x => [x, `Geração ${x}`])} />{children}
-      {pedida ? <p class="hint">{oque} não existe na geração {pedida}. Mostrando a {g}.</p> : null}
+      <label for="geracao">{t('Ver como na')}</label>
+      <Menu id="geracao" valor={g} mudar={v => escolherGeracao(Number(v))} opcoes={gs.map(x => [x, geracao(x)])} />{children}
+      {pedida ? <p class="hint">{t('{oque} não existe na geração {pedida}. Mostrando a {g}.', { oque, pedida, g })}</p> : null}
     </div>
   );
 }
 /** Filtro de geração das listas: só o que surgiu nela. */
-export const FiltroGeracao = ({ so }) => <MenuDaFila id="geracao" aria-label="Geração" valor={so ?? ''} mudar={v => escolherGeracaoDaLista(Number(v) || null)} opcoes={[['', 'Gerações'], ...GERACOES_DO_MENU]} />;
+export const FiltroGeracao = ({ so }) => <MenuDaFila id="geracao" aria-label={t('Geração')} valor={so ?? ''} mudar={v => escolherGeracaoDaLista(Number(v) || null)} opcoes={[['', t('Gerações')], ...[...GERACOES].reverse().map(x => [x.g, geracao(x.g)])]} />;
 
 /** Anterior e próximo, na ordem da lista de onde a pessoa veio. */
 export function Vizinhos({ tipo, url, viz }) {
   const [ant, prox, i, n] = useVizinhos(tipo, url, viz);
   const seta = (u, nome, s) => (u ? <a class="btn btn-ghost btn-icon" href={link(tipo, u)} aria-label={nome}>{s}</a> : <span class="btn btn-ghost btn-icon" aria-hidden="true" data-fim>{s}</span>);
-  return <nav class="dex-viz" aria-label="Na lista">{seta(ant, 'Anterior', '‹')}<span class="pdx-pos">{i} de {n}</span>{seta(prox, 'Próximo', '›')}</nav>;
+  return <nav class="dex-viz" aria-label={t('Na lista')}>{seta(ant, t('Anterior'), '‹')}<span class="pdx-pos">{t('{i} de {n}', { i, n })}</span>{seta(prox, t('Próximo'), '›')}</nav>;
 }
 
 /** Texto de efeito [frase, origem]: 'q' = tradução do Quetzal, 'en' = ainda sem tradução. */
-export const Texto = ({ t, falta }) => (
-  <p class="dx-text">{t ? t[0] : falta}{t && t[1] ? <small class="tip-note">{t[1] === 'q' ? 'Texto da tradução do Pokémon Quetzal.' : 'Ainda sem tradução para o português.'}</small> : null}</p>
+export const Texto = ({ texto, falta }) => (
+  <p class="dx-text">{texto ? texto[0] : falta}{texto && texto[1] ? <small class="tip-note">{texto[1] === 'q' ? t('Texto da tradução do Pokémon Quetzal.') : t('Ainda sem tradução para o português.')}</small> : null}</p>
 );
 
-const Valor = ({ rot, v }) => (v == null ? <i>nenhuma</i> : Array.isArray(v) ? v.map(t => <Tipo key={t} t={t} />) : rot === 'Tipo' ? <Tipo t={v} /> : <>{v}</>);
-/** O que mudou de uma geração para outra. A geração escolhida fica marcada. */
+const Valor = ({ rot, v }) => (v == null ? <i>{t('nenhuma')}</i> : Array.isArray(v) ? v.map(k => <Tipo key={k} t={k} />) : rot === 'Tipo' ? <Tipo t={v} /> : <>{v}</>);
+/** O que mudou de uma geração para outra. Os rótulos vêm em português dos dados (src/dados/dex.js). A geração escolhida fica marcada. */
 export function Mudancas({ mudou, g, vazio }) {
   return (
-    <section class="dsec dex-mudou"><h2>O que mudou</h2>
+    <section class="dsec dex-mudou"><h2>{t('O que mudou')}</h2>
       {mudou.length ? <ol>{mudou.map(([de, l]) => (
-        <li key={de} class={de === g ? 'aqui' : undefined}><h3>Geração {de}</h3>
+        <li key={de} class={de === g ? 'aqui' : undefined}><h3>{geracao(de)}</h3>
           <dl>{l.map(([rot, a, b]) => (
-            <div key={rot} class={rot === 'Efeito' ? 'longo' : undefined}><dt>{rot}</dt><dd><span class="antes"><span class="sr">antes: </span><Valor rot={rot} v={a} /></span><span class="evo-arrow" aria-hidden="true" /><span><span class="sr">depois: </span><Valor rot={rot} v={b} /></span></dd></div>
+            <div key={rot} class={rot === 'Efeito' ? 'longo' : undefined}><dt>{t(rot)}</dt><dd><span class="antes"><span class="sr">{t('antes:')} </span><Valor rot={rot} v={a} /></span><span class="evo-arrow" aria-hidden="true" /><span><span class="sr">{t('depois:')} </span><Valor rot={rot} v={b} /></span></dd></div>
           ))}</dl></li>
       ))}</ol> : <p class="hint">{vazio}</p>}
     </section>
@@ -77,7 +77,7 @@ export function Mudancas({ mudou, g, vazio }) {
 }
 
 /** Busca sem resultado numa geração: o que a pessoa quer pode ser de outra. */
-export const Nada = ({ texto, so }) => <p class="hint">{texto} {so ? <button type="button" class="btn btn-ghost btn-small" onClick={() => escolherGeracaoDaLista(null)}>Procurar em todas as gerações</button> : null}</p>;
+export const Nada = ({ texto, so }) => <p class="hint">{texto} {so ? <button type="button" class="btn btn-ghost btn-small" onClick={() => escolherGeracaoDaLista(null)}>{t('Procurar em todas as gerações')}</button> : null}</p>;
 
 /** Filtros guardados no endereço: voltar da página de um Pokémon devolve a lista como estava. */
 export function useFiltros(vazio) {
@@ -99,7 +99,7 @@ export function useFiltros(vazio) {
 /** Os tipos que existem na geração; `tocar(tipo)` decide o que ligar. */
 export const GradeTipos = ({ g, ...resto }) => <Grade tipos={TIPOS.filter(k => (k === 'fairy' ? g >= 6 : k === 'dark' || k === 'steel' ? g >= 2 : true))} {...resto} />;
 
-export const Falha = ({ repetir }) => <p class="error" role="alert">Não consegui baixar a lista. <button type="button" class="btn btn-ghost btn-small" onClick={repetir}>Tentar de novo</button></p>;
+export const Falha = ({ repetir }) => <p class="error" role="alert">{t('Não consegui baixar a lista.')} <button type="button" class="btn btn-ghost btn-small" onClick={repetir}>{t('Tentar de novo')}</button></p>;
 
 export const Mon = ({ e, nivel, children }) => {
   const [url, nome, forma, sprite, icone] = e;
@@ -126,8 +126,8 @@ export function GruposDePokemon({ grupos, amostra, vazio, chave }) {
       <ul class="sp-chips">
         {(abertos[titulo] ? l : l.slice(0, LIMITE)).map(([i, nivel]) => { const e = dados ? dados[i] : amostra[i]; return e ? <li key={i}><Mon e={e} nivel={nivel} /></li> : null; })}
       </ul>
-      {faltam && !dados ? <p class="hint" role="status">Carregando os nomes…</p> : null}
-      {l.length > LIMITE && !abertos[titulo] ? <button type="button" class="btn btn-ghost btn-small sp-more" onClick={() => setAbertos({ ...abertos, [titulo]: true })}>Mostrar todos ({l.length})</button> : null}
+      {faltam && !dados ? <p class="hint" role="status">{t('Carregando os nomes…')}</p> : null}
+      {l.length > LIMITE && !abertos[titulo] ? <button type="button" class="btn btn-ghost btn-small sp-more" onClick={() => setAbertos({ ...abertos, [titulo]: true })}>{t('Mostrar todos ({n})', { n: l.length })}</button> : null}
     </div>
   ));
 }

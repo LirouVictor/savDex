@@ -6,7 +6,8 @@ import { endereco } from '../chave.js';
 import { ATUAL, GERACOES, na } from '../geracoes.js';
 import { useGeracao, useLista } from './estado.js';
 import { Comparacao } from '../../../src/pecas/Comparacao.jsx';
-import { EscolhaGeracao, Falha, Icone, link, semAcento, soma, srcDe } from './pecas.jsx';
+import { t } from '../../../src/i18n.js';
+import { EscolhaGeracao, Falha, Frase, Icone, link, semAcento, soma, srcDe } from './pecas.jsx';
 
 const STATS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 const RESULTADOS = 30;
@@ -16,18 +17,18 @@ const ler = ([k, nome, forma, sprite, icone, gs, v]) => ({ k, nome, forma, sprit
 function Escolher({ todos, fora, pegar, rotulo }) {
   const [q, setQ] = useState('');
   const achados = useMemo(() => {
-    const t = semAcento(q).split(/\s+/).filter(Boolean);
-    return t.length ? todos.filter(x => x.k !== fora && t.every(y => semAcento(`${x.nome} ${x.forma || ''}`).includes(y))) : [];
+    const partes = semAcento(q).split(/\s+/).filter(Boolean);
+    return partes.length ? todos.filter(x => x.k !== fora && partes.every(y => semAcento(`${x.nome} ${x.forma || ''}`).includes(y))) : [];
   }, [q, todos, fora]);
   return (
     <div class="search-form dex-vs-busca">
       <label for="vs-busca">{rotulo}</label>
-      <input id="vs-busca" type="search" placeholder="Nome do Pokémon" autocomplete="off" enterkeyhint="search" value={q} onInput={e => setQ(e.currentTarget.value)} />
-      {q.trim() && !achados.length ? <p class="hint" role="status">Nenhum Pokémon com esse nome.</p> : null}
+      <input id="vs-busca" type="search" placeholder={t('Nome do Pokémon')} autocomplete="off" enterkeyhint="search" value={q} onInput={e => setQ(e.currentTarget.value)} />
+      {q.trim() && !achados.length ? <p class="hint" role="status">{t('Nenhum Pokémon com esse nome.')}</p> : null}
       <ul class="sp-chips">{achados.slice(0, RESULTADOS).map(x => (
         <li key={x.k}><button type="button" class="sp-chip" onClick={() => { setQ(''); pegar(x.k); }}><Icone sprite={x.sprite} icone={x.icone} /><span><b>{x.nome}</b>{x.forma ? <small>{x.forma}</small> : null}</span></button></li>
       ))}</ul>
-      {achados.length > RESULTADOS ? <p class="hint">Mostrando {RESULTADOS} de {achados.length}. Escreva mais para achar o seu.</p> : null}
+      {achados.length > RESULTADOS ? <p class="hint">{t('Mostrando {n} de {total}. Escreva mais para achar o seu.', { n: RESULTADOS, total: achados.length })}</p> : null}
     </div>
   );
 }
@@ -40,7 +41,7 @@ function Lado({ a, b, g, trocar }) {
       abre: { href: link('pokemon', x.k.replace('.', '-')) }, src: srcDe(x.sprite, x.icone), icone: x.icone, nome: x.nome, forma: x.forma, tipos, stats,
       total: soma(stats, g), dano: danoRecebido(tipos, null, g)[''],
       habilidades: g >= 3 && habs?.length ? habs.map((n, i) => <span key={n}>{i ? <br /> : null}<a href={link('habilidades', endereco(n))}>{n}</a></span>) : null,
-      acao: <button type="button" class="btn btn-ghost btn-small" aria-label={`Trocar ${nomeDe(x)}`} onClick={() => trocar(k)}>Trocar</button>,
+      acao: <button type="button" class="btn btn-ghost btn-small" aria-label={t('Trocar {nome}', { nome: nomeDe(x) })} onClick={() => trocar(k)}>{t('Trocar')}</button>,
     };
   };
   const la = lado(a, 'a'), lb = lado(b, 'b');
@@ -66,13 +67,13 @@ export default function Versus() {
   return (
     <section class="win dex-vs" aria-labelledby="vs-h">
       <div class="win-title"><h1 id="vs-h">Versus</h1></div>
-      {a && b && !comuns.length ? <p class="hint">Os dois nunca existiram na mesma geração. Cada um aparece com os valores da última em que existiu.</p>
-        : <EscolhaGeracao g={g} pedida={dados ? pedida : null} gs={comuns.length ? comuns : [ATUAL]} oque={a && b ? 'Este par' : 'Este Pokémon'} />}
-      {erro ? <Falha repetir={repetir} /> : !dados ? <p class="hint" role="status">Carregando os Pokémon…</p> : null}
+      {a && b && !comuns.length ? <p class="hint">{t('Os dois nunca existiram na mesma geração. Cada um aparece com os valores da última em que existiu.')}</p>
+        : <EscolhaGeracao g={g} pedida={dados ? pedida : null} gs={comuns.length ? comuns : [ATUAL]} oque={a && b ? t('Este par') : t('Este Pokémon')} />}
+      {erro ? <Falha repetir={repetir} /> : !dados ? <p class="hint" role="status">{t('Carregando os Pokémon…')}</p> : null}
       {dados && a && b ? <Lado a={a} b={b} g={g} trocar={k => mudar({ [k]: '' })} /> : null}
       {dados && !(a && b) ? <>
-        {a || b ? <p class="dx-text"><b>{nomeDe(a || b)}</b> contra quem?</p> : null}
-        <Escolher todos={todos} fora={(a || b)?.k} rotulo={a || b ? 'O outro Pokémon' : 'O primeiro Pokémon'} pegar={k => mudar(a ? { b: k } : { a: k })} />
+        {a || b ? <p class="dx-text"><Frase texto={t('{nome} contra quem?')} nome={<b>{nomeDe(a || b)}</b>} /></p> : null}
+        <Escolher todos={todos} fora={(a || b)?.k} rotulo={a || b ? t('O outro Pokémon') : t('O primeiro Pokémon')} pegar={k => mudar(a ? { b: k } : { a: k })} />
       </> : null}
     </section>
   );

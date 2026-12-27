@@ -1,4 +1,4 @@
-// Configurações: o que a janela oferece no save e na Dex geral, e como a escolha chega ao <html> e ao aparelho.
+// Configurações: o que a janela oferece (a mesma no save e na Dex geral), e como a escolha chega ao <html> e ao aparelho.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { h } from 'preact';
@@ -11,13 +11,8 @@ const configHtml = p => desenhar(h(Configuracoes, p));
 const marcados = html => [...html.matchAll(/<input[^>]*name="cfg-(\w+)" value="(\w+)"[^>]*checked/g)].map(m => `${m[1]}=${m[2]}`);
 
 describe('Janela de Configurações', () => {
-  it('no save, oferece estilo, tema e idioma com a escolha atual marcada', () => {
+  it('no save e na Dex geral, oferece estilo, tema e idioma com a escolha atual marcada', () => {
     expect(marcados(configHtml({ estilo: 'redondo', tema: 'dark', idioma: 'pt' }))).toEqual(['estilo=redondo', 'tema=dark', 'idioma=pt']);
-  });
-  it('na Dex geral, não oferece idioma, porque ela só existe em português', () => {
-    const html = configHtml({ estilo: 'pixelado', tema: 'sistema', idioma: null });
-    expect(html).not.toContain('name="cfg-idioma"');
-    expect(html).toContain('só existe em português');
   });
 });
 

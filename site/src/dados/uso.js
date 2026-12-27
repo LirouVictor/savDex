@@ -9,6 +9,7 @@ import g9 from '../../../src/data/smogon/gen9nationaldex.json';
 import g9v from '../../../src/data/smogon/gen9championsvgc2026regmc.json';
 import g9u from '../../../src/data/smogon/gen9nationaldexubers.json';
 import { endereco } from '../chave.js';
+import { t } from '../../../src/i18n.js';
 import { smogonIndex, toId } from '../../../src/builder/smogon.js';
 import { parseSpread, evText } from '../../../src/builder/spread.js';
 
@@ -47,7 +48,7 @@ export function montarUso({ especies, golpes, itens, habilidades, etiqueta }) {
     const u = x.usage(k);
     if (!u) return null;
     return {
-      nome: rotulo, grupo, pontos, formato: nome || u.format, mes: u.month, taxa: pct(u.rate), pos: u.rank,
+      nome: rotulo, grupo: nome ? t(grupo) : grupo, pontos, formato: nome ? t(nome) : u.format, mes: u.month, taxa: pct(u.rate), pos: u.rank,
       golpes: lista(x.moves(k), 6, golpe), itens: lista(x.items(k), 3, i => I.get(i)), habs: lista(x.abilities(k), 2, a => H.get(a)),
       nats: lista(x.natures(k), 2, n => n),
       evs: lista(x.spreads(k), 3, s => { const y = parseSpread(s); return y && `${y.nature} · ${evText(y.evs)}`; }),

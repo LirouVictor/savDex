@@ -8,6 +8,9 @@ export const LANGS = ['pt', 'en'];
 
 function detect() {
   if (typeof document === 'undefined') return 'pt'; // Node (testes e ferramentas)
+  // Na Dex geral o idioma é o da página, que já vem pronta nele
+  const daPagina = document.documentElement.dataset?.idioma;
+  if (LANGS.includes(daPagina)) return daPagina;
   try {
     const saved = localStorage.getItem(KEY);
     if (LANGS.includes(saved)) return saved;
@@ -16,7 +19,8 @@ function detect() {
 }
 
 let lang = detect();
-let dict = null;
+// Na Dex geral em inglês os textos chegam antes, por um script da página (site/src/pages/assets/)
+let dict = globalThis.savdexTextos || null;
 
 export const getLang = () => lang;
 export const locale = () => (lang === 'en' ? 'en-US' : 'pt-BR');

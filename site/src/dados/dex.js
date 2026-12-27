@@ -16,7 +16,9 @@ import { emPortugues } from './textos-pt.js';
 import { itemEmPortugues } from './itens-pt.js';
 import { comoEvolui } from './evolucao.js';
 import { danoRecebido } from './dano.js';
+import { nomeDaCategoria } from '../../../src/pecas/base.jsx';
 import { montarUso } from './uso.js';
+import { getLang, t as traduzir } from '../../../src/i18n.js';
 import { porcentagem } from '../../../src/ui/stats-barra.js';
 
 const GS = GERACOES.map(x => x.g).sort((a, b) => a - b);
@@ -65,6 +67,15 @@ export const nomesDeTudo = () => ({ pokemon: [...nomes(), ...MEGAS.map(etiquetaM
 
 /** Dá prioridade à tradução feita da frase da própria geração; a do app (Pokémon Quetzal) só vale para o efeito atual. */
 function textos(t, pt, outra) {
+  const l = emPt(t, pt, outra);
+  if (getLang() !== 'en') return l;
+  // Em inglês vale a frase da fonte. Ela às vezes só foi reescrita de uma geração para outra; se a tradução é a mesma, o
+  // efeito não mudou, e vale a frase mais nova.
+  const en = t.map(([, x]) => x.replace(/^\(Gen \d\) /, ''));
+  for (let i = en.length - 2; i >= 0; i--) if (l[i][1][0] === l[i + 1][1][0]) en[i] = en[i + 1];
+  return t.map(([g], i) => [g, [en[i], '']]);
+}
+function emPt(t, pt, outra) {
   return t.map(([g, en], i) => {
     const nosso = emPortugues(en) || outra?.(en);
     if (nosso) return [g, [nosso, '']];
@@ -174,7 +185,7 @@ export function mudancasEspecie(e) {
     const [g, [tipos, stats, hs]] = e.v[i], [ga, [ta, sa, ha]] = e.v[i - 1], l = [];
     if (tipos.join() !== ta.join()) l.push(['Tipo', ta, tipos]);
     // Na geração 1, Sp. Atk e Sp. Def eram um stat só
-    if (ga === 1 && g > 1) l.push(['Special', String(sa[3]), `Sp. Atk ${stats[3]} e Sp. Def ${stats[4]}`]);
+    if (ga === 1 && g > 1) l.push(['Special', String(sa[3]), `Sp. Atk ${stats[3]} ${traduzir('e')} Sp. Def ${stats[4]}`]);
     stats.forEach((v, k) => { if (v !== sa[k] && !(ga === 1 && (k === 3 || k === 4))) l.push([NOME_STAT[k], String(sa[k]), String(v)]); });
     if (ha && hs) ROTULO_HAB.forEach((r, k) => {
       if (ha[k] === hs[k]) return;
@@ -293,7 +304,7 @@ export function mudancasGolpe(m) {
     const a = na(m.v, g - 1), b = na(m.v, g), l = [];
     b.forEach((v, k) => {
       if (v === a[k]) return;
-      const mostrar = x => (k === 0 ? [x] : k === 1 ? ['Físico', 'Especial', 'Status'][x] : k === 3 ? (x ? `${x}%` : 'não erra') : k === 5 ? (x > 0 ? `+${x}` : String(x)) : x ? String(x) : 'nenhum');
+      const mostrar = x => (k === 0 ? [x] : k === 1 ? nomeDaCategoria(x) : k === 3 ? (x ? `${x}%` : traduzir('não erra')) : k === 5 ? (x > 0 ? `+${x}` : String(x)) : x ? String(x) : traduzir('nenhum'));
       l.push([NOME_VALOR[k], mostrar(a[k]), mostrar(v)]);
     });
     const ta = na(t, g - 1), tb = na(t, g);
@@ -318,7 +329,7 @@ function comoZ(m) {
   }
   const { b, e } = m.z;
   const partes = b ? Object.entries(b) : [];
-  const texto = e ? EFEITO_Z[e] : partes.length === 5 ? `sobe em ${partes[0][1]} o Attack, a Defense, o Sp. Atk, a Sp. Def e a Speed` : `sobe em ${partes[0][1]} ${partes.map(([k]) => NIVEL[k]).join(' e ')}`;
+  const texto = e ? traduzir(EFEITO_Z[e]) : partes.length === 5 ? traduzir('sobe em {n} o Attack, a Defense, o Sp. Atk, a Sp. Def e a Speed', { n: partes[0][1] }) : traduzir('sobe em {n} {stats}', { n: partes[0][1], stats: partes.map(([k]) => (/^(acc|eva)/.test(k) ? traduzir(NIVEL[k]) : NIVEL[k])).join(` ${traduzir('e')} `) });
   return texto ? { texto } : null;
 }
 const itemDoZ = new Map(ITENS.filter(i => i.z).map(i => [i.z[0], i]));
@@ -368,13 +379,13 @@ const golpeDoTm = (i, g) => { const g2 = i.tm && Object.keys(i.tm).map(Number).f
 
 export const linhasItens = g => ITENS.filter(i => i.gs[0] <= g).map(i => {
   const t = na(textoItem(i), g), m = golpeDoTm(i, g);
-  return [i.url, i.n, i.c, m ? `Ensina ${m.n}.` : t ? t[0] : '', i.id && !i.tm ? i.id : '', i.gs.includes(g) ? 0 : 1, i.gs[0]];
+  return [i.url, i.n, i.c, m ? traduzir('Ensina {golpe}.', { golpe: m.n }) : t ? t[0] : '', i.id && !i.tm ? i.id : '', i.gs.includes(g) ? 0 : 1, i.gs[0]];
 });
 export function paginaItem(i) {
   const t = textoItem(i), mudou = [];
   for (let k = 1; k < t.length; k++) if (t[k][1][0] !== t[k - 1][1][0]) mudou.push([t[k][0], [['Efeito', t[k - 1][1][0], t[k][1][0]]]]);
   return {
-    url: i.url, viz: vizinhos(ITENS, i.i), nome: i.n, sprite: i.id && !i.tm ? i.id : null, grupo: GRUPOS_ITEM[i.c], g: i.gs[0], gs: i.gs, novo: !!i.novo, t, mudou,
+    url: i.url, viz: vizinhos(ITENS, i.i), nome: i.n, sprite: i.id && !i.tm ? i.id : null, grupo: traduzir(GRUPOS_ITEM[i.c]), g: i.gs[0], gs: i.gs, novo: !!i.novo, t, mudou,
     tm: Object.entries(i.tm || {}).map(([g, [, m]]) => [+g, GOLPES[m].url, GOLPES[m].n]),
     evolui: (evoluiCom.get(chave(i.n)) || []).map(e => [etiqueta(ESPECIES[e.evo.de]), etiqueta(e), comoEvolui(e.evo), e.g]),
     mega: MEGAS.filter(m => m.x.item && chave(m.x.item) === chave(i.n)).map(etiquetaMega),
