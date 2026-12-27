@@ -71,6 +71,8 @@ describe('Times', () => {
   });
   it('Mundial: todo time tem a lista dos 6, cada set no Pokémon que aprende os golpes', () => {
     const sets = setsDoMundial(), { times } = mundiais();
+    // Os mesmos Pokémon se repetem em 83 times: cada página é montada uma vez só
+    const paginas = new Map(), pagina = e => paginas.get(e.url) || paginas.set(e.url, paginaEspecie(e)).get(e.url);
     expect(Object.keys(sets).sort()).toEqual(times.map(x => `${x.g}-${x.p}`).sort());
     for (const x of times) {
       const { u, s } = sets[`${x.g}-${x.p}`];
@@ -78,7 +80,7 @@ describe('Times', () => {
       expect(s.length).toBe(6);
       s.forEach(([, hab, , golpes], i) => {
         const e = ESPECIES.find(o => o.url === x.t[i][0]), onde = `${x.g}-${x.p} ${e.n}`;
-        const { dic } = paginaEspecie(e), habs = ESPECIES.filter(o => o.num === e.num).flatMap(o => paginaEspecie(o).v.at(-1)[1][2].map(h => h[1]));
+        const { dic } = pagina(e), habs = ESPECIES.filter(o => o.num === e.num).flatMap(o => pagina(o).v.at(-1)[1][2].map(h => h[1]));
         // Sem o set trocado entre dois Pokémon do mesmo time. A habilidade pode ser de outra forma (Terapagos muda na batalha)
         expect(habs, onde).toContain(hab);
         // Smeargle copia qualquer golpe; 2026 foi em outro jogo, com golpes que a geração 9 daqui não lista. Um golpe pode
