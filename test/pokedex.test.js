@@ -47,6 +47,12 @@ const lista = p => desenhar(h(ListaDoSave, { T: TQ, jogo: { id: 'quetzal' }, pd:
 const names = list => list.map(e => e.species.name + (e.species.form ? '-' + e.species.form : ''));
 
 suite('Pokédex: espécies de cada jogo', () => {
+  it('a barra que gruda ao rolar diz a forma, e não só o nome da espécie', () => {
+    const barra = forma => detalhe(TODAS.find(e => e.species.name === 'Beedrill' && (e.species.form || '') === forma)).match(/sheet-bar-name[\s\S]*?<span>(.*?)<\/span>/)[1];
+    expect(barra('Mega')).toBe('Beedrill (Mega)');
+    expect(barra('')).toBe('Beedrill');
+  });
+
   it('Quetzal: Dex Nacional, formas da ROM e as espécies próprias; sem formas só de aparência', () => {
     const e = pokedexEntries(TQ, { id: 'quetzal' });
     const n = names(e);

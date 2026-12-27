@@ -35,6 +35,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **`clip-path` corta o que fica por fora**: em elemento com `--degrau`, sombra e contorno externos somem. O foco do teclado precisa de `outline-offset` negativo.
 - **`window.innerWidth` conta a barra de rolagem**, que ocupa cerca de 16 px no Windows e zero no celular e no Chromium do Playwright. Conta de largura usa `document.documentElement.clientWidth`: o painel da Dex encostava na lista só no computador do autor.
 - **Faixa de ponta a ponta sem `100vw` em caixa**: no Windows ele inclui a barra de rolagem, e um `::before` mais largo cria rolagem lateral. A do Pokémon usa `border-image` com `fill`, que pinta para fora sem contar na largura.
+- **`site/src/estilo.css` também carrega na página do save.** Regra só da Dex geral para uma peça que as duas usam (`Palco`, por exemplo) começa com `.dex-main`: sem isso, o topo largo da Dex geral desalinhou a janela do save.
 - **`position: sticky` na Dex geral no computador** precisa descontar as duas linhas do cabeçalho (cerca de 122 px): com 68 px, o que gruda some atrás dele.
 - **VT323 abaixo de `.78rem` sai borrada** (a grade dela pede 16 px reais, e o `size-adjust` já conta), pior ainda em negrito ou com `opacity`. Texto pequeno em `var(--body)` usa `.78rem` ou mais e `--muted`.
 - **Tema claro usa `color-scheme: only light`.** Só `light` deixa o modo escuro forçado do Android repintar o tema: fundo escuro com contorno claro. Para reproduzir, use `Emulation.setAutoDarkModeOverride` do Chromium.

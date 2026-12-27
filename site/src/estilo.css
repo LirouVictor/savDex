@@ -135,21 +135,21 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
     margin: calc(-20px - var(--px)) 0 0; padding: 18px 0; clip-path: none; background: none; border-image: conic-gradient(var(--card, var(--win-2)) 0 0) fill 0 / 0 / 0 100vw;
     grid-template: 1fr auto auto auto auto auto 1fr / 76px minmax(0, 1fr) 200px 440px minmax(0, 1fr) 76px; column-gap: 28px; justify-items: start; text-align: left;
   }
-  .dex-palco > * { grid-column: 4; }
-  .dex-palco .dex-roda { display: contents; }
-  .dex-palco .dex-roda > * { grid-row: 1 / -1; align-self: center; width: 76px; }
-  .dex-palco .dex-roda > :first-child { grid-column: 1; }
-  .dex-palco .dex-roda > :last-child { grid-column: 6; }
-  .dex-palco .dex-roda > .dex-foto { grid-column: 3; width: 200px; margin: 0; }
-  .dex-palco > :nth-child(2) { grid-row: 2; }
-  .dex-palco > :nth-child(3) { grid-row: 3; }
-  .dex-palco > :nth-child(4) { grid-row: 4; }
-  .dex-palco > :nth-child(5) { grid-row: 5; }
-  .dex-palco > :nth-child(6) { grid-row: 6; }
-  .dex-palco .dex-nome { margin: 0; }
-  .dex-palco .dex-nome h1 { font-size: 2rem; }
-  .dex-palco .dex-nome h1.mega { font-size: 1.7rem; }
-  .dex-palco :is(.dex-nome, .types, .dex-fatos) { justify-content: flex-start; }
+  .dex-main .dex-palco > * { grid-column: 4; }
+  .dex-main .dex-palco .dex-roda { display: contents; }
+  .dex-main .dex-palco .dex-roda > * { grid-row: 1 / -1; align-self: center; width: 76px; }
+  .dex-main .dex-palco .dex-roda > :first-child { grid-column: 1; }
+  .dex-main .dex-palco .dex-roda > :last-child { grid-column: 6; }
+  .dex-main .dex-palco .dex-roda > .dex-foto { grid-column: 3; width: 200px; margin: 0; }
+  .dex-main .dex-palco > :nth-child(2) { grid-row: 2; }
+  .dex-main .dex-palco > :nth-child(3) { grid-row: 3; }
+  .dex-main .dex-palco > :nth-child(4) { grid-row: 4; }
+  .dex-main .dex-palco > :nth-child(5) { grid-row: 5; }
+  .dex-main .dex-palco > :nth-child(6) { grid-row: 6; }
+  .dex-main .dex-palco .dex-nome { margin: 0; }
+  .dex-main .dex-palco .dex-nome h1 { font-size: 2rem; }
+  .dex-main .dex-palco .dex-nome h1.mega { font-size: 1.7rem; }
+  .dex-main .dex-palco :is(.dex-nome, .types, .dex-fatos) { justify-content: flex-start; }
   /* As abas e a geração numa linha só, nas mesmas duas colunas dos cartões */
   .dex-main .pdx-detail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
   .dex-main .pdx-detail > * { grid-column: 1 / -1; }
