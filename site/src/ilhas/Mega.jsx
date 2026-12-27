@@ -33,6 +33,8 @@ export default function Mega({ json }) {
             {d.novo ? <p class="hint"><span class="badge">{t('provável')}</span> {t('Mega nova, ainda não liberada nas batalhas. Tipos e stats são iguais nas duas fontes que usamos; a habilidade está em uma só e pode mudar.')}</p> : null}
           </section>
           <DanoRecebido dano={na(d.dano, g)} />
+        </div>
+        <div class="pdx-r">
           <section class="dsec"><h2>{t('Stats base')}</h2>
             <Barras tipo={tipos[0]} lado={t('muda')} total={soma(stats, g)} linhas={stats.map((v, i) => {
               const mais = v - base[i];
@@ -41,10 +43,8 @@ export default function Mega({ json }) {
             <p class="hint">{t('A diferença é para {nome} sem transformar.', { nome: d.de[1] })}{g === 9 && d.g < 9 ? ` ${t('Valores da geração 7. Nem todo jogo da geração 9 tem Mega Evolução.')}` : ''}</p>
           </section>
         </div>
-        <div class="pdx-r">
-          <section class="dsec"><h2>{t('Golpes')}</h2><p class="hint">{t('Os mesmos de {nome}.', { nome: d.de[1] })}</p><a class="btn btn-ghost btn-small dex-ver-times" href={`${link('pokemon', d.de[0])}#golpes`}>{t('Ver os golpes')}</a></section>
-        </div>
       </div>
+      <section class="dsec"><h2>{t('Golpes')}</h2><p class="hint">{t('Os mesmos de {nome}.', { nome: d.de[1] })}</p><a class="btn btn-ghost btn-small dex-ver-times" href={`${link('pokemon', d.de[0])}#golpes`}>{t('Ver os golpes')}</a></section>
     </article>
   );
 }

@@ -118,13 +118,13 @@ export default function Especie({ json }) {
               {habs ? <dl class="facts-grid">{habs.map(([url, nome, tipo]) => <div key={tipo}><dt>{t(tipo)}</dt><dd><a href={link('habilidades', url)}><b>{nome}</b></a></dd></div>)}</dl>
                 : <p class="hint">{t('Habilidades só existem a partir da geração 3.')}</p>}</section>
             <DanoRecebido dano={na(d.dano, g)} />
+          </div>
+          <div class="pdx-r">
             <StatsBase stats={stats} supera={na(d.pos, g)} total={soma(stats, g)} tipo={tipos[0]} comNivel={g >= 3} umEspecial={g === 1}
               compara={t('Supera: quantos % dos Pokémon e formas que existiam na geração têm esse stat menor.')} />
           </div>
-          <div class="pdx-r">
-            <Evolucao evo={d.evo} g={g} aqui={d.url} />
-          </div>
         </div>
+        <Evolucao evo={d.evo} g={g} aqui={d.url} />
         <Transformacoes x={d.x} g={g} />
         {formas.length ? <section class="dsec dex-x"><h2>{t('Outras formas')}</h2>{formas.map(x => <CartaoForma key={x.url} url={x.url} sprite={x.sp} nome={x.nome} tipos={na(x.tipos, g)} bst={na(x.bst, g)} />)}</section> : null}
       </Parte>

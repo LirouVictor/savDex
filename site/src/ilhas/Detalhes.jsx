@@ -28,7 +28,7 @@ export function Golpe({ json }) {
   const { g, pedida } = useGeracao(gs);
   const [tipo, cat, poder, prec, pp, prio] = na(d.v, g), texto = na(d.t, g), quem = d.quem[g] || ['', '', '', '', ''], tm = d.tm[g];
   return (<>
-    <Vizinhos tipo="golpes" url={d.url} viz={d.viz} />
+    <Vizinhos tipo="golpes" url={d.url} viz={d.viz} onde="estreito" />
     <article class="win mon mv-detail">
       <TopoGolpe nome={d.nome} tipo={tipo} cat={d.k && d.k !== 'z' ? null : cat} poder={poder} precisao={prec} pp={d.k ? null : pp} semNumeros={d.k && d.k !== 'z'}
         etiquetas={<>{d.k ? <li class="pdx-chip">{TIPO_GOLPE[d.k]}</li> : null}{tm ? <li><a class="pdx-chip" href={link('itens', tm[0])}>{tm[1]}</a></li> : null}
@@ -38,7 +38,7 @@ export function Golpe({ json }) {
         {d.fora.includes(g) ? <p class="hint">{t('Não dá para usar na geração {g}.', { g })}</p> : null}
         {d.novo ? <Novo /> : null}
       </TopoGolpe>
-      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque={t('Este golpe')} />
+      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque={t('Este golpe')}><Vizinhos tipo="golpes" url={d.url} viz={d.viz} onde="largo" /></EscolhaGeracao>
       {d.cristal ? <section class="dsec"><h2>{t('Como usar')}</h2><p class="dx-text"><Frase texto={d.cristal.base ? t('Segurando {item}, a partir de {golpe}.') : t('Segurando {item}, a partir de qualquer golpe de dano do tipo {tipo}. O poder está na página de cada golpe.')} item={<Ref r={d.cristal.item} tipo="itens" />} golpe={d.cristal.base ? <Ref r={d.cristal.base} tipo="golpes" /> : null} tipo={tipo} /></p></section> : null}
       {d.k === 'max' ? <section class="dsec"><h2>{t('Como usar')}</h2><p class="dx-text">{d.nome === 'Max Guard' ? t('Em Dynamax, todo golpe de status vira Max Guard.') : t('Em Dynamax, todo golpe de dano do tipo {tipo} vira {nome}. O poder está na página de cada golpe.', { tipo, nome: d.nome })}</p></section> : null}
       {d.dono?.length ? <section class="dsec"><h2>{t('Quem usa')}</h2><ul class="sp-chips">{d.dono.map(e => <li key={e[0]}><Mon e={e} /></li>)}</ul></section> : null}
@@ -58,10 +58,10 @@ export function Habilidade({ json }) {
   const { g, pedida } = useGeracao(gs);
   const quem = d.quem[g] || ['', '', '', ''];
   return (<>
-    <Vizinhos tipo="habilidades" url={d.url} viz={d.viz} />
+    <Vizinhos tipo="habilidades" url={d.url} viz={d.viz} onde="estreito" />
     <article class="win mon mv-detail">
       <div class="mon-hero"><h1>{d.nome}</h1><Texto texto={na(d.t, g)} falta={t('Ainda sem descrição.')} />{d.novo ? <Novo /> : null}</div>
-      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque={t('Esta habilidade')} />
+      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque={t('Esta habilidade')}><Vizinhos tipo="habilidades" url={d.url} viz={d.viz} onde="largo" /></EscolhaGeracao>
       <Mudancas mudou={d.mudou} g={g} vazio={t('O mesmo efeito desde que surgiu.')} />
       <section class="dsec dex-quem"><h2>{t('Quem tem')} <span class="learn-count">{total(quem)}</span></h2>
         <GruposDePokemon chave={g} amostra={d.amostra} vazio={t('Nenhum Pokémon tem esta habilidade na geração {g}.', { g })}
@@ -77,13 +77,13 @@ export function Item({ json }) {
   const tm = d.tm.filter(x => x[0] <= g).at(-1);
   const evolui = d.evolui.filter(x => x[3] <= g);
   return (<>
-    <Vizinhos tipo="itens" url={d.url} viz={d.viz} />
+    <Vizinhos tipo="itens" url={d.url} viz={d.viz} onde="estreito" />
     <article class="win mon mv-detail">
       <div class="mon-hero"><div class="dex-it">{d.sprite ? <IconeItem id={d.sprite} /> : null}<h1>{d.nome}</h1></div>
         <ul class="pdx-chips"><li class="pdx-chip">{d.grupo}</li></ul>
         {tm ? <p class="dx-text"><Frase texto={t('Ensina {golpe} na geração {g}.')} golpe={<a href={link('golpes', tm[1])}><b>{tm[2]}</b></a>} g={tm[0]} /></p> : <Texto texto={na(d.t, g)} falta={t('Ainda sem descrição.')} />}
         {d.gs.includes(g) ? null : <p class="hint">{t('Não aparece na geração {g}.', { g })}</p>}{d.novo ? <Novo /> : null}</div>
-      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque={t('Este item')} />
+      <EscolhaGeracao g={g} pedida={pedida} gs={gs} oque={t('Este item')}><Vizinhos tipo="itens" url={d.url} viz={d.viz} onde="largo" /></EscolhaGeracao>
       {d.tm.length > 1 ? <section class="dsec"><h2>{t('Em cada geração')}</h2><ul class="dex-tms">{d.tm.map(([de, url, nome]) => <li key={de} class={de === g ? 'aqui' : undefined}><span>{t('Geração {n}', { n: de })}</span><a href={link('golpes', url)}><b>{nome}</b></a></li>)}</ul></section> : null}
       {d.z ? <section class="dsec"><h2>Z-Move</h2><p class="dx-text"><Frase texto={d.z.base ? t('{golpe}, a partir de {base}.') : '{golpe}.'} golpe={<Ref r={d.z.golpe} tipo="golpes" />} base={d.z.base ? <Ref r={d.z.base} tipo="golpes" /> : null} /></p></section> : null}
       {d.mega.length ? <section class="dsec"><h2>{t('Quem usa')}</h2><ul class="sp-chips">{d.mega.map(e => <li key={e[0]}><Mon e={e} /></li>)}</ul></section> : null}

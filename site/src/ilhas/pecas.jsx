@@ -50,11 +50,11 @@ export function EscolhaGeracao({ g, pedida, gs, oque, children }) {
 /** Filtro de geração das listas: só o que surgiu nela. */
 export const FiltroGeracao = ({ so }) => <MenuDaFila id="geracao" aria-label={t('Geração')} valor={so ?? ''} mudar={v => escolherGeracaoDaLista(Number(v) || null)} opcoes={[['', t('Gerações')], ...[...GERACOES].reverse().map(x => [x.g, geracao(x.g)])]} />;
 
-/** Anterior e próximo, na ordem da lista de onde a pessoa veio. */
-export function Vizinhos({ tipo, url, viz }) {
+/** Anterior e próximo, na ordem da lista de onde a pessoa veio. `onde`: "estreito" = em cima da página, no celular; "largo" = na linha da geração, no computador. */
+export function Vizinhos({ tipo, url, viz, onde }) {
   const [ant, prox, i, n] = useVizinhos(tipo, url, viz);
   const seta = (u, nome, s) => (u ? <a class="btn btn-ghost btn-icon" href={link(tipo, u)} aria-label={nome}>{s}</a> : <span class="btn btn-ghost btn-icon" aria-hidden="true" data-fim>{s}</span>);
-  return <nav class="dex-viz" aria-label={t('Na lista')}>{seta(ant, t('Anterior'), '‹')}<span class="pdx-pos">{t('{i} de {n}', { i, n })}</span>{seta(prox, t('Próximo'), '›')}</nav>;
+  return <nav class={`dex-viz so-${onde}`} aria-label={t('Na lista')}>{seta(ant, t('Anterior'), '‹')}<span class="pdx-pos">{t('{i} de {n}', { i, n })}</span>{seta(prox, t('Próximo'), '›')}</nav>;
 }
 
 /** Texto de efeito [frase, 'en' se ainda está sem tradução]. */

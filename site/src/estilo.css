@@ -1,9 +1,9 @@
 /* Só o que a Dex em páginas tem a mais que o app; o resto vem de src/styles/main.css */
-.dex-main { --dex-top: 68px; gap: 12px; padding-top: 12px; }
+.dex-main { gap: 12px; padding-top: 12px; }
 .dex-marca { color: inherit; text-decoration: none; }
 .dex-tabs.dex-tabs-n { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.dex-tabs .so-largo { display: none; }
-@media (min-width: 1000px) { .dex-tabs.dex-tabs-n { grid-template-columns: repeat(7, minmax(0, 1fr)); } .dex-tabs a.so-largo { display: grid; } .dex-tabs a.so-estreito { display: none; } }
+@media (max-width: 999px) { .so-largo { display: none !important; } }
+@media (min-width: 1000px) { .so-estreito { display: none !important; } }
 .dex-tabs a {
   min-height: 50px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; color: var(--ink);
   clip-path: var(--degrau-p); font: .69rem var(--pixel); letter-spacing: -.03em; text-transform: uppercase; text-decoration: none;
@@ -14,7 +14,7 @@
 .dex-jogo label { font: .72rem var(--pixel); text-transform: uppercase; }
 .dex-jogo .hint { grid-column: 1 / -1; }
 /* Sem botão ao lado, o seletor vai até a borda, como o campo de busca e os painéis */
-.dex-jogo select:is(:last-child, :has(+ .hint)) { grid-column: 2 / -1; }
+.dex-jogo select:is(:last-child, :has(+ :is(.hint, .dex-viz))) { grid-column: 2 / -1; }
 .mon > .dex-jogo { margin: 0; }
 @media (min-width: 760px) { .mon > .dex-jogo { grid-template-columns: auto minmax(0, 320px) auto; justify-content: start; } }
 /* Sem isto, uma linha larga (evolução, abas) empurra a página para fora da tela em 320 px */
@@ -99,22 +99,82 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
   .dex-main .pdx-tabs { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dex-main .pdx-tabs > * { min-height: 44px; }
   .dex-jogo { grid-template-columns: minmax(0, 1fr) auto; }
-  .dex-jogo label, .dex-jogo select:is(:last-child, :has(+ .hint)) { grid-column: 1 / -1; }
+  .dex-jogo label, .dex-jogo select:is(:last-child, :has(+ :is(.hint, .dex-viz))) { grid-column: 1 / -1; }
   .dex-tabs a { font-size: .56rem; }
   .pdx-sub, .mv-sub { flex-wrap: wrap; white-space: normal; }
 }
 /* Até 1000 px, as partes da Dex ficam numa barra embaixo, igual à do save (.nav, em main.css) */
 @media (max-width: 999px) {
   body:has(.dex-main) { padding-bottom: calc(64px + var(--safe-b)); }
-  .dex-main .dex-head { position: fixed; inset: auto 0 0; z-index: 5; margin: 0; padding: 0 4px var(--safe-b); background: var(--top-bg); box-shadow: 0 -4px 0 var(--top-line); }
-  .dex-main .dex-tabs { background: none; padding: 0; clip-path: none; }
-  .dex-main .dex-tabs a { min-height: 56px; clip-path: none; color: color-mix(in srgb, var(--top-ink) 70%, transparent); }
-  .dex-main .dex-tabs a[aria-current] { background: none; color: var(--top-ink); box-shadow: inset 0 4px 0 var(--top-on); }
+  .dex-nav { position: fixed; inset: auto 0 0; z-index: 5; padding: 0 4px var(--safe-b); background: var(--top-bg); box-shadow: 0 -4px 0 var(--top-line); }
+  .dex-nav .dex-tabs { background: none; padding: 0; clip-path: none; }
+  .dex-nav .dex-tabs a { min-height: 56px; clip-path: none; color: color-mix(in srgb, var(--top-ink) 70%, transparent); }
+  .dex-nav .dex-tabs a[aria-current] { background: none; color: var(--top-ink); box-shadow: inset 0 4px 0 var(--top-on); }
 }
+/* Resumo: a mesma distância entre todos os cartões */
+.dex-main #parte-resumo:not([hidden]) { display: grid; gap: 12px; }
+.dex-main #parte-resumo > .dex-x { margin-top: 0; }
 .pdx-detail .dex-jogo { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
 .pdx-detail .dex-jogo label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .pdx-detail .dex-jogo select { grid-column: auto !important; }
 @media (min-width: 760px) { .pdx-detail .dex-jogo { grid-template-columns: minmax(0, 320px) auto auto !important; } }
+/* Computador: as partes da Dex são a segunda linha do cabeçalho, e o conteúdo usa a largura toda */
+@media (min-width: 1000px) {
+  .topbar:has(.dex-nav) { flex-wrap: wrap; row-gap: 0; }
+  .dex-nav { flex: 1 0 100%; min-width: 0; }
+  .dex-nav .dex-tabs { padding: 0; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; background: none; clip-path: none; }
+  .dex-nav a { min-height: 44px; grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; color: var(--top-ink); font-size: .75rem; }
+  .dex-nav a:hover { background: color-mix(in srgb, var(--top-ink) 12%, transparent); }
+  .dex-nav a[aria-current] { background: var(--top-on); color: var(--top-on-ink); }
+  .dex-nav a:focus-visible { outline-color: currentColor; }
+  .dex-main { gap: 16px; padding-top: 20px; }
+  .dex-main .bt-tabs { position: static; }
+  /* Topo do Pokémon: a faixa vai de ponta a ponta, com o nome ao lado do sprite. border-image pinta para fora sem criar rolagem lateral */
+  .dex-main .mon-hero.dex-palco {
+    margin: calc(-20px - var(--px)) 0 0; padding: 18px 0; clip-path: none; background: none; border-image: conic-gradient(var(--card, var(--win-2)) 0 0) fill 0 / 0 / 0 100vw;
+    grid-template: 1fr auto auto auto auto auto 1fr / 76px minmax(0, 1fr) 200px 440px minmax(0, 1fr) 76px; column-gap: 28px; justify-items: start; text-align: left;
+  }
+  .dex-palco > * { grid-column: 4; }
+  .dex-palco .dex-roda { display: contents; }
+  .dex-palco .dex-roda > * { grid-row: 1 / -1; align-self: center; width: 76px; }
+  .dex-palco .dex-roda > :first-child { grid-column: 1; }
+  .dex-palco .dex-roda > :last-child { grid-column: 6; }
+  .dex-palco .dex-roda > .dex-foto { grid-column: 3; width: 200px; margin: 0; }
+  .dex-palco > :nth-child(2) { grid-row: 2; }
+  .dex-palco > :nth-child(3) { grid-row: 3; }
+  .dex-palco > :nth-child(4) { grid-row: 4; }
+  .dex-palco > :nth-child(5) { grid-row: 5; }
+  .dex-palco > :nth-child(6) { grid-row: 6; }
+  .dex-palco .dex-nome { margin: 0; }
+  .dex-palco .dex-nome h1 { font-size: 2rem; }
+  .dex-palco .dex-nome h1.mega { font-size: 1.7rem; }
+  .dex-palco :is(.dex-nome, .types, .dex-fatos) { justify-content: flex-start; }
+  /* As abas e a geração numa linha só, nas mesmas duas colunas dos cartões */
+  .dex-main .pdx-detail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+  .dex-main .pdx-detail > * { grid-column: 1 / -1; }
+  .dex-main .pdx-detail > .pdx-tabs { grid-area: 2 / 1; align-self: start; max-width: none; }
+  .dex-main .pdx-detail > .dex-jogo { padding: 3px; grid-template-columns: minmax(0, 1fr) auto auto !important; }
+  .dex-main .pdx-detail > .dex-jogo:has(+ .pdx-tabs) { grid-area: 2 / 2; }
+  /* O último cartão da esquerda cresce até o pé dos stats */
+  .dex-main .pdx-l { display: flex; flex-direction: column; }
+  .dex-main .pdx-l > :last-child { flex: 1; }
+  .dex-main .mu-row { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; padding: 6px 0; }
+  .dex-main .mu-types { gap: 6px; }
+  .dex-main .mu-row .type { padding: 6px 12px; font-size: .82rem; }
+  .dex-main .mu-x { padding: 6px 0; font-size: .82rem; }
+  /* Oito ramos (Eevee): 4 + 4, para não sobrar um sozinho */
+  .dex-main .evo-ramos:has(> :nth-child(8):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* Golpe, habilidade e item: o anterior e o próximo na linha da geração */
+  .mon > .dex-jogo:has(.dex-viz) { grid-template-columns: auto minmax(0, 320px) minmax(0, 1fr); justify-content: stretch; }
+  .mon > .dex-jogo:has(.dex-viz) select { grid-column: 2; }
+  .dex-jogo .dex-viz { justify-self: end; }
+  /* Cartões da mesma fileira com a mesma altura */
+  .dex-main .results > li { display: grid; }
+  /* Naturezas: filtros à esquerda, tabela à direita */
+  .dex-naturezas { display: grid; grid-template: auto auto auto auto 1fr / 320px minmax(0, 1fr); column-gap: 40px; }
+  .dex-naturezas > .win-title { grid-column: 1 / -1; }
+  .dex-naturezas > .dex-nat { grid-area: 2 / 2 / -1 / 3; align-self: start; max-width: none; margin: 0; }
+}
 /* Tipos: até dois botões ligados, e o resultado logo abaixo */
 .dex-tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .dex-tipos button { min-height: 46px; padding: 4px 2px; border: 0; background: var(--card); color: var(--strong); clip-path: var(--degrau); cursor: pointer; font: .78rem var(--pixel); text-transform: uppercase; }
@@ -177,7 +237,7 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
 .dex-partes small { color: var(--muted); font-size: .85rem; }
 /* Contorno da página sem internet, enquanto ela é montada (pecas/Espera.jsx) */
 .espera { display: grid; gap: 12px; }
-.espera .mon-hero:not([class*=" t-"]) { background: var(--win-2); }
+.espera .mon-hero:not([class*=" t-"]) { --card: var(--win-2); background: var(--win-2); }
 :is(.espera, .espera *)[hidden] { display: none; }
 .espera i { display: block; background: var(--soft); clip-path: var(--degrau); }
 .esp-lado { width: 68px; height: 84px; }

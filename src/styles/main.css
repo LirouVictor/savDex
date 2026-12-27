@@ -211,6 +211,12 @@ body:has(#out.hidden) .troca { display: none; }
 html[data-lang-wait] body { visibility: hidden; }
 
 main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid; gap: 20px; }
+/* No computador, o cabeçalho segue a largura do conteúdo (1168 px), no save e na Dex geral */
+@media (min-width: 1000px) {
+  .topbar { --lado: max(16px, calc((100% - 1168px) / 2)); padding-inline: var(--lado); }
+  .topbar-actions { gap: 14px; }
+  .topbar-actions .btn-icon:last-child { margin-right: -10px; } /* o desenho da engrenagem é menor que o botão */
+}
 .foot { max-width: 1040px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 0 16px; margin-bottom: 6px; font-size: .8rem; }
 .foot-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
@@ -292,6 +298,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
   .busca-tela { position: fixed; inset: 6px 60px auto auto; width: 460px; height: auto; max-height: calc(100dvh - 24px); box-shadow: 0 0 0 4px var(--edge); }
   .busca-tela::backdrop { background: none; }
 }
+@media (min-width: 1000px) { .busca-tela { right: calc(max(16px, (100% - 1168px) / 2) + 44px); } }
 .home-atalhos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .home-atalhos a { min-height: 60px; display: grid; justify-items: center; align-content: center; gap: 7px; padding: 4px 2px; font: .69rem var(--pixel); letter-spacing: -.02em; text-transform: uppercase; color: var(--ink); text-decoration: none; background: var(--win-2); clip-path: var(--degrau); }
 .home-atalhos a:hover { background: var(--sel); }
