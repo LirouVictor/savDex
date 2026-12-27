@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { RAIZ } from '../raiz.js';
 import { parteDe } from '../chave.js';
+import { Espera } from '../pecas/Espera.jsx';
 import { Falha } from './pecas.jsx';
 import Especie from './Especie.jsx';
 import Mega from './Mega.jsx';
@@ -21,10 +22,9 @@ export default function Avulsa() {
     if (!d) return;
     document.title = `${d.forma ? `${d.nome} (${d.forma})` : d.nome} · savDex`;
     if (tipo === 'pokemon') document.querySelector('.topbar').classList.add('top-tipo', `t-${d.v.at(-1)[1][0][0]}`);
-    document.querySelectorAll('.dex-tabs a').forEach(a => { if (a.pathname === `${RAIZ}${tipo === 'pokemon' ? '' : `${tipo}/`}`) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   }, [d]);
   if (erro) return <Falha repetir={abrir} />;
-  if (!d) return <p class="hint" role="status">Carregando…</p>;
+  if (!d) return <Espera {...(window.dexIndo || { pokemon: tipo === 'pokemon' })} />;
   const Peca = PECA[tipo](d);
   return <Peca json={JSON.stringify(d)} />;
 }

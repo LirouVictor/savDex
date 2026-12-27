@@ -20,7 +20,7 @@ const emMais = abas.some(([url, , , onde]) => onde && url === aba);
   </main>
   <footer class="foot"><p>Dex dos jogos oficiais, separada dos saves e das hackroms. Dados do Pokémon Showdown, do PokeAPI, do Smogon e do Victory Road. savDex é um projeto de fã, sem ligação com a Nintendo ou a The Pokémon Company.</p></footer>
   <script>
-    import { installImageFallback, installIconFit } from '../../../src/ui/sprites.js';
+    import { installImageFallback, installIconFit, spriteUrl } from '../../../src/ui/sprites.js';
     import { ligarConfig } from '../../../src/pecas/Config.jsx';
     // iPhone: a página ocupa a tela inteira e o CSS desconta as bordas (igual a src/main.js)
     if (CSS.supports('-webkit-touch-callout', 'none')) document.querySelector<HTMLMetaElement>('meta[name="viewport"]').content += ', viewport-fit=cover';
@@ -28,6 +28,11 @@ const emMais = abas.some(([url, , , onde]) => onde && url === aba);
     installIconFit();
     // Para o "Dex geral" do save voltar à página em que a pessoa estava (src/main.js)
     addEventListener('pagehide', () => { try { sessionStorage.setItem('dex-ultima', location.pathname + location.search); } catch { /* sem armazenamento */ } });
+    // Quem foi tocado: sem internet, a página seguinte já abre com o sprite dele, antes de os dados chegarem (dex/avulsa)
+    addEventListener('click', e => {
+      const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href*="/dex/pokemon/"]'), id = a?.querySelector<HTMLImageElement>('img[data-sprite]')?.src.match(/\/(\d+)\.png$/)?.[1];
+      try { sessionStorage.setItem('dex-indo', JSON.stringify(id ? { url: a.pathname, sprite: spriteUrl(id), tipo: a.className.match(/\bt-(\w+)/)?.[1] } : null)); } catch { /* sem armazenamento */ }
+    }, true);
     // Imagens que carregaram ou falharam antes deste script: a página já vem com elas no HTML
     document.querySelectorAll('img[data-sprite]').forEach(img => {
       if (img.complete && img.src.startsWith('http')) img.dispatchEvent(new Event(img.naturalWidth ? 'load' : 'error'));

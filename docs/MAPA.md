@@ -79,6 +79,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Páginas e listas em JSON | `site/src/pages/dex/` |
 | Endereço da Dex no site | `site/src/raiz.js` |
 | Sem internet: qualquer página, montada com os dados guardados | `site/src/pages/dex/avulsa/`, `site/src/ilhas/Avulsa.jsx`, `site/src/dados/pacotes.js` |
+| Contorno da página enquanto ela é montada sem internet | `site/src/pecas/Espera.jsx`, `site/src/pages/dex/avulsa/` |
 | Aviso de página que não está guardada | `site/src/pages/dex/sem-internet/` |
 | Partes interativas e geração escolhida | `site/src/ilhas/` |
 

@@ -54,6 +54,13 @@ const PESO_DA_IMAGEM = 875;
  * todas as páginas em pacotes e a página avulsa que os desenha; as milhares de páginas prontas ficam de fora.
  */
 function dexInteira(dist, pacotes) {
+  // Sem isto o aparelho descobre os códigos da página avulsa um de cada vez, e ela demora mais a aparecer
+  const avulsa = `${dist}dex/avulsa/index.html`, html = readFileSync(avulsa, 'utf8'), precisa = new Set();
+  const juntar = f => { if (precisa.has(f)) return; precisa.add(f); (pacotes[f]?.importa || []).forEach(juntar); };
+  for (const [, f] of html.matchAll(/(?:component|renderer)-url="\/(assets\/[\w.-]+\.js)"/g)) juntar(f);
+  if (precisa.size < 3) throw new Error('não achei os códigos da página avulsa');
+  writeFileSync(avulsa, html.replace('</head>', () => `${[...precisa].map(f => `<link rel="modulepreload" href="/${f}">`).join('')}</head>`));
+
   const paginas = readdirSync(`${dist}dex`, { withFileTypes: true }).filter(e => e.isDirectory() && existsSync(`${dist}dex/${e.name}/index.html`)).map(e => `dex/${e.name}/`).concat('dex/');
   const nomes = new Set([...paginas, ...readdirSync(`${dist}dex/dados`).map(f => `dex/dados/${f}`)]);
   const somar = f => { if (nomes.has(f)) return; nomes.add(f); (pacotes[f]?.importa || []).forEach(somar); };
