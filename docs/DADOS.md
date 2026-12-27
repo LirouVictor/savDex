@@ -18,7 +18,7 @@ Os JSON de `src/data/` são gerados por `tools/` e versionados; o build não ace
 | `npm run unbound` | `unbound.json`, `unbound-learn.json` | ROM do Unbound e rede |
 | `npm run soulgold` | `soulgold.json`, `soulgold-learn.json`, `soulgold-teach.json`, `soulgold-ability-text.json` | ROM do SoulGold e rede |
 | `npm run smogon` | `smogon/` | rede (`www.smogon.com`) |
-| `node tools/build-spreads.mjs` | só `natures` e `spreads` nas tabelas de `smogon/` | rede (GitHub) |
+| `node tools/build-spreads.mjs` | só `natures` e `spreads` nas tabelas de `smogon/`; reserva, com outro nível de corte | rede (GitHub) |
 | `npm run refteams` | `refteams/` | rede |
 | `npm run tourteams` | `tourteams/` | rede; `TOUR_DEBUG` mostra os tópicos recusados |
 
@@ -52,7 +52,8 @@ As páginas do Smogon não declaram licença, e os sets são dos autores. Só en
 - **Mega que vem de uma forma** (Floette, Zygarde): o `@pkmn/dex` liga a mega ao Pokémon comum. `DE_FORMA`, no gerador, aponta a forma certa, e ele para se o HP da mega for diferente do HP de quem se transforma.
 - O gerador para se as duas discordarem em tipos ou stats, ou se faltar alguma das 1025 espécies.
 - Golpes aprendidos vêm de um jogo por geração (`JOGOS`, no gerador); o seguinte da lista só vale para quem não está no primeiro.
-- O competitivo usa as tabelas de `src/data/smogon/`, que existem para as gerações 3, 4, 5, 8 e 9; nas outras a aba não aparece.
+- O competitivo usa as tabelas de `src/data/smogon/`, que existem para as gerações 3, 4, 5, 8 e 9; nas outras a aba não aparece. Na 9, o formato oficial de duplas vem primeiro e o National Dex é a segunda opção; o montador usa só o National Dex, porque os hacks misturam gerações.
+- O formato oficial muda de nome a cada regulamento: troque em `tools/build-smogon.mjs` e em `prototipo-dex/src/dados/uso.js`. Nele os EVs são pontos, de 0 a 32 por stat e até 66 no total.
 - O site não cita os jogos, só as gerações (pedido do autor): dentro da mesma geração, o nível de um golpe pode ser outro em outro jogo.
 - Os métodos de evolução são só os dos jogos mais recentes: a fonte não guarda os antigos.
 

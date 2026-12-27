@@ -207,11 +207,16 @@ describe('Dex nacional', () => {
   it('competitivo: só nas gerações com estatística, com a mega na mesma página e tudo ligado', () => {
     const { uso } = paginaEspecie(especie('Garchomp'));
     expect(Object.keys(uso)).toEqual(['5', '8', '9']);
-    expect(uso[9][0]).toMatchObject({ nome: 'Garchomp', formato: 'Gen 9 National Dex' });
+    // Na 9, o formato oficial vem primeiro; quem não está nele fica só com o National Dex
+    expect(uso[9][0]).toMatchObject({ nome: 'Garchomp', grupo: 'Oficial de duplas', pontos: true });
+    expect(uso[9].find(u => u.grupo === 'National Dex')).toMatchObject({ nome: 'Garchomp', formato: 'Gen 9 National Dex', pontos: false });
+    expect([...new Set(paginaEspecie(especie('Great Tusk')).uso[9].map(u => u.grupo))]).toEqual(['National Dex']);
+    expect(paginaEspecie(especie('Basculegion')).uso[9][0].golpes[0][0][1]).toBe('Last Respects');
     expect(uso[9][0].golpes.map(x => x[0][1])).toContain('Earthquake');
     expect(paginaEspecie(especie('Charizard')).uso[9].map(u => u.nome)).toContain('Mega Y');
     expect(paginaEspecie(especie('Arceus')).uso[9].map(u => u.nome)).toContain('Fairy');
     expect(paginaEspecie(especie('Raichu', 'Alola')).uso[3]).toBeUndefined();
+    expect(paginaEspecie(especie('Meowstic', 'F')).uso[9].filter(u => u.pontos).map(u => u.nome)).toEqual(['Mega']);
     let n = 0;
     for (const e of ESPECIES) for (const l of Object.values(usoDe(e))) for (const u of l) {
       n++;
@@ -296,6 +301,9 @@ describe('Dex nacional', () => {
     expect(nomes(paginaHabilidade(habilidade('Levitate')).quem[3][0])).toContain('Gengar');
     expect(nomes(paginaHabilidade(habilidade('Levitate')).quem[7][0])).not.toContain('Gengar');
     expect(nomes(paginaGolpe(golpe('Earthquake')).quem[1][1])).toContain('Snorlax');
+    // O golpe de ovo passa para quem evolui, sem repetir quem já aprende de outro jeito
+    expect(paginaGolpe(golpe('Last Respects')).quem[9].map(s => (s ? nomes(s) : []))).toEqual([['Houndstone'], [], [], ['Basculin'], ['Basculegion', 'Basculegion']]);
+    for (const g of [3, 9]) for (const m of GOLPES) { const q = paginaGolpe(m).quem[g]; if (!q) continue; const ja = new Set(q.slice(0, 4).flatMap(s => s.split(' ')).map(x => x.split('.')[0])); for (const x of q[4].split(' ')) if (x && ja.has(x)) throw new Error(m.n); }
   });
 
   it('todo golpe e toda habilidade têm descrição em português em todas as gerações', () => {

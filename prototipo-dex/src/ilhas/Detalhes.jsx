@@ -24,7 +24,7 @@ export function Golpe({ json }) {
   const d = useDados(json);
   const gs = d.so ? [7] : d.k === 'z' ? [7] : d.k ? [8] : desde(d.g);
   const { g, pedida } = useGeracao(gs);
-  const [tipo, cat, poder, prec, pp, prio] = na(d.v, g), t = na(d.t, g), quem = d.quem[g] || ['', '', '', ''], tm = d.tm[g];
+  const [tipo, cat, poder, prec, pp, prio] = na(d.v, g), t = na(d.t, g), quem = d.quem[g] || ['', '', '', '', ''], tm = d.tm[g];
   return (<>
     <Vizinhos tipo="golpes" url={d.url} viz={d.viz} />
     <article class="win mon mv-detail">
@@ -47,7 +47,7 @@ export function Golpe({ json }) {
       {d.k ? null : <Mudancas mudou={d.mudou} g={g} vazio="Os mesmos valores e o mesmo efeito desde que surgiu." />}
       {d.k ? null : <section class="dsec dex-quem"><h2>Quem aprende <span class="learn-count">{total(quem)}</span></h2>
         <GruposDePokemon chave={g} amostra={d.amostra} vazio={`Nenhum Pokémon aprende este golpe na geração ${g}, pelos dados que temos.`}
-          grupos={[['Por nível', quem[0]], [tm ? `Por ${tm[1]}` : 'Por TM', quem[1]], ['Por tutor', quem[2]], ['De ovo', quem[3]]]} /></section>}
+          grupos={[['Por nível', quem[0]], [tm ? `Por ${tm[1]}` : 'Por TM', quem[1]], ['Por tutor', quem[2]], ['De ovo', quem[3]], ['Já sabia antes de evoluir', quem[4]]]} /></section>}
     </article></>
   );
 }

@@ -8,6 +8,9 @@
 // Conferido em 2026-10: as batalhas do pkmn/smogon batem com as das tabelas de 2026-09 (Gen 3–5 OU, National Dex,
 // Ubers). A Gen 8 National Dex fica fixa em 2022-10 nas outras partes; aqui vale o mês atual (poucas batalhas).
 //
+// O nível de corte dele não é o 1500 das tabelas, então as porcentagens não batem com as do Smogon. Prefira sempre o
+// `npm run smogon`; se usar este, `spreadSource` fica na tabela.
+//
 // Uso: node tools/build-spreads.mjs   (precisa de rede)
 
 import { readFile, writeFile } from 'node:fs/promises';

@@ -124,6 +124,15 @@ function deOvo(e, g) {
   return [];
 }
 
+/** O que a pré-evolução aprende e ele não: evoluiu, continua sabendo. Só com as duas listas do mesmo jogo. */
+function herda(e, g) {
+  const a = aprende(e, g);
+  if (!a) return [];
+  const todos = x => [...x.nivel.map(l => l[1]), ...x.tm, ...x.tutor], seus = new Set([...todos(a), ...deOvo(e, g)]), out = new Set();
+  for (let p = e.evo; p; p = ESPECIES[p.de].evo) { const b = aprende(ESPECIES[p.de], g); if (b?.vg === a.vg) for (const m of todos(b)) if (!seus.has(m)) out.add(m); }
+  return [...out];
+}
+
 /** Quem aprende cada golpe, para o filtro da lista: [[nome do golpe, "posição posição…"], …]. Como na página do Pokémon,
  *  quem não tem lista na geração vale pela última que teve. */
 export function linhasAprende(g) {
@@ -132,7 +141,7 @@ export function linhasAprende(g) {
     const de = GS.filter(x => x <= g && x >= e.g && e.ap[x]).at(-1);
     if (!de) continue;
     const a = aprende(e, de);
-    for (const m of [...a.nivel.map(x => x[1]), ...a.tm, ...a.tutor, ...deOvo(e, de)]) quem[m].add(e.i);
+    for (const m of [...a.nivel.map(x => x[1]), ...a.tm, ...a.tutor, ...deOvo(e, de), ...herda(e, de)]) quem[m].add(e.i);
   }
   return GOLPES.filter(m => quem[m.i].size).map(m => [m.n, [...quem[m.i]].map(b36).join(' ')]);
 }
@@ -150,7 +159,7 @@ function golpesDaEspecie(e) {
     if (!a) continue;
     const tms = a.tm.map(m => [TM.get(`${a.vg}|${m}`) || '', m]).sort((x, y) => x[0].localeCompare(y[0], 'en', { numeric: true }) || x[1] - y[1]);
     por[g] = [a.nivel.map(([n, m]) => `${n}.${idx(m)}`).join(' '), tms.map(([r, m]) => `${r}.${idx(m)}`).join(' '),
-      a.tutor.sort(alfabeto).map(idx).join(' '), deOvo(e, g).sort(alfabeto).map(idx).join(' ')];
+      a.tutor.sort(alfabeto).map(idx).join(' '), deOvo(e, g).sort(alfabeto).map(idx).join(' '), herda(e, g).sort(alfabeto).map(idx).join(' ')];
   }
   return { dic, por };
 }
@@ -255,12 +264,15 @@ const quemAprende = GOLPES.map(() => ({}));
 for (const e of ESPECIES) for (const g of GS) {
   const a = aprende(e, g);
   if (!a) continue;
-  const por = (m, k, x) => { ((quemAprende[m][g] ||= [[], [], [], []])[k]).push(x); };
+  const por = (m, k, x) => { ((quemAprende[m][g] ||= [[], [], [], [], []])[k]).push(x); };
   const visto = new Set();
   for (const [n, m] of a.nivel) if (!visto.has(m)) { visto.add(m); por(m, 0, [e.i, n]); }
   for (const m of a.tm) por(m, 1, [e.i]);
   for (const m of a.tutor) por(m, 2, [e.i]);
   for (const m of a.ovo) por(m, 3, [e.i]);
+  // O golpe de ovo vem só no primeiro estágio; os seguintes entram aqui, se não aprendem de outro jeito
+  const seus = new Set([...a.nivel.map(l => l[1]), ...a.tm, ...a.tutor, ...a.ovo]);
+  for (const m of new Set([...deOvo(e, g), ...herda(e, g)])) if (!seus.has(m)) por(m, 4, [e.i]);
 }
 const quantos = grupos => new Set((grupos || []).flat().map(x => x[0])).size;
 export const AMOSTRA = 24;

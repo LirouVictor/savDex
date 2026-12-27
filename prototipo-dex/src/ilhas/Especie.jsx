@@ -146,6 +146,7 @@ function Golpes({ golpes, dic, g }) {
       <ListaDeGolpes titulo="Por TM e HM" linhas={l[1]} dic={dic} g={de} coluna="TM" />
       <ListaDeGolpes titulo="Por tutor" linhas={l[2]} dic={dic} g={de} />
       <ListaDeGolpes titulo="De ovo" linhas={l[3]} dic={dic} g={de} />
+      <ListaDeGolpes titulo="Só antes de evoluir" linhas={l[4]} dic={dic} g={de} />
     </>
   );
 }
