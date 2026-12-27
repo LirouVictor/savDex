@@ -6,7 +6,8 @@ import { t, getLang } from '../i18n.js';
 import { esc, monHeader, matchupTable, tipBtn, muLabel, infoBtn } from '../ui/render.js';
 import { iconSrc, spriteSrc } from '../ui/sprites.js';
 import { SHOWDOWN_ORDER, STAT_LABEL, formName } from '../export.js';
-import { BASE_ORDER, calcStats } from '../parser/stats.js';
+import { BASE_ORDER, statRange } from '../parser/stats.js';
+import { NIVEIS, STAT_NOME, larguraDaBarra, porcentagem } from '../ui/stats-barra.js';
 import { moveInfo } from '../parser/describe.js';
 import { dexIds } from '../ui/dex.js';
 import { defenseMatchups, defenseWithAbility, abilityChangesDefense } from '../analysis.js';
@@ -200,38 +201,28 @@ export function statRanks(entries) {
   if (r) return r;
   const cols = [0, 1, 2, 3, 4, 5, 6].map(i => entries.map(e => (i === 6 ? bst(e.species) : e.species.baseStats[i])).sort((a, b) => a - b));
   const below = (arr, v) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < v) lo = m + 1; else hi = m; } return lo; };
-  r = { n: entries.length, pct: (i, v) => Math.round(100 * below(cols[i], v) / cols[i].length) };
+  r = { n: entries.length, pct: (i, v) => porcentagem(below(cols[i], v), cols[i].length) };
   RANKS.set(entries, r);
   return r;
 }
 
-/** Faixa de cada stat no nível: do menor (IV 0, sem EVs, natureza contra) ao maior (IV 31, 252 EVs, natureza a favor). */
-export function statRange(base, level) {
-  const z = Object.fromEntries(BASE_ORDER.map(k => [k, 0])), iv = Object.fromEntries(BASE_ORDER.map(k => [k, 31])), ev = Object.fromEntries(BASE_ORDER.map(k => [k, 252]));
-  return Object.fromEntries(BASE_ORDER.map(k => [k, [
-    calcStats(base, z, z, level, { plus: null, minus: k })[k],
-    calcStats(base, iv, ev, level, { plus: k, minus: null })[k],
-  ]]));
-}
-
 /**
- * Stats base em barras (escala até 255, como nas Pokédex dos jogos); embaixo de cada uma, a faixa no nível escolhido
- * (100 ou 50) e a posição entre as espécies da lista (`ranks`). O total fica no chip "BST" do topo.
+ * Stats base em barras, com o nome e o valor dentro, e ao lado quantos % das espécies da lista cada um supera (`ranks`).
+ * @param {number} level 0 = os stats base; 50 ou 100 = a faixa possível no nível
  */
-export function baseStatsHtml(sp, ranks = null, level = 100) {
-  const v = Object.fromEntries(BASE_ORDER.map((k, i) => [k, sp.baseStats[i]]));
-  const range = statRange(sp.baseStats, level);
-  const rows = SHOWDOWN_ORDER.map(k => {
-    const p = ranks ? ranks.pct(BASE_ORDER.indexOf(k), v[k]) : null;
-    const rk = `${range[k][0]}–${range[k][1]}${p == null ? '' : ` · ${t('maior que {p}% das espécies', { p })}`}`;
-    return `<tr><th scope="row">${STAT_LABEL[k]}</th><td class="num">${v[k]}</td>
-    <td><div class="bar"><i style="width:${Math.round(Math.min(1, v[k] / 255) * 100)}%;--h:${Math.round(Math.min(1, v[k] / 150) * 120)}"></i></div><small class="pdx-rk">${esc(rk)}</small></td></tr>`;
+export function baseStatsHtml(sp, ranks = null, level = 0) {
+  const range = level ? statRange(sp.baseStats, level) : null;
+  const rows = BASE_ORDER.map((k, i) => {
+    const v = sp.baseStats[i];
+    return `<li><span class="sb-t"><span class="sb-b" style="width:${larguraDaBarra(v, level)}%"><span>${STAT_NOME[i]}</span><b>${range ? range[k].join('–') : v}</b></span></span>${ranks ? `<span class="sb-p"><span class="sr">${t('supera')} </span>${ranks.pct(i, v)}%</span>` : ''}</li>`;
   }).join('');
-  const btn = lv => `<button type="button" class="btn btn-ghost btn-small" data-stat-lv="${lv}" aria-pressed="${lv === level}">${t('Nv.')} ${lv}</button>`;
-  const about = infoBtn(t('Stats base'), t('Embaixo de cada barra: o stat no nível escolhido, do menor possível (IV 0, sem EVs, natureza contra) ao maior (IV 31, 252 EVs, natureza a favor), e a posição entre as {n} espécies e formas desta Pokédex.', { n: ranks ? ranks.n : '?' }));
-  return `<section class="dsec" data-stats><h3>${t('Stats base')} ${about}</h3>
-    <div class="pdx-lv" role="group" aria-label="${esc(t('Nível da faixa'))}">${btn(100)}${btn(50)}</div>
-    <table class="stats pdx-stats"><tbody>${rows}</tbody></table></section>`;
+  const btn = lv => `<button type="button" data-stat-lv="${lv}" aria-pressed="${lv === level}">${lv ? `${t('Nv.')} ${lv}` : t('Base')}</button>`;
+  const hint = [ranks && t('Supera: quantos % das {n} espécies e formas desta Pokédex têm esse stat menor.', { n: ranks.n }),
+    range && t('A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).')].filter(Boolean).join(' ');
+  return `<section class="dsec" data-stats><h3>${t('Stats base')}</h3>
+    <div class="bt-tabs sb-nv" role="group" aria-label="${esc(t('Nível dos stats'))}">${NIVEIS.map(btn).join('')}</div>
+    ${ranks ? `<p class="sb-cab" aria-hidden="true">${t('supera')}</p>` : ''}<ul class="sb${sp.types[0] ? ` t-${esc(sp.types[0])}` : ''}">${rows}</ul>
+    <p class="sb-tot"><span>${t('Total')}</span> <b>${bst(sp)}</b></p>${hint ? `<p class="hint">${hint}</p>` : ''}</section>`;
 }
 
 function abilitiesHtml(sp) {
@@ -308,13 +299,13 @@ function heroHtml(e, caught, ranks) {
 export const TABS = ['sum', 'wild', 'moves', 'usage'];
 
 /**
- * Detalhe de uma espécie (na janela do detalhe), em abas: Resumo (evolução, habilidades, stats, dano recebido, os do
+ * Detalhe de uma espécie (na janela do detalhe), em abas: Resumo (habilidades, dano recebido, stats, evolução, os do
  * save), Onde encontrar (`[data-wild]`), Golpes (`[data-dex]`) e Competitivo (`[data-usage]`). A evolução entra no
  * `[data-evo]` e os golpes no `[data-dex]` depois, carregados à parte.
  * @param {{ caught?: Set<number>|null, owned?: Array, nav?: { i: number, n: number }|null, tab?: string }} opts `nav`:
  *   posição na lista filtrada (anterior/próxima); `tab`: a aba aberta (a última escolhida)
  */
-export function speciesDetail(e, T, { caught = null, owned = [], nav = null, tab = 'sum', ranks = null, level = 100 } = {}) {
+export function speciesDetail(e, T, { caught = null, owned = [], nav = null, tab = 'sum', ranks = null, level = 0 } = {}) {
   const sp = e.species;
   const tc = sp.types[0] ? ` t-${esc(sp.types[0])}` : '';
   const arrows = nav && nav.n > 1 ? `<button class="btn btn-ghost btn-icon pdx-arrow" type="button" data-nav="-1" aria-label="${t('Anterior')}"${nav.i <= 0 ? ' disabled' : ''}>‹</button>
@@ -336,8 +327,8 @@ export function speciesDetail(e, T, { caught = null, owned = [], nav = null, tab
     </div>
     <div class="bt-tabs pdx-tabs" role="tablist" aria-label="${esc(t('Partes do detalhe'))}">${tabs.map(tabBtn).join('')}</div>
     ${pane('sum', `<div class="pdx-sum">
-      <div class="pdx-l">${abilitiesHtml(sp)}${baseStatsHtml(sp, ranks, level)}</div>
-      <div class="pdx-r"><div class="evo-slot" data-evo></div><div data-mu>${matchupHtml(e, T)}</div>${ownedHtml(owned)}</div>
+      <div class="pdx-l">${abilitiesHtml(sp)}<div data-mu>${matchupHtml(e, T)}</div>${baseStatsHtml(sp, ranks, level)}</div>
+      <div class="pdx-r"><div class="evo-slot" data-evo></div>${ownedHtml(owned)}</div>
     </div>`)}
     ${T.quetzal ? pane('wild', '<div class="wild-slot" data-wild></div>') : ''}
     ${pane('moves', '<div class="dex-slot" data-dex></div>')}

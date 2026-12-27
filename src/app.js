@@ -818,7 +818,7 @@ async function openSpecies(entry, opener) {
   const owned = pd.P.ownedOf(entry, state.all);
   const i = pd.list.indexOf(entry);
   const ranks = pd.P.statRanks(pd.entries);
-  dlg.innerHTML = pd.P.speciesDetail(entry, T, { caught: pd.caught, owned, nav: i >= 0 ? { i, n: pd.list.length } : null, tab: pd.tab, ranks, level: pd.statLv || 100 });
+  dlg.innerHTML = pd.P.speciesDetail(entry, T, { caught: pd.caught, owned, nav: i >= 0 ? { i, n: pd.list.length } : null, tab: pd.tab, ranks, level: pd.statLv || 0 });
   markCurrent(i);
   // Abas: a escolhida vale para as próximas espécies (‹ ›); a barra das abas fica presa embaixo da barra do nome
   const tabs = dlg.querySelector('.pdx-tabs');
@@ -878,7 +878,7 @@ async function openSpecies(entry, opener) {
       sh.setAttribute('aria-pressed', String(on));
       return;
     }
-    // Faixa dos stats no Nv. 100 ou 50 (vale para as próximas espécies)
+    // Stats base ou a faixa no Nv. 50 ou 100 (vale para as próximas espécies)
     const lv = e.target.closest('[data-stat-lv]');
     if (lv) {
       pd.statLv = +lv.dataset.statLv;

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { iconUrl, spriteUrl, SPRITE_BASE, SILHOUETTE } from '../../../src/ui/sprites.js';
+import { larguraDaBarra } from '../../../src/ui/stats-barra.js';
 import { GERACOES } from '../geracoes.js';
 import { useLista, useVizinhos, escolherGeracao, escolherGeracaoDaLista } from './estado.js';
 
@@ -176,3 +177,15 @@ export function Abas({ abas, atual, mudar }) {
   );
 }
 export const Parte = ({ k, atual, children }) => <div class="pdx-pane" role="tabpanel" id={`parte-${k}`} aria-labelledby={`aba-${k}`} hidden={k !== atual}>{children}</div>;
+
+/**
+ * Barras dos stats base (o mesmo desenho da Dex do save, .sb em main.css). `linhas`: [nome, stat base, texto, o que vai
+ * ao lado]; `lado`: o título dessa coluna.
+ */
+export const Barras = ({ tipo, linhas, lado, nivel, total }) => (<>
+  <p class="sb-cab" aria-hidden="true">{lado}</p>
+  <ul class={`sb t-${tipo}`}>{linhas.map(([nome, v, texto, extra]) => (
+    <li key={nome}><span class="sb-t"><span class="sb-b" style={`width:${larguraDaBarra(v, nivel)}%`}><span>{nome}</span><b>{texto}</b></span></span><span class="sb-p"><span class="sr">{lado} </span>{extra}</span></li>
+  ))}</ul>
+  <p class="sb-tot"><span>Total</span> <b>{total}</b></p>
+</>);

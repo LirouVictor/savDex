@@ -107,7 +107,7 @@
 .t-steel { --tc: #a3b3cc; } .t-fire { --tc: #f0985a; } .t-water { --tc: #74aeea; } .t-grass { --tc: #76c084; }
 .t-electric { --tc: #f2cd52; } .t-psychic { --tc: #f08aa6; } .t-ice { --tc: #86d3d8; } .t-dragon { --tc: #9a92e6; }
 .t-dark { --tc: #a08f84; } .t-fairy { --tc: #eca8d0; } .t-stellar { --tc: #74c0be; }
-.pdx-row, .ptile, .mon-hero, .sheet-bar, .topbar, .dia, .evo-node, .dex-tipos button {
+.pdx-row, .ptile, .mon-hero, .sheet-bar, .topbar, .dia, .evo-node, .sb, .dex-tipos button {
   --card: color-mix(in srgb, var(--tc, var(--win-2)) var(--card-p), var(--card-bg));
   --soft: color-mix(in srgb, var(--tc, var(--win)) var(--soft-p), var(--card-bg));
 }
@@ -742,7 +742,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .pdx-sub .type { font-size: .69rem; padding: 2px 4px 1px; }
 .pdx-bst { display: grid; justify-items: end; line-height: 1.1; font: .75rem var(--pixel); color: var(--ink); }
 .pdx-bst small { font-size: .69rem; color: var(--muted); }
-.pdx-stats .pdx-total th, .pdx-stats .pdx-total td { border-top: 2px solid var(--hi); padding-top: 5px; }
+.pdx-total th, .pdx-total td { border-top: 2px solid var(--hi); padding-top: 5px; }
 .pdx-owned { margin-top: 0; }
 /* Pokédex: onde encontrar (mapa da região do jogo, com os lugares marcados) */
 .wild-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
@@ -1345,9 +1345,8 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .pdx-sum, .pdx-l, .pdx-r { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .pdx-pane .dex-slot > .dsec.fold:first-child > summary { margin-top: 0; }
 @media (max-width: 959px) {
-  /* Celular: uma coluna, a evolução primeiro */
+  /* Celular: uma coluna */
   .pdx-l, .pdx-r { display: contents; }
-  .pdx-r .evo-slot { order: -1; }
 }
 @media (min-width: 960px) {
   .sheet:has(.pdx-detail) { width: min(960px, calc(100vw - 48px)); }
@@ -1585,9 +1584,8 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .pdx-sum, .pdx-l, .pdx-r { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .pdx-pane .dex-slot > .dsec.fold:first-child > summary { margin-top: 0; }
 @media (max-width: 959px) {
-  /* Celular: uma coluna, a evolução primeiro */
+  /* Celular: uma coluna */
   .pdx-l, .pdx-r { display: contents; }
-  .pdx-r .evo-slot { order: -1; }
 }
 @media (min-width: 960px) {
   .sheet:has(.pdx-detail) { width: min(960px, calc(100vw - 48px)); }
@@ -1666,11 +1664,20 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 /* Ícones da lista maiores: o ícone de menu tem muita sobra em volta */
 .pdx-row img.ico { object-view-box: inset(14px 10px 4px 10px); }
 .pdx-row[aria-current="true"] { box-shadow: inset 0 0 0 3px var(--accent); }
-/* Stats: faixa no nível e posição embaixo de cada barra */
-.pdx-lv { display: flex; gap: 4px; margin: -2px 0 6px; }
-.pdx-lv .btn { min-height: 30px; padding: 4px 8px; font-size: .69rem; }
-.pdx-stats td:last-child { padding-top: 6px; }
-.pdx-rk { display: block; margin-top: 2px; font-size: .72rem; line-height: 1.3; color: var(--muted); }
+/* Stats base: o nome e o valor dentro da barra, na cor do tipo; ao lado, quantos % supera (ou, na Mega, o que muda) */
+.bt-tabs.sb-nv { position: static; margin: 0; }
+.sb-nv button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.sb-cab { margin: 8px 0 3px; text-align: right; font-size: .85rem; line-height: 1.2; color: var(--muted); }
+.sb { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.sb li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.sb-t { height: 34px; background: var(--win-2); clip-path: var(--degrau-p); overflow: hidden; }
+.sb-b { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; background: var(--card); color: var(--strong); clip-path: var(--degrau-p); white-space: nowrap; }
+.sb-b span { font: .72rem var(--pixel); text-transform: uppercase; }
+.sb-b b { font: 400 .95rem var(--pixel); font-variant-numeric: tabular-nums; }
+.sb-p { min-width: 44px; text-align: right; font-size: .85rem; color: var(--muted); }
+.sb-tot { display: flex; justify-content: center; gap: 10px; margin: 12px 0 0; font: .85rem var(--pixel); }
+.sb-nv + .sb { margin-top: 10px; }
+.sb-tot + .hint { margin-top: 8px; }
 /* Brilhante: botão embaixo do retrato, sem cobrir o sprite */
 .pdx-detail .portrait { position: relative; }
 .pdx-detail .portrait:has(> .pdx-shiny) { margin-bottom: 40px; }
@@ -1695,7 +1702,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 /* No painel do lado (≈ 620 px) o detalhe fica em uma coluna, como no celular */
 .sheet.side .pdx-sum { grid-template-columns: minmax(0, 1fr); }
 .sheet.side .pdx-l, .sheet.side .pdx-r { display: contents; }
-.sheet.side .pdx-r .evo-slot { order: -1; }
 .sheet.side .pdx-pane .wild-region:not([hidden]) { display: block; }
 .sheet.side .pdx-pane .wild-region .wild-map { position: relative; top: auto; margin: 8px 0; }
 

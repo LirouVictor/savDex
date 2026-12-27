@@ -193,7 +193,8 @@ describe('Dex nacional', () => {
   });
 
   it('posição do stat e vizinhos na lista', () => {
-    expect(posicaoDosStats(especie('Blissey'), 9)[0]).toBeGreaterThanOrEqual(99);
+    expect(posicaoDosStats(especie('Blissey'), 9)[0]).toBe(99); // o maior de todos: nunca 100, porque ninguém supera a si mesmo
+    expect(posicaoDosStats(especie('Kleavor'), 9).slice(0, 6)).toEqual([50, 96, 77, 20, 49, 67]);
     expect(posicaoDosStats(especie('Shuckle'), 9)[1]).toBeLessThan(2);
     expect(posicaoDosStats(especie('Mewtwo'), 1)[6]).toBe(99);
     expect(paginaEspecie(ESPECIES[0]).viz).toEqual([null, 'ivysaur~2~2', 1, ESPECIES.length + MEGAS.length]);

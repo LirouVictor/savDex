@@ -1399,8 +1399,11 @@ export default {
   'Só como oculta': 'Hidden only',
   // Pokédex (3ª rodada)
   'maior que {p}% das espécies': 'higher than {p}% of species',
-  'Embaixo de cada barra: o stat no nível escolhido, do menor possível (IV 0, sem EVs, natureza contra) ao maior (IV 31, 252 EVs, natureza a favor), e a posição entre as {n} espécies e formas desta Pokédex.': 'Under each bar: the stat at the chosen level, from the lowest possible (IV 0, no EVs, hindering nature) to the highest (IV 31, 252 EVs, boosting nature), and its rank among the {n} species and forms in this Pokédex.',
-  'Nível da faixa': 'Range level',
+  'supera': 'beats',
+  'Supera: quantos % das {n} espécies e formas desta Pokédex têm esse stat menor.': 'Beats: what % of the {n} species and forms in this Pokédex have a lower value for that stat.',
+  'A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).': 'The range goes from the worst case (IV 0, no EVs, hindering nature) to the best (IV 31, 252 EVs, boosting nature).',
+  'Nível dos stats': 'Stat level',
+  'Base': 'Base',
   'brilhante': 'shiny',
   'Golpe': 'Move',
   'Cat.': 'Cat.',

@@ -18,6 +18,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Ler Unbound / SoulGold | `src/parser/unbound.js` / `src/parser/soulgold.js` |
 | Ler Gen 3 oficial / DS | `src/parser/gen3.js` / `src/parser/nds.js` |
 | Stats, natureza, Hidden Power | `src/parser/stats.js`, `src/parser/natures.js` |
+| Barras dos stats base (largura e porcentagem, iguais no save e na Dex geral) | `src/ui/stats-barra.js`, `Barras` em `prototipo-dex/src/ilhas/pecas.jsx` |
 | Texto dos jogos de GBA | `src/parser/charset.js` |
 | Save de exemplo | `src/demo/demo.js` |
 

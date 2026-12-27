@@ -1,37 +1,26 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { calcStats } from '../../../src/parser/stats.js';
+import { BASE_ORDER, statRange } from '../../../src/parser/stats.js';
 import { spriteUrl } from '../../../src/ui/sprites.js';
+import { NIVEIS, STAT_NOME } from '../../../src/ui/stats-barra.js';
 import { GERACOES, na } from '../geracoes.js';
 import { useDados, useGeracao } from './estado.js';
 import { Brilhante, Dano, Palco, decimal } from './palco.jsx';
 import Uso from './Uso.jsx';
-import { EscolhaGeracao, Icone, Tipo, Abas, Parte, Mudancas, Ref, link, soma, BotaoVersus, CATEGORIA, RAIZ } from './pecas.jsx';
+import { EscolhaGeracao, Icone, Tipo, Abas, Parte, Mudancas, Ref, link, soma, Barras, BotaoVersus, CATEGORIA, RAIZ } from './pecas.jsx';
 
-const ORDEM = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'], ROTULO = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
-const tudo = v => Object.fromEntries(ORDEM.map(k => [k, v]));
-
-function Stats({ stats, g, pos }) {
-  const [nivel, setNivel] = useState(100);
-  const faixa = g >= 3; // antes da geração 3 a conta era outra (DVs e Stat Exp.)
+function Stats({ stats, g, pos, tipo }) {
+  const [escolhido, setNivel] = useState(0);
+  const nivel = g >= 3 ? escolhido : 0; // antes da geração 3 a conta era outra (DVs e Stat Exp.)
+  const faixa = nivel ? statRange(stats, nivel) : null;
+  const linhas = BASE_ORDER.map((k, i) => [g === 1 && k === 'spa' ? 'Special' : STAT_NOME[i], stats[i], faixa ? faixa[k].join('–') : stats[i], `${pos[i]}%`]).filter((_, i) => g > 1 || BASE_ORDER[i] !== 'spd');
   return (
     <section class="dsec">
       <h2>Stats base</h2>
-      {faixa ? <div class="pdx-lv" role="group" aria-label="Nível da faixa">
-        {[100, 50].map(n => <button key={n} type="button" class="btn btn-ghost btn-small" aria-pressed={String(n === nivel)} onClick={() => setNivel(n)}>Nv. {n}</button>)}
+      {g >= 3 ? <div class="bt-tabs sb-nv" role="group" aria-label="Nível dos stats">
+        {NIVEIS.map(n => <button key={n} type="button" aria-pressed={String(n === nivel)} onClick={() => setNivel(n)}>{n ? `Nv. ${n}` : 'Base'}</button>)}
       </div> : null}
-      <table class="stats pdx-stats"><tbody>
-        {ORDEM.map((k, i) => {
-          if (g === 1 && k === 'spd') return null;
-          const v = stats[i];
-          const min = faixa && calcStats(stats, tudo(0), tudo(0), nivel, { plus: null, minus: k })[k], max = faixa && calcStats(stats, tudo(31), tudo(252), nivel, { plus: k, minus: null })[k];
-          return (
-            <tr key={k}><th scope="row">{g === 1 && k === 'spa' ? 'Special' : ROTULO[i]}</th><td class="num">{v}</td>
-              <td><div class="bar"><i style={`width:${Math.round(Math.min(1, v / 255) * 100)}%;--h:${Math.round(Math.min(1, v / 150) * 120)}`} /></div>
-                <small class="pdx-rk">{faixa ? `${min}–${max} · ` : ''}maior que {pos[i]}%</small></td></tr>
-          );
-        })}
-      </tbody></table>
-      <p class="hint">A porcentagem compara com os Pokémon e formas que existiam na geração. {faixa ? 'A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).' : g === 1 ? 'Na geração 1, Sp. Atk e Sp. Def eram um stat só, o Special.' : ''}</p>
+      <Barras tipo={tipo} linhas={linhas} lado="supera" nivel={nivel} total={soma(stats, g)} />
+      <p class="hint">Supera: quantos % dos Pokémon e formas que existiam na geração têm esse stat menor. {faixa ? 'A faixa vai do pior caso (IV 0, sem EVs, natureza contra) ao melhor (IV 31, 252 EVs, natureza a favor).' : g === 1 ? 'Na geração 1, Sp. Atk e Sp. Def eram um stat só, o Special.' : ''}</p>
     </section>
   );
 }
@@ -191,11 +180,11 @@ export default function Especie({ json }) {
             <section class="dsec"><h2>Habilidades</h2>
               {habs ? <dl class="facts-grid">{habs.map(([url, nome, tipo]) => <div key={tipo}><dt>{tipo}</dt><dd><a href={link('habilidades', url)}><b>{nome}</b></a></dd></div>)}</dl>
                 : <p class="hint">Habilidades só existem a partir da geração 3.</p>}</section>
-            <Stats stats={stats} g={g} pos={na(d.pos, g)} />
+            <Dano dano={na(d.dano, g)} />
+            <Stats stats={stats} g={g} pos={na(d.pos, g)} tipo={tipos[0]} />
           </div>
           <div class="pdx-r">
             <Evolucao evo={d.evo} g={g} aqui={d.url} />
-            <Dano dano={na(d.dano, g)} />
           </div>
         </div>
         <Transformacoes x={d.x} g={g} />

@@ -17,6 +17,7 @@ import { itemEmPortugues } from './itens-pt.js';
 import { comoEvolui } from './evolucao.js';
 import { danoRecebido } from './dano.js';
 import { montarUso } from './uso.js';
+import { porcentagem } from '../../../src/ui/stats-barra.js';
 
 const GS = GERACOES.map(x => x.g).sort((a, b) => a - b);
 const b36 = n => n.toString(36);
@@ -210,7 +211,7 @@ const colunas = new Map(GS.map(g => {
 /** De quantos % dos Pokémon e formas da geração cada stat (e o total, no fim) é maior. */
 export function posicaoDosStats(e, g) {
   const s = na(e.v, g)[1];
-  return [...s, somaStats(s, g)].map((v, i) => { const c = colunas.get(g)[i]; const n = c.findIndex(x => x >= v); return Math.round(100 * n / c.length); });
+  return [...s, somaStats(s, g)].map((v, i) => { const c = colunas.get(g)[i]; return porcentagem(c.findIndex(x => x >= v), c.length); });
 }
 
 export const usoDe = montarUso({ especies: ESPECIES, golpes: GOLPES, itens: ITENS, habilidades: HABILIDADES, etiqueta });

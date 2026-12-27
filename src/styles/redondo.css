@@ -78,6 +78,9 @@
   & .dex-foto::before { inset: 0 auto; width: 172px; height: 172px; border-radius: 50%; clip-path: none; }
   & .bt-tabs { border-radius: 25px; overflow: hidden; }
   & .bt-tabs button { border-radius: 24px; }
+  & :is(.sb-t, .sb-b) { border-radius: 99px; }
+  & .sb-b span { font-size: .85rem; font-weight: 500; text-transform: none; }
+  & :is(.sb-b, .sb-tot) b { font-weight: 600; }
   & .dex-tabs[role="tablist"] { border-radius: 25px; overflow: hidden; }
   & .dex-tabs[role="tablist"] button { border-radius: 22px; }
   & :is(.pdx-shiny, .info-btn, .pdx-mono) { border-radius: 99px; }
