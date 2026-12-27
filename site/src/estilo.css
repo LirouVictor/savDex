@@ -131,7 +131,7 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
   .dex-main .bt-tabs { position: static; }
   /* Topo do Pokémon: a faixa vai de ponta a ponta, com o nome ao lado do sprite. border-image pinta para fora sem criar rolagem lateral */
   .dex-main .mon-hero.dex-palco {
-    margin: -20px 0 0; padding: 14px 0 18px; clip-path: none; background: none; border-image: conic-gradient(var(--card, var(--win-2)) 0 0) fill 0 / 0 / 0 100vw;
+    margin: calc(-20px - var(--px)) 0 0; padding: 18px 0; clip-path: none; background: none; border-image: conic-gradient(var(--card, var(--win-2)) 0 0) fill 0 / 0 / 0 100vw;
     grid-template: 1fr auto auto auto auto auto 1fr / 76px minmax(0, 1fr) 200px 440px minmax(0, 1fr) 76px; column-gap: 28px; justify-items: start; text-align: left;
   }
   .dex-palco > * { grid-column: 4; }
