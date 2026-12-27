@@ -1,6 +1,7 @@
 ---
 // Páginas da Dex geral: a barra das partes, o rodapé e o que liga as imagens.
 import Base from './Base.astro';
+import BuscaGeral from '../../../src/pecas/BuscaGeral.jsx';
 import { raiz } from '../../../src/ui/raiz.js';
 import { t } from '../../../src/i18n.js';
 
@@ -13,6 +14,7 @@ const abas = [
 const emMais = abas.some(([url, , , onde]) => onde && url === aba);
 ---
 <Base titulo={`${titulo} · savDex`} descricao={descricao} lado="dex" tipo={tipo} indexar={false}>
+  <BuscaGeral slot="acoes" client:load />
   <main id="main" class="dex-main">
     <nav class="dex-head" aria-label={t('Partes da Dex')}><div class="dex-tabs dex-tabs-n">
       {abas.map(([url, nome, ico, onde]) => <a href={raiz() + url} class={onde && `so-${onde}`} aria-current={aba === url ? (voltar ? 'true' : 'page') : onde === 'estreito' && emMais ? 'true' : undefined}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><use href={`#${ico}`}/></svg><span>{nome}</span></a>)}

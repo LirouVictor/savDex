@@ -8,6 +8,7 @@ export const NEWS = [
   {
     date: '2026-12-27',
     pt: [
+      'Dex geral: busca geral na lupa do topo de todas as páginas. Acha Pokémon, tipos (também em português), golpes, habilidades, itens, naturezas e jogadores dos times, separados por assunto. A busca da tela inicial mostra os mesmos resultados.',
       'Dex geral em inglês: páginas, descrições e filtros seguem o idioma do navegador ou o escolhido nas Configurações. Funciona também sem internet, com a Dex guardada em cada idioma.',
       'Página do Pokémon: cada stat mostra o valor dentro da barra, com abas para os stats base e a faixa nos níveis 50 e 100, e o dano recebido fica logo abaixo das habilidades. Igual na Dex geral e na do save.',
       'Dex do save com o visual da Dex geral: sprite grande com o anterior e o próximo dos lados, seções em cartões, filtros numa fileira só e listas que crescem com "Mostrar mais". Nas duas, golpes e habilidades ganharam a mesma fileira de filtros.',
@@ -29,6 +30,7 @@ export const NEWS = [
       'Dex geral: Kleavor, Ursaluna e outros Pokémon ligados a Hisui não travam mais a página ao escolher a geração 8.',
     ],
     en: [
+      'Full Dex: search everything from the magnifying glass at the top of every page. It finds Pokémon, types, moves, abilities, items, natures and the players behind the teams, grouped by subject. The home page search shows the same results.',
       'Full Dex in English: pages, descriptions and filters follow your browser language or the one chosen in Settings. It also works offline, with the Dex saved in each language.',
       'Pokémon page: each stat shows its value inside the bar, with tabs for base stats and the range at levels 50 and 100, and damage taken is right below abilities. Same in the Full Dex and in the save Dex.',
       'The save Dex now looks like the Full Dex: large sprite with the previous and next Pokémon at the sides, sections in cards, a single row of filters and lists that grow with "Show more". In both, moves and abilities got the same row of filters.',

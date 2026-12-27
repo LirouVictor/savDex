@@ -1,29 +1,4 @@
-// Contas da tela inicial: a busca na Dex geral e o Pokémon do dia. As telas ficam em Inicio.jsx.
-
-import { raiz } from './ui/raiz.js';
-
-const LIMITE = 8;
-const limpo = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-
-/**
- * Os nomes que mais combinam: o igual, depois o que começa com o texto, a palavra que começa com ele e o que o contém.
- * @param {Record<string, Array<[string, string, (string | null)?, number?, number?]>>} indice tipo → [endereço, nome, forma, sprite, tem ícone]
- */
-export function achar(indice, texto, limite = LIMITE) {
-  const q = limpo(texto);
-  if (!q) return [];
-  const achados = [];
-  for (const [tipo, lista] of Object.entries(indice)) {
-    for (const [url, nome, forma, sprite, icone] of lista) {
-      const n = limpo(forma ? `${nome} ${forma}` : nome);
-      const nota = n === q ? 0 : n.startsWith(q) ? 1 : ` ${n}`.includes(` ${q}`) ? 2 : n.includes(q) || q.split(' ').every(p => ` ${n}`.includes(` ${p}`)) ? 3 : -1; // "mega charizard" acha "Charizard Mega X"
-      if (nota >= 0) achados.push({ tipo, url, nome, forma, sprite, icone, nota });
-    }
-  }
-  // sort é estável: no empate fica a ordem das listas, com os Pokémon primeiro
-  return achados.sort((a, b) => a.nota - b.nota).slice(0, limite);
-}
-export const enderecoDe = x => `${raiz()}${x.tipo}/${x.url}/`;
+// O Pokémon do dia, na tela inicial. A tela fica em Inicio.jsx, e a busca, em busca.js.
 
 // Pokémon do dia: "sprite nome tipo [tipo]", um por dia, na ordem. O teste confere com a Dex nacional.
 export const DO_DIA = [

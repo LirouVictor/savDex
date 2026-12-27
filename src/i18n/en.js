@@ -19,7 +19,7 @@ export default {
   'Dex do jogo': 'Game Dex',
   // src/inicio.js
   'Nada na Dex com esse nome.': 'Nothing in the Dex with that name.',
-  'Não consegui baixar a busca. Confira a conexão e toque em Ir de novo.': 'Could not download the search. Check your connection and tap Go again.',
+  'Não consegui baixar a busca.': 'Could not download the search.',
   'Procurando…': 'Searching…',
   'Pular para o conteúdo': 'Skip to content',
   'Trocar save': 'Change save',
@@ -1389,7 +1389,15 @@ export default {
   'Não consegui guardar a Dex inteira. Confira a conexão e tente de novo.': 'Could not save the whole Dex. Check your connection and try again.',
   'Não consegui carregar os lugares. Confira a conexão e tente de novo.': 'Could not load the places. Check your connection and try again.',
 
+  // Busca geral (src/pecas/BuscaGeral.jsx)
+  'Buscar em toda a Dex': 'Search the whole Dex',
+  'Pokémon, tipos, golpes, habilidades, itens, naturezas e times, pelo nome.': 'Pokémon, types, moves, abilities, items, natures and teams, by name.',
+  'Ver os {n}': 'See all {n}',
+  'Ver os {n} de {nome}': 'See all {n} in {nome}',
+  'Pokémon do tipo {tipo}': '{tipo}-type Pokémon',
+  'Golpes do tipo {tipo}': '{tipo}-type moves',
   // Dex geral (site/src/)
+  'Times de {nome}': '{nome}’s teams',
   'não erra': 'never misses',
   'sobe em {n} o Attack, a Defense, o Sp. Atk, a Sp. Def e a Speed': 'raises Attack, Defense, Sp. Atk, Sp. Def and Speed by {n}',
   'sobe em {n} {stats}': 'raises {stats} by {n}',

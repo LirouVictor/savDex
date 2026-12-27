@@ -3,11 +3,12 @@ import { describe, it, expect } from 'vitest';
 import { ESPECIES, GOLPES, HABILIDADES, ITENS, MEGAS, aprende, paginaMega, linhasAprende, linhasGolpes, linhasVersus, nomesDeTudo, posicaoDosStats, usoDe, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../site/src/dados/dex.js';
 import { danoRecebido, tiposEm } from '../site/src/dados/dano.js';
 import { atacando, defendendo } from '../site/src/dados/tipos-combinados.js';
-import { acharPokemon, mundiais, nomeDoTorneio, setsDoMundial, smogon, timesDe } from '../site/src/dados/times.js';
+import { acharPokemon, jogadores, mundiais, nomeDoTorneio, setsDoMundial, smogon, timesDe } from '../site/src/dados/times.js';
 import { CONDICOES } from '../site/src/dados/evolucao.js';
 import { MARCA, POS, na } from '../site/src/geracoes.js';
 import { NOMES } from '../site/src/dados/itens-pt.js';
-import { achar, enderecoDe, DO_DIA, doDia } from '../src/inicio.js';
+import { DO_DIA, doDia } from '../src/inicio.js';
+import { achar, enderecoDe } from '../src/busca.js';
 import { chave, endereco } from '../site/src/chave.js';
 
 const especie = (n, f) => ESPECIES.find(e => e.n === n && (e.f || undefined) === f);
@@ -270,7 +271,7 @@ describe('Dex nacional', () => {
     // Primal não existe na 9, mas entra na lista de todas as gerações, marcado
     expect(l.find(x => x[0] === 'groudon-primal')[9] & MARCA.fora).toBeTruthy();
     expect(linhasPokemon(8).linhas.some(x => x[9] & MARCA.mega)).toBe(false);
-    expect(achar(nomesDeTudo(), 'mega charizard').map(x => x.url)).toEqual(['charizard-mega-x', 'charizard-mega-y']);
+    expect(achar(nomesDeTudo(), 'mega charizard').flatMap(g => g.lista.map(x => x.url))).toEqual(['charizard-mega-x', 'charizard-mega-y']);
     expect(acharPokemon('Charizard Mega Y')).toEqual(['charizard', 'Charizard', 'Mega Y', 10035, 0, 'charizard-mega-y']);
   });
 
@@ -365,20 +366,41 @@ describe('Dex nacional', () => {
     expect(texto('Cucumber')).toBe('Ingrediente para sanduíches, de sabor azedo e amargo.');
   });
 
-  it('busca da tela inicial: acha os quatro tipos, com o nome igual primeiro e link para página que existe', () => {
-    const indice = nomesDeTudo();
-    const busca = q => achar(indice, q).map(x => `${x.tipo} ${x.nome}${x.forma ? ` (${x.forma})` : ''}`);
-    expect(busca('char')[0]).toBe('pokemon Charmander');
-    expect(busca('CHARIZARD')[0]).toBe('pokemon Charizard');
-    expect(busca('earthquake')).toEqual(['golpes Earthquake']);
-    expect(busca('levitate')).toEqual(['habilidades Levitate']);
-    expect(busca('light ball')).toEqual(['itens Light Ball']);
-    expect(busca('flabebe')[0].normalize('NFC')).toBe('pokemon Flabébé'.normalize('NFC'));
-    expect(busca('psychic')[0]).toBe('golpes Psychic');
-    expect(busca('  ')).toEqual([]);
-    expect(busca('zzzz')).toEqual([]);
-    expect(achar(indice, 'a')).toHaveLength(8);
-    expect(enderecoDe(achar(indice, 'Thunderbolt')[0])).toBe('/dex/golpes/thunderbolt/');
+  describe('busca geral', () => {
+    const indice = { ...nomesDeTudo(), times: jogadores() };
+    const busca = q => achar(indice, q).map(g => [g.tipo, ...g.lista.map(x => x.nome + (x.forma ? ` (${x.forma})` : ''))]);
+    const abre = q => enderecoDe(achar(indice, q)[0].lista[0]);
+    it('separa por assunto, com o nome mais parecido primeiro', () => {
+      expect(busca('char').map(g => g.slice(0, 2))).toEqual([['pokemon', 'Charmander'], ['golpes', 'Charge'], ['itens', 'Charcadet Soot'], ['habilidades', 'Cute Charm']]);
+      expect(busca('CHARIZARD')[0].slice(0, 2)).toEqual(['pokemon', 'Charizard']);
+      expect(busca('earthquake')).toEqual([['golpes', 'Earthquake']]);
+      expect(busca('levitate')).toEqual([['habilidades', 'Levitate']]);
+      expect(busca('light ball')).toEqual([['itens', 'Light Ball']]);
+      expect(busca('protect')[0][0]).toBe('golpes');
+      expect(busca('flabebe')[0][1].normalize('NFC')).toBe('Flabébé'.normalize('NFC'));
+      expect(busca('  ')).toEqual([]);
+      expect(busca('zzzz')).toEqual([]);
+    });
+    it('acha os tipos em inglês e em português, só pelo começo da palavra', () => {
+      expect(busca('fogo')).toEqual([['tipos', 'Fire (Fogo)']]);
+      expect([abre('fogo'), abre('agua'), abre('Dragão'), abre('fairy')]).toEqual(['fire', 'water', 'dragon', 'fairy'].map(x => `/dex/tipos/?tipo=${x}`));
+      expect(busca('ark').some(g => g[0] === 'tipos')).toBe(false);
+      for (const tipo of tiposEm(9)) expect(abre(tipo)).toBe(`/dex/tipos/?tipo=${tipo}`);
+    });
+    it('natureza e jogador abrem a página já filtrada', () => {
+      expect(abre('adamant')).toBe('/dex/naturezas/?mais=atk&menos=spa');
+      expect(abre('hardy')).toBe('/dex/naturezas/');
+      const times = { mundial: mundiais().times, smogon: smogon().times };
+      for (const [url, nome] of indice.times) {
+        const p = new URLSearchParams(url);
+        expect(times[p.get('de') || 'mundial'].some(x => x.n === nome && x.n === p.get('jogador')), nome).toBe(true);
+      }
+    });
+    it('todo resultado de Pokémon, golpe, habilidade e item leva a uma página que existe', () => {
+      const paginas = { pokemon: [...ESPECIES, ...MEGAS], golpes: GOLPES, habilidades: HABILIDADES, itens: ITENS };
+      for (const [tipo, l] of Object.entries(paginas)) { const urls = new Set(l.map(x => x.url)); expect(indice[tipo].filter(x => !urls.has(x[0]))).toEqual([]); }
+      expect(abre('Thunderbolt')).toBe('/dex/golpes/thunderbolt/');
+    });
   });
 
   it('método de evolução em português para toda condição', () => {
