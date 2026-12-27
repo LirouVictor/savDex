@@ -117,6 +117,8 @@
     & .topbar { background: var(--win); --top-btn: var(--win); box-shadow: 0 2px 0 var(--edge); }
     & .topbar:not(.top-tipo) :is(.troca, .busca-abre) { --b: var(--win-2); background: var(--win-2); }
     & .topbar.top-tipo { box-shadow: 0 2px 0 color-mix(in srgb, var(--card) 82%, var(--strong)); }
+    & .dex-nav { --faixa: var(--win-2); }
+    & .top-tipo .dex-nav { --faixa: color-mix(in srgb, var(--soft) 45%, var(--card)); }
     & .dex-nav a { border-radius: 99px; }
     & .dex-main .mon-hero.dex-palco { border-radius: 0; }
   }
