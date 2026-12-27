@@ -1,6 +1,7 @@
 // Carregado sob demanda quando o usuário abre um save (parser + tabelas + renderização).
 
 import { loadSave, isQuetzal, isUnbound, isNds, isSoulGold } from './parser/index.js';
+import { h } from 'preact';
 import BASE from './data/tables.js';
 import G3 from './data/gen3.json';
 import { toCSV, toShowdown, showdownTeam, toJSON, fileBase } from './export.js';
@@ -10,9 +11,9 @@ import { MEGA_GAMES, esc } from './ui/render.js';
 import { DEX_TABS, desenharPagina } from './save/Pagina.jsx';
 import { desenharDetalhe } from './save/Detalhe.jsx';
 import { makeResolver } from './parser/describe.js';
-import { PROVIDERS, provider, providerId, setProviderId } from './ai/providers.js';
+import { montar } from './pecas/montar.js';
 import { saveKey, signature, diffSaves, orderSaves, evolutionCheck } from './history/diff.js';
-import { changesWin, historyStartWin, historyList } from './history/view.js';
+import { Mudancas, PrimeiraVersao, Versoes } from './history/Mudancas.jsx';
 import { listHistory, addHistory, clearHistory, listTeams, addTeam, putTeam, deleteTeam } from './ui/store.js';
 import { installTips, moveText, abilityText } from './ui/tips.js';
 import { freeAbilityMode } from './ai/free.js';
@@ -75,17 +76,18 @@ function render() {
   const { data, fileName, all, persist } = state;
   const out = document.getElementById('out');
   desenharPagina(out, {
-    d: data, arquivo: fileName, T, todos: all, servicosIa: Object.values(PROVIDERS),
+    d: data, arquivo: fileName, T, todos: all,
     abrir: openDetail, verFalta: openDex, verImagem: openTeamImage, exportar: exportAs,
-    salvar: persist ? btn => saveTeam(data.party, t('Equipe de {date}', { date: new Date().toLocaleDateString(locale()) }), 'party', btn) : null,
+    salvar: persist ? () => saveTeam(data.party, t('Equipe de {date}', { date: new Date().toLocaleDateString(locale()) }), 'party') : null,
+    montador: {
+      T, montar: buildTeams, pedir: askAi, abrirJanela: openCard, telas: { abrir: openDetail, abrirCartao: openCard },
+      copiarEquipe: mons => copyText(showdownTeam(mons)), salvarEquipe: persist ? saveTeam : null,
+    },
     copiar: async () => t(await copyText(toShowdown({ ...data, pc: { boxes: [] } }, { includePC: false }))
       ? 'Equipe copiada no formato Showdown.' : 'Não consegui copiar neste navegador. Use "Showdown (TXT)".'),
   });
   out.classList.remove('hidden');
   setupNav(out);
-  setupTeams(out.querySelector('#teams-slot'));
-  setupAi(out);
-  setupBuilder(out);
 
   // As janelas da Dex abrem pelas abas (só uma aberta por vez). A parte com IA, dentro do Montar equipe, lembra se
   // ficou aberta
@@ -541,287 +543,52 @@ function setupNav(out) {
 function foldOpen(id) { try { return localStorage.getItem('open-' + id) === '1'; } catch { return false; } }
 function setFoldOpen(id, on) { try { if (on) localStorage.setItem('open-' + id, '1'); else localStorage.removeItem('open-' + id); } catch { /* sem armazenamento */ } }
 
-// Assistente (IA): a chave fica no aparelho; o código das análises só carrega ao tocar num botão.
-function setupAi(out) {
-  const $ = s => out.querySelector(s);
-  const aiOut = $('#ai-out');
-  // Mostra os textos e a tela (chave ou botões) do serviço escolhido
-  const sync = () => {
-    const P = provider();
-    $('#ai-provider').value = P.id;
-    $('#ai-svc').textContent = `${t('IA')} · ${P.service}`;
-    const link = $('#ai-key-link');
-    link.href = P.keyUrl;
-    link.textContent = P.keyUrl.replace(/^https:\/\//, '');
-    $('#ai-key-steps').innerHTML = t(P.keySteps);
-    $('#ai-key').placeholder = t(P.keyPlaceholder);
-    $('#ai-privacy').textContent = t('A IA recebe só a lista dos seus Pokémon (espécie, tipos, golpes, habilidade, item, natureza e IVs), nunca o arquivo .sav. Antes de enviar ao {service}, o app mostra exatamente o que vai. O resto do savDex funciona sem IA e sem chave.', { service: P.service });
-    $('#ai-model').value = P.getModel();
-    $('#ai-models').innerHTML = '';
-    $('#ai-models-out').textContent = '';
-    const hasKey = !!P.getKey();
-    $('#ai-setup').classList.toggle('hidden', hasKey);
-    $('#ai-main').classList.toggle('hidden', !hasKey);
-  };
-  sync();
-  $('#ai-provider').addEventListener('change', e => { setProviderId(e.target.value); aiOut.innerHTML = ''; sync(); });
-  $('#ai-save').addEventListener('click', () => {
-    const v = $('#ai-key').value.trim();
-    if (!v) { aiOut.innerHTML = `<p class="error">${t('Cole a chave antes de salvar.')}</p>`; return; }
-    provider().setKey(v);
-    $('#ai-key').value = '';
-    aiOut.innerHTML = '';
-    sync();
-  });
-  $('#ai-forget').addEventListener('click', () => {
-    provider().setKey('');
-    aiOut.innerHTML = '';
-    sync();
-  });
-  $('#ai-model-save').addEventListener('click', () => {
-    const P = provider();
-    P.setModel($('#ai-model').value);
-    $('#ai-model').value = P.getModel();
-    $('#ai-models-out').textContent = P.getModel() ? t('Modelo salvo: {model}.', { model: P.getModel() }) : t('Modelo automático.');
-  });
-  $('#ai-list').addEventListener('click', async () => {
-    const P = provider();
-    const info = $('#ai-models-out');
-    info.textContent = t('Buscando…');
-    try {
-      const names = await P.listModels(P.getKey());
-      $('#ai-models').innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
-      info.textContent = names.length
-        ? t('Disponíveis (do mais indicado ao menos): {list}. Toque no campo Modelo para escolher.', { list: names.join(', ') })
-        : t('Nenhum modelo disponível para esta chave.');
-    } catch (e) {
-      info.textContent = e && e.name === 'AiError' ? e.message : t('Não consegui buscar os modelos.');
-    }
-  });
-  const buttons = out.querySelectorAll('[data-ai]');
-  buttons.forEach(b => b.addEventListener('click', async () => {
-    const disabled = [...buttons].map(x => x.disabled);
-    buttons.forEach(x => { x.disabled = true; });
-    try {
-      const res = await askAi(b.dataset.ai, aiOut, b);
-      if (res) state.ai = res;
-    } finally {
-      buttons.forEach((x, i) => { x.disabled = disabled[i]; });
-    }
-  }));
-  // Modo livre (habilidade trocável por item): a escolha fica neste aparelho
-  const freeBox = $('#ai-free');
-  if (freeBox) {
-    try { freeBox.checked = localStorage.getItem('ai-free') === '1'; } catch { /* sem armazenamento */ }
-    freeBox.addEventListener('change', () => { try { if (freeBox.checked) localStorage.setItem('ai-free', '1'); else localStorage.removeItem('ai-free'); } catch { /* sem armazenamento */ } });
-  }
-  const ask = $('#ai-ask');
-  ask.checked = !skipConfirm();
-  ask.addEventListener('change', () => setSkipConfirm(!ask.checked));
-  aiOut.addEventListener('click', async e => {
-    const card = e.target.closest('[data-ref]');
-    if (card && state.ai) { const m = state.ai.byRef.get(card.dataset.ref); if (m) openDetail(m, card); return; }
-    const copy = e.target.closest('[data-ai-copy]');
-    if (copy && state.ai && state.ai.team) {
-      const ok = await copyText(showdownTeam(state.ai.team));
-      copy.textContent = t(ok ? 'Copiado!' : 'Não foi possível copiar');
-      return;
-    }
-    const save = e.target.closest('[data-ai-save]');
-    if (save && state.ai && state.ai.team) saveTeam(state.ai.team, state.ai.name || t('Equipe da IA'), 'ai', save);
-  });
+/**
+ * Monta as equipes sem IA: o pacote só carrega ao tocar no botão, e as contas rodam neste aparelho.
+ * @returns {Promise<{ mod: object, results: Array }>}
+ */
+async function buildTeams() {
+  const { data, all } = state, game = data.game;
+  const mod = await import('./builder/index.js');
+  // Quetzal/Unbound/SoulGold: golpes por nível da ROM (o montador conta também os golpes que cada um aprende)
+  const dex = game && ROM_LEARN.includes(game.id) ? (await loadDex()).dex : null;
+  // Referência competitiva (duplas dos times do Smogon): sem o pacote (offline na primeira vez), monta sem ela
+  const comp = await mod.loadSmogon(game);
+  // Equipes de referência do competitivo ([] se o jogo ainda não tem; null se não carregaram): o fluxo principal
+  const refs = await mod.loadReferences(game);
+  await new Promise(r => setTimeout(r, 30)); // deixa a tela de espera aparecer antes das contas
+  // O item é só informado (o jogador dá um jeito de conseguir), então quem tem mega conta com a megapedra nos jogos com
+  // a tabela de megas da ROM
+  return { mod, results: mod.runBuilder(all, T, '', dex, { anyItem: MEGA_GAMES.includes(game && game.id), comp, saveGame: game, refs }) };
 }
-
-// Pedido da IA: o campo de pedido e a opção "Sem lendários e míticos" saíram da janela (decisão do autor)
-const aiNote = () => '';
-
-const AI_WAIT = { analyze: 'Analisando a equipe', build: 'Montando a equipe' };
 
 /**
- * Pede à IA (avaliar a equipe atual ou montar uma equipe): monta o pedido, mostra
- * o que vai ser enviado (se o usuário não desligou) e desenha a resposta em `outEl`.
- * @returns {Promise<object|null>} o resultado de sendAi, ou null se o usuário cancelou ou deu erro
+ * Pede à IA (avaliar a equipe atual ou montar uma): monta o pedido e mostra o que vai ser enviado, se a pessoa não
+ * desligou o aviso.
+ * @returns {Promise<{ mod: object, res: object }|null>} null = a pessoa cancelou
  */
-async function askAi(kind, outEl, opener) {
-  const $ = s => document.getElementById('out').querySelector(s);
-  $('#ai-provider').disabled = true;
-  try {
-    const ai = await import('./ai/index.js');
-    // Quetzal/Unbound/SoulGold: golpes por nível (os mesmos do detalhe). Na análise vão no pedido; nas duas, o app
-    // confere com eles os golpes que a IA citar
-    const game = state.data.game;
-    const dex = game && ROM_LEARN.includes(game.id) ? (await loadDex()).dex : null;
-    // Monta o pedido e mostra exatamente o que vai ser enviado antes de enviar
-    const prep = ai.prepareAi(kind, { all: state.all, T, game, note: aiNote(), dex, free: !!$('#ai-free')?.checked });
-    if (!skipConfirm() && !(await confirmSend(ai.confirmHtml(prep), opener))) return null;
-    outEl.innerHTML = `<p class="ai-wait"><svg class="ai-spin" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg><span class="pixel">${t(AI_WAIT[kind])}</span><span class="dots" aria-hidden="true"></span><br><small>${t('Pode levar até um minuto.')}</small></p>`;
-    const res = await ai.sendAi(prep, {
-      // Montagem: na segunda etapa a IA escreve os pontos e as dicas com as contas do app sobre a equipe escolhida
-      onStep: () => { const w = outEl.querySelector('.ai-wait .pixel'); if (w) w.textContent = t('Escrevendo as dicas'); },
-    });
-    outEl.innerHTML = res.html;
-    if (!state.persist) outEl.querySelector('[data-ai-save]')?.remove();
-    outEl.scrollIntoView({ block: 'start' });
-    $('#ai-model').value = provider().getModel();
-    return res;
-  } catch (e) {
-    console.error(e);
-    const msg = e && e.name === 'AiError' ? e.message : t('Algo deu errado ao falar com o {service}. Tente de novo.', { service: provider().service });
-    outEl.innerHTML = `<p class="error">${esc(msg)}</p>`;
-    if (e && e.code === 'key') { $('#ai-setup').classList.remove('hidden'); $('#ai-main').classList.add('hidden'); }
-    return null;
-  } finally {
-    $('#ai-provider').disabled = false;
-  }
+async function askAi(kind, { livre, avisar, semAviso, espera }, opener) {
+  const { data, all } = state, game = data.game;
+  const mod = await import('./ai/index.js');
+  // Quetzal/Unbound/SoulGold: golpes por nível (os mesmos do detalhe). Na análise vão no pedido; nas duas, o app
+  // confere com eles os golpes que a IA citar
+  const dex = game && ROM_LEARN.includes(game.id) ? (await loadDex()).dex : null;
+  const prep = mod.prepareAi(kind, { all, T, game, dex, free: livre });
+  if (avisar && !(await confirmSend(mod, prep, opener, semAviso))) return null;
+  espera(1);
+  // Montagem: na segunda etapa a IA escreve os pontos e as dicas com as contas do app sobre a equipe escolhida
+  return { mod, res: await mod.sendAi(prep, { onStep: espera }) };
 }
 
-// Montador de equipes (sem IA): o pacote só carrega ao tocar no botão; as contas rodam neste aparelho
-function setupBuilder(out) {
-  const $ = s => out.querySelector(s);
-  const bOut = $('#builder-out');
-  let mod = null;
-  const show = i => {
-    state.builder.i = i;
-    bOut.innerHTML = mod.resultsHtml(state.builder.results, i, T);
-    if (!state.persist) bOut.querySelector('[data-ai-save]')?.remove();
-  };
-  // A opção "Sem lendários e míticos" saiu (decisão do autor): apaga a escolha guardada por versões anteriores
-  try { localStorage.removeItem('builder-nolegend'); } catch { /* sem armazenamento */ }
-  $('#builder-run').addEventListener('click', async e => {
-    const btn = e.currentTarget;
-    btn.disabled = true;
-    bOut.innerHTML = `<p class="ai-wait"><svg class="ai-spin" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg><span class="pixel">${t('Montando as equipes')}</span><span class="dots" aria-hidden="true"></span></p>`;
-    try {
-      mod = await import('./builder/index.js');
-      // Quetzal/Unbound/SoulGold: golpes por nível da ROM (o montador conta também os golpes que cada um aprende)
-      const game = state.data.game;
-      const dex = game && ROM_LEARN.includes(game.id) ? (await loadDex()).dex : null;
-      // Referência competitiva (duplas dos times do Smogon): sem o pacote (offline na primeira vez), monta sem ela
-      const comp = await mod.loadSmogon(game);
-      // Equipes de referência do competitivo ([] se o jogo ainda não tem; null se não carregaram): o fluxo principal
-      const refs = await mod.loadReferences(game);
-      await new Promise(r => setTimeout(r, 30)); // deixa a tela de espera aparecer antes das contas
-      // Sem as antigas opções (preparo, ameaças, sem restrição de item): o item é só informado (o jogador dá um jeito de
-      // conseguir), então quem tem mega conta com a megapedra nos jogos com a tabela de megas da ROM
-      const anyItem = MEGA_GAMES.includes(game && game.id);
-      state.builder = { results: mod.runBuilder(state.all, T, '', dex, { anyItem, comp, saveGame: game, refs }), i: 0 };
-      show(0);
-    } catch (err) {
-      console.error(err);
-      bOut.innerHTML = `<p class="error">${t('Não consegui montar as equipes.')}</p>`;
-    } finally {
-      btn.disabled = false;
-    }
-  });
-  bOut.addEventListener('click', async e => {
-    const cur = state.builder && state.builder.results[state.builder.i];
-    if (!cur) return;
-    // Abas do resultado (Equipe, Trocas, Estratégia, Original)
-    const tab = e.target.closest('[data-bt]');
-    if (tab) {
-      for (const x of bOut.querySelectorAll('[data-bt]')) x.setAttribute('aria-selected', String(x === tab));
-      for (const p of bOut.querySelectorAll('.bt-pane')) p.hidden = p.id !== `bt-pane-${tab.dataset.bt}`;
-      const bar = tab.parentElement;
-      if (bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' });
-      return;
-    }
-    // Escolher equipe: a janela com todas as equipes (as que ainda não foram montadas são adaptadas ao escolher)
-    const pick = e.target.closest('[data-pick]');
-    if (pick) {
-      const b = state.builder;
-      openSheet(mod.pickerHtml(b.results, b.i), pick, sheet => sheet.addEventListener('click', async ev => {
-        const f = ev.target.closest('[data-filter]');
-        if (f) {
-          for (const x of sheet.querySelectorAll('[data-filter]')) x.setAttribute('aria-pressed', String(x === f));
-          for (const li of sheet.querySelectorAll('[data-kind]')) li.hidden = f.dataset.filter !== 'all' && li.dataset.kind !== f.dataset.filter;
-          // O cabeçalho "Você tem N dos 6" some quando o filtro esconde todas as equipes do grupo
-          for (const h of sheet.querySelectorAll('.picker-group')) h.hidden = ![...sheet.querySelectorAll(`[data-kind][data-owned="${h.dataset.owned}"]`)].some(li => !li.hidden);
-          return;
-        }
-        const c = ev.target.closest('[data-choose]');
-        if (!c) return;
-        document.getElementById('detail').close();
-        if (c.dataset.choose[0] === 'c') {
-          bOut.querySelector('.builder-current').innerHTML = `<span class="hint">${t('Adaptando a equipe')}<span class="dots" aria-hidden="true"></span></span>`;
-          await new Promise(r => setTimeout(r, 30)); // deixa a espera aparecer antes das contas
-        }
-        if (state.builder !== b) return;
-        const k = mod.chooseTeam(b.results, c.dataset.choose);
-        show(k >= 0 ? k : b.i);
-        bOut.scrollIntoView({ block: 'start' });
-      }));
-      return;
-    }
-    // Alternativas do plano: só calcula quando o jogador pede (no celular, a busca de cada plano leva alguns segundos)
-    const more = e.target.closest('[data-more]');
-    if (more) {
-      const b = state.builder, i = b.i;
-      more.disabled = true;
-      more.innerHTML = `${t('Procurando outras opções')}<span class="dots" aria-hidden="true"></span>`;
-      await new Promise(r => setTimeout(r, 30)); // deixa a espera aparecer antes das contas
-      if (state.builder !== b) return; // montou de novo enquanto isso
-      const k = mod.moreOptions(b.results, i, T);
-      show(k >= 0 ? k : i);
-      return;
-    }
-    // Bloco de um membro (original ou adaptada): abre o card dele; dentro do card, "Ver o Pokémon do save" abre o detalhe
-    const tile = e.target.closest('[data-sheet]');
-    if (tile) {
-      const tpl = bOut.querySelector(`template[data-sheet-id="${tile.dataset.sheet}"]`);
-      if (tpl) openSheet(tpl.innerHTML, tile, sheet => sheet.addEventListener('click', ev => {
-        const b = ev.target.closest('[data-ref]');
-        const m = b && cur.byRef.get(b.dataset.ref);
-        if (m) openDetail(m, tile);
-      }));
-      return;
-    }
-    const card = e.target.closest('[data-ref]');
-    if (card) {
-      const m = cur.byRef.get(card.dataset.ref);
-      if (m) openDetail(m, card);
-      return;
-    }
-    const copy = e.target.closest('[data-ai-copy]');
-    if (copy) {
-      // Com o moveset do app (Quetzal): os golpes sugeridos, prontos para o Showdown
-      const ok = await copyText(showdownTeam(cur.showdown || cur.team));
-      copy.textContent = t(ok ? 'Copiado!' : 'Não foi possível copiar');
-      return;
-    }
-    const save = e.target.closest('[data-ai-save]');
-    if (save) saveTeam(cur.team, t('Equipe {plan}', { plan: cur.name }), 'app', save);
-  });
-}
-
-// Confirmação antes de enviar à IA (pode ser desligada; a escolha fica neste aparelho)
-const SKIP_KEY = 'ai-confirm-skip';
-function skipConfirm() { try { return localStorage.getItem(SKIP_KEY) === '1'; } catch { return false; } }
-function setSkipConfirm(on) { try { if (on) localStorage.setItem(SKIP_KEY, '1'); else localStorage.removeItem(SKIP_KEY); } catch { /* sem armazenamento */ } }
-
-/** Mostra a janela "o que vai ser enviado"; resolve true se o usuário tocar em Enviar. */
-function confirmSend(html, opener) {
+/** Mostra a janela "o que vai ser enviado"; resolve true se a pessoa tocar em Enviar. */
+function confirmSend(mod, prep, opener, semAviso) {
   const dlg = document.getElementById('ai-confirm');
-  dlg.innerHTML = html;
   return new Promise(resolve => {
     let ok = false;
-    dlg.querySelector('[data-send]').addEventListener('click', () => {
-      ok = true;
-      if (dlg.querySelector('[data-skip]').checked) {
-        setSkipConfirm(true);
-        const ask = document.getElementById('ai-ask');
-        if (ask) ask.checked = false;
-      }
-      dlg.close();
-    });
-    dlg.querySelector('[data-cancel]').addEventListener('click', () => dlg.close());
-    const scroll = window.scrollY;
-    dlg.addEventListener('close', () => {
-      opener.focus({ preventScroll: true });
-      if (window.scrollY !== scroll) window.scrollTo(0, scroll);
-      resolve(ok);
-    }, { once: true });
-    dlg.showModal();
-    dlg.querySelector('[data-send]').focus();
+    mod.desenharConfirmacao(dlg, { prep, responder: (enviar, pular) => { ok = enviar; if (enviar && pular) semAviso(); dlg.close(); } });
+    showSheet(dlg, opener);
+    dlg.addEventListener('close', () => resolve(ok), { once: true });
+    dlg.querySelector('[data-enviar]').focus();
   });
 }
 
@@ -842,22 +609,17 @@ document.addEventListener('toggle', async e => {
 const tipCtx = () => ({ game: state && state.data.game ? state.data.game.id : null, T });
 installTips(tipCtx);
 
-/** Card do montador (membro da equipe original ou da adaptada) na mesma janela do detalhe. */
-function openSheet(html, opener, wire) {
-  const dlg = document.getElementById('detail');
-  const wasOpen = dlg.open;
-  // O X fica dentro do bloco colorido do card (sem a faixa vazia em cima)
-  dlg.innerHTML = `<div class="mon builder-sheet"><button class="btn btn-ghost btn-icon close sheet-x" type="button" data-close aria-label="${t('Fechar')}">✕</button>${html}</div>`;
-  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-  dlg.onkeydown = null; // as setas do último detalhe aberto
-  if (wire) wire(dlg.querySelector('.builder-sheet'));
-  if (wasOpen) { dlg.scrollTop = 0; return; }
-  const scroll = window.scrollY;
-  dlg.addEventListener('close', () => {
-    opener.focus({ preventScroll: true });
-    if (window.scrollY !== scroll) window.scrollTo(0, scroll);
-  }, { once: true });
-  dlg.showModal();
+/**
+ * Uma janela do montador (membro da equipe, escolher equipe), na mesma do detalhe. `desenhar(dlg, { nav, lados, ir, fechar }, i)`
+ * desenha o item i de `lista`; as setas e o arrastar passam para os outros.
+ */
+function openCard(desenhar, lista, i, opener) {
+  const dlg = document.getElementById('detail'), wasOpen = dlg.open;
+  const nav = lista.length > 1 ? { i, n: lista.length } : null;
+  const go = d => { if (nav && lista[i + d]) openCard(desenhar, lista, i + d, opener); };
+  desenhar(dlg, { nav, lados: [lista[i - 1], lista[i + 1]], ir: go, fechar: () => dlg.close() }, i);
+  swipeNav(dlg.querySelector('.mon'), go);
+  wireDexDetail(dlg, { go, nav, wasOpen, open: () => showSheet(dlg, opener) });
 }
 
 /** O nome aparece na barra de cima do detalhe quando o cabeçalho sai da tela. */
@@ -942,7 +704,7 @@ async function setupHistory(buffer) {
   if (state !== cur) return; // outro save foi aberto nesse meio-tempo
   cur.history = { key, sig, list: await listHistory(key) };
   if (base) await showChanges(base);
-  else if (added || before.length) document.getElementById('changes-slot').innerHTML = historyStartWin(); // sem armazenamento: nada a mostrar
+  else if (added || before.length) montar(document.getElementById('changes-slot'), h(PrimeiraVersao)); // sem armazenamento: nada a mostrar
 }
 
 async function showChanges(base) {
@@ -952,49 +714,26 @@ async function showChanges(base) {
   if (state !== cur) return; // outro save foi aberto nesse meio-tempo
   // Sempre do mais antigo para o mais novo (pelo tempo de jogo), mesmo se o save mais antigo foi aberto por último
   const { older, newer, swapped } = orderSaves(old, cur.data);
-  const { html, mons } = changesWin(diffSaves(older, newer, evolutionCheck(T)), base, cur.history.list.length, { swapped });
   cur.history.baseId = base.id;
-  const slot = document.getElementById('changes-slot');
-  slot.innerHTML = html;
-  slot.onclick = e => {
-    const b = e.target.closest('[data-ch]');
-    if (b) { openDetail(mons[+b.dataset.ch], b); return; }
-    const tab = e.target.closest('[data-ch-tab]');
-    if (tab) {
-      slot.querySelectorAll('[data-ch-tab]').forEach(x => x.setAttribute('aria-selected', String(x === tab)));
-      slot.querySelectorAll('.ch-pane').forEach(p => { p.hidden = p.id !== 'ch-pane-' + tab.dataset.chTab; });
-      return;
-    }
-    if (e.target.closest('[data-history]')) openHistory(e.target.closest('[data-history]'));
-  };
+  montar(document.getElementById('changes-slot'), h(Mudancas, {
+    d: diffSaves(older, newer, evolutionCheck(T)), base, versoes: cur.history.list.length, trocado: swapped, abrir: openDetail, verHistorico: openHistory,
+  }));
 }
 
 function openHistory(opener) {
-  const dlg = document.getElementById('history');
-  const h = state.history;
-  const draw = () => {
-    dlg.innerHTML = historyList(h.list, h.sig, h.baseId);
-    dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-    dlg.querySelectorAll('[data-compare]').forEach(b => b.addEventListener('click', () => {
-      const base = h.list.find(e => e.id === +b.dataset.compare);
-      if (base) showChanges(base);
-      dlg.close();
-    }));
-    dlg.querySelector('[data-clear]').addEventListener('click', async () => {
+  const dlg = document.getElementById('history'), cur = state.history, fechar = () => dlg.close();
+  montar(dlg, h(Versoes, {
+    lista: cur.list, atual: cur.sig, comparando: cur.baseId, fechar,
+    comparar: e => { showChanges(e); fechar(); },
+    apagar: async () => {
       if (!confirm(t('Apagar todas as versões guardadas deste save? A versão atual continua aberta.'))) return;
-      await clearHistory(h.key);
-      h.list = [];
-      document.getElementById('changes-slot').innerHTML = '';
-      dlg.close();
-    });
-  };
-  draw();
-  const scroll = window.scrollY;
-  dlg.addEventListener('close', () => {
-    opener.focus({ preventScroll: true });
-    if (window.scrollY !== scroll) window.scrollTo(0, scroll);
-  }, { once: true });
-  dlg.showModal();
+      await clearHistory(cur.key);
+      cur.list = [];
+      montar(document.getElementById('changes-slot'), null);
+      fechar();
+    },
+  }));
+  showSheet(dlg, opener);
 }
 
 // Pokédex: o que falta capturar (pacote carregado só ao abrir; nos jogos oficiais, também o dex.json, pelas evoluções)
@@ -1112,7 +851,7 @@ async function openTeamImage(opener, opts = {}) {
 
 // Equipes salvas (só neste aparelho, por save): o pacote da janela só carrega quando há equipe ou ao salvar
 let teamsMod = null;
-const loadTeams = () => (teamsMod ||= import('./teams/view.js').catch(e => { teamsMod = null; throw e; }));
+const loadTeams = () => (teamsMod ||= import('./teams/Equipes.jsx').catch(e => { teamsMod = null; throw e; }));
 
 async function refreshTeams() {
   const cur = state;
@@ -1120,74 +859,46 @@ async function refreshTeams() {
   const list = await listTeams(cur.key);
   if (state !== cur) return;
   const slot = document.getElementById('teams-slot');
-  if (!list.length) { cur.teams = null; slot.innerHTML = ''; return; }
+  if (!list.length) { cur.teams = null; montar(slot, null); return; }
   const V = await loadTeams();
   if (state !== cur) return;
   const evolves = evolutionCheck(T);
-  cur.teams = { list, located: list.map(team => V.locateTeam(team, cur.data, evolves)) };
-  slot.innerHTML = V.teamsWin(list, cur.teams.located, T, cur.openTeam ?? null);
-}
-
-/** Salva a equipe; a mensagem aparece no `.team-msg` mais perto do botão. */
-async function saveTeam(mons, name, source, btn) {
-  const cur = state;
-  const msgEl = btn.closest('section, .ai-result')?.querySelector('.team-msg');
-  const say = text => { if (msgEl) msgEl.textContent = text; };
-  try {
-    const V = await loadTeams();
-    const team = V.newTeam(mons, { saveKey: cur.key, name, source });
-    const list = await listTeams(cur.key);
-    if (list.some(x => V.teamSig(x) === V.teamSig(team))) return say(t('Essa equipe já está salva (Ferramentas → Equipes salvas).'));
-    if (list.length >= V.TEAM_MAX) return say(t('Limite de {n} equipes por save: apague uma em Ferramentas → Equipes salvas.', { n: V.TEAM_MAX }));
-    const id = await addTeam(team);
-    if (id == null) return say(t('Não consegui salvar neste navegador.'));
-    if (state !== cur) return;
-    cur.openTeam = id;
-    say(t('Equipe salva em Ferramentas → Equipes salvas.'));
-    await refreshTeams();
-  } catch (e) {
-    console.error(e);
-    say(t('Não consegui salvar neste navegador.'));
-  }
-}
-
-function setupTeams(slot) {
-  slot.addEventListener('toggle', e => {
-    const det = e.target.closest('[data-team]');
-    if (!det || !state.teams) return;
-    if (det.open) state.openTeam = +det.dataset.team;
-    else if (state.openTeam === +det.dataset.team) state.openTeam = null;
-  }, true);
-  slot.addEventListener('click', async e => {
-    const tm = state.teams;
-    if (!tm) return;
-    const b = e.target.closest('[data-team-mon], [data-team-copy], [data-team-img], [data-team-rename], [data-team-del]');
-    if (!b) return;
-    if (b.dataset.teamMon) {
-      const [ti, mi] = b.dataset.teamMon.split(':').map(Number);
-      const m = tm.located[ti][mi].now;
-      if (m) openDetail(m, b);
-      return;
-    }
-    const ti = +(b.dataset.teamCopy ?? b.dataset.teamImg ?? b.dataset.teamRename ?? b.dataset.teamDel);
-    const team = tm.list[ti], located = tm.located[ti];
-    if (!team) return;
-    const V = await loadTeams();
-    if (b.dataset.teamCopy != null) {
-      const ok = await copyText(V.teamShowdown(located));
-      b.textContent = t(ok ? 'Copiado!' : 'Não foi possível copiar');
-    } else if (b.dataset.teamImg != null) {
-      openTeamImage(b, { mons: located.filter(x => x.now).map(x => x.now), title: team.name });
-    } else if (b.dataset.teamRename != null) {
+  const membros = list.map(team => V.locateTeam(team, cur.data, evolves));
+  V.desenharEquipes(slot, {
+    equipes: list, membros, T, aberta: cur.openTeam ?? null, abrir: openDetail,
+    aoAbrir: (id, on) => { if (on) cur.openTeam = id; else if (cur.openTeam === id) cur.openTeam = null; },
+    copiar: xs => copyText(V.teamShowdown(xs)), verImagem: (b, mons, title) => openTeamImage(b, { mons, title }),
+    renomear: async team => {
       const name = V.cleanName(prompt(t('Nome da equipe'), team.name) ?? '');
       if (!name || name === team.name) return;
       await putTeam({ ...team, name });
       await refreshTeams();
-    } else if (confirm(t('Apagar a equipe "{name}"? Os Pokémon continuam no save.', { name: team.name }))) {
+    },
+    apagar: async team => {
+      if (!confirm(t('Apagar a equipe "{name}"? Os Pokémon continuam no save.', { name: team.name }))) return;
       await deleteTeam(team.id);
       await refreshTeams();
-    }
+    },
   });
+}
+
+/** Salva a equipe e devolve a frase que aparece perto do botão. */
+async function saveTeam(mons, name, source) {
+  const cur = state;
+  try {
+    const V = await loadTeams();
+    const team = V.newTeam(mons, { saveKey: cur.key, name, source });
+    const list = await listTeams(cur.key);
+    if (list.some(x => V.teamSig(x) === V.teamSig(team))) return t('Essa equipe já está em "Equipes salvas", na página do save.');
+    if (list.length >= V.TEAM_MAX) return t('Limite de {n} equipes por save: apague uma em "Equipes salvas", na página do save.', { n: V.TEAM_MAX });
+    const id = await addTeam(team);
+    if (id == null) return t('Não consegui salvar neste navegador.');
+    if (state === cur) { cur.openTeam = id; await refreshTeams(); }
+    return t('Pronto: a equipe está em "Equipes salvas", na página do save.');
+  } catch (e) {
+    console.error(e);
+    return t('Não consegui salvar neste navegador.');
+  }
 }
 
 /** Gera o arquivo e devolve a frase de aviso. */

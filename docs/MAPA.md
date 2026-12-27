@@ -29,11 +29,11 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Equipe e análise de fraquezas e cobertura | `src/save/Pagina.jsx` (`Equipe`, `Analise`), `src/analysis.js` |
 | PC: caixas, busca e filtros | `src/save/Pc.jsx`, `src/search.js` |
 | Detalhe do Pokémon | `src/save/Detalhe.jsx`, `src/ui/dex.js` (golpes que pode aprender) |
-| Cartão da equipe, linha das listas, gênero, selo e barra do detalhe | `src/save/pecas.jsx` |
+| Cartão da equipe, a equipe em blocos, linha das listas, gênero, selo, barra do detalhe e das janelas, botão de copiar | `src/save/pecas.jsx` |
 | Linha evolutiva em cartões | `src/ui/evo-linha.js` (página do save); `Linha` em `prototipo-dex/src/ilhas/Especie.jsx` (Dex geral). O visual é um só, `.evo` em `src/styles/main.css` |
 | Métodos de evolução dos hacks | `src/ui/evo-rom.js` |
-| O que mudou e histórico | `src/history/` |
-| Equipes salvas | `src/teams/` |
+| O que mudou e histórico | `src/history/` (telas em `Mudancas.jsx`) |
+| Equipes salvas | `src/teams/` (telas em `Equipes.jsx`) |
 | Imagem da equipe | `src/ui/team-image.js` |
 | Exportar CSV, Showdown e JSON | `src/save/Pagina.jsx` (`Exportar`), `src/export.js`, `src/ui/io.js` |
 | Pokédex: o que falta e Onde capturar | `src/dex/missing.js`, `src/dex/hunt.js` |
@@ -51,8 +51,8 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Uso no competitivo | `src/pokedex/usage.js` |
 | Golpes | `src/movedex/pecas.jsx`; as contas, em `src/movedex/view.js` |
 | Habilidades | `src/abilitydex/pecas.jsx`; as contas, em `src/abilitydex/view.js` |
-| Montar equipe | `src/builder/` ([MONTADOR.md](MONTADOR.md)) |
-| Com IA | `src/ai/` |
+| Montar equipe | `src/builder/` ([MONTADOR.md](MONTADOR.md)); a janela em `Janela.jsx`, o resultado e a escolha em `Telas.jsx` |
+| Com IA | `src/ai/`; a resposta, o cartão do membro e a confirmação em `Telas.jsx` |
 
 ## Dex nacional (protótipo, `/dex/`)
 

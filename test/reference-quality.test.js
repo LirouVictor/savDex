@@ -5,8 +5,15 @@ import { describe, it, expect } from 'vitest';
 import T from '../src/data/tables.js';
 import { prepareBuild, freeTeams, scoreParts } from '../src/builder/build.js';
 import { referenceTeams, refPlan, fidelity, FID_W } from '../src/builder/reference.js';
-import { runBuilder, resultsHtml } from '../src/builder/index.js';
+import { runBuilder } from '../src/builder/index.js';
 import { setRoleKeys, refRoleBits, roleKeysOf } from '../src/builder/strategies.js';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
+import { Resultado } from '../src/builder/Telas.jsx';
+import { CartaoDoMembro } from '../src/ai/Telas.jsx';
+
+/** O resultado do montador, com todas as abas; os cartões dos membros ficam em `cartao`. */
+const resultsHtml = (results, i, T) => desenhar(h(Resultado, { results, i, T, abrirCartao: () => {}, copiar: () => {} }));
 
 const id = name => T.moves.findIndex(r => r && r[0] === name);
 const info = name => { const i = id(name); const det = T.moveDetails[i]; return { name, type: T.types[T.moves[i][1]], power: det[0], accuracy: det[1], category: det[3] }; };
@@ -93,8 +100,8 @@ describe('qualidade das equipes adaptadas', () => {
     const raw = resultsHtml(res, 0, T);
     expect(raw).not.toContain('Próximos passos');
     const i = res[0].team.findIndex(m => m.species.name === 'Corviknight');
-    const tpl = raw.slice(raw.indexOf(`<template data-sheet-id="a${i}">`), raw.indexOf('</template>', raw.indexOf(`<template data-sheet-id="a${i}">`)));
-    expect(tpl).toContain('Defog');
+    const x = res[0].r.membros[i];
+    expect(desenhar(h(CartaoDoMembro, { x, m: res[0].team[i], byRef: res[0].shown, T, cartao: {} }))).toContain('Defog');
   });
 
   it('quem fica mas não aprende o golpe do papel: a perda aparece como perda real ("não aprende o golpe neste jogo")', () => {

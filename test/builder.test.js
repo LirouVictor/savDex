@@ -1,14 +1,21 @@
-import { describe as suite, it, expect } from 'vitest';
+import { describe as suite, it, expect, vi } from 'vitest';
 import T from '../src/data/tables.js';
 import { buildTeams, altTeams, isLegendary, prepare, plans, planHolds, scoreParts, attackTypes, setPlanFlags, CLASH } from '../src/builder/build.js';
 import { idealSwaps } from '../src/builder/ideal.js';
 import { megaForm } from '../src/ai/evolve.js';
 import { weatherConflict } from '../src/ai/strategy.js';
-import { runBuilder, moreOptions, resultsHtml, pickerHtml, wantedMons } from '../src/builder/index.js';
-import { builderWin } from '../src/ui/render.js';
+import { runBuilder, moreOptions, wantedMons } from '../src/builder/index.js';
 import { smogonIndex } from '../src/builder/smogon.js';
 import G9 from '../src/data/smogon/gen9nationaldex.json';
 import G9U from '../src/data/smogon/gen9nationaldexubers.json';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
+import { EscolherEquipe, Resultado } from '../src/builder/Telas.jsx';
+import { MontarEquipe } from '../src/builder/Janela.jsx';
+
+/** O resultado do montador, com todas as abas; os cartões dos membros ficam em `cartao`. */
+const resultsHtml = (results, i, T) => desenhar(h(Resultado, { results, i, T, abrirCartao: () => {}, copiar: () => {} }));
+const pickerHtml = (results, i) => desenhar(h(EscolherEquipe, { results, i }));
 
 const ivs = v => ({ hp: v, atk: v, def: v, spa: v, spd: v, spe: v });
 let slot = 0;
@@ -166,13 +173,13 @@ suite('Montador de equipes (sem IA)', () => {
     expect(res.length).toBeGreaterThanOrEqual(3);
     const html = resultsHtml(res, 0, T);
     // A equipe escolhida numa barra; as outras na janela "Escolher equipe"
-    expect(html).toContain('data-pick');
-    expect(pickerHtml(res, 0)).toContain('data-choose="r1"');
+    expect(html).toContain('Trocar equipe (');
+    expect(pickerHtml(res, 0)).toMatch(/aria-pressed="true"[\s\S]*aria-pressed="false"/);
     // A nota é do app, não do competitivo: fica só na ordem (pedido do autor)
     expect(html).not.toContain('builder-score');
     expect(pickerHtml(res, 0)).not.toMatch(/builder-pick-score|Nota/);
     expect(html).toContain('Equipe montada pelo app');
-    expect(html).toContain('data-ai-copy');
+    expect(html).toContain('Copiar (Showdown)');
     expect(html).toContain('Montada pelo app, sem IA');
     const sun = res.find(x => x.plan.field === 'sol');
     expect(sun.r.membros.some(x => /^põe sol$/.test(x.papel))).toBe(true);
@@ -181,16 +188,21 @@ suite('Montador de equipes (sem IA)', () => {
   });
 
   it('uma janela só: o app monta, a IA (opcional) comenta a equipe do app, avalia a atual ou monta do jeito dela', () => {
-    const html = builderWin({ party: [{}], game: { id: 'quetzal' } }, [{ id: 'gemini', label: 'Gemini' }]);
+    const html = desenhar(h(MontarEquipe, { T, jogo: { id: 'quetzal' }, semEquipe: false }));
     expect(html).not.toContain('id="builder-note"'); // sem o campo de pedido (decisão do autor)
     expect(html).not.toContain('id="ai-note"');
     expect(html).toMatch(/id="builder-run"[\s\S]*id="builder-out"[\s\S]*<details class="fold ai-fold" id="ai-win">/);
-    expect(html).toContain('data-ai="analyze"');
-    expect(html).toContain('Montar com IA');
-    expect(html).toContain('id="ai-free"');
+    expect(html).toContain('Para usar, crie uma chave grátis:'); // sem a chave, a IA só pede uma
+    expect(html).not.toContain('Montar com IA');
+    vi.stubGlobal('localStorage', { getItem: k => (k === 'gemini-key' ? 'AIza' : null) });
+    const comChave = desenhar(h(MontarEquipe, { T, jogo: { id: 'quetzal' }, semEquipe: true }));
+    vi.unstubAllGlobals();
+    expect(comChave).toMatch(/<button[^>]* disabled[^>]*>Analisar minha equipe/);
+    expect(comChave).toContain('Montar com IA');
+    expect(comChave).toContain('Modo livre');
     // O "Comentar com IA" saiu (decisão do autor): o resultado do app não chama a IA
     const res = runBuilder(pool(), T);
-    expect(resultsHtml(res, 0, T)).not.toMatch(/data-ai-review|builder-ai-out/);
+    expect(resultsHtml(res, 0, T)).not.toContain('Comentar com IA');
   });
 
   it('megapedra da própria espécie: conta com os tipos, stats e habilidade da mega (tabela da ROM)', () => {
@@ -365,14 +377,14 @@ suite('Montador de equipes (sem IA)', () => {
   it('tela: o botão pede as alternativas do plano e elas entram logo depois da melhor', () => {
     const rs = runBuilder(pool(), T);
     const n = rs.length;
-    expect(resultsHtml(rs, 0, T)).toContain('data-more');
+    expect(resultsHtml(rs, 0, T)).toContain('Ver outras opções deste plano');
     const k = moreOptions(rs, 0, T);
     expect(k).toBe(1);
     expect(rs.length).toBeGreaterThan(n);
     expect(rs[1].plan).toBe(rs[0].plan);
     expect(rs[1].name).toContain('opção 2');
-    expect(resultsHtml(rs, 0, T)).not.toContain('data-more'); // já pediu
-    expect(resultsHtml(rs, 1, T)).not.toContain('data-more');
+    expect(resultsHtml(rs, 0, T)).not.toContain('Ver outras opções deste plano'); // já pediu
+    expect(resultsHtml(rs, 1, T)).not.toContain('Ver outras opções deste plano');
     expect(moreOptions(rs, 0, T)).toBe(-1); // não busca de novo
   });
 

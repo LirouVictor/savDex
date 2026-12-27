@@ -4,12 +4,14 @@ import { loadSave } from '../src/parser/load.js';
 import { mediumSlow } from '../src/parser/describe.js';
 import { saveKey } from '../src/history/diff.js';
 import { newTeam, snapshot, locateTeam, teamSig, teamShowdown, cleanName, NAME_MAX } from '../src/teams/teams.js';
-import { teamsWin } from '../src/teams/view.js';
+import { EquipesSalvas } from '../src/teams/Equipes.jsx';
 import { makeSave } from './helpers/make-save.js';
 import { makeGen3Save } from './helpers/make-gen3.js';
 import T from '../src/data/tables.js';
 import G from '../src/data/gen3.json';
 import Q from '../src/data/quetzal.json';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
 
 const trainer = { name: 'ASH', tid: 111, sid: 222 };
 const load = o => loadSave(makeSave({ trainer, ...o }), T, G).data;
@@ -83,7 +85,7 @@ suite('equipes salvas', () => {
 
   it('janela: onde cada um está, quem saiu, ações', () => {
     const loc = locateTeam(team, after);
-    const html = teamsWin([team], [loc], T, 7);
+    const html = desenhar(h(EquipesSalvas, { equipes: [team], membros: [loc], T, aberta: 7 }));
     expect(html).toContain('Equipes salvas');
     expect(html).toContain('1 de 20');
     expect(html).toContain('evoluiu de Charmander');
@@ -91,9 +93,9 @@ suite('equipes salvas', () => {
     expect(html).toContain('não está mais no save');
     expect(html).toContain('1 fora do save');
     expect(html).toContain('montada pela IA');
-    expect(html).toContain('data-team-mon="0:0"');
-    expect(html).not.toContain('data-team-mon="0:1"');
-    expect(html).toMatch(/data-team="7" open/);
+    expect(html.match(/<button class="ptile/g)).toHaveLength(loc.filter(x => x.now).length); // quem saiu não abre nada
+    expect(html.match(/<div class="ptile/g)).toHaveLength(loc.filter(x => !x.now).length);
+    expect(html).toMatch(/<details class="fold team" open/);
     expect(snapshot(all(before)[0]).moves).toEqual([{ id: SCRATCH, name: 'Scratch' }]);
   });
 });
