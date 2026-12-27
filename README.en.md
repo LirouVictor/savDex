@@ -9,7 +9,7 @@
 
 **A complete Pokédex and a Pokémon save reader, right in your browser.**
 
-### [👉 Open savDex](https://savdex.pages.dev/)
+### [Open savDex](https://savdex.pages.dev/)
 
 Free, with no sign-up and nothing to install.
 

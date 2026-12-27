@@ -9,7 +9,7 @@
 
 **Uma Pokédex completa e um leitor de saves de Pokémon, direto no navegador.**
 
-### [👉 Abrir o savDex](https://savdex.pages.dev/)
+### [Abrir o savDex](https://savdex.pages.dev/)
 
 Grátis, sem cadastro e sem instalar nada.
 
