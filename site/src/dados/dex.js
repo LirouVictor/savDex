@@ -48,7 +48,7 @@ for (const m of MEGAS) if (ESPECIES.some(e => e.url === m.url)) throw new Error(
 const megasDe = e => MEGAS.filter(m => m.e === e);
 
 /** O PokeAPI/sprites tem ícone de menu até a Gen 8 (src/ui/sprites.js); o que falhar cai no sprite grande. */
-const temIcone = id => (id > 0 && id <= 898) || (id > 10000 && id <= 10228);
+export const temIcone = id => (id > 0 && id <= 898) || (id > 10000 && id <= 10228);
 /** [endereço, nome, forma, sprite, tem ícone] */
 export const etiqueta = e => [e.url, e.n, e.f || null, e.sp, temIcone(e.sp) ? 1 : 0];
 // Meowstic: a mega do macho e a da fêmea têm o mesmo nome, e só a forma separa as duas

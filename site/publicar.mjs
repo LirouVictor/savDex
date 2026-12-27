@@ -46,6 +46,9 @@ function serviceWorker(dist, pacotes) {
   return `service worker: ${lista.length} arquivos na instalação, ${depois.length} sob demanda`;
 }
 
+// Média medida nos 2.351 sprites e ícones em 2026-12, em bytes
+const PESO_DA_IMAGEM = 875;
+
 /**
  * dist/dex/offline.json: o que "Guardar a Dex" baixa, com a marca do conteúdo de cada arquivo. São as listas, os dados de
  * todas as páginas em pacotes e a página avulsa que os desenha; as milhares de páginas prontas ficam de fora.
@@ -56,7 +59,7 @@ function dexInteira(dist, pacotes) {
   const somar = f => { if (nomes.has(f)) return; nomes.add(f); (pacotes[f]?.importa || []).forEach(somar); };
   for (const p of paginas) for (const [f] of readFileSync(`${dist}${p}index.html`, 'utf8').matchAll(/assets\/[\w.-]+\.(js|css)/g)) somar(f);
   for (const f of readdirSync(`${dist}assets`)) if (/\.woff2$/.test(f)) nomes.add(`assets/${f}`);
-  let bytes = 0;
+  let bytes = JSON.parse(readFileSync(`${dist}dex/dados/imagens.json`, 'utf8')).length * PESO_DA_IMAGEM;
   const arquivos = {};
   for (const f of [...nomes].sort()) {
     const b = readFileSync(dist + (f.endsWith('/') ? `${f}index.html` : f));

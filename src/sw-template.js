@@ -20,6 +20,8 @@ const MAX_VISTAS = 80;
 // A Dex guardada inteira, com a lista do que está nela. Mesmos nomes de src/ui/dex-offline.js
 const DEX_CACHE = 'qsv-dex-v1';
 const DEX_LISTA = '/dex/offline.json';
+// Sprites e ícones da Dex guardada. À parte de SPRITE_CACHE, que descarta os mais antigos
+const DEX_IMAGENS = 'qsv-dex-imagens-v1';
 const ESPERA = 4000;
 const SPRITE_PREFIX = 'https://raw.githubusercontent.com/PokeAPI/sprites/';
 // Mesmos nomes de src/main.js
@@ -50,7 +52,7 @@ async function aparar(cache, max) {
 
 async function spriteFirst(request) {
   const cache = await caches.open(SPRITE_CACHE);
-  const hit = await cache.match(request);
+  const hit = await cache.match(request) || await caches.match(request.url, { cacheName: DEX_IMAGENS });
   if (hit) return hit;
   const res = await fetch(request);
   if (res.ok) {
@@ -110,6 +112,10 @@ async function dex(request, event) {
 let guardando = null;
 /** Baixa o que falta ou mudou da Dex inteira. A lista entra por último: sem ela, a Dex não conta como guardada. */
 async function guardarDex(avisar = () => {}) {
+  await guardarDados((feito, total) => avisar({ feito, total: total * 2 }));
+  await guardarImagens((feito, total) => avisar({ feito: total + feito, total: total * 2 }));
+}
+async function guardarDados(avisar) {
   const nova = await fetch(DEX_LISTA, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
   const velha = await guardada();
   if (velha && velha.v === nova.v) return;
@@ -121,12 +127,36 @@ async function guardarDex(avisar = () => {}) {
     const res = await fetch(f, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`${f}: HTTP ${res.status}`);
     await cache.put(f, res);
-    avisar({ feito: ++feito, total: falta.length });
+    avisar(++feito, falta.length);
   };
   const paginas = falta.filter(f => f.endsWith('/')), resto = falta.filter(f => !f.endsWith('/'));
   for (const lista of [resto, paginas]) for (let i = 0; i < lista.length; i += 6) await Promise.all(lista.slice(i, i + 6).map(um));
   await cache.put(DEX_LISTA, new Response(JSON.stringify(nova), { headers: { 'content-type': 'application/json' } }));
   for (const req of await cache.keys()) { const p = new URL(req.url).pathname; if (p !== DEX_LISTA && !nova.arquivos[p]) await cache.delete(req); }
+}
+/** Os sprites são de outro site: os que falharem ficam para a próxima, sem perder a Dex. */
+async function guardarImagens(avisar) {
+  const urls = await (await caches.match('/dex/dados/imagens.json', { cacheName: DEX_CACHE })).json();
+  const cache = await caches.open(DEX_IMAGENS), tenho = new Set((await cache.keys()).map(r => r.url));
+  const falta = urls.filter(u => !tenho.has(u)).reverse(), total = falta.length;
+  let feito = 0, seguidas = 0;
+  const fila = async () => {
+    // Muitas falhas seguidas: sem internet, ou o site recusou
+    while (falta.length && seguidas < 20) {
+      const u = falta.pop();
+      try {
+        const res = await fetch(u);
+        // 404 também fica guardado: há ícone que o PokeAPI não tem, e a tela usa o sprite grande no lugar
+        if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
+        await cache.put(u, res);
+        seguidas = 0;
+      } catch { seguidas++; }
+      avisar(++feito, total);
+    }
+  };
+  await Promise.all(Array.from({ length: 12 }, fila));
+  const vale = new Set(urls);
+  for (const u of tenho) if (!vale.has(u)) await cache.delete(u);
 }
 const guardarUmaVez = avisar => (guardando ||= guardarDex(avisar).finally(() => { guardando = null; }));
 

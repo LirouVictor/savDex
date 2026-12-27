@@ -59,8 +59,8 @@ O app só lê: nenhum caminho grava no arquivo do usuário.
 ## Dex geral sem internet
 
 - Página da Dex vem da internet; sem ela, ou se passar de 4 segundos, abre a cópia da que já foi vista (até 80, só da versão atual do site).
-- "Guardar a Dex" (Configurações e página Mais) pede ao service worker os arquivos de `dist/dex/offline.json`, feito por `site/publicar.mjs`: listas, dados e códigos. São cerca de 100 arquivos, e não as mais de 4 mil páginas: a página de um Pokémon, golpe, habilidade ou item é montada na hora por `/dex/avulsa/`, com os dados dos pacotes de `site/src/dados/pacotes.js`.
-- Quem guardou recebe só o que mudou quando o site muda. Sprite só aparece se já foi visto.
+- "Guardar a Dex" (Configurações e página Mais) pede ao service worker os arquivos de `dist/dex/offline.json`, feito por `site/publicar.mjs`: listas, dados e códigos. São cerca de 150 arquivos, e não as mais de 4 mil páginas: a página de um Pokémon, golpe, habilidade ou item é montada na hora por `/dex/avulsa/`, com os dados dos pacotes de `site/src/dados/pacotes.js`.
+- Quem guardou recebe só o que mudou quando o site muda. Os sprites e ícones (`imagens.json`) vêm depois, do PokeAPI: os que falharem não impedem o uso e são tentados de novo. Brilhantes e imagens de itens ficam de fora.
 - Sem nenhuma das duas, abre `/dex/sem-internet/`.
 
 ## Peças em Preact

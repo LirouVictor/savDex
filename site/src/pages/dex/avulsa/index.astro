@@ -5,5 +5,18 @@ import Dex from '../../../layouts/Dex.astro';
 import Avulsa from '../../../ilhas/Avulsa.jsx';
 ---
 <Dex titulo="Dex geral" descricao="Página da Dex geral guardada neste aparelho." aba="" voltar>
-  <Avulsa client:only="preact" />
+  <Avulsa client:only="preact">
+    <div slot="fallback" id="espera"><p class="hint" role="status">Carregando…</p>
+      <p class="error" role="alert" hidden>Esta página não abriu. <button type="button" class="btn btn-ghost btn-small">Tentar de novo</button></p></div>
+  </Avulsa>
+  {/* Embutido de propósito: se os arquivos de código não chegarem, a tela não pode ficar vazia nem esperando para sempre */}
+  <script is:inline>
+    setTimeout(() => {
+      const e = document.getElementById('espera');
+      if (!e) return;
+      e.firstElementChild.hidden = true;
+      e.lastElementChild.hidden = false;
+      e.querySelector('button').addEventListener('click', () => location.reload());
+    }, 8000);
+  </script>
 </Dex>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { RAIZ } from '../raiz.js';
+import { parteDe } from '../chave.js';
 import { Falha } from './pecas.jsx';
 import Especie from './Especie.jsx';
 import Mega from './Mega.jsx';
@@ -13,7 +14,7 @@ export default function Avulsa() {
   const [tipo, url] = location.pathname.slice(RAIZ.length).split('/');
   const abrir = () => {
     setErro(false);
-    fetch(`${RAIZ}dados/pacote-${tipo}.json`).then(r => r.json()).then(p => { if (!p[url]) throw new Error('fora do pacote'); setD(p[url]); }).catch(() => setErro(true));
+    fetch(`${RAIZ}dados/pacote-${tipo}-${parteDe(tipo, url)}.json`).then(r => r.json()).then(p => { if (!p[url]) throw new Error('fora do pacote'); setD(p[url]); }).catch(() => setErro(true));
   };
   useEffect(abrir, []);
   useEffect(() => {

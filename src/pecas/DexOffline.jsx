@@ -18,7 +18,8 @@ export function DexOffline() {
   return (
     <div class="off">
       <p class="hint" role="status">{s.guardada ? t('A Dex geral está guardada neste aparelho e abre sem internet. Ela se atualiza sozinha.')
-        : t('Sem internet, a Dex geral abre só as páginas que você já viu. Guarde todas para abrir qualquer uma.')} {t('As imagens aparecem só dos Pokémon que você já viu.')}</p>
+        : t('Sem internet, a Dex geral abre só as páginas que você já viu. Guarde todas para abrir qualquer uma.')}</p>
+      {s.faltam ? <><p class="hint">{t('Faltam {n} imagens dos Pokémon.', { n: num(s.faltam) })}</p><button type="button" class="btn btn-ghost" onClick={comecar}>{t('Baixar as que faltam')}</button></> : null}
       {s.guardada ? <button type="button" class="btn btn-ghost btn-danger" onClick={async () => { await apagar(); ver(); }}>{t('Apagar a Dex guardada')}</button>
         : <button type="button" class="btn btn-ghost" onClick={comecar}>{s.mb ? t('Guardar a Dex ({n} MB)', { n: num(s.mb) }) : t('Guardar a Dex')}</button>}
       {falhou ? <p class="error" role="alert">{t('Não consegui guardar a Dex inteira. Confira a conexão e tente de novo.')}</p> : null}

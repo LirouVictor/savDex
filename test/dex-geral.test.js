@@ -388,16 +388,27 @@ describe('Dex nacional', () => {
 });
 
 describe('Dex geral guardada para usar sem internet', () => {
-  it('os pacotes têm a mesma página que a internet mostra, uma por endereço', async () => {
-    const { PACOTES } = await import('../site/src/dados/pacotes.js');
-    const p = PACOTES.pokemon();
-    expect(Object.keys(p)).toHaveLength(ESPECIES.length + MEGAS.length);
-    expect(p.charizard).toMatchObject(paginaEspecie(especie('Charizard')));
-    expect(p['charizard-mega-x']).toEqual(paginaMega(mega('charizard-mega-x')));
-    for (const [tipo, lista, pagina] of [['golpes', GOLPES, paginaGolpe], ['habilidades', HABILIDADES, paginaHabilidade], ['itens', ITENS, paginaItem]]) {
-      const pacote = PACOTES[tipo]();
-      expect(Object.keys(pacote), tipo).toHaveLength(lista.length);
-      expect(pacote[lista[0].url]).toEqual(pagina(lista[0]));
+  it('as partes juntas têm a mesma página que a internet mostra, uma por endereço', async () => {
+    const { TODAS_AS_PARTES, pacote } = await import('../site/src/dados/pacotes.js');
+    const { parteDe } = await import('../site/src/chave.js');
+    const junto = { pokemon: {}, golpes: {}, habilidades: {}, itens: {} };
+    for (const [tipo, i] of TODAS_AS_PARTES) {
+      const p = pacote(tipo, i);
+      for (const url of Object.keys(p)) expect(parteDe(tipo, url)).toBe(i);
+      Object.assign(junto[tipo], p);
     }
+    expect(Object.keys(junto.pokemon)).toHaveLength(ESPECIES.length + MEGAS.length);
+    expect(junto.pokemon.charizard).toMatchObject(paginaEspecie(especie('Charizard')));
+    expect(junto.pokemon['charizard-mega-x']).toEqual(paginaMega(mega('charizard-mega-x')));
+    for (const [tipo, lista, pagina] of [['golpes', GOLPES, paginaGolpe], ['habilidades', HABILIDADES, paginaHabilidade], ['itens', ITENS, paginaItem]]) {
+      expect(Object.keys(junto[tipo]), tipo).toHaveLength(lista.length);
+      expect(junto[tipo][lista[0].url]).toEqual(pagina(lista[0]));
+    }
+  }, 20000); // monta as mais de 4 mil páginas
+  it('as imagens são o sprite de cada Pokémon, mega e forma, sem repetir', async () => {
+    const { imagens } = await import('../site/src/dados/pacotes.js');
+    const l = imagens();
+    expect(new Set(l).size).toBe(l.length);
+    for (const e of [...ESPECIES, ...MEGAS.map(m => m.x)]) if (e.sp) expect(l.some(u => u.endsWith(`/pokemon/${e.sp}.png`)), e.n).toBe(true);
   });
 });

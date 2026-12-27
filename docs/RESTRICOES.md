@@ -41,7 +41,9 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 
 - **Script embutido na página precisa da marca dele na CSP**: `site/publicar.mjs` calcula e põe em `_headers` ao gerar. O servidor local não aplica a regra: script que só falha na prévia do Cloudflare costuma ser isso.
 - **Dados novos na página de um Pokémon, golpe, habilidade ou item da Dex geral** precisam entrar também em `site/src/dados/pacotes.js`; senão a página funciona na internet e sai incompleta sem ela.
-- **Os nomes dos caches da Dex** (`qsv-dex-v1`, `offline.json`) estão em `src/sw-template.js` e em `src/ui/dex-offline.js`. Mudou num, mude no outro.
+- **Dados de muitas páginas não vão num arquivo só**: com 10 MB, o aparelho lia tudo a cada Pokémon aberto sem internet, e a tela demorava a aparecer. Por isso as partes (`PARTES`, em `site/src/chave.js`).
+- **Parte interativa que só existe no aparelho (`client:only`) sai vazia do servidor**: ponha um `slot="fallback"` com o aviso de espera.
+- **Os nomes dos caches da Dex** (`qsv-dex-v1`, `qsv-dex-imagens-v1`, `offline.json`) estão em `src/sw-template.js` e em `src/ui/dex-offline.js`. Mudou num, mude no outro.
 
 ## Compatibilidade
 
