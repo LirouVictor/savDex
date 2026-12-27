@@ -6,9 +6,8 @@ import { BASE_ORDER } from '../parser/stats.js';
 import { porcentagem } from '../ui/stats-barra.js';
 import { moveInfo } from '../parser/describe.js';
 import { dexIds } from '../ui/dex.js';
-import { defenseMatchups, defenseWithAbility, abilityChangesDefense } from '../analysis.js';
+import { danoPorHabilidade, defenseMatchups } from '../analysis.js';
 import speciesData from '../data/species.json';
-import { TIPOS } from '../pecas/tipos.js';
 import { pokedexEntries, bst } from './entries.js';
 
 // Mesma chave de obtainable() em wild.js (que fica em outro pacote, com os encontros)
@@ -75,8 +74,7 @@ const isMega = sp => /^(Mega|Primal)\b/.test(sp.form || '');
 const isRegional = sp => /^(Alola|Galar|Hisui|Paldea)\b/.test(sp.form || '');
 export const categoriaDaEspecie = sp => (isLegendary(sp) ? t('Lendário ou mítico') : isMega(sp) ? t('Megaevolução') : isRegional(sp) ? t('Forma regional') : null);
 
-/** Os tipos que existem no jogo do save (Fairy só da geração 6 em diante). */
-export const tiposDoJogo = T => TIPOS.filter(x => T.types.includes(x) && !((T.gen3 || T.nds) && x === 'fairy'));
+export { tiposDoJogo } from '../pecas/tipos.js';
 /** As gerações de Pokémon que existem no jogo; 'hack' = espécies próprias dele. */
 export const geracoesDoJogo = (T, game) => {
   const ate = T.gen3 ? 3 : T.nds ? (game && game.gen >= 5 ? 5 : 4) : T.unbound ? 8 : 9;
@@ -192,10 +190,7 @@ export function statRanks(entries) {
 
 /** Dano recebido só pelos tipos ('') e com cada habilidade da espécie que muda a conta (Levitate, Thick Fat…). */
 export function danoDaEspecie(sp, T) {
-  const tab = { types: T.types, chart: T.typechart };
-  const habs = [...new Set(sp.abilities.filter(abilityChangesDefense))];
-  const emOrdem = l => l.map(([x, tipos]) => [x, [...tipos].sort((a, b) => TIPOS.indexOf(a) - TIPOS.indexOf(b))]);
-  return Object.fromEntries(['', ...habs].map(a => [a, emOrdem(defenseWithAbility(sp.types, tab, a || null))]));
+  return danoPorHabilidade(sp.types, sp.abilities, T);
 }
 
 /** Observação sobre a lista de cada jogo. */

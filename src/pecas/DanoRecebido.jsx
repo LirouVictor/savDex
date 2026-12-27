@@ -5,9 +5,9 @@ import { useState } from 'preact/hooks';
 import { t } from '../i18n.js';
 import { muLabel } from '../ui/multiplicador.js';
 
-/** @param {{ dano: Record<string, Array<[number, string[]]>>, titulo?: string }} p `dano`: '' = só pelos tipos, e uma entrada por habilidade */
-export function DanoRecebido({ dano, titulo: H = 'h2' }) {
-  const [hab, setHab] = useState('');
+/** @param {{ dano: Record<string, Array<[number, string[]]>>, titulo?: string }} p `dano`: '' = só pelos tipos, e uma entrada por habilidade; `inicial`: a habilidade já escolhida */
+export function DanoRecebido({ dano, inicial = '', titulo: H = 'h2' }) {
+  const [hab, setHab] = useState(inicial);
   const opcoes = Object.keys(dano), atual = opcoes.includes(hab) ? hab : '';
   if (!dano[''].length) return null; // espécie sem tipo conhecido
   return (

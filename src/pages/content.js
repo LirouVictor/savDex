@@ -10,6 +10,7 @@ export const NEWS = [
     pt: [
       'Página do Pokémon: cada stat mostra o valor dentro da barra, com abas para os stats base e a faixa nos níveis 50 e 100, e o dano recebido fica logo abaixo das habilidades. Igual na Dex geral e na do save.',
       'Dex do save com o visual da Dex geral: sprite grande com o anterior e o próximo dos lados, seções em cartões, filtros numa fileira só e listas que crescem com "Mostrar mais". Nas duas, golpes e habilidades ganharam a mesma fileira de filtros.',
+      'Seus Pokémon com a mesma página da Dex: sprite grande, o anterior e o próximo da equipe, da caixa ou da busca dos lados, e os stats em barras com IV e EV. A busca do PC ganhou a fileira de filtros da Dex.',
       'Estilo Pixelado inteiro em pixel: os textos longos, os campos e as listas também usam fonte pixelada, e botões, campos e abas seguem o mesmo desenho.',
       'Linha evolutiva em cartões grandes, na cor do tipo de cada Pokémon, com o nível ou o item entre um e outro.',
       'Tela inicial com o Pokémon do dia, que leva para a página dele na Dex geral.',
@@ -26,6 +27,7 @@ export const NEWS = [
     en: [
       'Pokémon page: each stat shows its value inside the bar, with tabs for base stats and the range at levels 50 and 100, and damage taken is right below abilities. Same in the Full Dex and in the save Dex.',
       'The save Dex now looks like the Full Dex: large sprite with the previous and next Pokémon at the sides, sections in cards, a single row of filters and lists that grow with "Show more". In both, moves and abilities got the same row of filters.',
+      'Your Pokémon now use the same page as the Dex: large sprite, the previous and next Pokémon from the party, box or search at the sides, and stats in bars with IVs and EVs. The PC search got the Dex row of filters.',
       'The Pixel style is now pixel throughout: long text, fields and lists use a pixel font too, and buttons, fields and tabs share the same shape.',
       'Evolution line in large cards, in the color of each Pokémon\'s type, with the level or item between them.',
       'Home screen with the Pokémon of the day, which opens its page in the Full Dex.',

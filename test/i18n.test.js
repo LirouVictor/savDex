@@ -6,7 +6,12 @@ import { loadSave } from '../src/parser/load.js';
 import { buildDemoSave } from '../src/demo/demo.js';
 import { makeSave } from './helpers/make-save.js';
 import { makeGen3Save } from './helpers/make-gen3.js';
-import * as R from '../src/ui/render.js';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
+import { monTile } from '../src/ui/render.js';
+import { Analise, Pagina } from '../src/save/Pagina.jsx';
+import { Caixa, Pc } from '../src/save/Pc.jsx';
+import { DetalheDoSave } from '../src/save/Detalhe.jsx';
 import { evolutionHtml, learnsetHtml } from '../src/ui/dex.js';
 import { toCSV, toShowdown } from '../src/export.js';
 import { PROVIDERS } from '../src/ai/providers.js';
@@ -61,14 +66,15 @@ suite('telas em inglês (nenhum texto sem tradução)', () => {
   /** Desenha tudo o que o app mostra para um save, inclusive o detalhe de cada Pokémon. */
   function renderAll(data, T2) {
     const all = [...data.party, ...data.pc.boxes.flatMap(b => b.slots)];
-    let html = R.trainerWin(data, 'x.sav') + R.warningsWin(data.warnings) + R.partyWin(data, { canSave: true }) + R.pcWin(data, T2)
-      + R.analysisWin(data, T2) + R.builderWin(data, Object.values(PROVIDERS)) + R.exportWin();
+    const nada = () => {};
+    let html = desenhar(h(Pagina, { d: data, arquivo: 'x.sav', T: T2, todos: all, servicosIa: Object.values(PROVIDERS), abrir: nada, salvar: nada }))
+      + desenhar(h(Analise, { equipe: data.party, T: T2, aberto: 'ground' })) + desenhar(h(Pc, { caixas: data.pc.boxes, todos: all, T: T2, abrir: nada, inicio: { sort: 'level' } }));
     // Montador de equipes (sem IA): todas as equipes que o save comporta
     const built = runBuilder([...data.party, ...data.pc.boxes.flatMap(b => b.slots)], T2);
     built.forEach((x, i) => { html += resultsHtml(built, i, T2); });
-    for (const box of data.pc.boxes) html += R.boxGrid(box);
+    for (const box of data.pc.boxes) html += desenhar(h(Caixa, { caixa: box, abrir: nada }));
     all.forEach((m, i) => {
-      html += R.monDetail(m, T2) + R.resultRow(m, i) + R.monTile(m);
+      html += desenhar(h(DetalheDoSave, { m, T: T2, nav: { i, n: all.length }, lados: [all[i - 1], all[i + 1]] })) + monTile(m);
       html += evolutionHtml(m, dex, T2) + learnsetHtml(m, dex, T2);
     });
     html += toCSV(data) + toShowdown(data);

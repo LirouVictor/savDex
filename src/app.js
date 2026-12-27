@@ -6,8 +6,9 @@ import G3 from './data/gen3.json';
 import { toCSV, toShowdown, showdownTeam, toJSON, fileBase } from './export.js';
 import { t, locale } from './i18n.js';
 import { download, downloadBlob, copyText } from './ui/io.js';
-import * as R from './ui/render.js';
-import { searchMons } from './search.js';
+import { MEGA_GAMES, esc } from './ui/render.js';
+import { DEX_TABS, desenharPagina } from './save/Pagina.jsx';
+import { desenharDetalhe } from './save/Detalhe.jsx';
 import { makeResolver } from './parser/describe.js';
 import { PROVIDERS, provider, providerId, setProviderId } from './ai/providers.js';
 import { saveKey, signature, diffSaves, orderSaves, evolutionCheck } from './history/diff.js';
@@ -15,8 +16,6 @@ import { changesWin, historyStartWin, historyList } from './history/view.js';
 import { listHistory, addHistory, clearHistory, listTeams, addTeam, putTeam, deleteTeam } from './ui/store.js';
 import { installTips, moveText, abilityText } from './ui/tips.js';
 import { freeAbilityMode } from './ai/free.js';
-
-const PAGE = 15; // resultados da busca por página
 
 let state = null;
 
@@ -32,10 +31,9 @@ export async function openSave(buffer, fileName, opts = {}) {
   const loaded = loadSave(buffer, BASE, G3, ...(await extraTables(buffer)));
   const data = loaded.data;
   T = loaded.T;
-  const firstFilled = data.pc.boxes.findIndex(b => b.slots.length);
   const all = [...data.party, ...data.pc.boxes.flatMap(b => b.slots)];
   // persist = save do usuário (não o de exemplo): guarda o histórico e permite salvar equipes
-  state = { data, fileName, box: firstFilled >= 0 ? firstFilled : 0, all, results: [], page: 0, searched: false, persist: !!opts.history, key: saveKey(data) };
+  state = { data, fileName, all, persist: !!opts.history, key: saveKey(data) };
   render();
   if (opts.history) {
     setupHistory(buffer).catch(e => console.error(e));
@@ -74,128 +72,26 @@ export async function demoBytes() {
 }
 
 function render() {
-  const { data, fileName } = state;
+  const { data, fileName, all, persist } = state;
   const out = document.getElementById('out');
-  // Três blocos (a barra de baixo leva a cada um; no computador, Equipe e PC ficam lado a lado) e a Dex, com as dex
-  // do jogo e as ferramentas, que ocupa a tela no lugar deles (`#dex` no endereço)
-  out.innerHTML = `
-    <div class="grp" id="grp-summary">
-      ${R.trainerWin(data, fileName)}
-      ${R.warningsWin(data.warnings)}
-      <div id="changes-slot"></div>
-    </div>
-    <div class="grp" id="grp-party">
-      ${R.partyWin(data, { canSave: state.persist })}
-      ${R.analysisWin(data, T)}
-      <div id="teams-slot"></div>
-    </div>
-    <div class="grp" id="grp-pc">
-      ${R.pcWin(data, T)}
-      ${R.exportWin()}
-    </div>
-    <div class="grp" id="grp-dex">
-      ${R.dexHead()}
-      ${R.dexPartWin('pokedex-win', t('Pokédex'), true)}
-      ${R.dexPartWin('moves-win', t('Golpes'))}
-      ${R.dexPartWin('abilities-win', t('Habilidades'))}
-      ${R.builderWin(data, Object.values(PROVIDERS))}
-    </div>
-    ${R.navBar()}`;
+  desenharPagina(out, {
+    d: data, arquivo: fileName, T, todos: all, servicosIa: Object.values(PROVIDERS),
+    abrir: openDetail, verFalta: openDex, verImagem: openTeamImage, exportar: exportAs,
+    salvar: persist ? btn => saveTeam(data.party, t('Equipe de {date}', { date: new Date().toLocaleDateString(locale()) }), 'party', btn) : null,
+    copiar: async () => t(await copyText(toShowdown({ ...data, pc: { boxes: [] } }, { includePC: false }))
+      ? 'Equipe copiada no formato Showdown.' : 'Não consegui copiar neste navegador. Use "Showdown (TXT)".'),
+  });
   out.classList.remove('hidden');
-  renderBox();
   setupNav(out);
-
-  out.querySelectorAll('[data-exp]').forEach(b => b.addEventListener('click', () => exportAs(b.dataset.exp)));
-  out.querySelector('[data-copy="party"]').addEventListener('click', async () => {
-    const ok = await copyText(toShowdown({ ...data, pc: { boxes: [] } }, { includePC: false }));
-    status(t(ok ? 'Equipe copiada no formato Showdown.' : 'Não consegui copiar neste navegador. Use "Showdown (TXT)".'));
-  });
-  const dexBtn = out.querySelector('[data-dex]');
-  if (dexBtn) dexBtn.addEventListener('click', () => openDex(dexBtn));
-  const imgBtn = out.querySelector('[data-team-image]');
-  if (imgBtn) imgBtn.addEventListener('click', () => openTeamImage(imgBtn));
-  const saveBtn = out.querySelector('[data-save-team]');
-  if (saveBtn) saveBtn.addEventListener('click', () => saveTeam(data.party, t('Equipe de {date}', { date: new Date().toLocaleDateString(locale()) }), 'party', saveBtn));
   setupTeams(out.querySelector('#teams-slot'));
-  const partyGrid = out.querySelector('.party-grid');
-  if (partyGrid) partyGrid.addEventListener('click', e => {
-    const btn = e.target.closest('[data-party]');
-    if (btn) openDetail(data.party[+btn.dataset.party], btn);
-  });
-  const sel = out.querySelector('#box-select');
-  sel.addEventListener('change', () => { state.box = +sel.value; renderBox(); });
-  out.querySelectorAll('[data-box-step]').forEach(b => b.addEventListener('click', () => {
-    const n = data.pc.boxes.length;
-    state.box = (state.box + Number(b.dataset.boxStep) + n) % n;
-    renderBox();
-  }));
-  out.querySelector('#box-grid').addEventListener('click', e => {
-    const btn = e.target.closest('.slot[data-slot]');
-    if (!btn) return;
-    const m = state.data.pc.boxes[state.box].slots.find(s => s.slot === +btn.dataset.slot);
-    if (m) openDetail(m, btn);
-  });
-
-  // Análise: tocar num tipo mostra, embaixo da grade, quem é fraco/resiste/imune (um tipo por vez)
-  const tgrid = out.querySelector('.tgrid');
-  if (tgrid) tgrid.addEventListener('click', e => {
-    const b = e.target.closest('[data-tt]');
-    if (!b) return;
-    const panel = out.querySelector('#tt-panel');
-    const open = b.getAttribute('aria-expanded') !== 'true';
-    tgrid.querySelectorAll('[data-tt]').forEach(x => x.setAttribute('aria-expanded', 'false'));
-    panel.hidden = !open;
-    if (open) {
-      b.setAttribute('aria-expanded', 'true');
-      panel.innerHTML = `<b class="tt-title">${b.querySelector('.type').outerHTML}</b>` + tgrid.querySelector(`[data-tt-who="${b.dataset.tt}"]`).innerHTML;
-    }
-  });
-
   setupAi(out);
   setupBuilder(out);
 
-  // Busca, dentro do PC: com algo digitado, um filtro ou outra ordem, a lista fica no lugar da caixa
-  const $ = sel => out.querySelector(sel);
-  let timer = 0;
-  const run = () => { clearTimeout(timer); timer = setTimeout(runSearch, 150); };
-  const syncPc = foldFilters($, 'pc', ['f-type', 'f-flag'], { 'f-type': t('Tipo') }, runSearch, false);
-  state.syncPc = () => {
-    syncPc();
-    for (const b of out.querySelectorAll('#pc-tgrid [data-type]')) b.setAttribute('aria-pressed', String($('#f-type').value === b.dataset.type));
-  };
-  $('#pc-tgrid').addEventListener('click', e => {
-    const b = e.target.closest('[data-type]');
-    if (!b) return;
-    const el = $('#f-type');
-    el.value = el.value === b.dataset.type ? '' : b.dataset.type;
-    runSearch();
-  });
-  $('#q').addEventListener('input', run);
-  for (const id of ['#f-sort', '#f-flag']) $(id).addEventListener('change', runSearch);
-  $('#pc-back').addEventListener('click', () => {
-    for (const id of ['#q', '#f-type', '#f-flag']) $(id).value = '';
-    $('#f-sort').value = 'pos';
-    runSearch();
-    $('#pc-win').scrollIntoView({ block: 'start' });
-  });
-  out.querySelector('#pager').addEventListener('click', e => {
-    const b = e.target.closest('[data-page]');
-    if (!b) return;
-    state.page += Number(b.dataset.page);
-    showResults();
-    const count = document.getElementById('search-count');
-    if (count.getBoundingClientRect().top < 0) count.scrollIntoView({ block: 'start' });
-  });
-  out.querySelector('#results').addEventListener('click', e => {
-    const btn = e.target.closest('.result[data-i]');
-    if (btn) openDetail(state.results[+btn.dataset.i], btn);
-  });
-
   // As janelas da Dex abrem pelas abas (só uma aberta por vez). A parte com IA, dentro do Montar equipe, lembra se
   // ficou aberta
-  for (const id of ['ai-win', ...R.DEX_TABS]) {
+  for (const id of ['ai-win', ...DEX_TABS]) {
     const det = out.querySelector('#' + id);
-    const dexWin = R.DEX_TABS.includes(id);
+    const dexWin = DEX_TABS.includes(id);
     det.addEventListener('toggle', () => {
       if (!dexWin) setFoldOpen(id, det.open);
       if (det.open && DEX_LISTS[id]) setupDexList(id, det);
@@ -219,7 +115,7 @@ export function openDexArea(tab) {
   if (!state.data) return;
   let last = null;
   try { last = localStorage.getItem('dex-tab'); } catch { /* sem armazenamento */ }
-  const id = tab || dexFromHash() || (R.DEX_TABS.includes(last) ? last : 'pokedex-win');
+  const id = tab || dexFromHash() || (DEX_TABS.includes(last) ? last : 'pokedex-win');
   if (dexFromHash()) history.replaceState(null, '', DEX_HASH[id]);
   else { history.pushState(null, '', DEX_HASH[id]); dexPushed = true; }
   applyDex();
@@ -246,7 +142,7 @@ function applyDex() {
     // O detalhe aberto na Dex é dela: sai junto
     const dlg = document.getElementById('detail');
     if (dlg.open) dlg.close();
-    for (const w of R.DEX_TABS) out.querySelector('#' + w).open = false;
+    for (const w of DEX_TABS) out.querySelector('#' + w).open = false;
     syncDexBtn(out);
     const to = dexGoTo && document.getElementById(dexGoTo);
     dexGoTo = null;
@@ -255,7 +151,7 @@ function applyDex() {
   }
   if (!was) { dexScroll = window.scrollY; document.body.classList.add('dex-mode'); }
   try { localStorage.setItem('dex-tab', id); } catch { /* sem armazenamento */ }
-  for (const w of R.DEX_TABS) {
+  for (const w of DEX_TABS) {
     const det = out.querySelector('#' + w);
     if (det.open !== (w === id)) det.open = w === id;
   }
@@ -351,6 +247,7 @@ async function compareSpecies(a, b, opener) {
   pd.escolherPar(null);
   const dlg = document.getElementById('detail');
   pd.P.desenharComparacao(dlg, { a, b, T, abrir: e => openSpecies(e, opener), fechar: () => dlg.close() });
+  dlg.onkeydown = null;
   if (!dlg.open) showSheet(dlg, opener);
   dlg.scrollTop = 0;
 }
@@ -376,53 +273,7 @@ function evoEntry(pd, ids) {
   return null;
 }
 
-/**
- * Filtros recolhidos atrás do botão "Filtros" (a busca e a ordem ficam à vista), como na Pokédex: `pre` = prefixo dos
- * ids (`mv` → #mv-ftoggle, #mv-filters, #mv-active, #mv-on, #mv-clear); `ids` = os filtros; `prefix` = rótulo antes do
- * valor na etiqueta do filtro ligado. Devolve `sync()`, que atualiza a contagem e as etiquetas (chamar no fim do filtro).
- */
-function foldFilters($, pre, ids, prefix, run, openWide = true) {
-  const toggle = $(`#${pre}-ftoggle`), panel = $(`#${pre}-filters`), active = $(`#${pre}-active`);
-  const setOpen = on => { panel.hidden = !on; toggle.setAttribute('aria-expanded', String(on)); active.hidden = on; };
-  setOpen(openWide && window.matchMedia('(min-width: 960px)').matches);
-  toggle.addEventListener('click', () => setOpen(panel.hidden));
-  const clear = () => { for (const id of ids) $('#' + id).value = ''; run(); };
-  $(`#${pre}-clear`).addEventListener('click', clear);
-  // Atalhos (como na Pokédex): ligam o valor no filtro; o mesmo valor de novo desliga
-  const win = panel.closest('.win');
-  const quick = win.querySelector('.pdx-quick');
-  quick?.addEventListener('click', e => {
-    const b = e.target.closest('[data-quick]');
-    if (!b) return;
-    const [id, val] = b.dataset.quick.split(':');
-    const el = $('#' + id);
-    el.value = el.value === val ? '' : val;
-    run();
-  });
-  active.addEventListener('click', e => {
-    const b = e.target.closest('[data-unfilter]');
-    if (!b) return;
-    if (b.dataset.unfilter === '*') return clear();
-    $('#' + b.dataset.unfilter).value = '';
-    run();
-    active.querySelector('[data-unfilter]')?.focus();
-  });
-  return () => {
-    for (const b of win.querySelectorAll('[data-quick]')) {
-      const [id, val] = b.dataset.quick.split(':');
-      b.setAttribute('aria-pressed', String($('#' + id).value === val));
-    }
-    const on = ids.filter(id => $('#' + id).value);
-    $(`#${pre}-on`).textContent = on.length ? `(${on.length})` : '';
-    const chips = on.map(id => {
-      const label = (prefix[id] ? `${prefix[id]}: ` : '') + $('#' + id).selectedOptions[0].textContent;
-      return `<button type="button" class="pdx-fchip" data-unfilter="${id}" aria-label="${R.esc(t('Desligar o filtro {f}', { f: label }))}">${R.esc(label)} <span aria-hidden="true">✕</span></button>`;
-    });
-    active.innerHTML = chips.join('') + (chips.length > 1 ? `<button type="button" class="pdx-fchip pdx-fclear" data-unfilter="*">${t('Limpar filtros')}</button>` : '');
-  };
-}
-
-/** O que os três detalhes da Dex têm em comum: anterior e próximo pelo teclado, o nome na barra e as abas presas embaixo dela. */
+/** O que os detalhes têm em comum: anterior e próximo pelo teclado, o nome na barra e as abas presas embaixo dela. */
 function wireDexDetail(dlg, { go, nav, wasOpen, open }) {
   dlg.onkeydown = e => {
     if (!nav || e.target.closest('input, select, textarea, .wild-map')) return;
@@ -431,7 +282,8 @@ function wireDexDetail(dlg, { go, nav, wasOpen, open }) {
   };
   stickyName(dlg);
   if (wasOpen) dlg.scrollTop = 0; else open();
-  dlg.querySelector('.pdx-tabs').style.top = `${dlg.querySelector('.sheet-bar').offsetHeight - 16}px`;
+  const tabs = dlg.querySelector('.pdx-tabs');
+  if (tabs) tabs.style.top = `${dlg.querySelector('.sheet-bar').offsetHeight - 16}px`;
 }
 
 /** Trocou de aba com a página rolada: a aba nova começa no topo, logo embaixo das abas. */
@@ -738,7 +590,7 @@ function setupAi(out) {
     info.textContent = t('Buscando…');
     try {
       const names = await P.listModels(P.getKey());
-      $('#ai-models').innerHTML = names.map(n => `<option value="${R.esc(n)}"></option>`).join('');
+      $('#ai-models').innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
       info.textContent = names.length
         ? t('Disponíveis (do mais indicado ao menos): {list}. Toque no campo Modelo para escolher.', { list: names.join(', ') })
         : t('Nenhum modelo disponível para esta chave.');
@@ -815,7 +667,7 @@ async function askAi(kind, outEl, opener) {
   } catch (e) {
     console.error(e);
     const msg = e && e.name === 'AiError' ? e.message : t('Algo deu errado ao falar com o {service}. Tente de novo.', { service: provider().service });
-    outEl.innerHTML = `<p class="error">${R.esc(msg)}</p>`;
+    outEl.innerHTML = `<p class="error">${esc(msg)}</p>`;
     if (e && e.code === 'key') { $('#ai-setup').classList.remove('hidden'); $('#ai-main').classList.add('hidden'); }
     return null;
   } finally {
@@ -851,7 +703,7 @@ function setupBuilder(out) {
       await new Promise(r => setTimeout(r, 30)); // deixa a tela de espera aparecer antes das contas
       // Sem as antigas opções (preparo, ameaças, sem restrição de item): o item é só informado (o jogador dá um jeito de
       // conseguir), então quem tem mega conta com a megapedra nos jogos com a tabela de megas da ROM
-      const anyItem = R.MEGA_GAMES.includes(game && game.id);
+      const anyItem = MEGA_GAMES.includes(game && game.id);
       state.builder = { results: mod.runBuilder(state.all, T, '', dex, { anyItem, comp, saveGame: game, refs }), i: 0 };
       show(0);
     } catch (err) {
@@ -973,37 +825,6 @@ function confirmSend(html, opener) {
   });
 }
 
-function runSearch() {
-  const v = id => document.getElementById(id).value;
-  const f = { q: v('q'), type: v('f-type'), flag: v('f-flag'), sort: v('f-sort') };
-  state.filtered = !!(f.q.trim() || f.type || f.flag);
-  const list = state.filtered || f.sort !== 'pos';
-  if (state.syncPc) state.syncPc();
-  document.getElementById('pc-box').hidden = list;
-  document.getElementById('pc-list').hidden = !list;
-  state.page = 0;
-  if (!list) { document.getElementById('results').innerHTML = ''; return; }
-  state.results = searchMons(state.all, f);
-  showResults();
-}
-
-/** Mostra só a página atual dos resultados (no máximo PAGE linhas na tela). */
-function showResults() {
-  const total = state.results.length;
-  const pages = Math.max(1, Math.ceil(total / PAGE));
-  state.page = Math.min(Math.max(0, state.page), pages - 1);
-  const start = state.page * PAGE;
-  document.getElementById('results').innerHTML = state.results.slice(start, start + PAGE).map((m, j) => R.resultRow(m, start + j)).join('');
-  document.getElementById('search-count').textContent = state.filtered
-    ? t(total === 1 ? '1 resultado.' : '{n} resultados.', { n: total })
-    : t('{n} Pokémon na equipe e no PC.', { n: total });
-  const pager = document.getElementById('pager');
-  pager.classList.toggle('hidden', pages <= 1);
-  pager.querySelector('[data-page="-1"]').disabled = state.page === 0;
-  pager.querySelector('[data-page="1"]').disabled = state.page >= pages - 1;
-  document.getElementById('page-info').textContent = t('Página {p} de {n}', { p: state.page + 1, n: pages });
-}
-
 // Descrição do golpe: carrega o arquivo de textos na primeira vez que um golpe é aberto (o da época nos oficiais)
 document.addEventListener('toggle', async e => {
   const det = e.target;
@@ -1014,23 +835,12 @@ document.addEventListener('toggle', async e => {
   let r;
   try { r = await moveText(+p.dataset.move, tipCtx()); } catch { delete p.dataset.loaded; return; }
   p.textContent = r.text || t('Sem descrição para este golpe.');
-  if (r.note) p.insertAdjacentHTML('beforeend', `<small class="tip-note">${R.esc(r.note)}</small>`);
+  if (r.note) p.insertAdjacentHTML('beforeend', `<small class="tip-note">${esc(r.note)}</small>`);
 }, true);
 
 // Nomes de golpes e habilidades com a descrição ao tocar (ui/tips.js), no jogo do save aberto
 const tipCtx = () => ({ game: state && state.data.game ? state.data.game.id : null, T });
 installTips(tipCtx);
-
-function renderBox() {
-  const { data } = state;
-  const box = data.pc.boxes[state.box];
-  const grid = document.getElementById('box-grid');
-  if (!box) { grid.innerHTML = `<p class="hint">${t('O PC não pôde ser lido.')}</p>`; return; }
-  grid.innerHTML = R.boxGrid(box);
-  document.getElementById('box-select').value = String(state.box);
-  const total = data.pc.boxes.reduce((a, b) => a + b.slots.length, 0);
-  document.getElementById('pc-count').textContent = t('{n} Pokémon no total', { n: total });
-}
 
 /** Card do montador (membro da equipe original ou da adaptada) na mesma janela do detalhe. */
 function openSheet(html, opener, wire) {
@@ -1039,6 +849,7 @@ function openSheet(html, opener, wire) {
   // O X fica dentro do bloco colorido do card (sem a faixa vazia em cima)
   dlg.innerHTML = `<div class="mon builder-sheet"><button class="btn btn-ghost btn-icon close sheet-x" type="button" data-close aria-label="${t('Fechar')}">✕</button>${html}</div>`;
   dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+  dlg.onkeydown = null; // as setas do último detalhe aberto
   if (wire) wire(dlg.querySelector('.builder-sheet'));
   if (wasOpen) { dlg.scrollTop = 0; return; }
   const scroll = window.scrollY;
@@ -1059,30 +870,19 @@ function stickyName(dlg) {
   dlg.addEventListener('close', () => io.disconnect(), { once: true });
 }
 
-function openDetail(m, opener) {
+/** O detalhe de um Pokémon do save. `vizinhos` = a equipe, a caixa ou a busca de onde ele foi aberto, para ‹ e ›. */
+function openDetail(m, opener, vizinhos = []) {
   const dlg = document.getElementById('detail');
-  // Aberto a partir de um card do montador: troca o conteúdo da mesma janela (que já volta para o bloco ao fechar)
-  const wasOpen = dlg.open;
-  dlg.innerHTML = R.monDetail(m, T);
-  fillDex(dlg, m);
-  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-  const copy = dlg.querySelector('[data-copy="mon"]');
-  copy.addEventListener('click', async () => {
-    const ok = await copyText(showdownTeam([m]));
-    const msg = t(ok ? 'Copiado!' : 'Não foi possível copiar');
-    copy.textContent = ok ? '✓' : '!';
-    copy.title = msg;
-    copy.setAttribute('aria-label', msg);
+  // Aberto a partir de um card do montador ou da Dex: troca o conteúdo da mesma janela (que já volta para o bloco ao fechar)
+  const wasOpen = dlg.open, nav = navOf(vizinhos, m);
+  const go = d => { const next = nav && vizinhos[nav.i + d]; if (next) openDetail(next, opener, vizinhos); };
+  desenharDetalhe(dlg, {
+    m, T, nav, lados: nav ? [vizinhos[nav.i - 1], vizinhos[nav.i + 1]] : [], ir: go,
+    copiar: () => copyText(showdownTeam([m])), fechar: () => dlg.close(),
   });
-  stickyName(dlg);
-  if (wasOpen) { dlg.scrollTop = 0; return; }
-  // Ao fechar, volta exatamente para onde a página estava.
-  const scroll = window.scrollY;
-  dlg.addEventListener('close', () => {
-    opener.focus({ preventScroll: true });
-    if (window.scrollY !== scroll) window.scrollTo(0, scroll);
-  }, { once: true });
-  dlg.showModal();
+  fillDex(dlg, m);
+  swipeNav(dlg.querySelector('.mon'), go);
+  wireDexDetail(dlg, { go, nav, wasOpen, open: () => showSheet(dlg, opener) });
 }
 
 // Linha evolutiva e golpes por nível: dados carregados na primeira vez que um detalhe é aberto
@@ -1295,7 +1095,7 @@ async function openTeamImage(opener, opts = {}) {
     const name = fileBase(state.data) + '-equipe.png';
     const file = new File([blob], name, { type: 'image/png' });
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
-    dlg.querySelector('.hint').outerHTML = `<img class="team-img" src="${url}" alt="${R.esc(t('Imagem da equipe'))}">
+    dlg.querySelector('.hint').outerHTML = `<img class="team-img" src="${url}" alt="${esc(t('Imagem da equipe'))}">
       <div class="export-btns">
         ${canShare ? `<button class="btn" type="button" data-share>${t('Compartilhar')}</button>` : ''}
         <button class="btn${canShare ? ' btn-ghost' : ''}" type="button" data-save>${t('Baixar imagem')}</button>
@@ -1390,16 +1190,12 @@ function setupTeams(slot) {
   });
 }
 
+/** Gera o arquivo e devolve a frase de aviso. */
 function exportAs(kind) {
   const { data } = state;
   const base = fileBase(data);
   if (kind === 'csv') download(base + '.csv', toCSV(data), 'text/csv');
   else if (kind === 'txt') download(base + '-showdown.txt', toShowdown(data), 'text/plain');
   else download(base + '.json', toJSON(data, { exportedAt: new Date().toISOString(), sourceFile: state.fileName }), 'application/json');
-  status(t('Arquivo gerado. Confira a pasta de downloads.'));
-}
-
-function status(msg) {
-  const el = document.getElementById('status');
-  if (el) el.textContent = msg;
+  return t('Arquivo gerado. Confira a pasta de downloads.');
 }
