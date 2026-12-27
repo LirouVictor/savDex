@@ -85,12 +85,34 @@ function emPt(t, completo, outra) {
 const fonte = (tipo, x) => COMPLETOS[tipo][x.n] || x.t;
 const textoGolpe = m => textos(m.t, fonte('golpes', m));
 const textoHabilidade = a => textos(a.t, fonte('habilidades', a));
+/** A frase da habilidade na lista da geração. A frase curta da fonte às vezes é uma só para todas as gerações, e a tradução
+ *  tirada do texto por extenso precisa ser a desta: Shed Shell e Utility Umbrella não existem na 3. */
+const fraseDaLista = (a, g) => {
+  const curta = na(a.t, g), completo = na(fonte('habilidades', a), g);
+  if (getLang() !== 'en' && curta && completo && !emPortugues(curta)) return resumoEmPortugues(completo) || na(textoHabilidade(a), g)[0];
+  return na(textoHabilidade(a), g)?.[0] || '';
+};
 /** O efeito por extenso, para a página de cada um; listas e "O que mudou" ficam com a frase curta. Os itens só têm em inglês. */
 const porExtenso = (tipo, x, curto) => {
   if (getLang() === 'en') return COMPLETOS[tipo][x.n]?.map(([g, s]) => [g, [s, '']]) || curto;
   const l = tipo !== 'itens' && fonte(tipo, x).map(([g, s]) => [g, [completoEmPortugues(s), '']]);
   return l && l.every(([, [s]]) => s) ? l : curto;
 };
+const SAVES = [9, 8, 5, 4, 3];
+/** Os textos que a Dex do save usa fora do Quetzal (site/tools/gerar-textos-do-save.mjs), no idioma atual, por geração:
+ *  { golpes: { nome: texto }, habilidades: { nome: texto ou [texto, frase da lista] } }. A 9 tem tudo; as outras, só o que
+ *  é diferente dela. */
+export function textosDoSave() {
+  const out = {};
+  for (const g of SAVES) {
+    const doTipo = (tipo, l, curto) => Object.fromEntries(l.filter(x => x.t.length && x.g <= g && !/^(N\/A|- - -)$/.test(x.t[0][1])).map(x => {
+      const c = curto(x), texto = (na(porExtenso(tipo, x, c), g) || porExtenso(tipo, x, c)[0][1])[0], frase = tipo === 'habilidades' ? fraseDaLista(x, g) : texto;
+      return [chave(x.n), frase === texto ? texto : [texto, frase]];
+    }).filter(([n, v]) => g === 9 || JSON.stringify(v) !== JSON.stringify(out[9][tipo][n])));
+    out[g] = { golpes: doTipo('golpes', GOLPES, textoGolpe), habilidades: doTipo('habilidades', HABILIDADES, textoHabilidade) };
+  }
+  return out;
+}
 const textoItem = i => textos(i.t, null, en => itemEmPortugues(i.n, en));
 
 // ---------- Pokémon ----------
@@ -364,8 +386,7 @@ for (const e of ESPECIES) for (const g of GS) {
   for (const x of e.x || []) if (x.k !== 'gmax' && transformacaoEm(x, g)) for (const a of listaHabs(x.v.at(-1)[1][2])) por(a, 3);
 }
 export const linhasHabilidades = g => HABILIDADES.filter(a => a.g <= g && g >= COM_HABILIDADE).map(a => {
-  const t = na(textoHabilidade(a), g);
-  return [a.url, a.n, quantos(quemTem[a.i][g]), t ? t[0] : '', soMudancas(textoHabilidade(a)).length > 1 ? 1 : 0, a.g, !quemTem[a.i][g]?.[0].length && quemTem[a.i][g]?.[1].length ? 1 : 0];
+  return [a.url, a.n, quantos(quemTem[a.i][g]), fraseDaLista(a, g), soMudancas(textoHabilidade(a)).length > 1 ? 1 : 0, a.g, !quemTem[a.i][g]?.[0].length && quemTem[a.i][g]?.[1].length ? 1 : 0];
 });
 export function paginaHabilidade(a) {
   const t = textoHabilidade(a), mudou = [];

@@ -351,6 +351,12 @@ describe('Dex nacional', () => {
     }
   });
 
+  it('a frase da habilidade na lista é a da geração escolhida', () => {
+    const frase = (n, g) => linhasHabilidades(g).find(x => x[1] === n)[3];
+    expect([3, 9].map(g => /Utility Umbrella/.test(frase('Chlorophyll', g)))).toEqual([false, true]);
+    expect([3, 9].map(g => /Ghost/.test(frase('Arena Trap', g)))).toEqual([false, true]);
+  });
+
   it('nenhuma frase traduzida sobra sem uso', () => {
     const usadas = new Set([['golpes', GOLPES], ['habilidades', HABILIDADES]].flatMap(([k, l]) => l.flatMap(x => (COMPLETOS[k][x.n] || x.t).flatMap(([, s]) => frasesDe(s).map(([f]) => f)))));
     expect(Object.keys(FRASES_PT).filter(f => !usadas.has(f))).toEqual([]);

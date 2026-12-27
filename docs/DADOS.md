@@ -10,7 +10,8 @@ Os JSON de `src/data/` são gerados por `tools/` e versionados; o build não ace
 | `npm run dex` | `dex.json` (evoluções e golpes por nível dos jogos oficiais) | rede |
 | `npm run gen3` | `gen3.json` | rede |
 | `npm run nds` | `nds.json` | rede |
-| `npm run texts` | `ability-text.json`, `text-gen3.json`, `text-gen4.json`, `text-gen5.json` | rede |
+| `npm run texts` | `ability-text.json` | rede |
+| `npm run textos` | `textos/` (veja [Dex geral](#dex-geral)) | nada |
 | `npm run texts-pt` | `move-text-pt.json`, `ability-text-pt.json` | ROM do Quetzal PT-BR |
 | `npm run quetzal` | `quetzal.json`, `quetzal-learn.json`, `quetzal-teach.json` | ROM do Quetzal e rede |
 | `npm run quetzal-wild` | `quetzal-wild.json` e os mapas em `maps/` | ROM do Quetzal |
@@ -44,9 +45,9 @@ As páginas do Smogon não declaram licença, e os sets são dos autores. Só en
 - Três times de 2023 (1º, 12º e 13º) só existem como foto da tela do jogo: foram lidos à mão, em `DA_IMAGEM` no gerador.
 - Atrás de um proxy, rode com `NODE_USE_ENV_PROXY=1`.
 
-`npm run dados` baixa as fontes e refaz `site/src/nacional/`. `npm run textos` refaz só o `textos-completos.json` (o efeito por extenso, em inglês), sem baixar nada.
+`npm run dados` baixa as fontes e refaz `site/src/nacional/`. `npm run textos` refaz só os textos, sem baixar nada: o `textos-completos.json` (o efeito por extenso, em inglês) e o `src/data/textos/`, que leva os mesmos textos à Dex do save.
 
-Os textos de golpes e habilidades são os do Pokémon Showdown nos dois idiomas; a tradução do Quetzal vale só na Dex do save. O português por extenso é traduzido por frase, em `site/src/dados/textos-completos-pt.json`. Se a fonte mudar uma frase, `npm test` acusa a tradução que sobrou e a página cai na frase curta: traduza a frase nova e apague a antiga.
+Os textos de golpes e habilidades são os do Pokémon Showdown nos dois idiomas; valem também na Dex do save, na geração do jogo (Unbound usa a 8 e SoulGold a 9, com aviso de que a hack pode ter mudado o efeito). O texto do Quetzal fica no save dele e no que o Showdown não descreve. O português por extenso é traduzido por frase, em `site/src/dados/textos-completos-pt.json`. Se a fonte mudar uma frase, `npm test` acusa a tradução que sobrou e a página cai na frase curta: traduza a frase nova, apague a antiga e rode `npm run textos`, porque a Dex do save guarda uma cópia já montada (o teste acusa se ela ficar para trás).
 
 - **`@pkmn/dex`** (dados do Pokémon Showdown, MIT): tipos, stats, habilidades, valores e efeito dos golpes, itens de batalha, Mega, Z-Move e Dynamax, em cada geração.
 - **PokeAPI** (CSV num commit fixo, no topo do gerador): sprites, golpes aprendidos em cada jogo, número dos TMs e itens fora de batalha.

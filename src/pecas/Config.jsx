@@ -3,7 +3,7 @@
 
 import { useState } from 'preact/hooks';
 import { t, getLang } from '../i18n.js';
-import { corDaBarra, estiloSalvo, mudarEstilo, mudarTema, temaSalvo } from '../ui/config.js';
+import { acompanharEscolhas, corDaBarra, estiloSalvo, mudarEstilo, mudarTema, temaSalvo } from '../ui/config.js';
 import { DexOffline } from './DexOffline.jsx';
 import { montar } from './montar.js';
 
@@ -33,6 +33,7 @@ export function Configuracoes({ estilo, tema, idioma, mudarIdioma, fechar }) {
 export function ligarConfig(botao, { aoMudarIdioma }) {
   corDaBarra();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', corDaBarra);
+  acompanharEscolhas();
   let dlg = null;
   botao.addEventListener('click', () => {
     if (!dlg) {
