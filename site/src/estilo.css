@@ -120,8 +120,9 @@ a.cmp-head, a.usage-mate { text-decoration: none; }
 @media (min-width: 760px) { .pdx-detail .dex-jogo { grid-template-columns: minmax(0, 320px) auto auto !important; } }
 /* Computador: as partes da Dex são a segunda linha do cabeçalho, e o conteúdo usa a largura toda */
 @media (min-width: 1000px) {
-  .topbar:has(.dex-nav) { flex-wrap: wrap; row-gap: 0; }
-  .dex-nav { flex: 1 0 100%; min-width: 0; }
+  .topbar:has(.dex-nav) { flex-wrap: wrap; row-gap: 8px; padding-bottom: 0; }
+  /* Faixa própria, de ponta a ponta: coladas na linha de cima, a parte ligada encostava no campo de busca */
+  .dex-nav { --faixa: color-mix(in srgb, var(--top-edge) 40%, var(--top-bg)); flex: 1 0 100%; min-width: 0; padding: 6px 0; border-image: conic-gradient(var(--faixa) 0 0) fill 0 / 0 / 0 100vw; }
   .dex-nav .dex-tabs { padding: 0; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; background: none; clip-path: none; }
   .dex-nav a { min-height: 44px; grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; color: var(--top-ink); font-size: .75rem; }
   .dex-nav a:hover { background: color-mix(in srgb, var(--top-ink) 12%, transparent); }

@@ -169,7 +169,7 @@ Cada cor tem um sentido só:
 
 - O celular é a tela principal (393 px). Confira também 1280 px, nos dois temas.
 - Coluna de até 1040 px, com 16 px de margem lateral e 20 px entre janelas. A partir de 1000 px de tela, 1168 px úteis, e o cabeçalho segue a mesma largura.
-- No computador, as partes da Dex geral são a segunda linha do cabeçalho, e nada para pela metade da largura: abas à esquerda e geração à direita, nas mesmas duas colunas dos cartões, stats à direita e evolução na largura toda.
+- No computador, as partes da Dex geral são a segunda linha do cabeçalho, numa faixa de outro tom, de ponta a ponta, e nada para pela metade da largura: abas à esquerda e geração à direita, nas mesmas duas colunas dos cartões, stats à direita e evolução na largura toda.
 - Toque com 44 px de altura ou mais.
 - No celular, a navegação fica na barra de baixo.
 - Só se desenha o que está visível, sem rolagem contínua: as listas da Dex e a busca do PC crescem com o botão "Mostrar mais", que diz quantos entram no toque.
