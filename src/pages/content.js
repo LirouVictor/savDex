@@ -9,6 +9,7 @@ export const NEWS = [
     date: '2026-12-27',
     pt: [
       'Seu save funciona?: na tela inicial, confira se um save abre no savDex e, se não abrir, peça o jogo. O pedido já vem preenchido com o que dá para ler do save ou da ROM, e nenhum dos dois é enviado.',
+      'Aba do navegador: o ícone do savDex não tem mais o fundo azul e foi redesenhado para ficar nítido nesse tamanho.',
       'Celular estreito: em espanhol, o nome das partes não cobre mais o logo nem encosta no vizinho. Nos três idiomas, a lista de golpes não corta mais as etiquetas, e "Fora da ger." não cobre mais o poder.',
       'Espanhol: o site inteiro agora também está em espanhol, com as descrições completas de golpes, habilidades e itens. Segue o idioma do navegador ou o escolhido nas Configurações.',
       'Ícones: cada estilo tem o seu conjunto. No Pixelado, todos são em pixel, inclusive a engrenagem, as setas, o ✕ e a estrela; no Arredondado, todos são lisos.',
@@ -43,6 +44,7 @@ export const NEWS = [
     ],
     en: [
       'Does your save work?: on the home screen, check whether a save opens in savDex and, if it does not, request the game. The request comes filled in with what can be read from the save or the ROM, and neither of them is sent.',
+      'Browser tab: the savDex icon no longer has the blue background and was redrawn to stay sharp at that size.',
       'Narrow phones: in Spanish, section names no longer cover the logo or touch each other. In all three languages, the move list no longer cuts off its tags, and "Not in gen" no longer covers the power.',
       'Spanish: the whole site is now also in Spanish, with the full descriptions of moves, abilities and items. It follows your browser language or the one chosen in Settings.',
       'Icons: each style has its own set. In Pixel, every icon is pixel art, including the gear, the arrows, the ✕ and the star; in Rounded, every icon is smooth.',
@@ -77,6 +79,7 @@ export const NEWS = [
     ],
     es: [
       '¿Funciona tu partida?: en la pantalla de inicio, comprueba si una partida se abre en savDex y, si no se abre, pide el juego. La petición ya viene rellena con lo que se puede leer de la partida o de la ROM, y ninguna de las dos se envía.',
+      'Pestaña del navegador: el icono de savDex ya no tiene el fondo azul y se rediseñó para verse nítido en ese tamaño.',
       'Móviles estrechos: en español, los nombres de las secciones ya no tapan el logo ni se tocan entre sí. En los tres idiomas, la lista de movimientos ya no corta las etiquetas, y "Fuera de la gen." ya no tapa la potencia.',
       'Español: todo el sitio está ahora también en español, con las descripciones completas de movimientos, habilidades y objetos. Sigue el idioma del navegador o el elegido en Ajustes.',
       'Iconos: cada estilo tiene su propio conjunto. En Pixelado, todos son de píxeles, incluso el engranaje, las flechas, la ✕ y la estrella; en Redondeado, todos son lisos.',

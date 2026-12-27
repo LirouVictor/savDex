@@ -41,6 +41,25 @@ const S = [
 // Largura do "D" em cada linha, de cima até o meio; a metade de baixo é o espelho
 const MEIO_D = [11, 13, 15, 16, 16, 17, 17, 18, 18, 18, 18];
 const LARGURAS_D = [...MEIO_D, ...MEIO_D.toReversed()];
+// Aba do navegador: desenho próprio em 16×16, o tamanho real dela. O símbolo de 32 reduzido à metade perde pedaços do contorno e do "s".
+const ABA = [
+  '................',
+  '................',
+  '......CCCCCC....',
+  '......CGGGGGC...',
+  '......CGHGGGGC..',
+  '......CGGGGGGGC.',
+  '......CGKKKGGGC.',
+  '......CKKWKKKKC.',
+  '.CCCC.CLKKKLLLC.',
+  '.C....CLLLLLLLC.',
+  '.CCCC.CLLLLLLC..',
+  '....C.CLLLLLC...',
+  '.CCCC.CCCCCC....',
+  '................',
+  '................',
+  '................',
+].map(r => [...r]);
 // Cada quadrado das letras do nome ocupa 2×2
 const NOME = {
   S: ['.#####', '##....', '.####.', '....##', '#####.'],
@@ -59,8 +78,8 @@ const contornar = g => g.map((r, y) => r.map((c, x) => {
   return '.';
 }));
 
-/** Símbolo "sD". `sombra` escurece a base das letras e a beira da esfera; a aba do navegador (16 px) usa sem. */
-function marca(sombra) {
+/** Símbolo "sD", com sombra na base das letras e na beira da esfera. */
+function marca() {
   const g = vazia(32, 24);
   S.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') g[y + 11][x + 1] = 'C'; }));
   const noD = (x, y) => y >= 0 && y < LARGURAS_D.length && x >= 0 && x < LARGURAS_D[y];
@@ -79,7 +98,6 @@ function marca(sombra) {
       g[y + 1][x + 13] = c;
     }
   });
-  if (!sombra) return contornar(g);
   return contornar(g.map((r, y) => r.map((c, x) => {
     const baixo = g[y + 1]?.[x] ?? '.', direita = r[x + 1];
     if (c === 'C' && baixo === '.') return 'c';
@@ -95,7 +113,7 @@ function nome() {
   })));
   return contornar(g);
 }
-const MARCA = marca(true);
+const MARCA = marca();
 const LADO = MARCA[0].length, ALTO = MARCA.length;
 
 function crc32(buf) {
@@ -150,12 +168,14 @@ function svg(grade) {
   const n = LADO + 4;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="${hex(BG)}"/><g transform="translate(2 ${(n - ALTO) / 2})">${paths(grade, fixa).join('')}</g></svg>\n`;
 }
+/** Sem fundo: o contorno separa o desenho da aba, clara ou escura. */
+const svgAba = grade => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${grade[0].length} ${grade.length}" shape-rendering="crispEdges">${paths(grade, fixa).join('')}</svg>\n`;
 
 writeFileSync(path.join(OUT, 'icon-192.png'), png(192, 0.84));
 writeFileSync(path.join(OUT, 'icon-512.png'), png(512, 0.84));
 writeFileSync(path.join(OUT, 'maskable-512.png'), png(512, 0.66));
 writeFileSync(path.join(OUT, 'icon.svg'), svg(MARCA));
-writeFileSync(path.join(OUT, 'aba.svg'), svg(marca(false)));
+writeFileSync(path.join(OUT, 'aba.svg'), svgAba(contornar(ABA)));
 
 const ICONES = path.resolve(OUT, '../../site/src/pecas/Icones.astro');
 let astro = readFileSync(ICONES, 'utf8');
