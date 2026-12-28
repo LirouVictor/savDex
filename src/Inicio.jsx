@@ -1,4 +1,4 @@
-// O que muda na tela inicial: o Pokémon do dia e a busca, que abre a página na Dex geral (/dex/). O resto é fixo e vem de
+// O que muda na tela inicial: o Pokémon do dia, a busca, que abre a página na Dex geral (/dex/), e a de jogos. O resto é fixo e vem de
 // site/src/pages/index.astro.
 
 import { render } from 'preact';
@@ -7,6 +7,7 @@ import { enderecoDe } from './busca.js';
 import { doDia } from './inicio.js';
 import { Tipo } from './pecas/base.jsx';
 import { BuscaDoInicio } from './pecas/BuscaGeral.jsx';
+import { ListaDeJogos } from './pecas/ListaDeJogos.jsx';
 import { spriteUrl } from './ui/sprites.js';
 
 const Dia = ({ sprite, nome, tipos }) => (<>
@@ -35,4 +36,5 @@ export function desenharInicio() {
   const busca = document.querySelector('#busca-dex');
   busca.textContent = '';
   render(<BuscaDoInicio />, busca);
+  render(<ListaDeJogos />, document.querySelector('#jogos'));
 }

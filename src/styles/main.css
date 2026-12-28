@@ -395,10 +395,14 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
 
 .supported { margin-top: 8px; }
 .supported h2 { font-size: .8rem; text-transform: uppercase; margin: 0 0 6px; }
-.supported ul { margin: 0 0 6px; padding-left: 18px; line-height: 1.6; }
-.games { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; }
-.games span { padding: 3px 8px; font-size: .8rem; background: var(--win); }
-.games .games-k { font: .7rem/1.6 var(--pixel); background: var(--accent); color: var(--accent-ink); }
+.supported .busca-campo { --campo: var(--win); }
+.jogos-r { margin-top: 10px; }
+.jogos { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; background: var(--hi); border: 3px solid var(--hi); }
+.jogos li { min-height: 52px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 12px; background: var(--win); }
+.jogos b { display: block; font: .8rem/1.3 var(--pixel); }
+.jogos i { font: .69rem var(--pixel); color: var(--muted); }
+.jogos-nada { display: grid; gap: 10px; justify-items: start; }
+.jogos-nada p { margin: 0; overflow-wrap: anywhere; }
 .games-more { margin-top: 10px; }
 .games-more:not([open]) > summary { --b: var(--win); }
 .supported small { color: var(--muted); }

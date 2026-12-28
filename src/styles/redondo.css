@@ -49,8 +49,8 @@
   & :is(.ed-golpes button, .ed-lista li, .ed-aviso) { border-radius: 14px; }
   & .ed-regua { border-radius: 99px; }
   & .ed-corpo :is(.ed-stats, .ed-topo, .ed-dinheiro) :is(input, select) { border-radius: 14px; }
-  & :is(.pdx-qchip, .type, .chip, .badge, .pdx-chip, .pdx-fchip, .cat-chip, .dex-m, .own-pill, .how-tag, .mu-x, .ptile-types i, .learn-count, .games span, .tc-n i) { border-radius: 99px; }
-  & :is(.type, .chip, .pdx-chip, .how-tag, .cat-chip, .dex-m, .learn-count, .games span) { padding-inline: 8px; }
+  & :is(.pdx-qchip, .type, .chip, .badge, .pdx-chip, .pdx-fchip, .cat-chip, .dex-m, .own-pill, .how-tag, .mu-x, .ptile-types i, .learn-count, .tc-n i) { border-radius: 99px; }
+  & :is(.type, .chip, .pdx-chip, .how-tag, .cat-chip, .dex-m, .learn-count) { padding-inline: 8px; }
   & .ptile-types i { padding: 2px 6px 1px; }
   & .pdx-qchip { padding-inline: 14px; }
   & .cat-chip { padding-block: 1px 2px; }
@@ -58,8 +58,8 @@
   & select option { border-radius: 16px; }
   & .type { box-shadow: none; }
   & .type.t-dark { box-shadow: inset 0 0 0 1px var(--dark-line, transparent); }
-  & :is(.ptile, .pdx-row, .result, .slot, .move, .sp-chip, .usage-mate, .tcell, .home-atalhos a, .home-achados a, .wild-place, .dex-xc, .dex-mudou li, .dex-tms li, .dex-lado, .facts-grid > div, .dx-stats div) { border-radius: 16px; }
-  & :is(.box-grid, .results, .home-achados, .dex-gaveta, .tt-panel, .unread-list, .ai-panel, .ai-hero, .ai-summary, .tip, .error, .wild-map) { border-radius: 18px; }
+  & :is(.ptile, .pdx-row, .result, .slot, .move, .sp-chip, .usage-mate, .tcell, .home-atalhos a, .home-achados a, .jogos li, .wild-place, .dex-xc, .dex-mudou li, .dex-tms li, .dex-lado, .facts-grid > div, .dx-stats div) { border-radius: 16px; }
+  & :is(.box-grid, .results, .home-achados, .jogos, .dex-gaveta, .tt-panel, .unread-list, .ai-panel, .ai-hero, .ai-summary, .tip, .error, .wild-map) { border-radius: 18px; }
   & .slot { border-radius: 12px; }
   & :is(.sp-chip, .result:not(.pdx-row), .ptile, .usage-mate) { overflow: hidden; }
   & :is(.sp-chip, .usage-mate, .result:not(.pdx-row), .slot) { box-shadow: none; }

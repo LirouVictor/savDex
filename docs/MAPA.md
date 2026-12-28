@@ -6,7 +6,8 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 
 | Funcionalidade | Onde fica |
 |---|---|
-| Tela inicial, lista de jogos, textos fixos | `site/src/pages/index.astro` |
+| Tela inicial, textos fixos | `site/src/pages/index.astro` |
+| Jogos suportados, com busca | `src/pecas/ListaDeJogos.jsx`; a lista e a conta, em `src/jogos.js` |
 | Cabeçalho, `<head>` e ícones, iguais no save e na Dex geral | `site/src/layouts/Base.astro`, `site/src/pecas/Icones.astro`; os desenhos, um por estilo, em `site/src/pecas/icones.js` |
 | Alternador Save / Dex geral (ida e volta) | `site/src/layouts/Base.astro` (`.troca`), `src/main.js` (`voltaDaDex`) |
 | Voltar à tela inicial pelo logo (`#inicio`), com o save aberto por trás | `site/src/layouts/Base.astro` (`.brand`), `src/main.js` (`mostrarInicio`) |
