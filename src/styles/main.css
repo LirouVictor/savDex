@@ -1076,7 +1076,7 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .cq-topo .cq-medalha { --lado: 120px; margin: -40px auto 12px; position: relative; z-index: 3; }
 .cq-topo h2 { margin: 0; font: 1.35rem var(--pixel); text-transform: uppercase; }
 .cq-topo p { margin: 4px 0 0; }
-.cq-metas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 12px 0; }
+.cq-metas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 12px 0; }
 .cq-metas div { display: grid; justify-items: center; gap: 5px; padding: 9px 4px; font: .95rem var(--pixel); background: var(--win-2); clip-path: var(--degrau); }
 .cq-metas small { display: block; text-align: center; font: .85rem/1.2 var(--body); color: var(--muted); }
 .cq-metas .falta { color: var(--muted); }

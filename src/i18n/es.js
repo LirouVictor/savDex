@@ -1930,7 +1930,8 @@ export default {
   'Capture {p}% dos lendários e míticos': 'Captura el {p}% de los legendarios y singulares',
   'Tenha {n} Pokémon brilhantes': 'Ten {n} Pokémon variocolor',
   'Brilhantes': 'Variocolor',
-  'Dá para ter cerca de {n} espécies neste jogo sem troca nem evento, e as metas são partes desse total.': 'En este juego se pueden tener unas {n} especies sin intercambios ni eventos, y las metas son partes de ese total.',
-  'Dá para ter cerca de {n} lendários e míticos neste jogo sem troca nem evento, e as metas são partes desse total.': 'En este juego se pueden tener unos {n} legendarios y singulares sin intercambios ni eventos, y las metas son partes de ese total.',
-  'As metas são partes da Pokédex deste jogo. É provável que dê para ter todos, mas isso ainda não foi conferido.': 'Las metas son partes de la Pokédex de este juego. Es probable que se puedan tener todos, pero aún no se ha comprobado.',
+  'Complete a Pokédex': 'Completa la Pokédex',
+  'Capture todos os lendários e míticos': 'Captura todos los legendarios y singulares',
+  'A Pokédex deste jogo tem {n} espécies. Para completar, pode ser preciso trocar com outro jogo ou pegar em evento.': 'La Pokédex de este juego tiene {n} especies. Para completarla, puede que haga falta intercambiar con otro juego o un evento.',
+  'A Pokédex deste jogo tem {n} lendários e míticos. Para ter todos, pode ser preciso trocar com outro jogo ou pegar em evento.': 'La Pokédex de este juego tiene {n} legendarios y singulares. Para tenerlos todos, puede que haga falta intercambiar con otro juego o un evento.',
 };

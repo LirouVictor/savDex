@@ -1733,7 +1733,8 @@ export default {
   'Capture {p}% dos lendários e míticos': 'Catch {p}% of Legendaries and Mythicals',
   'Tenha {n} Pokémon brilhantes': 'Have {n} shiny Pokémon',
   'Brilhantes': 'Shinies',
-  'Dá para ter cerca de {n} espécies neste jogo sem troca nem evento, e as metas são partes desse total.': 'You can get about {n} species in this game without trades or events, and the goals are shares of that total.',
-  'Dá para ter cerca de {n} lendários e míticos neste jogo sem troca nem evento, e as metas são partes desse total.': 'You can get about {n} Legendaries and Mythicals in this game without trades or events, and the goals are shares of that total.',
-  'As metas são partes da Pokédex deste jogo. É provável que dê para ter todos, mas isso ainda não foi conferido.': 'The goals are shares of this game’s Pokédex. You can probably get them all, but that has not been checked yet.',
+  'Complete a Pokédex': 'Complete the Pokédex',
+  'Capture todos os lendários e míticos': 'Catch every Legendary and Mythical',
+  'A Pokédex deste jogo tem {n} espécies. Para completar, pode ser preciso trocar com outro jogo ou pegar em evento.': 'This game’s Pokédex has {n} species. Completing it may take trades with another game or events.',
+  'A Pokédex deste jogo tem {n} lendários e míticos. Para ter todos, pode ser preciso trocar com outro jogo ou pegar em evento.': 'This game’s Pokédex has {n} Legendaries and Mythicals. Getting them all may take trades with another game or events.',
 };

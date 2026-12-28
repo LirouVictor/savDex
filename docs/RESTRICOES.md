@@ -17,7 +17,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 
 ## Interface
 
-- **Conquista nova vale para todos os jogos**: a lista é uma só, e a meta precisa ser alcançável em cada um deles jogando sozinho, sem troca nem evento. O autor recusou lista por jogo e conquista impossível. Quando o número certo varia (Pokédex, lendários), a meta é uma parte do que dá para ter naquele jogo (`DA_PARA_TER`, em `src/conquistas/contas.js`), e não da Pokédex inteira: metade dela já seria impossível no Ruby/Sapphire e no Black/White. Não troque o `id` de uma conquista: os troféus guardados no aparelho usam ele.
+- **Conquista nova vale para todos os jogos**: a lista é uma só, e a meta precisa ser alcançável em cada um deles jogando sozinho, sem troca nem evento. O autor recusou lista por jogo e conquista impossível. A exceção são a Pokédex e os lendários: a meta é uma porcentagem da Pokédex inteira do jogo, até 100%, mesmo que precise de troca. O autor recusou contar só o que dá para pegar sozinho, porque o total ficaria diferente do que o jogo mostra. Não troque o `id` de uma conquista: os troféus guardados no aparelho usam ele.
 - **`src/app.js` tem trechos quase iguais** nas quatro abas da Dex. Uma substituição de texto já pegou a linha errada e deixou a Pokédex em "Carregando…", com todos os testes passando. Depois de mexer nele, abra as quatro abas no navegador.
 - **`display` no CSS vence o atributo `hidden`**: elemento com `display: grid` ou `flex` que se esconde precisa de uma regra `[hidden] { display: none; }`.
 - **`.win` define `position: relative`**: o diálogo `.sheet` precisa manter `position: fixed`, senão a página rola até ele.
