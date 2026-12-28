@@ -7,8 +7,8 @@ import { montar } from '../pecas/montar.js';
 import { downloadBlob } from '../ui/io.js';
 import { apagarOriginal, guardarOriginal, lerOriginal } from '../ui/store.js';
 import { comSufixo, escolherDeNovo, gravar, mesmosBytes } from './gravar.js';
+import { editorDe } from './jogos.js';
 import { comDinheiro, comPokemon, resumoDe } from './mudancas.js';
-import { editQuetzal } from './quetzal.js';
 import { Aviso, EditarDinheiro, EditarPokemon, Faixa, Gravado, Original, Revisar } from './Telas.jsx';
 
 const baixarBytes = (nome, bytes) => downloadBlob(nome, new Blob([bytes], { type: 'application/octet-stream' }));
@@ -33,7 +33,7 @@ export function ligarEdicao(app) {
 
   /** Uma edição que o save não aceita (dados corrompidos, por exemplo) vira aviso, e não tela quebrada. */
   function editado(mudancas, quem) {
-    try { return editQuetzal(new Uint8Array(app.estado().buffer), mudancas || {}, app.T()); } catch (e) {
+    try { return editorDe(app.T()).editar(new Uint8Array(app.estado().buffer), mudancas || {}, app.T()); } catch (e) {
       if (e.name !== 'SaveError') console.error(e);
       abrir(h(Aviso, { titulo: t('Editar save'), texto: e.name === 'SaveError' ? e.message : t('Não consegui editar este save.'), fechar }), quem);
       return null;

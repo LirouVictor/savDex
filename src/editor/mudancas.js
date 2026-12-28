@@ -6,7 +6,7 @@ import { BASE_ORDER, calcStats } from '../parser/stats.js';
 import { NATURES, natureFromId } from '../parser/natures.js';
 import { moveInfo } from '../parser/describe.js';
 import { STAT_LABEL } from '../export.js';
-import { quetzalChain } from '../ui/evo-rom.js';
+import { editorDe } from './jogos.js';
 
 const iguais = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const statsIguais = (a, b) => BASE_ORDER.every(k => a[k] === b[k]);
@@ -14,7 +14,7 @@ const statsIguais = (a, b) => BASE_ORDER.every(k => a[k] === b[k]);
 /** Os campos da tela, com os valores de um Pokémon. */
 export const camposDe = m => ({ level: m.level, nature: m.nature.name, ability: m.ability.num, moves: m.moves.map(x => x.id), ivs: { ...m.ivs }, evs: { ...m.evs } });
 
-/** Só os campos que ficaram diferentes do save aberto, no formato de `editQuetzal`; null = nada mudou. */
+/** Só os campos que ficaram diferentes do save aberto, no formato do editor do jogo; null = nada mudou. */
 export function mudancaDe(original, campos) {
   const era = camposDe(original), m = { slot: original.slot };
   for (const k of ['level', 'nature', 'ability']) if (campos[k] !== era[k]) m[k] = campos[k];
@@ -84,9 +84,9 @@ export function resumoDe(data, mudancas, T) {
   return { dinheiro, pokemon, n: (dinheiro ? 1 : 0) + pokemon.reduce((s, p) => s + p.linhas.length, 0) };
 }
 
-/** Os golpes que a espécie aprende por nível, tutor ou ovo, e os que ela traz de quem evoluiu para ela. */
+/** Os golpes que a espécie aprende por nível (e por tutor e ovo, nos jogos em que os lemos) e os que ela traz de quem evoluiu para ela. */
 export function golpesDaEspecie(speciesId, dex, T) {
-  const linha = quetzalChain(speciesId, T) || [], ids = new Set([speciesId]), out = new Set();
+  const linha = editorDe(T).linha(speciesId, T) || [], ids = new Set([speciesId]), out = new Set();
   for (let no = linha.find(n => n[3].includes(speciesId)); no && no[1] && !ids.has(no[1]);) {
     ids.add(no[1]);
     const antes = no[1];

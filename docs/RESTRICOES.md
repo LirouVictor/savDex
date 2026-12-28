@@ -10,6 +10,8 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **O registro do PC do Quetzal tem três tamanhos** (38, 31 e 21 bytes) e o save não diz qual: `pcFormat` testa os três.
 - **Natureza no Quetzal** é `(PID & 0xFF) % 25`, não `PID % 25`.
 - **Trocar a natureza no Quetzal não é somar no PID**: a soma passa do byte baixo, e o jogo mostra outra natureza e outro gênero. O pior é que o savDex não acusa, porque escolhe a natureza que fecha com os stats salvos. Use `pidWithNature` (`src/editor/quetzal.js`).
+- **No Unbound, natureza, gênero, brilho, 1ª ou 2ª habilidade e letra do Unown saem do mesmo PID**: mudar uma pede um PID novo que mantenha as outras. Use `pidWith` (`src/editor/unbound.js`). O histórico reconhece o editado pela metade de cima do PID (`matchMons`).
+- **A experiência por nível do Unbound não é a da fórmula em três curvas** (e o nível 1 pede 1, não 0): com a da fórmula, um Shedinja "de nível 70" ficaria com a do 69. Use `unboundExp`. A ROM tem duas tabelas; a do FireRed, em `0x253AE4`, não é a que o jogo usa.
 - **O PP em `m.moves` da equipe do Quetzal é o base do golpe**, e não o que resta: `moveInfo` o sobrescreve em `describe.js`. Para o que resta, leia os bytes.
 - **A curva de experiência do Quetzal não é a da fórmula**: a tabela da ROM sobe de 10 em 10 (`mediumSlow`).
 - **Save editado é save válido**: com EVs mudados por fora, os stats salvos ficam antigos. `checkQuetzal` (`src/parser/load.js`) aceita qualquer valor entre EV 0 e EV 255; a conta exata recusava save real.

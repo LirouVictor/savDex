@@ -4,42 +4,11 @@
 import { t } from '../i18n.js';
 import { describe, femaleThreshold, mediumSlow } from '../parser/describe.js';
 import { NATURES, natureFromPid } from '../parser/natures.js';
-import { activeSlot, parseSave, sectorChecksum, FOOTER, PARTY, SaveError, STAT_ORDER, SUMMARY } from '../parser/save.js';
-import { calcStats } from '../parser/stats.js';
+import { activeSlot, parseSave, sectorChecksum, FOOTER, PARTY, STAT_ORDER, SUMMARY } from '../parser/save.js';
+import { check, isInt, LIMITS as COMUNS, newStats, validate } from './comum.js';
 
-/** Limites do jogo: 999 999 999 é o que cabe na tela; 508 é o total de EVs que ela marca como máximo. */
-export const LIMITS = { money: 999999999, iv: 31, ev: 252, evTotal: 508, level: 100, moves: 4 };
-
-const FIELDS = ['money', 'party'];
-const MON_FIELDS = ['slot', 'ivs', 'evs', 'nature', 'level', 'moves', 'ability'];
-
-function check(ok, message) {
-  if (!ok) throw new SaveError(message);
-}
-
-const isInt = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
-const sixInts = (o, max) => STAT_ORDER.every(k => isInt(o[k], max));
-
-function validate(changes, T) {
-  const supported = Object.keys(changes).every(k => FIELDS.includes(k))
-    && (changes.party ?? []).every(c => Object.keys(c).every(k => MON_FIELDS.includes(k)));
-  check(supported, t('Esta mudança ainda não foi conferida no jogo, então o savDex não a grava.'));
-  if (changes.money !== undefined) check(isInt(changes.money, LIMITS.money), t('O dinheiro vai de 0 a {max}.', { max: LIMITS.money }));
-  for (const c of changes.party ?? []) {
-    if (c.ivs) check(sixInts(c.ivs, LIMITS.iv), t('Cada IV vai de 0 a {max}.', { max: LIMITS.iv }));
-    if (c.evs) {
-      check(sixInts(c.evs, LIMITS.ev) && STAT_ORDER.reduce((sum, k) => sum + c.evs[k], 0) <= LIMITS.evTotal,
-        t('Os EVs vão de 0 a {max} em cada stat e somam até {total}.', { max: LIMITS.ev, total: LIMITS.evTotal }));
-    }
-    if (c.nature !== undefined) check(NATURES.includes(c.nature), t('Esta natureza não existe.'));
-    if (c.level !== undefined) check(isInt(c.level, LIMITS.level) && c.level > 0, t('O nível vai de 1 a {max}.', { max: LIMITS.level }));
-    if (c.moves) {
-      check(c.moves.length > 0 && c.moves.length <= LIMITS.moves && new Set(c.moves).size === c.moves.length,
-        t('O Pokémon precisa de 1 a {max} golpes, sem repetir.', { max: LIMITS.moves }));
-      check(c.moves.every(id => T.quetzal.moveData[id]), t('Este golpe não existe no Quetzal.'));
-    }
-  }
-}
+/** 508 é o total de EVs que a tela do jogo marca como máximo. */
+export const LIMITS = { ...COMUNS, evTotal: 508 };
 
 /**
  * PID com a natureza pedida. O jogo tira do byte baixo a natureza e o gênero: a troca fica dentro dele e do
@@ -53,6 +22,9 @@ function pidWithNature(pid, natureId, genderRate) {
   }
   return ((pid & ~0xFF) | best) >>> 0;
 }
+
+/** Os golpes que dá para escolher, pelos IDs do app. */
+export const quetzalMoves = T => T.quetzal.moveData.flatMap((row, id) => (id && row ? [id] : []));
 
 /** O Quetzal dá todo golpe com o PP máximo de 3 PP Ups (o base × 1,6). */
 const fullPp = (id, T) => Math.floor((T.quetzal.moveData[id][3] * 8) / 5);
@@ -86,12 +58,11 @@ function writeMon(u8, dv, r, mon, change, T) {
     dv.setUint32(r + PARTY.exp, mediumSlow(level), true);
   }
 
-  if (!change.ivs && !change.evs && change.nature === undefined && level === mon.level) return;
   // O jogo não refaz os stats salvos ao abrir: sem isto, a tela mostraria os antigos
-  const stats = calcStats(mon.species.baseStats, ivs, evs, level, natureFromPid(pid));
-  STAT_ORDER.forEach((k, j) => dv.setUint16(r + PARTY.stats + 2 * j, stats[k], true));
-  const full = mon.hp >= mon.stats.hp;
-  dv.setUint16(r + PARTY.hp, full && mon.hp > 0 ? stats.hp : Math.min(mon.hp, stats.hp), true);
+  const novo = newStats(mon, change, natureFromPid(pid));
+  if (!novo) return;
+  STAT_ORDER.forEach((k, j) => dv.setUint16(r + PARTY.stats + 2 * j, novo.stats[k], true));
+  dv.setUint16(r + PARTY.hp, novo.hp, true);
 }
 
 /**
@@ -103,7 +74,7 @@ function writeMon(u8, dv, r, mon, change, T) {
  * @returns {Uint8Array} o arquivo novo, do mesmo tamanho
  */
 export function editQuetzal(input, changes, T) {
-  validate(changes, T);
+  validate(changes, { limits: LIMITS, hasMove: id => !!T.quetzal.moveData[id], game: 'Quetzal' });
   const u8 = new Uint8Array(input); // cópia (o slice de um Buffer do Node dividiria a memória)
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   const active = activeSlot(dv);

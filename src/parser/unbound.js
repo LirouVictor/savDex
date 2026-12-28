@@ -15,7 +15,7 @@ import { decodeText } from './charset.js';
 import { natureFromId } from './natures.js';
 import { calcStats, hiddenPowerType } from './stats.js';
 import { SaveError, STAT_ORDER } from './save.js';
-import { levelForExp } from './gen3.js';
+import { expForLevel } from './gen3.js';
 import { countBits, dexBits, dexSummary, playTime, summary, bitList, badgeSummary } from './summary.js';
 
 export const UNBOUND_SIGNATURES = { 0x01121999: '2.1', 0x01122000: '2.1.1.2+' };
@@ -24,17 +24,20 @@ const SECTION_SIZE = { 0: 0xF24, 4: 0xD98, 13: 0x450 };
 const DATA = 0xFF0;
 // Resumo, conferido no próprio jogo (save real de 11h48m aberto no emulador: cartão do treinador e Pokédex).
 // O SaveBlock1 do CFRU ocupa as seções 1–4 em blocos de 0xFF0 bytes (não 0xF80 como no FireRed).
-const MONEY = 0x290; // u32 sem chave (a chave do FireRed, 0xF20 da seção 0, é 0 nos saves)
+export const MONEY = 0x290; // u32 sem chave (a chave do FireRed, 0xF20 da seção 0, é 0 nos saves)
 const FLAGS = 0xEE0, BADGE_FLAG = 0x820; // insígnias = flags 0x820–0x827, como no FireRed (os scripts dos ginásios usam essas)
 const CAUGHT = 0x38D, SEEN = 0x310; // Pokédex do DPE: capturados na RAM 0x020258B9 = SaveBlock1 (0x0202552C) + 0x38D; vistos em + 0x310
 const DEX_TOTAL = 809; // a Pokédex Nacional do jogo vai até o Melmetal (a Gen 8 tem marca no save, mas não entra na lista nem na contagem)
+/** Pokémon da equipe, na seção 1. `misc` = IVs (30 bits), ovo (30) e habilidade oculta (31). */
+export const PARTY = { count: 0x34, start: 0x38, size: 100, pid: 0, otId: 4, exp: 36, ppUps: 40, moves: 44, pp: 52, evs: 56, misc: 72, level: 84, hp: 86, stats: 88 };
 const MON = 58;
 const PER_BOX = 30;
 export const UNBOUND = { id: 'unbound', name: 'Pokémon Unbound', short: 'Unbound' };
 
 const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 
-function checksum(dv, o, size) {
+/** Checksum de uma seção; o das que têm 0xFF0 bytes, sem `size`. */
+export function checksum(dv, o, size = DATA) {
   let sum = 0;
   for (let k = 0; k < size; k += 4) sum = (sum + dv.getUint32(o + k, true)) >>> 0;
   return ((sum >>> 16) + (sum & 0xFFFF)) & 0xFFFF;
@@ -52,7 +55,7 @@ export function unboundSignature(u8) {
 }
 
 /** O slot mais recente com as 14 seções e a assinatura do Unbound. */
-function activeSlot(u8) {
+export function activeSlot(u8) {
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   const slots = [0, 14].map(first => {
     const sections = {};
@@ -145,10 +148,10 @@ export function parseUnbound(u8) {
   if (sig !== 0x01121999) warnings.push(t('Save de uma versão do Unbound mais nova que a 2.1: espécies, golpes e itens novos podem aparecer como não mapeados.'));
 
   const s1 = sec(1);
-  const count = Math.min(6, new DataView(s1.buffer, s1.byteOffset, DATA).getUint32(0x34, true));
+  const count = Math.min(6, new DataView(s1.buffer, s1.byteOffset, DATA).getUint32(PARTY.count, true));
   const party = [];
   for (let i = 0; i < count; i++) {
-    const m = partyMon(s1, 0x38 + i * 100);
+    const m = partyMon(s1, PARTY.start + i * PARTY.size);
     if (m) party.push({ ...m, slot: i + 1 });
   }
 
@@ -204,6 +207,25 @@ export function unboundSpecies(id, U, T, isEgg = false) {
   };
 }
 
+// Onde a tabela de experiência da ROM não é a da fórmula, por curva (1 Erratic, 2 Fluctuating): conferida do nível 1 ao 100
+const ROM_EXP = {
+  1: { 70: 276915, 71: 286567, 73: 306286, 74: 316344, 76: 336840, 77: 347269, 79: 368464, 80: 379221, 82: 401028, 83: 412067, 85: 434391, 86: 445663,
+    88: 468398, 89: 479848, 91: 502883, 92: 514453, 94: 537664, 95: 549291, 97: 572550, 98: 584166 },
+  2: { 5: 64, 37: 50652, 45: 98414, 85: 908904 },
+};
+/** Experiência que o Unbound pede para o nível, na curva da espécie. */
+export function unboundExp(rate, level) {
+  if (level === 1) return 1; // com 0, a conta do jogo daria nível 0
+  const extra = ROM_EXP[rate]?.[level];
+  if (extra !== undefined) return extra;
+  return expForLevel(rate, level) - (rate === 3 && level % 10 === 5 ? 1 : 0); // Medium Slow
+}
+function unboundLevel(rate, exp) {
+  let level = 1;
+  while (level < 100 && unboundExp(rate, level + 1) <= exp) level++;
+  return level;
+}
+
 const fromApp = new WeakMap();
 /**
  * ID do golpe no Unbound a partir do ID usado no app: os golpes com par no app usam o ID do app; os próprios do
@@ -215,9 +237,13 @@ export function unboundMoveId(id, U) {
   return fromApp.get(U)[id] ?? null;
 }
 
+/** Brilha se o PID combina com os números do treinador: 1/4096, como no Unbound. */
+export const isShiny = (pid, otId) => (((otId & 0xFFFF) ^ (otId >>> 16) ^ (pid & 0xFFFF) ^ (pid >>> 16)) >>> 0) < 16;
+/** Pelo byte baixo do PID contra a taxa da espécie (0 = sempre macho; 254 = sempre fêmea). */
+export const isFemale = (pid, genderByte) => genderByte === 254 || (genderByte !== 0 && (pid & 0xFF) < genderByte);
+
 /** Converte a leitura crua no mesmo formato de describe() do Quetzal. */
 export function describeUnbound(raw, T, U) {
-  const shiny = (pid, otId) => (((otId & 0xFFFF) ^ (otId >>> 16) ^ (pid & 0xFFFF) ^ (pid >>> 16)) >>> 0) < 16; // 1/4096, como no Unbound
   const species = (id, isEgg) => unboundSpecies(id, U, T, isEgg);
   // Tipo, poder, precisão, PP e categoria da ROM do Unbound (moveData); o nome, do app
   const move = m => {
@@ -240,16 +266,15 @@ export function describeUnbound(raw, T, U) {
     return { num, name: name || t('Habilidade {n}', { n: num + 1 }), hidden: num === 2, confidence: name ? 'confirmado' : 'desconhecido' };
   };
   const gender = (sp, pid) => {
-    const g = sp.genderByte;
-    if (g === 255) return { symbol: null, name: 'sem gênero', confidence: 'confirmado' };
-    const female = g === 254 ? true : g === 0 ? false : (pid & 0xFF) < g;
+    if (sp.genderByte === 255) return { symbol: null, name: 'sem gênero', confidence: 'confirmado' };
+    const female = isFemale(pid, sp.genderByte);
     return { symbol: female ? '♀' : '♂', name: female ? 'fêmea' : 'macho', confidence: 'confirmado' };
   };
 
   function mon(p, location, box) {
     const sp = species(p.speciesId, p.isEgg);
     const nature = natureFromId(p.pid % 25);
-    const level = p.level ?? levelForExp(sp.growth, p.exp);
+    const level = p.level ?? unboundLevel(sp.growth, p.exp);
     const stats = p.stats || (sp.baseStats ? calcStats(sp.baseStats, p.ivs, p.evs, level, nature) : null);
     const nick = p.isEgg ? t('Ovo') : p.nickname;
     return {
@@ -261,7 +286,7 @@ export function describeUnbound(raw, T, U) {
       level, levelFromExp: !p.stats, exp: p.exp,
       nature, pidNature: null,
       item: item(p.itemId), ability: ability(sp, p), ball: ball(p.ballId),
-      shiny: shiny(p.pid, p.otId), gender: gender(sp, p.pid),
+      shiny: isShiny(p.pid, p.otId), gender: gender(sp, p.pid),
       friendship: p.friendship,
       ot: { name: p.otName, tid: p.otId & 0xFFFF, sid: p.otId >>> 16 },
       pid: p.pid,

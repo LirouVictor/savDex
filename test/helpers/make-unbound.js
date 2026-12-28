@@ -15,6 +15,7 @@ export function partyMon(m) {
   dv.setUint16(32, m.species, true);
   dv.setUint16(34, m.item ?? 0, true);
   dv.setUint32(36, m.exp ?? 0, true);
+  out[40] = m.ppUps ?? 0; // 2 bits por golpe
   out[41] = m.friendship ?? 70;
   out[42] = m.ball ?? 3;
   (m.moves || []).forEach(([id, pp], j) => { dv.setUint16(44 + 2 * j, id, true); out[52 + j] = pp; });
