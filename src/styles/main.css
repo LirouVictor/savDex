@@ -783,6 +783,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .wild-pin { position: absolute; box-shadow: inset 0 0 0 2px #ff2d75, 0 0 0 1px #fff; background: rgb(255 45 117 / .25); pointer-events: none; }
 .wild-region.focus .wild-pin:not(.on) { opacity: .25; }
 .wild-pin.on { background: rgb(255 45 117 / .55); box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #ff2d75; }
+.wild-fora { position: absolute; inset: auto 0 0; margin: 0; padding: 6px 10px; text-align: center; font-size: .82rem; color: var(--ink); background: var(--win); }
 .wild-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
 .wild-place { display: grid; gap: 1px; width: 100%; min-height: 44px; padding: 5px 10px; text-align: left; font: inherit; color: var(--ink); background: var(--win-2); border: 0; box-shadow: inset 4px 0 0 #ff2d75; cursor: pointer; }
 .wild-place b { font-size: .9rem; }

@@ -1549,6 +1549,7 @@ export default {
   "Tanto faz": 'Da igual',
   "Mínimo": 'Mínimo',
   "{n} Pokémon e formas": '{n} Pokémon y formas',
+  "O jogo não mostra este lugar no mapa.": 'El juego no muestra este lugar en el mapa.',
   "Nenhum Pokémon com esses filtros.": 'Ningún Pokémon con esos filtros.',
   "Ficha": 'Ficha',
   "A natureza aumenta": 'La naturaleza aumenta',

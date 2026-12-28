@@ -224,6 +224,19 @@ suite('Pokédex: o que falta, por lugar (Quetzal)', async () => {
     expect(nomes).toContain(p.name);
   });
 
+  it('o mapa só marca o lugar aberto, e avisa quando o jogo não dá a posição dele', () => {
+    const marcas = html => html.split('wild-pin').length - 1, naoMostra = 'O jogo não mostra este lugar no mapa.';
+    const lugar = nome => W.places.findIndex(p => p[0] === nome && p[2] === 'hoenn');
+    const todos = { regions: new Map([['hoenn', ['Route 102', 'Marine Cave'].map(n => ({ place: lugar(n), region: 'hoenn', name: n, mons: mons.slice(0, 1) }))]]) };
+    const ver = inicio => porLugar({ casa: 'hoenn', hunt: todos, inicio });
+    expect(marcas(ver(-1))).toBe(0);
+    expect(marcas(ver(lugar('Route 102')))).toBe(1);
+    expect(ver(lugar('Route 102'))).not.toContain(naoMostra);
+    expect(marcas(ver(lugar('Marine Cave')))).toBe(0);
+    expect(ver(lugar('Marine Cave'))).toContain(naoMostra);
+    expect(W.places.filter(p => !p[3] && !p[4]).map(p => p[0]).sort()).toEqual(['Birth Island', 'Faraway Island', 'Marine Cave', 'Navel Rock', 'Terra Cave']);
+  });
+
   it('tela Capturar: o lugar no card, e os 15 à parte', () => {
     const falta = missingDex({ summary: { dex: dexSummary([1], 1025) }, party: [], pc: { boxes: [] } }, TQ);
     const html = filtros => desenhar(h(OQueFalta, { data: { party: [], pc: { boxes: [] } }, info: falta, T: TQ, entradas, nome: String, jogo: 'quetzal', casa: 'hoenn', baixarLugares: () => {},

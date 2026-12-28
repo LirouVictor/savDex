@@ -41,8 +41,9 @@ export function PorLugar({ hunt, casa = null, entrada, natDe, passa, termo = '',
   const i = lugares.findIndex(p => p.place === aberto);
   return (<>
     <AbasDasRegioes regioes={regioes} atual={regiao} mudar={r => { setEscolhida(r); setAberto(-1); }} quantos={quantos} />
-    {lugares.length ? <div class={`falta-lugar wild-region${i >= 0 ? ' focus' : ''}`}>
-      <Mapa regiao={regiao} lugares={lugares.map(p => p.place)} ligado={i} />
+    {lugares.length ? <div class="falta-lugar wild-region">
+      {/* Quase todo lugar da região está na lista: marcar todos cobriria o mapa e esconderia o aberto */}
+      <Mapa regiao={regiao} lugares={lugares.map(p => p.place)} ligado={i} soLigado />
       {/* Só se desenha o aberto: no começo do jogo são centenas de espécies por região */}
       <ul class="falta-lugares">{lugares.map(p => (
         <li key={p.place}><button type="button" class="falta-lug" aria-expanded={String(p.place === aberto)} onClick={() => setAberto(p.place === aberto ? -1 : p.place)}>
