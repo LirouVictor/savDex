@@ -11,6 +11,7 @@
 | [PEDIDOS.md](PEDIDOS.md) | Para mexer nos pedidos de jogos, criar o banco ou ver o que pediram |
 | [USO.md](USO.md) | Para ver quais jogos e funções são usados, ou contar algo novo |
 | [DADOS.md](DADOS.md) | Para regenerar uma tabela, usar ROM ou saves reais, ou conferir algo no próprio jogo |
+| [EDICAO.md](EDICAO.md) | Para mexer na edição de save, liberar um campo ou rodar os testes dentro do jogo |
 | [formatos/quetzal-save.md](formatos/quetzal-save.md) | Leitura do save do Quetzal |
 | [formatos/quetzal-rom.md](formatos/quetzal-rom.md) | IDs, golpes, evoluções, encontros e lendários do Quetzal |
 | [formatos/unbound.md](formatos/unbound.md) | Save e ROM do Unbound |

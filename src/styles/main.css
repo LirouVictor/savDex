@@ -1376,6 +1376,7 @@ button.evo-node { width: 100%; padding: 0; border: 0; background: none; font: in
 @media (min-width: 520px) { .ab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mv-detail h4 { margin: 10px 0 6px; font: .69rem var(--pixel); text-transform: uppercase; color: var(--muted); }
 @media (min-width: 960px) {
+  .sheet:has(.vs-topo) { width: min(960px, calc(100vw - 48px)); }
   .sheet:has(.mv-detail) { width: min(960px, calc(100vw - 48px)); }
 }
 
@@ -1767,8 +1768,10 @@ html { -webkit-tap-highlight-color: transparent; }
 .vs-dano .vs-dupla { margin-bottom: 10px; }
 .vs-dano select { width: 100%; }
 .sheet:has(.vs-topo) { background: var(--bg); }
-@media (min-width: 900px) {
-  .vs-corpo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+/* Pela largura do Versus, e não da tela: a janela do save é estreita mesmo num monitor largo */
+.vs { container: vs / inline-size; }
+@container vs (min-width: 820px) { .vs-corpo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+@container vs (min-width: 1060px) { /* com menos, o nome ao lado do sprite quebrava no meio */
   /* Um espelha o outro: o sprite do lado do VS, o botão na ponta */
   .vs-abre { grid-template-columns: minmax(0, 1fr) 180px; align-items: center; gap: 16px; }
   .vs-lado { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto; align-items: center; padding: 14px 44px 14px 20px; }

@@ -229,6 +229,15 @@ describe('Dex nacional', () => {
     expect([...classes].filter(c => !new RegExp(`\\.${c}(?![\\w-])`).test(css))).toEqual([]);
   });
 
+  it('versus: o layout largo segue a largura da peça, e não a da tela, porque a janela do save é estreita', () => {
+    for (const f of ['src/styles/main.css', 'src/styles/redondo.css']) {
+      const css = readFileSync(f, 'utf8');
+      expect(css).toContain('@container vs (');
+      const porTela = css.split('@media (min-width').slice(1).map(x => x.slice(0, x.search(/\n\}|\} \}/)));
+      expect(porTela.filter(x => /\.vs-(?!topo\) \{ width)/.test(x))).toEqual([]);
+    }
+  });
+
   it('filtro por golpe: a mesma lista da página do Pokémon, com ovo e a última geração de quem não tem', () => {
     const l = new Map(linhasAprende(9).map(([n, s]) => [n, s.split(' ').map(x => ESPECIES[parseInt(x, 36)])]));
     expect(l.get('Earthquake').map(e => e.n)).toContain('Garchomp');

@@ -9,6 +9,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **PC do Quetzal**: cada seção tem 0xF80 bytes úteis, não 0xFF4. O erro só aparece em PCs que passam da primeira seção.
 - **O registro do PC do Quetzal tem três tamanhos** (38, 31 e 21 bytes) e o save não diz qual: `pcFormat` testa os três.
 - **Natureza no Quetzal** é `(PID & 0xFF) % 25`, não `PID % 25`.
+- **Trocar a natureza no Quetzal não é somar no PID**: a soma passa do byte baixo, e o jogo mostra outra natureza e outro gênero. O pior é que o savDex não acusa, porque escolhe a natureza que fecha com os stats salvos. Use `pidWithNature` (`src/editor/quetzal.js`).
 - **Save editado é save válido**: com EVs mudados por fora, os stats salvos ficam antigos. `checkQuetzal` (`src/parser/load.js`) aceita qualquer valor entre EV 0 e EV 255; a conta exata recusava save real.
 - **Ruby/Sapphire × Emerald**: `0xAC` da seção 0 pode ter valor também no Ruby/Sapphire. Usar só ele mostra o dinheiro errado.
 - **Espécie "só de aparência" no Quetzal**: não filtre por essa marca direto; use `quetzalListed`. Sem ele somem Koraidon, Miraidon, Maushold, Squawkabilly, Tatsugiri e Dudunsparce.
@@ -38,6 +39,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **`clip-path` corta o que fica por fora**: em elemento com `--degrau`, sombra e contorno externos somem. O foco do teclado precisa de `outline-offset` negativo.
 - **`window.innerWidth` conta a barra de rolagem**, que ocupa cerca de 16 px no Windows e zero no celular e no Chromium do Playwright. Conta de largura usa `document.documentElement.clientWidth`: o painel da Dex encostava na lista só no computador do autor.
 - **Faixa de ponta a ponta sem `100vw` em caixa**: no Windows ele inclui a barra de rolagem, e um `::before` mais largo cria rolagem lateral. A do Pokémon usa `border-image` com `fill`, que pinta para fora sem contar na largura.
+- **Peça que aparece na página e na janela do save mede a própria largura** (`@container`), e não a da tela (`@media`): a janela do save é estreita mesmo num monitor largo, e o Versus de computador saiu espremido nela. Confira a peça na janela também em 1280 px.
 - **`site/src/estilo.css` também carrega na página do save.** Regra só da Dex geral para uma peça que as duas usam (`Palco`, por exemplo) começa com `.dex-main`: sem isso, o topo largo da Dex geral desalinhou a janela do save.
 - **`position: sticky` na Dex geral no computador** precisa descontar as duas linhas do cabeçalho (cerca de 122 px): com 68 px, o que gruda some atrás dele.
 - **VT323 abaixo de `.78rem` sai borrada** (a grade dela pede 16 px reais, e o `size-adjust` já conta), pior ainda em negrito ou com `opacity`. Texto pequeno em `var(--body)` usa `.78rem` ou mais e `--muted`.
