@@ -57,6 +57,7 @@ Os textos de golpes e habilidades são os do Pokémon Showdown em todos os idiom
 - **Mega nova**: o `@pkmn/dex` marca todas como futuras. A lista de liberados do Showdown (commit fixo, `SHOWDOWN` no gerador) diz quais já se usam em batalha: essas são confirmadas, e a habilidade tem de ser a mesma no PokeAPI. As outras ficam com `novo` e aparecem como "provável". Saiu mega nova? Atualize o commit e rode de novo.
 - **Mega que vem de uma forma** (Floette, Zygarde): o `@pkmn/dex` liga a mega ao Pokémon comum. `DE_FORMA`, no gerador, aponta a forma certa, e ele para se o HP da mega for diferente do HP de quem se transforma.
 - O gerador para se as duas discordarem em tipos ou stats, ou se faltar alguma das 1025 espécies.
+- Golpes no mesmo nível seguem a coluna `order` do PokeAPI, que é a ordem do jogo (`tools/ordem-golpes.mjs`, também no `npm run dex`). A ordem das linhas do CSV não serve.
 - Golpes aprendidos vêm de um jogo por geração (`JOGOS`, no gerador); o seguinte da lista só vale para quem não está no primeiro.
 - O competitivo usa as tabelas de `src/data/smogon/`, que existem para as gerações 3, 4, 5, 8 e 9; nas outras a aba não aparece. Na 9, o formato oficial de duplas vem primeiro e o National Dex é a segunda opção; o montador usa só o National Dex, porque os hacks misturam gerações.
 - O formato oficial muda de nome a cada regulamento: troque em `tools/build-smogon.mjs` e em `site/src/dados/uso.js`. Nele os EVs são pontos, de 0 a 32 por stat e até 66 no total.

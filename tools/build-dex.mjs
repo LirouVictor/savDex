@@ -11,6 +11,7 @@
 import { writeFile, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { emOrdemDoJogo } from './ordem-golpes.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'src/data');
@@ -193,17 +194,17 @@ async function main() {
   const vgIdent = new Map(csv(pVersionGroups).map(r => [+r.id, r.identifier]));
   const rank = new Map(VERSION_ORDER.map((v, i) => [v, i]));
   const wanted = new Set([...Array.from({ length: MAX_SPECIES }, (_, i) => i + 1), ...Object.values(forms).map(f => f.id)]);
-  const byPokemon = new Map(); // pokemon id -> Map(rank -> [[nível, golpe]])
+  const byPokemon = new Map(); // pokemon id -> Map(rank -> linhas do CSV)
   for (const line of pPokemonMoves.split('\n').slice(1)) {
     if (!line) continue;
-    const [pid, vg, mid, method, level] = line.split(',');
+    const [pid, vg, move_id, method, level, order] = line.split(',');
     if (method !== '1' || !wanted.has(+pid)) continue;
     const rk = rank.get(vgIdent.get(+vg));
     if (rk === undefined) continue;
     if (!byPokemon.has(+pid)) byPokemon.set(+pid, new Map());
     const m = byPokemon.get(+pid);
     if (!m.has(rk)) m.set(rk, []);
-    m.get(rk).push([+level, +mid]);
+    m.get(rk).push({ level, order, move_id });
   }
   const versions = [...new Set(VERSION_ORDER.map(v => VERSION_LABEL[v]))];
   const learn = {};
@@ -211,8 +212,7 @@ async function main() {
   for (const [pid, m] of byPokemon) {
     const best = Math.min(...m.keys());
     const seen = new Set();
-    const list = m.get(best)
-      .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    const list = emOrdemDoJogo(m.get(best)).map(x => [+x.level, +x.move_id])
       .filter(([lv, mid]) => { const k = `${lv}:${mid}`; if (seen.has(k)) return false; seen.add(k); return true; })
       .map(([lv, mid]) => { const mv = move(mid); if (typeof mv === 'string') unmatched.add(mv); return [lv, mv]; })
       .filter(([, mv]) => mv !== null);
