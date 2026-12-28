@@ -8,6 +8,7 @@ export const NEWS = [
   {
     date: '2026-12-28',
     pt: [
+      'Novos jogos: Pokémon Emerald Imperium e Pokémon Journey. Mostram treinador, equipe, PC, insígnias, dinheiro e Pokédex, com a Dex e os golpes de cada jogo e o Montar equipe. Foram conferidos na tela do jogo nas versões 1.3.1 e 1.0.5; se algo não bater no seu save, avise em "Seu save funciona?".',
       'Conquistas: a página do save ganhou 14 conquistas e 39 troféus, iguais em todos os jogos, com quanto falta para o próximo e quais Pokémon contam. Na Pokédex e nos lendários, as metas são porcentagens do total do seu jogo, até 100%. O troféu ganho fica, mesmo se você gastar o dinheiro ou soltar o Pokémon, e dá para compartilhar uma imagem com todas.',
       'Imagem da equipe: desenho novo, com um Pokémon por linha na cor do tipo, letras maiores, nomes de golpe inteiros e as insígnias do jogo. Sai no estilo que você usa no site, Pixelado ou Arredondado, e com o dobro da resolução.',
       'O que falta, na Pokédex do save: agora é uma tela própria. Mostra o progresso de cada geração, quem do seu save já pode evoluir e quantos níveis faltam aos outros, e, no Quetzal, o melhor lugar para capturar cada um, com busca e filtros. Trinta evoluções, como Meowscarada, Kingambit e Tinkaton, apareciam como se não existissem no Quetzal; foi corrigido.',
@@ -16,6 +17,7 @@ export const NEWS = [
       'Versus na Dex do save, no computador: os nomes e os tipos ficavam atrás dos Pokémon, e as colunas, espremidas. A janela agora é mais larga e mostra tudo.',
     ],
     en: [
+      'New games: Pokémon Emerald Imperium and Pokémon Journey. They show the trainer, party, PC, badges, money and Pokédex, with each game’s own Dex and moves and the team builder. They were checked against the game screen on versions 1.3.1 and 1.0.5; if something looks wrong in your save, tell us in "Does your save work?".',
       'Achievements: the save page now has 14 achievements and 39 trophies, the same in every game, showing how close the next one is and which Pokémon count. For the Pokédex and Legendaries, the goals are percentages of your game’s total, up to 100%. A trophy you earned stays, even if you spend the money or release the Pokémon, and you can share an image with all of them.',
       'Party image: new design, with one Pokémon per row in its type color, larger text, full move names and the game’s badges. It comes out in the style you use on the site, Pixel or Rounded, at twice the resolution.',
       'What’s missing, in the save’s Pokédex: it now has its own screen. It shows the progress of each generation, who in your save can already evolve and how many levels the others need, and, in Quetzal, the best place to catch each one, with search and filters. Thirty evolutions, such as Meowscarada, Kingambit and Tinkaton, were shown as if they weren’t in Quetzal; that is fixed.',
@@ -24,6 +26,7 @@ export const NEWS = [
       'Versus in the save’s Dex, on a computer: names and types were hidden behind the Pokémon, and the columns were squeezed. The window is now wider and shows everything.',
     ],
     es: [
+      'Juegos nuevos: Pokémon Emerald Imperium y Pokémon Journey. Muestran entrenador, equipo, PC, medallas, dinero y Pokédex, con la Dex y los movimientos de cada juego y Montar equipo. Se comprobaron en la pantalla del juego en las versiones 1.3.1 y 1.0.5; si algo no coincide en tu partida, avisa en "¿Funciona tu partida?".',
       'Logros: la página de la partida ahora tiene 14 logros y 39 trofeos, iguales en todos los juegos, con cuánto falta para el próximo y qué Pokémon cuentan. En la Pokédex y los legendarios, las metas son porcentajes del total de tu juego, hasta el 100%. El trofeo conseguido se queda, aunque gastes el dinero o liberes al Pokémon, y puedes compartir una imagen con todos.',
       'Imagen del equipo: diseño nuevo, con un Pokémon por fila en el color de su tipo, letras más grandes, nombres de movimientos completos y las medallas del juego. Sale en el estilo que usas en el sitio, Pixelado o Redondeado, y con el doble de resolución.',
       'Lo que falta, en la Pokédex de la partida: ahora tiene su propia pantalla. Muestra el progreso de cada generación, quién de tu partida ya puede evolucionar y cuántos niveles les faltan a los demás, y, en Quetzal, el mejor lugar para capturar a cada uno, con búsqueda y filtros. Treinta evoluciones, como Meowscarada, Kingambit y Tinkaton, aparecían como si no existieran en Quetzal; está corregido.',

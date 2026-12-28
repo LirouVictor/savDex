@@ -132,7 +132,7 @@ export function OQueFalta({ data, info, T, official = null, entradas, nome, jogo
           if (f.ordemEvo) l.sort(f.ordemEvo === 'nome' ? porNome : (a, b) => a.nat - b.nat);
           return <Grupo key={g} titulo={nomes[g][0]} nota={nomes[g][1]} n={l.length}>{l.map(x => <li key={x.nat}><Cartao e={x.e} abrir={abrir}><ComoEvolui x={x} entrada={entrada} /></Cartao></li>)}</Grupo>;
         })}
-        {evoLista.length ? (T.quetzal || T.unbound || T.soulgold ? null : <p class="hint">{t('Os jeitos de evoluir são os dos jogos oficiais mais recentes; o jogo do save pode ser diferente.')}</p>)
+        {evoLista.length ? (T.quetzal || T.unbound || T.expansion ? null : <p class="hint">{t('Os jeitos de evoluir são os dos jogos oficiais mais recentes; o jogo do save pode ser diferente.')}</p>)
           : evo.length ? nada : <p class="hint">{t('Nenhum Pokémon do save evolui para uma espécie que falta.')}</p>}
       </> : null}</Parte>
 

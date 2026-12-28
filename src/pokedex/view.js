@@ -9,6 +9,7 @@ import { dexIds } from '../ui/dex.js';
 import { danoPorHabilidade, defenseMatchups } from '../analysis.js';
 import speciesData from '../data/species.json';
 import { pokedexEntries, bst } from './entries.js';
+import { HACKS } from '../parser/expansion.js';
 
 // Mesma chave de obtainable() em wild.js (que fica em outro pacote, com os encontros)
 const obtainKey = (nat, sp) => `${nat}|${sp.types.join('/')}|${(sp.baseStats || []).join(',')}`;
@@ -102,7 +103,7 @@ export function femalePct(sp) {
  * evoluções que existem no jogo, até a última espécie da lista). @returns {((e) => boolean)|null} null = sem os dados
  */
 export function evolvesFn(T, dex, entries) {
-  const R = T.quetzal || T.unbound || T.soulgold;
+  const R = T.quetzal || T.unbound || T.expansion;
   if (R && R.evolutions) return e => (R.evolutions[e.id] || []).some(x => x[2]);
   if (!dex || !dex.chains) return null;
   const last = Math.max(...entries.map(e => e.nat || 0));
@@ -113,7 +114,7 @@ export function evolvesFn(T, dex, entries) {
 }
 
 /** O filtro de evolução precisa do dex.json (jogos oficiais, carregado à parte). */
-export const evoNeedsDex = T => !(T.quetzal || T.unbound || T.soulgold);
+export const evoNeedsDex = T => !(T.quetzal || T.unbound || T.expansion);
 
 const statSort = i => (a, b) => b.species.baseStats[i] - a.species.baseStats[i];
 const SORTS = {
@@ -198,7 +199,7 @@ export function listNote(game) {
   const id = game && game.id;
   if (id === 'quetzal') return t('Espécies e formas da ROM do Quetzal. Para ver só as que aparecem no jogo, use Filtros (encontros lidos da ROM; presentes, ovos e trocas não entram).');
   if (id === 'soulgold') return t('Espécies da Pokédex de Johto do SoulGold e as formas delas.');
-  if (id === 'unbound') return t('Espécies e formas da ROM do Unbound.');
+  if (HACKS.includes(id)) return t('Espécies e formas da ROM do {game}.', { game: game.short });
   if (game && game.gen >= 4) return t('Tipos e stats da época; habilidades e golpes por nível dos jogos mais recentes.');
   return '';
 }

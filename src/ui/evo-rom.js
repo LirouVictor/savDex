@@ -4,13 +4,13 @@
 //   versões); 43–46 são próprios do Quetzal.
 // - Unbound (src/data/unbound.json → evolutions): enum EvolutionMethods do CFRU (1–39), com o valor extra de
 //   cada evolução (gênero da Dawn Stone, tipo na equipe, horário, item segurado…).
-// - SoulGold (src/data/soulgold.json → evolutions): enums EvolutionMethods (1–8) e EvolutionConditions (0–38)
+// - Hacks do expansion (soulgold.json, imperium.json, journey.json → evolutions): enums EvolutionMethods (1–8) e EvolutionConditions (0–38)
 //   do pokeemerald-expansion atual; cada evolução tem um método e uma lista de condições.
 
 import { t } from '../i18n.js';
 import { makeResolver, moveInfo } from '../parser/describe.js';
 import { unboundSpecies } from '../parser/unbound.js';
-import { soulgoldSpecies } from '../parser/soulgold.js';
+import { expansionSpecies } from '../parser/expansion.js';
 import { natureFromId } from '../parser/natures.js';
 
 // Tipos no enum da ROM (Mystery no 9), para o método 24 (amizade + golpe de um tipo)
@@ -124,15 +124,15 @@ const SG_TYPES = [null, 'Normal', 'Fighting', 'Flying', 'Poison', 'Ground', 'Roc
   'Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark', 'Fairy'];
 const REGIONS = [null, 'Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Hisui', 'Paldea'];
 
-/** Texto de uma evolução do SoulGold ([método, parâmetro, alvo, condições?]), no idioma da interface. */
-export function soulgoldEvoMethod([method, p, , conds = []], T) {
-  const SG = T.soulgold;
+/** Texto de uma evolução de hack do expansion ([método, parâmetro, alvo, condições?]), no idioma da interface. */
+export function expansionEvoMethod([method, p, , conds = []], T) {
+  const SG = T.expansion;
   const item = i => SG.items[i] || `Item ${i}`;
   const move = i => { const ref = SG.moves[i]; return typeof ref === 'number' ? moveInfo(ref, T).name : ref || `#${i}`; };
   // Espécie vazia na ROM (o hack tirou, ex.: Remoraid, que o Mantyke ainda pede)
   const mon = i => {
-    if (!SG.species[i]) return t('uma espécie que não existe no SoulGold (nº {n})', { n: i });
-    const s = soulgoldSpecies(i, SG, T);
+    if (!SG.species[i]) return t('uma espécie que não existe no {game} (nº {n})', { game: SG.game.short, n: i });
+    const s = expansionSpecies(i, SG, T);
     return s.form ? `${s.name} (${s.form})` : s.name;
   };
   const type = i => SG_TYPES[i] || '?';
@@ -146,8 +146,8 @@ export function soulgoldEvoMethod([method, p, , conds = []], T) {
     6: t('Nv. {n}, em batalha', { n: p }),
     7: t('No fim de uma batalha'),
     8: t('Girando no mapa'),
-  }[method] || t('Método próprio do SoulGold (nº {m}, valor {n})', { m: method, n: p });
-  const cond = ([c, a, b]) => {
+  }[method] || t('Método próprio do {game} (nº {m}, valor {n})', { game: SG.game.short, m: method, n: p });
+  const cond = ([c, a, b, x]) => {
     switch (c) {
       case 0: return a === 254 ? t('fêmea') : t('macho');
       case 1: return time(a);
@@ -165,7 +165,7 @@ export function soulgoldEvoMethod([method, p, , conds = []], T) {
       case 19: return t('sabendo {move}', { move: move(a) });
       case 20: return t('por {mon}', { mon: mon(a) });
       case 21: return t('com um Pokémon {type} na equipe', { type: type(a) });
-      case 22: return a === 3 ? t('com chuva') : t('com o clima nº {n}', { n: a });
+      case 22: return a === 3 ? t('com chuva') : a === 18 ? t('com neblina') : t('com o clima nº {n}', { n: a });
       case 23: return t('sabendo um golpe {type}', { type: type(a) });
       case 24: return t('natureza {nature}', { nature: (natureFromId(a) || { name: '?' }).name });
       case 25: case 26: return t('conforme a natureza');
@@ -173,6 +173,7 @@ export function soulgoldEvoMethod([method, p, , conds = []], T) {
       case 28: return t('com {n}+ de HP perdido', { n: a });
       case 29: return t('{n} acertos críticos numa batalha', { n: a });
       case 30: return t('depois de usar {move} {n} vezes', { move: move(a), n: b });
+      case 31: return t('depois de derrotar {n}× {mon} segurando {item}', { n: x, mon: mon(a), item: item(b) });
       case 35: return t('depois de andar {n} passos', { n: a });
       case 36: return t('{n}× {item} na mochila', { n: b, item: item(a) });
       case 37: return t('em {place}', { place: REGIONS[a] || '?' });
@@ -223,9 +224,9 @@ export function unboundChain(id, T) {
   return romChain(id, T.unbound.evolutions, labelOf(species), ([method, param, , extra]) => unboundEvoMethod(method, param, extra, T));
 }
 
-export function soulgoldChain(id, T) {
-  const species = s => soulgoldSpecies(s, T.soulgold, T);
-  return romChain(id, T.soulgold.evolutions, labelOf(species), evo => soulgoldEvoMethod(evo, T));
+export function expansionChain(id, T) {
+  const species = s => expansionSpecies(s, T.expansion, T);
+  return romChain(id, T.expansion.evolutions, labelOf(species), evo => expansionEvoMethod(evo, T));
 }
 
 /** A linha evolutiva pela ROM do jogo do save: { chain, species, none, hint }; null nos jogos oficiais. */
@@ -235,6 +236,6 @@ export function romEvolution(id, T) {
     return { chain: quetzalChain(id, T, R), species: R.species, none: t('Não evolui no Quetzal.'), hint: t('Métodos do próprio Quetzal (tabela do jogo).') };
   }
   if (T.unbound) return { chain: unboundChain(id, T), species: s => unboundSpecies(s, T.unbound, T), none: t('Não evolui no Unbound.'), hint: t('Métodos do próprio Unbound (tabela do jogo).') };
-  if (T.soulgold) return { chain: soulgoldChain(id, T), species: s => soulgoldSpecies(s, T.soulgold, T), none: t('Não evolui no SoulGold.'), hint: t('Métodos do próprio SoulGold (tabela do jogo).') };
+  if (T.expansion) return { chain: expansionChain(id, T), species: s => expansionSpecies(s, T.expansion, T), none: t('Não evolui no {game}.', { game: T.expansion.game.short }), hint: t('Métodos do próprio {game} (tabela do jogo).', { game: T.expansion.game.short }) };
   return null;
 }

@@ -5,9 +5,11 @@
 // acaso): 0 = acaso, 1 = o dobro, 2 = 4×, −1 = metade. Dupla que não está na tabela com as duas espécies conhecidas =
 // acaso (0): a tabela só guarda as mais fortes e as que mais se evitam de cada espécie.
 
+import { EXPANSION_GAMES } from '../parser/expansion.js';
+
 /** Formatos de referência de cada jogo (vale o primeiro que conhece as duas espécies da dupla). */
 const FORMATS = {
-  quetzal: ['gen9nationaldex', 'gen9nationaldexubers'], soulgold: ['gen9nationaldex', 'gen9nationaldexubers'],
+  ...Object.fromEntries(['quetzal', ...Object.keys(EXPANSION_GAMES)].map(id => [id, ['gen9nationaldex', 'gen9nationaldexubers']])),
   unbound: ['gen8nationaldex'],
   emerald: ['gen3ou'], rs: ['gen3ou'], frlg: ['gen3ou'],
   dp: ['gen4ou'], pt: ['gen4ou'], hgss: ['gen4ou'],

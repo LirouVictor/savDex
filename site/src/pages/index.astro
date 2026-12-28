@@ -4,7 +4,7 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base titulo="savDex" lado="save"
-  descricao="savDex: veja a equipe e o PC do seu save de Pokémon (Quetzal, Unbound, SoulGold, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) e exporte em CSV, Showdown ou JSON. Tudo roda no navegador.">
+  descricao="savDex: veja a equipe e o PC do seu save de Pokémon (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) e exporte em CSV, Showdown ou JSON. Tudo roda no navegador.">
   <Fragment slot="acoes">
       <button class="btn btn-small btn-ghost" id="dex-open" type="button" aria-pressed="false" hidden title="Pokédex, golpes, habilidades e ferramentas do jogo do save" data-i18n-attr="title">
         <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><use href="#dex-ico"/></svg>
@@ -55,7 +55,7 @@ import Base from '../layouts/Base.astro';
       </div>
       <div class="supported">
         <h2 class="pixel" data-i18n>Jogos suportados</h2>
-        <p class="games"><span class="games-k">GBA</span><span>Quetzal</span><span>Unbound</span><span>SoulGold</span><span>Emerald</span><span>FireRed / LeafGreen</span><span>Ruby / Sapphire</span></p>
+        <p class="games"><span class="games-k">GBA</span><span>Quetzal</span><span>Unbound</span><span>SoulGold</span><span>Emerald Imperium</span><span>Journey</span><span>Emerald</span><span>FireRed / LeafGreen</span><span>Ruby / Sapphire</span></p>
         <p class="games"><span class="games-k">DS</span><span>Diamond / Pearl</span><span>Platinum</span><span>HeartGold / SoulSilver</span><span>Black / White</span><span>Black 2 / White 2</span></p>
         <details class="games-more fold">
           <summary data-i18n>Onde fica o save</summary>
@@ -70,6 +70,8 @@ import Base from '../layouts/Base.astro';
           <li>Pokémon Ruby / Sapphire</li>
           <li data-i18n>Pokémon Unbound <small>(versão 2.1 em diante)</small></li>
           <li data-i18n>Pokémon SoulGold <small>(hack de Emerald; conferido no próprio jogo)</small></li>
+          <li data-i18n>Pokémon Emerald Imperium <small>(hack de Emerald; conferido na versão 1.3.1)</small></li>
+          <li data-i18n>Pokémon Journey <small>(hack de FireRed; conferido na versão 1.0.5)</small></li>
           <li data-i18n>Pokémon Diamond / Pearl e Platinum <small>(DS)</small></li>
           <li data-i18n>Pokémon HeartGold / SoulSilver <small>(DS)</small></li>
           <li data-i18n>Pokémon Black / White e Black 2 / White 2 <small>(DS)</small></li>

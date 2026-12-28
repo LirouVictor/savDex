@@ -16,5 +16,6 @@
 | [formatos/quetzal-rom.md](formatos/quetzal-rom.md) | IDs, golpes, evoluções, encontros e lendários do Quetzal |
 | [formatos/unbound.md](formatos/unbound.md) | Save e ROM do Unbound |
 | [formatos/soulgold.md](formatos/soulgold.md) | Save e ROM do SoulGold |
+| [formatos/expansion.md](formatos/expansion.md) | Save e ROM do Emerald Imperium e do Journey; outro hack da mesma base |
 | [formatos/gen3.md](formatos/gen3.md) | Emerald, FireRed/LeafGreen, Ruby/Sapphire |
 | [formatos/nds.md](formatos/nds.md) | Jogos de DS, `.duc` e `.dsv` |

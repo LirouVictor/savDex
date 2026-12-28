@@ -4,7 +4,7 @@
 
 import { makeResolver } from '../parser/describe.js';
 import { unboundSpecies } from '../parser/unbound.js';
-import { soulgoldSpecies } from '../parser/soulgold.js';
+import { expansionSpecies } from '../parser/expansion.js';
 
 const resolvers = new WeakMap();
 /** Espécie (no formato do app) pelo ID do jogo do save. */
@@ -15,13 +15,13 @@ function speciesFn(T) {
     return id => R.species(id);
   }
   if (T.unbound) return id => unboundSpecies(id, T.unbound, T);
-  if (T.soulgold) return id => soulgoldSpecies(id, T.soulgold, T);
+  if (T.expansion) return id => expansionSpecies(id, T.expansion, T);
   return null;
 }
 
 /** IDs das evoluções finais de uma espécie (a última de cada ramo), pela tabela da ROM. */
 export function finalEvolutionIds(id, T) {
-  const R = T.quetzal || T.unbound || T.soulgold;
+  const R = T.quetzal || T.unbound || T.expansion;
   if (!R || !R.evolutions) return [];
   const finals = [], seen = new Set([id]);
   const walk = cur => {
@@ -57,7 +57,7 @@ export function evolvedVersions(m, T) {
 const megaIndex = new WeakMap();
 /** Megas do jogo (tabela da ROM): nome da espécie → [{ id, form }]. */
 function megas(T) {
-  const R = T.quetzal || T.unbound || T.soulgold;
+  const R = T.quetzal || T.unbound || T.expansion;
   if (!R || !R.species) return null;
   if (!megaIndex.has(R)) {
     const idx = new Map();
@@ -124,7 +124,7 @@ export function megaForm(m, T, item = m.item && m.item.name) {
 
 /** Megapedras do jogo que servem para esta espécie (na forma comum): nomes da tabela de itens da ROM. */
 export function megaStonesFor(m, T) {
-  const R = T.quetzal || T.unbound || T.soulgold;
+  const R = T.quetzal || T.unbound || T.expansion;
   if (!R || !R.items || m.species.form || !(megas(T) && megas(T).has(m.species.name))) return [];
   const out = [];
   for (const it of R.items) {

@@ -15,6 +15,7 @@ import G3 from '../src/data/gen3.json';
 import Q from '../src/data/quetzal.json';
 import U from '../src/data/unbound.json';
 import SG from '../src/data/soulgold.json';
+import { EXPANSION_GAMES } from '../src/parser/expansion.js';
 import N from '../src/data/nds.json';
 import DEX from '../src/data/dex.json';
 
@@ -95,7 +96,7 @@ suite('O que falta: Evoluir', () => {
   });
 
   it('Unbound e SoulGold: o nível vem da ROM de cada um', () => {
-    for (const [k, D] of [['unbound', U], ['soulgold', SG]]) {
+    for (const [k, D] of [['unbound', U], ['expansion', { ...SG, game: EXPANSION_GAMES.soulgold }]]) {
       const n = D.species.findIndex(r => r && r[2] === 1);
       const [x] = evo([{ speciesId: n, species: { name: 'Bulbasaur' }, level: 10 }], { ...BASE, [k]: D }, [2]);
       expect([k, x.nat, x.grupo, x.falta]).toEqual([k, 2, 'nivel', 6]);
@@ -133,7 +134,7 @@ suite.skipIf(!existsSync(fx('soulgold-b.sav')))('Pokédex do SoulGold (fixtures/
     const info = missingDex(data, T);
     const name = dexNamer(T);
     expect([info.owned, info.total, info.missing.length, info.seen.size]).toEqual([7, 702, 695, 13]);
-    expect(info.list).toBe(SG.johto);
+    expect(info.list).toBe(SG.dex);
     expect(info.missing.filter(n => info.seen.has(n)).map(name)).toEqual(['Weedle', 'Chikorita', 'Hoothoot', 'Marill', 'Phanpy', 'Budew']);
     expect(info.evolve.get(658)).toEqual(['Froakie']); // Greninja
     expect(info.evolve.get(475)).toEqual(['Ralts']); // Gallade

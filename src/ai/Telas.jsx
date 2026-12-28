@@ -11,6 +11,7 @@ import { Palco } from '../pecas/Palco.jsx';
 import { Golpes } from '../save/Detalhe.jsx';
 import { BarraDoDetalhe, BotaoCopiar, EquipeEmBlocos, Estrela, Genero, LinhaDoSave, Marcar, nomeDe, ondeEsta, spriteDe } from '../save/pecas.jsx';
 import { REF_RE, teamFacts, buildIssues, moveChecks, levelGap } from './prompt.js';
+import { HACKS } from '../parser/expansion.js';
 
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -288,11 +289,7 @@ export function Confirmacao({ prep, responder }) {
     !avaliar && (counts.learn2
       ? t('Depois que a IA escolher os 6, um segundo envio, bem menor: só essa equipe, as contas do app sobre ela e os golpes que cada um aprende por nível, para os pontos fracos e as dicas.')
       : t('Depois que a IA escolher os 6, um segundo envio, bem menor: só essa equipe e as contas do app sobre ela, para os pontos fracos e as dicas.')),
-    counts.learn && ({
-      quetzal: t('Os golpes que cada membro da equipe aprende por nível (tabela do próprio Quetzal).'),
-      unbound: t('Os golpes que cada membro da equipe aprende por nível (tabela do próprio Unbound).'),
-      soulgold: t('Os golpes que cada membro da equipe aprende por nível (tabela do próprio SoulGold).'),
-    }[game && game.id] || t('Os golpes que cada membro da equipe aprende por nível (lista pública dos jogos oficiais).')),
+    counts.learn && (game && HACKS.includes(game.id) ? t('Os golpes que cada membro da equipe aprende por nível (tabela do próprio {game}).', { game: game.short }) : t('Os golpes que cada membro da equipe aprende por nível (lista pública dos jogos oficiais).')),
     note && `${t('Seu pedido:')} “${note}”.`,
     t('As instruções do savDex para a IA (como responder).'),
   ].filter(Boolean);

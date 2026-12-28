@@ -10,7 +10,7 @@ import { SRC } from './moveset.js';
 import { pickSpread, compareSpread, evText } from './spread.js';
 import { STAT_LABEL } from '../export.js';
 import { makeResolver } from '../parser/describe.js';
-import { soulgoldSpecies } from '../parser/soulgold.js';
+import { expansionSpecies } from '../parser/expansion.js';
 import { teamThreats, variantOf } from './threats.js';
 import { idealSwaps } from './ideal.js';
 import { refOf } from '../ai/prompt.js';
@@ -798,12 +798,12 @@ const resolvers = new WeakMap();
 function spriteOf(T, spec) {
   if (!spec) return null;
   // SoulGold: o ID interno não é o da Dex Nacional; o sprite está na tabela da ROM
-  if (T.soulgold) return soulgoldSpecies(spec.id, T.soulgold, T).spriteId || null;
+  if (T.expansion) return expansionSpecies(spec.id, T.expansion, T).spriteId || null;
   if (!resolvers.has(T)) resolvers.set(T, makeResolver(T));
   return resolvers.get(T).species(spec.id).spriteId || null;
 }
 function itemNameOf(id, T) {
-  for (const it of (T.quetzal && T.quetzal.items) || (T.soulgold && T.soulgold.items) || T.items || []) {
+  for (const it of (T.quetzal && T.quetzal.items) || (T.expansion && T.expansion.items) || T.items || []) {
     const n = Array.isArray(it) ? it[0] : it;
     if (typeof n === 'string' && toId(n) === id) return n;
   }
