@@ -6,9 +6,20 @@ export const UPDATED = '2026-12-27';
 /** Novidades, da mais nova para a mais antiga. A data da primeira fica também em latest.js. */
 export const NEWS = [
   {
+    date: '2026-12-28',
+    pt: [
+      'Dex geral, golpes por nível: quando um Pokémon aprende vários no mesmo nível, como no nível 1, eles agora seguem a ordem do jogo.',
+    ],
+    en: [
+      'General Dex, level-up moves: when a Pokémon learns several at the same level, such as level 1, they now follow the in-game order.',
+    ],
+    es: [
+      'Dex general, movimientos por nivel: cuando un Pokémon aprende varios en el mismo nivel, como en el nivel 1, ahora siguen el orden del juego.',
+    ],
+  },
+  {
     date: '2026-12-27',
     pt: [
-      'Golpes por nível: quando um Pokémon aprende vários no mesmo nível, como no nível 1, eles agora aparecem na ordem do jogo. Vale na Dex geral e, nos jogos oficiais, no save.',
       'Pokémon do dia: a tela inicial agora passa por todos os Pokémon, em ordem embaralhada, em vez de repetir uma lista de 70 conhecidos.',
       'Busca geral: as setas ↑ e ↓ do teclado andam pelos resultados e o Enter abre o escolhido, também na tela inicial. No computador, a lista agora desce do próprio campo.',
       'Espanhol: "Item" agora aparece como "Objeto" na ficha do Pokémon do save, nos times da Dex geral e na parte com IA. No PC, o texto do campo de busca não fica mais cortado no celular.',
@@ -48,7 +59,6 @@ export const NEWS = [
       'Dex geral: Kleavor, Ursaluna e outros Pokémon ligados a Hisui não travam mais a página ao escolher a geração 8.',
     ],
     en: [
-      'Level-up moves: when a Pokémon learns several at the same level, such as level 1, they now appear in the in-game order. This applies to the general Dex and, for the official games, to your save.',
       'Pokémon of the day: the home screen now goes through every Pokémon, in shuffled order, instead of repeating a list of 70 well-known ones.',
       'Search everything: the ↑ and ↓ keys move through the results and Enter opens the selected one, on the home page too. On a computer, the list now drops down from the field itself.',
       'Spanish: "Item" now shows as "Objeto" on the save Pokémon page, in the Full Dex teams and in the AI section. In the PC, the search field text is no longer cut off on phones.',
@@ -88,7 +98,6 @@ export const NEWS = [
       'Full Dex: Kleavor, Ursaluna and other Pokémon tied to Hisui no longer break the page when generation 8 is chosen.',
     ],
     es: [
-      'Movimientos por nivel: cuando un Pokémon aprende varios en el mismo nivel, como en el nivel 1, ahora aparecen en el orden del juego. Vale en la Dex general y, en los juegos oficiales, en la partida.',
       'Pokémon del día: la pantalla de inicio ahora pasa por todos los Pokémon, en orden mezclado, en vez de repetir una lista de 70 conocidos.',
       'Búsqueda general: las teclas ↑ y ↓ recorren los resultados y Enter abre el elegido, también en la pantalla de inicio. En el ordenador, la lista ahora baja del propio campo.',
       'Español: "Item" ahora aparece como "Objeto" en la ficha del Pokémon de la partida, en los equipos de la Dex general y en la parte con IA. En el PC, el texto del campo de búsqueda ya no se corta en el móvil.',

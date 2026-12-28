@@ -10,7 +10,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { Dex } from '@pkmn/dex';
 import { chave } from '../src/chave.js';
-import { emOrdemDoJogo } from '../../tools/ordem-golpes.mjs';
+import { emOrdemDoJogo } from './ordem-golpes.mjs';
 
 const COMMIT = 'acf7a9d3a061c6865648e8dc6ce970ae664962fc';
 const CSV = `https://raw.githubusercontent.com/PokeAPI/pokeapi/${COMMIT}/data/v2/csv`;

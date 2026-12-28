@@ -1,8 +1,7 @@
-// A ordem dos golpes por nível: a do jogo, não a do número do golpe.
+// A ordem dos golpes por nível na Dex geral: a do jogo, não a do número do golpe.
 import { describe, it, expect } from 'vitest';
-import { emOrdemDoJogo } from '../tools/ordem-golpes.mjs';
+import { emOrdemDoJogo } from '../site/tools/ordem-golpes.mjs';
 import { ESPECIES, GOLPES, aprende } from '../site/src/dados/dex.js';
-import DEX from '../src/data/dex.json';
 import MOVES from '../src/data/moves.json';
 import QUETZAL from '../src/data/quetzal-learn.json';
 import SOULGOLD from '../src/data/soulgold.json';
@@ -39,17 +38,19 @@ describe('Ordem dos golpes por nível', () => {
     expect(ids(emOrdemDoJogo(sem))).toEqual([23, 30]);
   });
 
-  it('Dex do save (jogos oficiais): igual à ROM do SoulGold, que usa as listas de Scarlet/Violet', () => {
+  it('geração 9: igual à ROM do SoulGold, que usa as listas de Scarlet/Violet', () => {
+    const porSprite = new Map(ESPECIES.map(e => [+e.sp, e]));
     const pares = SOULGOLD.species.flatMap((s, id) => {
-      const rom = SOULGOLD_LEARN.sets[SOULGOLD_LEARN.species[id]], nosso = s && DEX.learn[s[3] || s[2]]; // s[3] = a forma (Sandshrew de Alola)
-      if (!rom || !nosso || nosso[0] !== 0) return [];
-      return [[porNivel(nosso.slice(1), nome), porNivel(rom, v => nome(SOULGOLD.moves[v]))]];
+      const rom = SOULGOLD_LEARN.sets[SOULGOLD_LEARN.species[id]], e = s && porSprite.get(s[3] || s[2]); // s[3] = a forma (Sandshrew de Alola)
+      const nosso = e && aprende(e, 9);
+      if (!rom || nosso?.vg !== 25) return [];
+      return [[porNivel(nosso.nivel.flat(), i => GOLPES[i].n), porNivel(rom, v => nome(SOULGOLD.moves[v]))]];
     });
     const { iguais, total } = comparar(pares);
     expect(total).toBeGreaterThan(100);
     expect(total - iguais).toBe(0);
   });
-  it('Dex geral, geração 8: quase tudo igual à ROM do Quetzal, que muda alguns', () => {
+  it('geração 8: quase tudo igual à ROM do Quetzal, que muda alguns', () => {
     const pares = ESPECIES.filter(e => !e.f && e.num <= 898 && aprende(e, 8)?.vg === 20).flatMap(e => {
       const rom = QUETZAL.sets[QUETZAL.species[e.num]];
       return rom ? [[porNivel(aprende(e, 8).nivel.flat(), i => GOLPES[i].n), porNivel(rom, nome)]] : [];

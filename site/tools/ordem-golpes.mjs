@@ -1,4 +1,4 @@
-// A ordem dos golpes por nível nos CSV do PokeAPI, a mesma para a Dex geral e para o dex.json.
+// A ordem dos golpes por nível nos CSV do PokeAPI, para a Dex geral.
 
 /**
  * Põe os golpes por nível na ordem em que o jogo os lista: pelo nível e, no mesmo nível, pela coluna `order` da fonte.

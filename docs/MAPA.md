@@ -65,7 +65,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 |---|---|
 | Tabelas por geração (geradas, não editar) | `site/src/nacional/` |
 | Gerador das tabelas (`npm run dados`) | `site/tools/gerar-dados.mjs` |
-| Ordem dos golpes do mesmo nível, nos dois geradores | `tools/ordem-golpes.mjs` |
+| Ordem dos golpes do mesmo nível | `site/tools/ordem-golpes.mjs` |
 | Efeito por extenso em inglês, do Showdown (`npm run textos`) | `site/tools/gerar-textos.mjs` → `site/src/nacional/textos-completos.json`; o que fica à vista e o "Ver mais", `src/pecas/Efeito.jsx` |
 | Montagem das páginas, listas e "O que mudou" | `site/src/dados/dex.js` |
 | Tradução do efeito por extenso, frase por frase | `site/src/dados/textos-completos-pt.json`, lido por `textos-completos-pt.js` |
