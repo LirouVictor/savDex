@@ -112,7 +112,7 @@
 .t-steel { --tc: #a3b3cc; } .t-fire { --tc: #f0985a; } .t-water { --tc: #74aeea; } .t-grass { --tc: #76c084; }
 .t-electric { --tc: #f2cd52; } .t-psychic { --tc: #f08aa6; } .t-ice { --tc: #86d3d8; } .t-dragon { --tc: #9a92e6; }
 .t-dark { --tc: #a08f84; } .t-fairy { --tc: #eca8d0; } .t-stellar { --tc: #74c0be; }
-.pdx-row, .ptile, .mon-hero, .sheet-bar, .topbar, .dia, .evo-node, .sb, .dex-tipos button {
+.pdx-row, .ptile, .mon-hero, .sheet-bar, .topbar, .dia, .evo-node, .sb, .dex-tipos button, .vs [class*=" t-"] {
   --card: color-mix(in srgb, var(--tc, var(--win-2)) var(--card-p), var(--card-bg));
   --soft: color-mix(in srgb, var(--tc, var(--win)) var(--soft-p), var(--card-bg));
 }
@@ -1293,29 +1293,7 @@ button.evo-node { width: 100%; padding: 0; border: 0; background: none; font: in
 .usage-mate b { font: .69rem var(--pixel); text-align: center; overflow-wrap: anywhere; }
 .usage-mate small { font-size: .7rem; color: var(--muted); }
 /* Comparar duas espécies */
-.cmp-heads { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; margin: 8px 0 4px; }
-.cmp-head { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border: 0; background: var(--win-2); color: var(--ink); font: inherit; cursor: pointer; box-shadow: inset 0 -3px 0 var(--hi); }
-.cmp-head img { width: 64px; height: 54px; object-fit: contain; }
-.cmp-head b { font: .78rem var(--pixel); }
-.cmp-head small { font-size: .75rem; color: var(--muted); }
-.cmp-types { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
-.cmp-types .type { font-size: .69rem; padding: 2px 4px 1px; }
 .cmp-bar .sheet-bar-name { visibility: visible; }
-.cmp-x { font: .8rem var(--pixel); color: var(--muted); }
-.cmp-stats { width: 100%; table-layout: fixed; }
-.cmp-stats th { width: 56px; text-align: center; }
-.cmp-stats td.num { width: 40px; text-align: center; }
-.cmp-stats .cmp-hi { font-weight: 700; text-decoration: underline 3px var(--muted); text-underline-offset: 4px; } /* o maior em destaque sem a mostarda, que é de estado ligado */
-.cmp-bar.l .bar { transform: scaleX(-1); }
-.cmp-stats td.cmp-bar.l { padding-right: 6px; }
-.cmp-stats td.cmp-bar.r { padding-left: 6px; }
-.cmp-abs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; font-size: .85rem; }
-.cmp-abs p { margin: 0; }
-.cmp-mu { width: 100%; }
-.cmp-mu td { width: 40%; text-align: center; }
-.cmp-mu th { text-align: center; }
-.cmp-mu .mu-x { min-width: 44px; }
-.cmp-n { color: var(--muted); font-size: .75rem; }
 
 /* Pokédex (revisão de design, 2026-10): lista mais densa, filtros ligados à vista, detalhe em abas */
 .pdx-count { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
@@ -1608,8 +1586,6 @@ select.pdx-qchip { field-sizing: content; border-radius: 0; }
 .pdx-detail .dsec .dex-xc { background: var(--win-2); }
 @media (min-width: 760px) { .mon-hero.dex-palco { margin: 0; clip-path: var(--degrau); } }
 @media (max-width: 379px) { .dex-brilho { font: 1.25rem var(--body); } .dex-brilho span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .dex-foto { width: 176px; } .dex-roda { grid-template-columns: 62px minmax(0, 1fr) 62px; } }
-.cmp { display: grid; gap: 16px; }
-.cmp-head { align-self: stretch; align-content: center; }
 .mv-detail .pdx-pane:not([hidden]) { display: grid; gap: 16px; }
 /* Sem o menu de geração da Dex geral ao lado, os botões dividem a fileira inteira e o nome cabe até na tela estreita */
 .dex-botoes { display: flex; gap: 8px; }
@@ -1739,4 +1715,69 @@ html { -webkit-tap-highlight-color: transparent; }
   .falta .wild-tabs { flex-wrap: wrap; margin-right: 0; padding-right: 0; }
   .falta-lugar { grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
   .falta-lugar .wild-map { width: 100%; top: calc(var(--dex-top) + 12px); }
+}
+
+/* Versus (src/pecas/Comparacao.jsx): os dois na cor do tipo, e as barras crescem do meio para fora */
+.vs, .vs-corpo, .vs-corpo > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.vs-topo { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.vs-lado { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 8px; padding: 10px 8px 12px; background: var(--card); color: var(--strong); text-align: center; clip-path: var(--degrau); }
+.vs-vago { --soft: var(--win); background: var(--win-2); color: var(--muted); grid-template-rows: auto auto; align-content: center; }
+.vs-abre { width: 100%; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.vs-foto { width: 112px; height: 104px; display: grid; grid-template: 100% / 100%; place-items: center; background: var(--soft); clip-path: var(--degrau); font: 2.4rem var(--pixel); }
+.vs-foto img { width: 112px; height: 112px; max-width: none; image-rendering: pixelated; }
+.vs-quem { display: grid; justify-items: center; gap: 3px; min-width: 0; max-width: 100%; }
+.vs-quem b { font: 400 .95rem/1.2 var(--pixel); overflow-wrap: anywhere; }
+.vs-quem small { font-size: .88rem; line-height: 1.2; }
+.vs-tipos { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 3px; }
+.vs-lado[data-aceso]:not(.vs-vago) .vs-foto { background: var(--accent); }
+.vs-trocar { --ctl: var(--soft); min-height: 44px; }
+.vs-x { position: absolute; z-index: 1; left: 50%; top: 62px; translate: -50% -50%; width: 44px; height: 44px; display: grid; place-items: center; background: var(--head); color: #fffaf0; font: .85rem var(--pixel); clip-path: var(--degrau); }
+.vs .dsec { margin: 0; padding: 12px 14px; background: var(--win); clip-path: var(--degrau); --ctl: var(--win-2); }
+.vs-dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vs-rapido { margin: 0 0 10px; }
+.vs-rapido b { font: 400 .9rem var(--pixel); }
+.vs-ataca { padding: 8px 10px; background: var(--card); color: var(--strong); clip-path: var(--degrau-p); }
+.vs-ataca p { margin: 0 0 6px; font-size: .88rem; line-height: 1.2; }
+.vs-ataca ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.vs-ataca li { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.vs .mu-x { min-width: 46px; padding: 3px 0; }
+.mu-x.igual { background: var(--win); color: var(--ink); }
+.vs-frente .hint { margin: 8px 0 0; }
+.vs-stats { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vs-stats li { display: grid; grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr); align-items: center; gap: 4px; }
+.vs-t { display: flex; height: 34px; background: var(--win-2); clip-path: var(--degrau-p); overflow: hidden; }
+.vs-t.l { justify-content: flex-end; }
+.vs-b { display: flex; align-items: center; padding: 0 10px; background: var(--card); color: var(--strong); clip-path: var(--degrau-p); }
+.vs-t.r .vs-b { justify-content: flex-end; }
+.vs-t.menor .vs-b { background: color-mix(in srgb, var(--card) 45%, var(--win-2)); }
+.vs-b b { font: 400 .95rem var(--pixel); font-variant-numeric: tabular-nums; }
+.vs-n { display: grid; justify-items: center; font: .75rem/1.25 var(--pixel); text-transform: uppercase; }
+.vs-n small { display: inline-flex; align-items: center; gap: 2px; font: inherit; font-size: .69rem; color: var(--muted); }
+.vs-total { padding-top: 8px; border-top: 2px solid var(--hi); text-align: center; }
+.vs-total > b { font: 400 1.05rem var(--pixel); }
+.vs-habs { gap: 0; }
+.vs-habs > div { display: grid; gap: 6px; align-content: start; padding-right: 10px; }
+.vs-habs > div + div { padding: 0 0 0 10px; border-left: 2px solid var(--edge); } /* sem a linha, as duas colunas pareciam uma lista só, dos dois Pokémon */
+.vs-habs h4 { margin: 0; font: 400 .88rem/1.2 var(--body); color: var(--muted); text-align: center; }
+.vs-habs > div > :not(h4) { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; padding: 4px 10px; border: 0; background: var(--win-2); color: var(--ink); font: inherit; line-height: 1.2; text-align: left; text-decoration: none; clip-path: var(--degrau-p); }
+.vs-cab { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 4px; text-align: center; font-size: .85rem; line-height: 1.2; color: var(--muted); }
+.vs-mu { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 4px; }
+.vs-mu :is(td, th) { height: 34px; padding: 0; text-align: center; background: var(--win-2); }
+.vs-mu tr { clip-path: var(--degrau-p); }
+.vs-dano .vs-dupla { margin-bottom: 10px; }
+.vs-dano select { width: 100%; }
+.sheet:has(.vs-topo) { background: var(--bg); }
+@media (min-width: 900px) {
+  .vs-corpo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  /* Um espelha o outro: o sprite do lado do VS, o botão na ponta */
+  .vs-abre { grid-template-columns: minmax(0, 1fr) 180px; align-items: center; gap: 16px; }
+  .vs-lado { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto; align-items: center; padding: 14px 44px 14px 20px; }
+  .vs-lado:first-child :is(.vs-trocar, .vs-quem) { order: -1; }
+  .vs-lado:last-child { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 20px 14px 44px; }
+  .vs-lado:last-child .vs-abre { grid-template-columns: 180px minmax(0, 1fr); }
+  .vs-lado.vs-vago { grid-template-columns: 180px minmax(0, 1fr); }
+  .vs-foto { width: 180px; height: 164px; }
+  .vs-foto img { width: 192px; height: 192px; }
+  .vs-quem b { font-size: 1.3rem; }
+  .vs-x { top: 50%; width: 60px; height: 60px; font-size: 1.1rem; }
 }

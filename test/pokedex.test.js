@@ -363,7 +363,7 @@ suite('Pokédex: aparece no jogo, habilidade no dano, uso no competitivo e compa
     expect(detalhe(by('Pelipper'))).not.toContain('pdx-arrow');
     const cmp = desenhar(h(DuasEspecies, { a: by('Pelipper'), b: by('Gengar'), T: TQ }));
     expect(cmp).toContain('Pelipper × Gengar');
-    expect(cmp).toContain('cmp-hi');
+    expect(cmp).toContain('<b>Gengar</b> é mais rápido: 110 × 65 de Speed');
   });
 });
 

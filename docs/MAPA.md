@@ -103,7 +103,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Linhas das listas (Pokémon, golpe, habilidade) e a miniatura de Pokémon | `src/pecas/Linhas.jsx` |
 | Topo da página de um Pokémon (sprite, vizinhos, nome) e o botão Brilhante | `src/pecas/Palco.jsx` |
 | Topo da página de um golpe | `src/pecas/TopoGolpe.jsx` |
-| Dois Pokémon lado a lado | `src/pecas/Comparacao.jsx` |
+| Dois Pokémon lado a lado: topo, frente a frente, stats, habilidades e dano | `src/pecas/Comparacao.jsx` |
 | Ordem dos tipos | `src/pecas/tipos.js` |
 | Gatilhos do balão de descrição | `src/pecas/Dica.jsx` |
 | Balão de descrição | `src/pecas/Balao.jsx`, `src/ui/tips.js` |

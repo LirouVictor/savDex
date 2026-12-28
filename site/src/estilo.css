@@ -76,20 +76,19 @@ a.result:hover, a.sp-chip:hover { background: var(--win-2); }
 .dex-tms li > span, .dex-tms small { color: var(--muted); font-size: .84rem; }
 .dex-tms small { grid-column: 2; }
 /* Versus e competitivo */
-a.cmp-head, a.usage-mate { text-decoration: none; }
-.dex-vs-cab .cmp-head { width: 100%; box-sizing: border-box; }
-.cmp-abs a { color: inherit; }
-.dex-vs-busca label { font: .72rem var(--pixel); text-transform: uppercase; }
-.dex-vs-busca .sp-chips { margin-top: 8px; }
+a.usage-mate { text-decoration: none; }
+.dex-vs { display: grid; gap: 12px; }
+.vs-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vs-titulo h1 { margin: 0; font: 400 1.3rem var(--pixel); text-transform: uppercase; }
+.vs-titulo h2 { margin: 0; font: .85rem var(--pixel); text-transform: uppercase; }
+.vs-titulo .dex-jogo { margin: 0; grid-template-columns: minmax(0, 190px); }
+.vs-titulo .dex-jogo label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.vs-titulo .dex-jogo select { grid-column: auto !important; }
+.dex-vs-busca h3 { margin: 14px 0 6px; font: .75rem var(--pixel); text-transform: uppercase; }
+.dex-vs-busca .search-form { margin-top: 8px; }
+.dex-vs-busca .search-form + .sp-chips { margin-top: 10px; }
 .usage-list a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 .usage-list a b { font-weight: 600; }
-/* Computador: comparação à esquerda, dano à direita, na largura toda */
-@media (min-width: 900px) {
-  .dex-vs .cmp { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 16px 32px; align-items: start; }
-  .dex-vs .cmp-heads { grid-column: 1 / -1; }
-  .dex-vs .cmp > .dsec:last-child { grid-column: 2; grid-row: 2 / span 2; }
-  .dex-vs :is(.cmp-stats, .cmp-abs, .cmp-mu, .cmp-heads) { max-width: none; }
-}
 /* Anterior e próximo, e os campos dos filtros */
 .dex-viz { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .dex-viz .btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font: 1.6rem/1 var(--body); }

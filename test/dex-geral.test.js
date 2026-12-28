@@ -1,5 +1,10 @@
 // A Dex geral (site/): os valores de cada geração e as páginas montadas com eles.
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
+import { h } from 'preact';
+import desenhar from 'preact-render-to-string';
+import { ladoDe } from '../site/src/ilhas/Versus.jsx';
+import { Comparacao } from '../src/pecas/Comparacao.jsx';
 import { ESPECIES, GOLPES, HABILIDADES, ITENS, MEGAS, aprende, paginaMega, linhasAprende, linhasGolpes, linhasVersus, nomesDeTudo, posicaoDosStats, usoDe, linhasHabilidades, linhasItens, linhasPokemon, paginaEspecie, paginaGolpe, paginaHabilidade, paginaItem } from '../site/src/dados/dex.js';
 import { danoRecebido, tiposEm } from '../site/src/dados/dano.js';
 import { atacando, defendendo } from '../site/src/dados/tipos-combinados.js';
@@ -21,6 +26,7 @@ const mega = url => MEGAS.find(m => m.url === url);
 const golpe = n => GOLPES.find(m => m.n === n);
 const habilidade = n => HABILIDADES.find(a => a.n === n);
 const item = n => ITENS.find(i => i.n === n);
+const STATS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 const GS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 describe('Pokémon do dia', () => {
@@ -188,6 +194,39 @@ describe('Dex nacional', () => {
     // A página do versus liga a habilidade pelo endereço do nome
     expect(HABILIDADES.every(a => a.url === endereco(a.n))).toBe(true);
     expect([1, 2, 6].map(g => tiposEm(g).length)).toEqual([15, 17, 18]);
+  });
+
+  it('versus: quem é mais rápido, o ataque de um no outro e a habilidade que muda o dano', () => {
+    const ler = k => { const [, nome, forma, sprite, icone, gs, v] = linhasVersus().find(l => l[0] === k); return { k, nome, forma, sprite, icone, gs, v }; };
+    const ver = (a, b, g) => { const x = ladoDe(ler(a), g), y = ladoDe(ler(b), g); return desenhar(h(Comparacao, { a: x, b: y, tipos: tiposEm(g), stats: STATS.map((n, i) => [n, x.stats[i], y.stats[i]]) })); };
+    const ataca = html => [...html.matchAll(/class="vs-ataca.*?<\/ul>/g)].map(([p]) => [...p.matchAll(/type t-(\w+)".*?class="mu-x (\w+)">([^<]+)/g)].map(m => m.slice(1)));
+
+    const um = ver('garchomp', 'gengar', 9);
+    expect(um).toContain('<b>Gengar</b> é mais rápido: 110 × 102 de Speed');
+    // O 2× é bom para quem ataca: verde, ao contrário do dano recebido
+    expect(ataca(um)).toEqual([[['dragon', 'igual', '1×'], ['ground', 'resist', '2×']], [['ghost', 'igual', '1×'], ['poison', 'immune', '½×']]]);
+    expect(um).toMatch(/class="vs-n"><span>HP<\/span><small[^>]*><svg.*?#esq-p.*?\+48/);
+    // Cada coluna de habilidades diz de quem é
+    expect(um).toMatch(/vs-habs"><div><h4>Garchomp<\/h4>.*Rough Skin.*<\/div><div><h4>Gengar<\/h4>.*Cursed Body/);
+    expect(um).not.toContain('<select');
+
+    // Levitate tira o Ground do Bronzong; só quem tem habilidade que muda a conta ganha o menu
+    expect(ver('garchomp', 'bronzong', 9).match(/<select/g)).toHaveLength(1);
+    expect(Object.keys(ladoDe(ler('bronzong'), 9).dano)).toEqual(['', 'Levitate', 'Heatproof']);
+    expect(Object.keys(ladoDe(ler('gengar'), 1).dano)).toEqual(['']);
+    expect(ladoDe(ler('gengar'), 1).habilidades).toBeNull();
+
+    // Duas formas do mesmo Pokémon: o nome da forma é o que separa uma da outra
+    const megas = ver('charizard.mega-y', 'charizard.mega-x', 9);
+    expect(megas).toContain('Empate em Speed: 100');
+    expect(megas).toContain('Mega Y ataca');
+  });
+
+  it('versus: toda peça da comparação tem estilo (as barras de stats já sumiram porque a regra delas saiu)', () => {
+    const css = ['src/styles/main.css', 'site/src/estilo.css'].map(f => readFileSync(f, 'utf8')).join('');
+    const classes = new Set([...readFileSync('src/pecas/Comparacao.jsx', 'utf8').matchAll(/\bvs-[a-z]+/g)].map(m => m[0]));
+    expect(classes.size).toBeGreaterThan(10);
+    expect([...classes].filter(c => !new RegExp(`\\.${c}(?![\\w-])`).test(css))).toEqual([]);
   });
 
   it('filtro por golpe: a mesma lista da página do Pokémon, com ovo e a última geração de quem não tem', () => {
