@@ -8,7 +8,7 @@ import { CONDICOES } from '../site/src/dados/evolucao.js';
 import { MARCA, POS, na } from '../site/src/geracoes.js';
 import { NOMES } from '../site/src/dados/itens-pt.js';
 import { DO_DIA, doDia } from '../src/inicio.js';
-import { achar, enderecoDe } from '../src/busca.js';
+import { achar, enderecoDe, passo } from '../src/busca.js';
 import { setLang } from '../src/i18n.js';
 import { chave, endereco } from '../site/src/chave.js';
 import { frasesDe } from '../site/src/dados/textos-completos-pt.js';
@@ -410,6 +410,11 @@ describe('Dex nacional', () => {
       setLang('pt');
       expect(busca('ark').some(g => g[0] === 'tipos')).toBe(false);
       for (const tipo of tiposEm(9)) expect(abre(tipo)).toBe(`/dex/tipos/?tipo=${tipo}`);
+    });
+    it('as setas vão do campo ao último resultado e voltam, sem dar a volta', () => {
+      expect([-1, 0, 1, 2].map(i => passo('ArrowDown', i, 3))).toEqual([0, 1, 2, null]);
+      expect([-1, 0, 1, 2].map(i => passo('ArrowUp', i, 3))).toEqual([null, -1, 0, 1]);
+      expect([passo('ArrowDown', -1, 0), passo('a', 0, 3)]).toEqual([null, null]);
     });
     it('natureza e jogador abrem a página já filtrada', () => {
       expect(abre('adamant')).toBe('/dex/naturezas/?mais=atk&menos=spa');

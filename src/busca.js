@@ -55,5 +55,8 @@ export function achar(indice, texto) {
   ].filter(g => g.lista.length).sort((a, b) => a.melhor - b.melhor).map(({ tipo, lista }) => ({ tipo, lista }));
 }
 
+/** As setas nos resultados: para qual ir (-1 = o campo), ou null se a tecla não muda nada. `atual` = -1 com o foco no campo. */
+export const passo = (tecla, atual, total) => (tecla === 'ArrowDown' && atual + 1 < total ? atual + 1 : tecla === 'ArrowUp' && atual >= 0 ? atual - 1 : null);
+
 /** A página na Dex geral. Tipos, naturezas e times abrem a tela deles já filtrada. */
 export const enderecoDe = ({ tipo, url }) => raiz() + (tipo === 'tipos' ? `tipos/?tipo=${url}` : tipo === 'naturezas' || tipo === 'times' ? `${tipo}/${url}` : `${tipo}/${url}/`);
