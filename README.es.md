@@ -13,7 +13,7 @@
 
 Gratis, sin registro y sin instalar nada.
 
-[Português](README.md) · [English](README.en.md) · **Español**
+[English](README.md) · [Português](README.pt.md) · **Español**
 
 <img src="docs/img/es/capa.png" alt="savDex en el ordenador, con la página de Garchomp en la Dex general, y en el móvil, con el resumen de una partida">
 
