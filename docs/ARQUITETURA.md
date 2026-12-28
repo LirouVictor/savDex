@@ -94,7 +94,7 @@ Molde: a Dex de habilidades (`src/abilitydex/` e `DEX_LISTS` em `src/app.js`).
 
 O jogo é decidido em vários pontos. Passe por todos:
 
-- **Leitura**: um leitor em `src/parser/` com a função `describe*`, a detecção e o `SUPPORTED` em `src/parser/load.js`, `extraTables` em `src/app.js` e a lista de jogos de `site/src/pages/index.astro`.
+- **Leitura**: um leitor em `src/parser/` com a função `describe*`, a detecção e o `SUPPORTED` em `src/parser/load.js`, `extraTables` em `src/app.js` e a lista de jogos de `src/jogos.js`.
 - **Golpes e evoluções**: `loadDex`, `dexKey` e `ROM_LEARN` em `src/app.js`; `src/ui/dex.js`; `src/ui/evo-rom.js`; `evolutionCheck` em `src/history/diff.js`.
 - **Dex**: `src/pokedex/entries.js`, `gameMoves` em `src/movedex/view.js`, `src/dex/missing.js`, `ERA` em `src/ui/tips.js`.
 - **Montador e IA**: `gameSpecies` em `src/builder/threats.js`; `FORMATS` em `src/builder/smogon.js` e em `src/builder/reference.js`; `GAME_GEN`; `MEGA_GAMES` em `src/ui/render.js`; `src/ai/evolve.js`; `src/ai/free.js`; `GAME_CONTEXT` em `src/ai/prompt.js`; a lista de jogos em `src/ai/index.js`.

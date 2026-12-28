@@ -38,10 +38,12 @@ import Base from '../layouts/Base.astro';
         </nav>
       </div>
       <div class="win home-save" id="drop">
-        <h2 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#folder"/></svg><span data-i18n>Tem um save?</span></h2>
+        <h2 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#folder"/></svg><span class="sem-save" data-i18n>Tem um save?</span><span class="com-save" data-i18n>Seu save está aberto</span></h2>
         <p data-i18n>Veja a equipe e o PC, monte times e exporte. O arquivo não sai do seu aparelho.</p>
         <div class="home-acoes">
-          <label class="btn btn-big" for="file"><span data-i18n>Abrir meu save</span></label>
+          <a class="btn btn-big com-save" id="voltar-save" href="#" data-i18n>Voltar ao save</a>
+          <label class="btn btn-big sem-save" for="file"><span data-i18n>Abrir meu save</span></label>
+          <label class="btn btn-ghost com-save" for="file"><span data-i18n>Trocar save</span></label>
           {/* Sem "accept": no Android, filtrar por .sav costuma deixar o arquivo acinzentado no seletor. O conteúdo é validado ao abrir. */}
           <input type="file" id="file">
           <button class="btn btn-ghost" type="button" id="demo" data-i18n>Ver um save de exemplo</button>
@@ -55,28 +57,10 @@ import Base from '../layouts/Base.astro';
       </div>
       <div class="supported">
         <h2 class="pixel" data-i18n>Jogos suportados</h2>
-        <p class="games"><span class="games-k">GBA</span><span>Quetzal</span><span>Unbound</span><span>SoulGold</span><span>Emerald Imperium</span><span>Journey</span><span>Emerald</span><span>FireRed / LeafGreen</span><span>Ruby / Sapphire</span></p>
-        <p class="games"><span class="games-k">DS</span><span>Diamond / Pearl</span><span>Platinum</span><span>HeartGold / SoulSilver</span><span>Black / White</span><span>Black 2 / White 2</span></p>
+        <div id="jogos"></div>
         <details class="games-more fold">
           <summary data-i18n>Onde fica o save</summary>
           <p class="hint" data-i18n>No Android, procure na pasta de saves do emulador (My Boy!, Pizza Boy, RetroArch…). No computador, dá para arrastar o arquivo até aqui. Aceita .sav, o .dsv do DeSmuME e exports do GameShark (.sps) e do Action Replay DS (.duc).</p>
-        </details>
-        <details class="games-more fold">
-          <summary data-i18n>Versões testadas e observações</summary>
-        <ul>
-          <li data-i18n>Pokémon Quetzal <small>(testado na Alpha 9 PT-BR e inglês)</small></li>
-          <li>Pokémon Emerald</li>
-          <li>Pokémon FireRed / LeafGreen</li>
-          <li>Pokémon Ruby / Sapphire</li>
-          <li data-i18n>Pokémon Unbound <small>(versão 2.1 em diante)</small></li>
-          <li data-i18n>Pokémon SoulGold <small>(hack de Emerald; conferido no próprio jogo)</small></li>
-          <li data-i18n>Pokémon Emerald Imperium <small>(hack de Emerald; conferido na versão 1.3.1)</small></li>
-          <li data-i18n>Pokémon Journey <small>(hack de FireRed; conferido na versão 1.0.5)</small></li>
-          <li data-i18n>Pokémon Diamond / Pearl e Platinum <small>(DS)</small></li>
-          <li data-i18n>Pokémon HeartGold / SoulSilver <small>(DS)</small></li>
-          <li data-i18n>Pokémon Black / White e Black 2 / White 2 <small>(DS)</small></li>
-        </ul>
-        <p class="hint" data-i18n>Hacks que mantêm o formato desses jogos também abrem, mas nomes de espécies, golpes e itens podem não bater se o hack os mudou. Save de outro jogo mostra um aviso em vez de dados errados.</p>
         </details>
       </div>
     </section>

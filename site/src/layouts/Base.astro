@@ -16,9 +16,8 @@ const save = lado === 'save';
 // A página do save sai em português, e src/main.js troca os textos (data-i18n); as da Dex saem prontas em cada idioma
 if (save) setLang('pt');
 const textos = scriptDosTextos();
-// Na página do save, a tela inicial é ela mesma: o logo não é link
-const Marca = save ? 'div' : 'a';
-const daMarca = save ? {} : { href: '/', 'aria-label': t('savDex, tela inicial') };
+// "#inicio" e não só "/": com um save guardado, "/" abre o save em vez da tela inicial (src/main.js)
+const inicio = save ? '#inicio' : '/#inicio';
 ---
 <!doctype html>
 <html lang={getLang() === 'pt' ? 'pt-BR' : getLang()} data-idioma={save ? undefined : getLang()}>
@@ -69,12 +68,12 @@ const daMarca = save ? {} : { href: '/', 'aria-label': t('savDex, tela inicial')
   <a class="skip" href="#main" data-i18n>{t('Pular para o conteúdo')}</a>
   <Icones />
   <header class={`topbar${tipo ? ` top-tipo t-${tipo}` : ''}`}>
-    <Marca class="brand dex-marca" {...daMarca}>
+    <a class="brand dex-marca" id="marca" href={inicio} aria-label={t('savDex, tela inicial')} data-i18n-attr="aria-label">
       <svg class="brand-mark" viewBox="0 0 32 24" width="32" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg>
       <span class="brand-name"><svg class="brand-pixel" viewBox="0 0 84 12" width="84" height="12" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo-nome"/></svg><span class="brand-texto">sav<b>Dex</b></span></span>
-    </Marca>
+    </a>
     <nav class="troca" aria-label={t('Dex geral ou save')} data-i18n-attr="aria-label">
-      {save ? <><a href={raiz()} id="ir-dex" data-i18n>Dex<span class="troca-extra"> geral</span></a><span aria-current="page" data-i18n>Save</span></>
+      {save ? <><a href={raiz()} id="ir-dex" data-i18n>Dex<span class="troca-extra"> geral</span></a><a href="#" id="ir-save" aria-current="page" data-i18n>Save</a></>
         : <><span aria-current="page" set:html={t('Dex<span class="troca-extra"> geral</span>')} /><a href="/#save">{t('Save')}</a></>}
     </nav>
     <div class="topbar-actions">

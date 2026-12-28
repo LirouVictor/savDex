@@ -119,7 +119,7 @@ export function Achado({ save, rom, pedindo, pedir, escolher, abrirSave, aoEnvia
   );
 }
 
-export function Funciona({ arquivo, conferirSave, abrirSave, receber }) {
+export function Funciona({ arquivo, conferirSave, abrirSave, receber, volta = '#' }) {
   const [s, setS] = useState({}), entrada = useRef(null), vez = useRef(0);
   const escolher = () => entrada.current.click();
   const conferir = async file => {
@@ -134,7 +134,7 @@ export function Funciona({ arquivo, conferirSave, abrirSave, receber }) {
   const tem = s.save || s.rom;
   return (<>
     <div class="f-topo">
-      <a class="f-volta" href="#"><Desenho id="esq" />{t('Voltar')}</a>
+      <a class="f-volta" href={volta}><Desenho id="esq" />{t('Voltar')}</a>
       <h1 class="pixel">{t('Seu save funciona?')}</h1>
       <p>{t('Escolha o save ou a ROM e veja na hora. Se o jogo ainda não abrir, dá para pedir.')}</p>
     </div>

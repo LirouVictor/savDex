@@ -13,6 +13,8 @@ export default {
   'Itens': 'Items',
   'Partes da Dex': 'Dex sections',
   'Tem um save?': 'Got a save?',
+  'Seu save está aberto': 'Your save is open',
+  'Voltar ao save': 'Back to save',
   'Veja a equipe e o PC, monte times e exporte. O arquivo não sai do seu aparelho.': 'See your party and PC, build teams and export. The file never leaves your device.',
   'Dex geral ou save': 'Full Dex or save',
   'Dex<span class="troca-extra"> geral</span>': '<span class="troca-extra">Full </span>Dex',
@@ -32,7 +34,15 @@ export default {
   'Onde fica o save': 'Where to find the save',
   'Original': 'Original',
   'Jogos suportados': 'Supported games',
-  'Pokémon Quetzal <small>(testado na Alpha 9 PT-BR e inglês)</small>': 'Pokémon Quetzal <small>(tested on Alpha 9 PT-BR and English)</small>',
+  'Hack de Emerald, testado na Alpha 9 PT-BR e inglês': 'Emerald hack, tested on Alpha 9 PT-BR and English',
+  'Hack de FireRed, da versão 2.1 em diante': 'FireRed hack, version 2.1 onward',
+  'Hack de Emerald, conferido no próprio jogo': 'Emerald hack, checked against the game itself',
+  'Hack de Emerald, conferido na versão {v}': 'Emerald hack, checked on version {v}',
+  'Hack de FireRed, conferido na versão {v}': 'FireRed hack, checked on version {v}',
+  'Jogo oficial': 'Official game',
+  'Buscar um jogo': 'Search for a game',
+  'Buscar entre {n} jogos': 'Search {n} games',
+  '“{q}” não está na lista.': '“{q}” is not on the list.',
   'Hacks que mantêm o formato desses jogos também abrem, mas nomes de espécies, golpes e itens podem não bater se o hack os mudou. Save de outro jogo mostra um aviso em vez de dados errados.':
     'Hacks that keep the format of these games also open, but species, move and item names may not match if the hack changed them. A save from another game shows a warning instead of wrong data.',
   'Esquecer este save': 'Forget this save',
@@ -40,12 +50,6 @@ export default {
     'Fan project, not affiliated with Nintendo, Game Freak, The Pokémon Company or the authors of the hacks (such as Quetzal). Sprites from the <a href="https://github.com/PokeAPI/sprites" rel="noopener">PokeAPI/sprites</a> repository.',
   'savDex: veja a equipe e o PC do seu save de Pokémon (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) e exporte em CSV, Showdown ou JSON. Tudo roda no navegador.':
     'savDex: see the party and PC of your Pokémon save (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) and export to CSV, Showdown or JSON. Everything runs in the browser.',
-  'Pokémon Unbound <small>(versão 2.1 em diante)</small>': 'Pokémon Unbound <small>(version 2.1 onward)</small>',
-  'Pokémon SoulGold <small>(hack de Emerald; conferido no próprio jogo)</small>': 'Pokémon SoulGold <small>(Emerald hack; checked against the game itself)</small>',
-  'Pokémon Emerald Imperium <small>(hack de Emerald; conferido na versão 1.3.1)</small>':
-    'Pokémon Emerald Imperium <small>(Emerald hack; checked on version 1.3.1)</small>',
-  'Pokémon Journey <small>(hack de FireRed; conferido na versão 1.0.5)</small>':
-    'Pokémon Journey <small>(FireRed hack; checked on version 1.0.5)</small>',
   'Configurações': 'Settings',
   'Save guardado': 'Saved copy',
   'Sobre o savDex': 'About savDex',
@@ -270,7 +274,6 @@ export default {
   'Avançado': 'Advanced',
   'Como a espécie foi identificada': 'How the species was identified',
   'versão guardada': 'version saved',
-  'Versões testadas e observações': 'Tested versions and notes',
   'Seções': 'Sections',
   'Resumo': 'Summary',
   'Ferramentas': 'Tools',
@@ -812,8 +815,6 @@ export default {
   '(tipo Fairy, divisão físico/especial por golpe, megaevoluções, Pokémon até a geração 8 e formas regionais).': '(Fairy type, physical/special split per move, Mega Evolutions, Pokémon up to Generation 8 and regional forms).',
   '- O Unbound mudou stats e habilidades de algumas espécies e o poder/PP de vários golpes; confie nos dados enviados, não na sua memória.': '- Unbound changed the stats and abilities of some species and the power/PP of several moves; trust the data sent, not your memory.',
   // Jogos de DS
-  'Pokémon HeartGold / SoulSilver <small>(DS)</small>': 'Pokémon HeartGold / SoulSilver <small>(DS)</small>',
-  'Pokémon Diamond / Pearl e Platinum <small>(DS)</small>': 'Pokémon Diamond / Pearl and Platinum <small>(DS)</small>',
   'Não consegui abrir o save': 'Couldn’t open the save',
   'Escolher outro arquivo': 'Choose another file',
   'Este arquivo é um save state do DeSmuME (.dst), não o save do jogo. No DeSmuME, use o arquivo .dsv da pasta Battery ou exporte o save em Arquivo › Export Backup Memory.':
@@ -825,7 +826,6 @@ export default {
   'Pokédex (capturados)': 'Pokédex (caught)',
   'Anterior': 'Previous',
   'Próxima': 'Next',
-  'Pokémon Black / White e Black 2 / White 2 <small>(DS)</small>': 'Pokémon Black / White and Black 2 / White 2 <small>(DS)</small>',
   '{n} Pokémon com checksum inválido (dados corrompidos) foram ignorados.': '{n} Pokémon with an invalid checksum (corrupted data) were skipped.',
   'um jogo oficial da Geração 4': 'an official Generation 4 game',
   'um jogo oficial da Geração 5': 'an official Generation 5 game',

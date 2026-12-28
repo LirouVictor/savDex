@@ -33,3 +33,11 @@ describe('página inicial', () => {
     expect([...used].filter(id => !symbols.has(id))).toEqual([]);
   });
 });
+
+describe('logo', () => {
+  it('leva à tela inicial, e não ao save guardado, que "/" abriria', () => {
+    const base = readFileSync(new URL('../site/src/layouts/Base.astro', import.meta.url), 'utf8');
+    expect(base).toContain("const inicio = save ? '#inicio' : '/#inicio';");
+    expect(base).toMatch(/<a class="brand[^>]*href=\{inicio\}/);
+  });
+});

@@ -19,6 +19,8 @@ export const NEWS = [
       'Montar equipe: desenho novo. A equipe de origem e os botões ficam juntos no topo, e a lista para trocar mostra os 6 Pokémon de cada time, com os que você não tem em cinza.',
       'Análise da equipe: começa pelos tipos que mais ameaçam, com quem é fraco e quantos seguram, e pelo que os seus golpes não cobrem. Os quadros completos continuam embaixo.',
       'Golpes, habilidades e itens: as listas agora são cartões, e os golpes ganharam a cor do tipo.',
+      'Tela inicial: toque no logo, em qualquer parte do site, para ir a ela. O save aberto continua como estava, e "Save", no topo, volta a ele.',
+      'Jogos suportados: a lista da tela inicial agora tem busca. Digite o seu jogo para ver se ele abre e em que versão foi conferido; se não estiver lá, dá para conferir o arquivo ou pedir o jogo.',
     ],
     en: [
       'Edit your Quetzal save: the pencil next to Money and on the page of each party Pokémon changes money, level, nature, Ability, IVs, EVs and moves. You review everything first, and in Chrome and Edge savDex writes to the file itself, keeping a copy of the original so you can undo; in other browsers it downloads the edited save. Every field was checked inside the game, in the Portuguese version (Alpha 9). PC Pokémon and the other games can’t be edited yet.',
@@ -32,6 +34,8 @@ export const NEWS = [
       'Build a team: new design. The source team and the buttons are together at the top, and the list for switching teams shows the 6 Pokémon of each one, with the ones you don’t have in gray.',
       'Party analysis: it now starts with the most threatening types, showing who is weak and how many can hold, and with what your moves don’t cover. The full tables are still below.',
       'Moves, Abilities and items: the lists are now cards, and moves got their type color.',
+      'Home screen: tap the logo anywhere on the site to go there. Your open save stays as it was, and "Save", at the top, takes you back to it.',
+      'Supported games: the list on the home screen now has a search. Type your game to see if it opens and which version was checked; if it isn’t there, you can check your file or request the game.',
     ],
     es: [
       'Editar la partida de Quetzal: el lápiz en Dinero y en la página de cada Pokémon del equipo cambia dinero, nivel, naturaleza, habilidad, IVs, EVs y movimientos. Lo revisas todo antes, y en Chrome y Edge savDex graba en el propio archivo, con copia del original y Deshacer; en los demás navegadores, descarga la partida editada. Cada campo se comprobó dentro del juego, en la versión en portugués (Alpha 9). Los Pokémon del PC y los otros juegos aún no se pueden editar.',
@@ -45,6 +49,8 @@ export const NEWS = [
       'Montar equipo: diseño nuevo. El equipo de origen y los botones están juntos arriba, y la lista para cambiar muestra los 6 Pokémon de cada equipo, con los que no tienes en gris.',
       'Análisis del equipo: empieza por los tipos que más amenazan, con quién es débil y cuántos aguantan, y por lo que tus movimientos no cubren. Los cuadros completos siguen abajo.',
       'Movimientos, habilidades y objetos: las listas ahora son tarjetas, y los movimientos tienen el color de su tipo.',
+      'Pantalla inicial: toca el logo en cualquier parte del sitio para ir a ella. La partida abierta queda como estaba, y "Partida", arriba, te lleva de vuelta.',
+      'Juegos compatibles: la lista de la pantalla inicial ahora tiene buscador. Escribe tu juego para ver si se abre y en qué versión se comprobó; si no está, puedes comprobar el archivo o pedir el juego.',
     ],
   },
   {

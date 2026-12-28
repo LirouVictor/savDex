@@ -41,21 +41,28 @@ function trocarIdioma(l) {
   location.reload();
 }
 // Ida à Dex geral (/dex/) e volta: abre a última página vista lá, e na volta o save reabre onde estava
-const LUGAR = 'savdex-lugar';
+const LUGAR = 'savdex-lugar', INICIO = '#inicio', FUNCIONA = '#funciona';
+let inicio = null;
 const guardado = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
+function guardarLugar() {
+  try {
+    sessionStorage.setItem(LUGAR, JSON.stringify(inicio || { hash: location.hash, y: scrollY }));
+    if (showingDemo) sessionStorage.setItem(DEMO_FLAG, '1');
+  } catch { /* sem armazenamento */ }
+}
 $('#ir-dex').addEventListener('click', e => {
   const ultima = guardado('dex-ultima');
   if (ultima && raizDe(ultima) === raiz()) e.currentTarget.href = ultima;
-  try {
-    sessionStorage.setItem(LUGAR, JSON.stringify({ hash: location.hash, y: scrollY }));
-    if (showingDemo) sessionStorage.setItem(DEMO_FLAG, '1');
-  } catch { /* sem armazenamento */ }
+  guardarLugar();
 });
+// A tela inicial também leva à Dex geral, e pode haver um save aberto por trás dela
+$('#intro').addEventListener('click', e => { if (e.target.closest('a[href^="/dex/"]')) guardarLugar(); });
+$('#intro').addEventListener('submit', guardarLugar, true);
+const lerLugar = () => { try { return JSON.parse(guardado(LUGAR)); } catch { return null; } };
 /** Chegou pelo "Save" da Dex (#save): o lugar em que o save estava, ou nulo. */
 function voltaDaDex() {
   if (location.hash !== '#save') return null;
-  let lugar = null;
-  try { lugar = JSON.parse(guardado(LUGAR)); } catch { /* guardado inválido */ }
+  const lugar = lerLugar();
   history.replaceState(null, '', location.pathname + location.search + (lugar ? lugar.hash : ''));
   mostrarFunciona();
   return lugar || { y: 0 };
@@ -115,7 +122,8 @@ const noArquivo = {
  * Abre um save a partir dos bytes.
  * @param {ArrayBuffer} buf
  * @param {string} name
- * @param {{ fromCopy?: number, demo?: boolean, fica?: boolean }} [opts] fromCopy = data em que a cópia guardada foi feita; fica = não rola ao topo
+ * @param {{ fromCopy?: number, demo?: boolean, fica?: boolean, sozinho?: boolean }} [opts] fromCopy = data em que a cópia
+ *   guardada foi feita; fica = não rola ao topo; sozinho = reaberto pelo site, sem a pessoa pedir: não sai da tela inicial
  */
 async function openBytes(buf, name, opts = {}) {
   await ready;
@@ -123,7 +131,8 @@ async function openBytes(buf, name, opts = {}) {
   const data = await app.openSave(buf, name, { history: !opts.demo, arquivo: opts.demo ? null : noArquivo });
   if (opts.demo) contar('funcao:exemplo'); else contarJogo(data.game.id);
   showingDemo = !!opts.demo;
-  if (!opts.fromCopy && location.hash === FUNCIONA) location.hash = ''; // "Trocar save" com a aba "Seu save funciona?" aberta
+  // "Trocar save" na aba "Seu save funciona?" ou na tela inicial
+  if (!opts.sozinho && (inicio || location.hash === FUNCIONA)) { if (inicio) inicio = { hash: '', y: 0 }; location.hash = ''; }
   $('#intro').classList.add('hidden');
   $('#reopen').classList.remove('hidden');
   if (opts.fromCopy) showSavedNote(name, opts.fromCopy);
@@ -135,14 +144,15 @@ async function openBytes(buf, name, opts = {}) {
 /**
  * @param {File} file
  * @param {FileSystemFileHandle} [handle] referência ao arquivo, quando escolhido pelo seletor do sistema
+ * @param {boolean} [sozinho] ver openBytes
  */
-async function load(file, handle) {
+async function load(file, handle, sozinho) {
   const anterior = savedHandle;
   try {
     if (!$('#out').classList.contains('hidden') && (await loadApp()).temMudancas() && !confirm(t('As mudanças que você ainda não salvou serão descartadas. Continuar?'))) return;
     const buf = await file.arrayBuffer();
     savedHandle = handle || null; // antes de abrir: a página já mostra se dá para gravar nele
-    await openBytes(buf, file.name);
+    await openBytes(buf, file.name, { sozinho });
     // Guarda uma cópia para abrir automaticamente na próxima visita (só neste aparelho)
     // e, se houver, a referência ao arquivo para reler a versão atualizada sem escolher de novo.
     rememberSave({ name: file.name, bytes: buf, handle: savedHandle || undefined });
@@ -158,10 +168,10 @@ async function load(file, handle) {
 }
 
 // Save de exemplo: montado na hora (Pokémon fictícios); não fica guardado como "último save"
-async function openDemo(volta) {
+async function openDemo(volta, sozinho) {
   try {
     const app = await loadApp();
-    await openBytes(await app.demoBytes(), t('exemplo-savdex.sav'), { demo: true });
+    await openBytes(await app.demoBytes(), t('exemplo-savdex.sav'), { demo: true, sozinho });
     if (volta) scrollTo(0, volta.y);
   } catch (e) {
     console.error(e);
@@ -210,7 +220,7 @@ ready.then(takeSharedSave).then(async shared => {
   const volta = voltaDaDex();
   let demo = false;
   try { demo = sessionStorage.getItem(DEMO_FLAG) === '1'; sessionStorage.removeItem(DEMO_FLAG); } catch { /* sem armazenamento */ }
-  if (demo) return openDemo(volta);
+  if (demo) return openDemo(volta, true);
   const saved = await loadRememberedSave();
   if (!saved && volta) $('#drop').scrollIntoView({ block: 'center' }); // sem save guardado: direto no botão de abrir
   if (!saved || !$('#out').classList.contains('hidden')) return;
@@ -221,11 +231,11 @@ ready.then(takeSharedSave).then(async shared => {
     try {
       if ((await savedHandle.queryPermission({ mode: 'read' })) === 'granted') {
         const file = await savedHandle.getFile();
-        if (file.lastModified > saved.savedAt) return load(file, savedHandle);
+        if (file.lastModified > saved.savedAt) return load(file, savedHandle, true);
       }
     } catch { /* arquivo movido ou sem permissão: fica a cópia */ }
   }
-  openBytes(saved.bytes, saved.name, { fromCopy: saved.savedAt }).then(() => { if (volta) scrollTo(0, volta.y); }).catch(() => forgetSave());
+  openBytes(saved.bytes, saved.name, { fromCopy: saved.savedAt, sozinho: true }).then(() => { if (volta) scrollTo(0, volta.y); }).catch(() => forgetSave());
 });
 
 // Seletor do sistema (File System Access; Chrome do Android 132+ e do computador): o app guarda a
@@ -300,14 +310,42 @@ async function openPage(id) {
 }
 const pageFromHash = () => { const id = location.hash.slice(1); if (PAGES.includes(id)) openPage(id); };
 $('#page').addEventListener('close', () => {
-  if (PAGES.includes(location.hash.slice(1))) history.replaceState(null, '', location.pathname + location.search);
+  if (PAGES.includes(location.hash.slice(1))) history.replaceState(null, '', location.pathname + location.search + (inicio ? INICIO : ''));
 });
 addEventListener('hashchange', pageFromHash);
 ready.then(() => { syncNewsMark(); pageFromHash(); });
 
+// Tela inicial (#inicio, o logo): aparece por cima do save aberto, que continua como estava. `inicio` guarda o lugar em que
+// ele ficou; as janelas do rodapé e "Seu save funciona?" abrem de lá e voltam para lá.
+function mostrarInicio(e) {
+  const h = location.hash, fica = PAGES.includes(h.slice(1)) || h === FUNCIONA;
+  if (h === INICIO && !inicio) {
+    inicio = $('#out').classList.contains('hidden') && lerLugar() || { hash: e?.oldURL ? new URL(e.oldURL).hash : '', y: scrollY };
+    scrollTo(0, 0);
+  } else if (h !== INICIO && !fica && inicio) {
+    const { y } = inicio;
+    inicio = null;
+    document.body.classList.remove('inicio-mode');
+    scrollTo(0, y);
+  }
+  document.body.classList.toggle('inicio-mode', !!inicio && h !== FUNCIONA);
+  if (inicio) $('#ir-save').removeAttribute('aria-current'); else $('#ir-save').setAttribute('aria-current', 'page');
+}
+// Na volta (popstate), antes de a Dex do jogo medir a rolagem; na ida, depois de ela ter fechado
+addEventListener('popstate', () => { if (inicio) mostrarInicio(); });
+addEventListener('hashchange', mostrarInicio);
+mostrarInicio();
+$('#marca').addEventListener('click', () => { if (location.hash === INICIO) scrollTo(0, 0); });
+for (const s of ['#ir-save', '#voltar-save']) $(s).addEventListener('click', e => {
+  e.preventDefault();
+  if (!inicio) return;
+  if (inicio.hash) { location.hash = inicio.hash; return; }
+  history.pushState(null, '', location.pathname + location.search); // com location.hash = '', o navegador rolaria ao topo
+  mostrarInicio();
+});
+
 // "Seu save funciona?" (#funciona): confere um save ou uma ROM aqui mesmo e, se o jogo não abrir, monta o pedido de suporte.
 // É um endereço com # porque o service worker responde a página inicial em toda navegação fora de /dex/.
-const FUNCIONA = '#funciona';
 let arquivoDoPedido = null, soltarNoPedido = null;
 async function mostrarFunciona() {
   const el = $('#funciona'), abrir = location.hash === FUNCIONA;
@@ -321,7 +359,7 @@ async function mostrarFunciona() {
     if (location.hash !== FUNCIONA) return;
     contar('funcao:funciona');
     montar(el, h(Funciona, {
-      arquivo,
+      arquivo, volta: inicio ? INICIO : '#',
       conferirSave: async buf => (await loadApp()).conferirSave(buf),
       abrirSave: file => { location.hash = ''; load(file); },
       receber: f => { soltarNoPedido = f; },
