@@ -38,6 +38,8 @@ describe('arquivo', () => {
   });
   it('reconhece hacks já suportados, arquivo compactado e o tamanho do save', () => {
     expect([jaAbre('PKM QUETZAL'), jaAbre('', 'Pokemon_Unbound_2.1.gba'), jaAbre('POKEMON EMER', 'x.gba')]).toEqual(['Quetzal', 'Unbound', null]);
+    expect(['Pokemon Heart & Soul 2.0.6.gba', 'Heart and Soul.gba', 'Pokemon Generation III Evolved.gba', 'Gen 3 Evolved v1.1.7.gba', 'SuperEmerald.gba', 'Pokemon Heart Gold.gba'].map(n => jaAbre('', n)))
+      .toEqual(['Heart and Soul', 'Heart and Soul', 'Generation 3 Evolved', 'Generation 3 Evolved', 'Super Emerald', null]);
     const z = new Uint8Array(20); por(z, 0, 'PK\x03\x04');
     expect([compactado(z), compactado(gba())]).toEqual([true, false]);
     expect([0x20000, 0x80000, 0x8000, 5].map(consoleDoSave)).toEqual(['GBA', 'DS', 'GB', '']);

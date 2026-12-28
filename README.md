@@ -22,7 +22,7 @@ Free, with no sign-up and nothing to install.
 savDex has two parts, and you switch between them at the top of the screen:
 
 - **Full Dex**: Pokémon, moves, abilities, types, items and natures from the official games, generations 1 to 9. No save needed.
-- **Save**: open your game's save file to see the trainer, the party and every PC box. It works with the official GBA and DS games and with the ROM hacks Quetzal, Unbound, SoulGold, Emerald Imperium and Journey.
+- **Save**: open your game's save file to see the trainer, the party and every PC box. It works with the official GBA and DS games and with the ROM hacks Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Heart and Soul, Generation 3 Evolved and Super Emerald.
 
 Your save is read on your device and is **never uploaded to any server**. The app only reads the file, unless you edit a Quetzal save and tap **Save to the game**; it keeps a copy of the original first.
 
@@ -56,7 +56,7 @@ Your save is read on your device and is **never uploaded to any server**. The ap
 - **Party and PC**: stats, IVs, EVs, nature, ability, item, Hidden Power and moves of each Pokémon, with search and filters across every box.
 - **Party analysis**: weaknesses, resistances and move coverage.
 - **Game Dex**: the Pokémon, moves and abilities of your save's game, including those of the ROM hacks. In Quetzal, it shows on the map where to find each Pokémon.
-- **Team builder**: in Quetzal, SoulGold, Emerald Imperium and Journey, it starts from real competitive teams and adapts them to the Pokémon you have, telling you what to teach and which item to give. In the other games, it builds a team from your Pokémon alone.
+- **Team builder**: in every supported ROM hack except Unbound, it starts from real competitive teams and adapts them to the Pokémon you have, telling you what to teach and which item to give. In the other games, it builds a team from your Pokémon alone.
 - **What changed**: when you open the save after playing, it shows who arrived, evolved, leveled up or learned moves.
 - **Keep and share**: saved teams, a party image and export to spreadsheet (CSV), Pokémon Showdown or JSON.
 
@@ -64,7 +64,7 @@ Your save is read on your device and is **never uploaded to any server**. The ap
 
 | | Games |
 |---|---|
-| **GBA ROM hacks** | Quetzal (tested on Alpha 9), Unbound (2.1 and later), SoulGold, Emerald Imperium (1.3.1), Journey (1.0.5) |
+| **GBA ROM hacks** | Quetzal (tested on Alpha 9), Unbound (2.1 and later), SoulGold, Emerald Imperium (1.3.1), Journey (1.0.5), Heart and Soul (2.0.6), Generation 3 Evolved (1.1.7), Super Emerald (1.9.13) |
 | **GBA** | Ruby / Sapphire, Emerald, FireRed / LeafGreen |
 | **DS** | Diamond / Pearl, Platinum, HeartGold / SoulSilver, Black / White, Black 2 / White 2 |
 

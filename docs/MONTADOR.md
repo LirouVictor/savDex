@@ -25,7 +25,7 @@
 
 ## O que muda por jogo
 
-| | Quetzal | SoulGold, Emerald Imperium e Journey | Unbound | Oficiais |
+| | Quetzal | SoulGold e os outros hacks do expansion | Unbound | Oficiais |
 |---|---|---|---|---|
 | Equipes de referência (`GAME_GEN`) | sim | sim | não | não |
 | Escolha dos 4 golpes (`movesetMode`) | tutor e nível | TM, tutor e nível | não | não |

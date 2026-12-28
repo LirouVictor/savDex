@@ -43,7 +43,9 @@ export function lerRom(u8, tamanho) {
 export const compactado = u8 => ['PK\x03\x04', '7z\xBC\xAF', 'Rar!'].some(m => [...m].every((c, i) => u8[i] === c.charCodeAt(0)));
 
 /** Hacks que o savDex já abre, pelo nome do arquivo ou o título da ROM. Só um indício: quem confirma é o save. */
-export const jaAbre = (...nomes) => ['Quetzal', 'Unbound', 'SoulGold', 'Imperium', 'Journey'].find(h => nomes.some(n => n && n.toLowerCase().replace(/[^a-z]/g, '').includes(h.toLowerCase()))) || null;
+const ABRE = { Quetzal: 'quetzal', Unbound: 'unbound', SoulGold: 'soulgold', Imperium: 'imperium', Journey: 'journey', 'Heart and Soul': 'heartandsoul|heartsoul',
+  'Generation 3 Evolved': 'gen(eration)?(3|iii)evolved', 'Super Emerald': 'superemerald' };
+export const jaAbre = (...nomes) => Object.keys(ABRE).find(h => nomes.some(n => n && new RegExp(ABRE[h]).test(n.toLowerCase().replace(/[^a-z0-9]/g, '')))) || null;
 
 // Nomes que não dizem o jogo
 const VAGO = /^(save|sav|game|jogo|rom|backup|copia|new|novo|untitled|download|\d+)?$/i;
