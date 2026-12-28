@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t, getLang, num } from '../i18n.js';
 import { Desenho } from '../pecas/base.jsx';
+import { Campo, Dado, Enviar, Escondido, Resultado, Topo, enviar } from './pecas.jsx';
 import { COMECO, MAX_SAVE, MAX_SHA, chaveDoJogo, compactado, consoleDoSave, jaAbre, lerRom, palpite, pareceSave, sha1 } from './arquivo.js';
 
 const FEITOS = 'pedidos-feitos';
@@ -37,20 +38,8 @@ export const montarPedido = ({ jogo, versao, pagina }, { save, rom }) => ({
 const ERROS = {
   muitos: () => t('Já recebemos muitos pedidos daqui hoje. Tente de novo amanhã.'),
   jogo: () => t('Escreva o nome do jogo.'),
-  rede: () => t('Não deu para enviar. Confira a internet e tente de novo.'),
   outro: () => t('Os pedidos estão fora do ar agora. Tente de novo mais tarde.'),
 };
-async function enviar(pedido) {
-  let r;
-  try { r = await fetch('/api/pedidos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(pedido) }); } catch { return 'rede'; }
-  // A página inicial pode responder no lugar da função (servidor local): só vale o "ok" dela
-  const j = await r.json().catch(() => null);
-  return r.ok && j?.ok ? null : ERROS[j?.erro] ? j.erro : 'outro';
-}
-
-const Resultado = ({ icone, classe = '', titulo, children }) => <div class={`f-res ${classe}`}><Desenho id={icone} px={32} /><h2 class="pixel">{titulo}</h2><p>{children}</p></div>;
-const Dado = ({ k, todo, children }) => (children ? <div class={todo ? 'f-todo' : undefined}><dt>{k}</dt><dd>{children}</dd></div> : null);
-const Campo = ({ nome, nota, valor, mudar, ...resto }) => <label class="f-campo"><span>{nome}{nota ? <> <small>{nota}</small></> : null}</span><input value={valor} onInput={e => mudar(e.currentTarget.value)} autocomplete="off" {...resto} /></label>;
 
 /** Os dados tirados do arquivo, que vão junto com o pedido. */
 const Dados = ({ save, rom }) => (rom ? (
@@ -77,7 +66,7 @@ export function Formulario({ save, rom, inicial, escolher, aoEnviar }) {
     if (chave.length < 2) return setEstado('jogo');
     if (feitos().includes(chave)) return aoEnviar(campos, true);
     setEstado('enviando');
-    const erro = await enviar({ ...montarPedido(campos, { save, rom }), site: site.current.value });
+    const erro = await enviar('/api/pedidos', { ...montarPedido(campos, { save, rom }), site: site.current.value });
     if (erro) return setEstado(erro);
     anotar(chave);
     aoEnviar(campos, false);
@@ -88,9 +77,8 @@ export function Formulario({ save, rom, inicial, escolher, aoEnviar }) {
       {inicial.jogo ? <p class="hint">{t('Tirado do nome do arquivo. Confira antes de enviar.')}</p> : null}
       <Campo nome={t('Página do hack')} nota={t('(opcional)')} valor={campos.pagina} mudar={mudar('pagina')} maxlength="200" type="url" inputmode="url" placeholder="https://" />
       <Dados save={save} rom={rom} />
-      <label class="f-site" aria-hidden="true">Site<input ref={site} name="site" tabindex="-1" autocomplete="off" /></label>
-      {ERROS[estado] ? <p class="error" role="alert">{ERROS[estado]()}</p> : null}
-      <button class="btn f-toda" type="submit" disabled={estado === 'enviando'}>{estado === 'enviando' ? t('Enviando…') : t('Pedir suporte')}</button>
+      <Escondido campo={site} />
+      <Enviar estado={estado} erros={ERROS}>{t('Pedir suporte')}</Enviar>
       {rom ? null : <button class="btn btn-ghost f-toda" type="button" onClick={escolher}>{t('Completar com a ROM')}</button>}
       <p class="hint">{t('Vão só os dados desta tela e o idioma do site. O save e a ROM ficam no seu aparelho.')}</p>
     </form>
@@ -119,7 +107,7 @@ export function Achado({ save, rom, pedindo, pedir, escolher, abrirSave, aoEnvia
   );
 }
 
-export function Funciona({ arquivo, conferirSave, abrirSave, receber, volta = '#' }) {
+export function Funciona({ arquivo, conferirSave, abrirSave, receber, volta }) {
   const [s, setS] = useState({}), entrada = useRef(null), vez = useRef(0);
   const escolher = () => entrada.current.click();
   const conferir = async file => {
@@ -133,11 +121,7 @@ export function Funciona({ arquivo, conferirSave, abrirSave, receber, volta = '#
   useEffect(() => { receber(conferir); if (arquivo) conferir(arquivo); }, []);
   const tem = s.save || s.rom;
   return (<>
-    <div class="f-topo">
-      <a class="f-volta" href={volta}><Desenho id="esq" />{t('Voltar')}</a>
-      <h1 class="pixel">{t('Seu save funciona?')}</h1>
-      <p>{t('Escolha o save ou a ROM e veja na hora. Se o jogo ainda não abrir, dá para pedir.')}</p>
-    </div>
+    <Topo volta={volta} titulo={t('Seu save funciona?')}>{t('Escolha o save ou a ROM e veja na hora. Se o jogo ainda não abrir, dá para pedir.')}</Topo>
     <input type="file" ref={entrada} aria-label={t('Escolher arquivo')} tabindex="-1" onChange={e => { const f = e.currentTarget.files[0]; if (f) conferir(f); e.currentTarget.value = ''; }} />
     {s.recusado ? <p class="error" role="alert">{s.recusado}</p> : null}
     {s.enviado ? (

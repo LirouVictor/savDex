@@ -1,12 +1,11 @@
 // Aba "Seu save funciona?": o que se tira do arquivo, a tela e a função que recebe os pedidos, com um SQLite de verdade no lugar do D1.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
 import { chaveDoJogo, compactado, consoleDoSave, jaAbre, lerRom, palpite, pareceSave } from '../src/pedido/arquivo.js';
 import { Achado, examinar, montarPedido } from '../src/pedido/Tela.jsx';
 import { limpar, onRequestPost } from '../functions/api/pedidos.js';
+import { d1 } from './helpers/d1.js';
 
 const por = (u8, i, s) => [...s].forEach((c, k) => { u8[i + k] = c.charCodeAt(0); });
 function gba(codigo = 'BPEE', titulo = 'POKEMON EMER') { const u = new Uint8Array(0x100000); por(u, 0xA0, titulo); por(u, 0xAC, codigo); u[0xB2] = 0x96; return u; }
@@ -83,17 +82,9 @@ describe('tela', () => {
   });
 });
 
-/** O pedaço do D1 que a função usa, sobre o SQLite do Node. */
-function d1() {
-  const db = new DatabaseSync(':memory:');
-  db.exec(readFileSync(new URL('../tools/pedidos.sql', import.meta.url), 'utf8'));
-  const prepare = (sql, args = []) => ({ bind: (...a) => prepare(sql, a), run: async () => db.prepare(sql).run(...args), first: async () => db.prepare(sql).get(...args) ?? null });
-  return { db, prepare, batch: l => Promise.all(l.map(x => x.run())) };
-}
-
 describe('função que recebe', () => {
   let banco;
-  beforeEach(() => { banco = d1(); });
+  beforeEach(() => { banco = d1('pedidos'); });
   const mandar = (corpo, { ip = '203.0.113.7', origem = 'https://savdex.pages.dev', env = { PEDIDOS: banco } } = {}) => onRequestPost({
     env, request: new Request('https://savdex.pages.dev/api/pedidos', { method: 'POST', headers: { ...(origem && { origin: origem }), 'cf-connecting-ip': ip }, body: typeof corpo === 'string' ? corpo : JSON.stringify({ tamanho: 131072, ...corpo }) }),
   });

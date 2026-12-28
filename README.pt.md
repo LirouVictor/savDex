@@ -68,7 +68,7 @@ O save é lido no seu aparelho e **não é enviado para nenhum servidor**. O app
 | **GBA** | Ruby / Sapphire, Emerald, FireRed / LeafGreen |
 | **DS** | Diamond / Pearl, Platinum, HeartGold / SoulSilver, Black / White, Black 2 / White 2 |
 
-Seu jogo não está na lista? Em **Seu save funciona?**, na tela inicial, confira se o save abre. Se não abrir, dá para pedir suporte ali mesmo.
+Seu jogo não está na lista? Em **Pedir um jogo**, na tela inicial, confira se o save abre. Se não abrir, dá para pedir suporte ali mesmo.
 
 ### Como abrir o save
 

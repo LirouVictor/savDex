@@ -68,7 +68,7 @@ La partida se lee en tu dispositivo y **no se envía a ningún servidor**. La ap
 | **GBA** | Ruby / Sapphire, Emerald, FireRed / LeafGreen |
 | **DS** | Diamond / Pearl, Platinum, HeartGold / SoulSilver, Black / White, Black 2 / White 2 |
 
-¿Tu juego no está en la lista? En **¿Funciona tu partida?**, en la pantalla de inicio, comprueba si la partida se abre. Si no se abre, puedes pedir compatibilidad allí mismo.
+¿Tu juego no está en la lista? En **Pedir un juego**, en la pantalla de inicio, comprueba si la partida se abre. Si no se abre, puedes pedir compatibilidad allí mismo.
 
 ### Cómo abrir la partida
 

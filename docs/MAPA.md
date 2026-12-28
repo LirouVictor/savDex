@@ -26,7 +26,8 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Aviso de erro ao abrir | `src/Janelas.jsx` |
 | Save de exemplo | `src/demo/demo.js` |
 | "Seu save funciona?" (`#funciona`): conferir save ou ROM e pedir suporte | `src/pedido/Tela.jsx`; o que se tira do arquivo, em `src/pedido/arquivo.js`; quem abre, `mostrarFunciona` em `src/main.js` |
-| Receber e guardar os pedidos de jogos | `functions/api/pedidos.js`, `tools/pedidos.sql` ([PEDIDOS.md](PEDIDOS.md)) |
+| Relatar um bug (`#bug`) e sugerir um recurso (`#ideia`) | `src/pedido/Recado.jsx`; os tamanhos, em `src/pedido/limites.js`; as peças que divide com o pedido de jogo, em `src/pedido/pecas.jsx`; quem abre, `mostrarFunciona` em `src/main.js` |
+| Receber e guardar pedidos de jogos, bugs e sugestões | `functions/api/pedidos.js`, `functions/api/recados.js`, `functions/comum.js`; tabelas em `tools/pedidos.sql` e `tools/recados.sql` ([PEDIDOS.md](PEDIDOS.md)) |
 
 ## Página do save
 

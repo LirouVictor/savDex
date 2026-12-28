@@ -51,9 +51,12 @@ import Base from '../layouts/Base.astro';
         <p class="hint" data-i18n>O exemplo é um save do Quetzal com Pokémon fictícios. Uma cópia do último save aberto fica neste navegador para abrir sozinha na próxima visita.</p>
       </div>
       <div class="win">
-        <h2 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#lupa"/></svg><span data-i18n>Seu save funciona?</span></h2>
-        <p data-i18n>Confira se o jogo abre aqui e peça os que faltam.</p>
-        <div class="home-acoes"><a class="btn btn-ghost" href="#funciona" data-i18n>Conferir ou pedir um jogo</a></div>
+        <h2 class="pixel" data-i18n>Falta alguma coisa?</h2>
+        <nav class="fale" aria-label="Pedidos, bugs e sugestões" data-i18n-attr="aria-label">
+          <a href="#funciona"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#jogo"/></svg><span><b data-i18n>Pedir um jogo</b><small data-i18n>Teste seu save antes</small></span></a>
+          <a href="#bug"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#bug"/></svg><span><b data-i18n>Relatar um bug</b><small data-i18n>Algo que não funciona</small></span></a>
+          <a href="#ideia"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#ideia"/></svg><span><b data-i18n>Sugerir um recurso</b><small data-i18n>Sua ideia para o site</small></span></a>
+        </nav>
       </div>
       <div class="supported">
         <h2 class="pixel" data-i18n>Jogos suportados</h2>
@@ -81,6 +84,7 @@ import Base from '../layouts/Base.astro';
   <footer class="foot">
     <nav class="foot-links" aria-label="Sobre o savDex" data-i18n-attr="aria-label">
       <a href="#novidades" class="news-link"><span data-i18n>Novidades</span></a>
+      <a href="#bug" data-i18n>Relatar um bug</a>
       <a href="#privacidade" data-i18n>Privacidade</a>
       <a href="#termos" data-i18n>Termos de uso</a>
     </nav>
