@@ -8,6 +8,7 @@ export const NEWS = [
   {
     date: '2026-12-27',
     pt: [
+      'Pokémon do dia: a tela inicial agora passa por todos os Pokémon, em ordem embaralhada, em vez de repetir uma lista de 70 conhecidos.',
       'Espanhol: "Item" agora aparece como "Objeto" na ficha do Pokémon do save, nos times da Dex geral e na parte com IA. No PC, o texto do campo de busca não fica mais cortado no celular.',
       'Contagem de uso: o savDex passa a somar, por dia, quais jogos e funções são usados, sem identificar ninguém e sem enviar nada de dentro do save. Dá para desligar nas Configurações, e a Privacidade diz tudo o que vai.',
       'Seu save funciona?: na tela inicial, confira se um save abre no savDex e, se não abrir, peça o jogo. O pedido já vem preenchido com o que dá para ler do save ou da ROM, e nenhum dos dois é enviado.',
@@ -45,6 +46,7 @@ export const NEWS = [
       'Dex geral: Kleavor, Ursaluna e outros Pokémon ligados a Hisui não travam mais a página ao escolher a geração 8.',
     ],
     en: [
+      'Pokémon of the day: the home screen now goes through every Pokémon, in shuffled order, instead of repeating a list of 70 well-known ones.',
       'Spanish: "Item" now shows as "Objeto" on the save Pokémon page, in the Full Dex teams and in the AI section. In the PC, the search field text is no longer cut off on phones.',
       'Usage count: savDex now adds up, per day, which games and features are used, without identifying anyone and without sending anything inside the save. You can turn it off in Settings, and Privacy lists everything that is sent.',
       'Does your save work?: on the home screen, check whether a save opens in savDex and, if it does not, request the game. The request comes filled in with what can be read from the save or the ROM, and neither of them is sent.',
@@ -82,6 +84,7 @@ export const NEWS = [
       'Full Dex: Kleavor, Ursaluna and other Pokémon tied to Hisui no longer break the page when generation 8 is chosen.',
     ],
     es: [
+      'Pokémon del día: la pantalla de inicio ahora pasa por todos los Pokémon, en orden mezclado, en vez de repetir una lista de 70 conocidos.',
       'Español: "Item" ahora aparece como "Objeto" en la ficha del Pokémon de la partida, en los equipos de la Dex general y en la parte con IA. En el PC, el texto del campo de búsqueda ya no se corta en el móvil.',
       'Recuento de uso: savDex ahora suma, por día, qué juegos y funciones se usan, sin identificar a nadie y sin enviar nada de lo que hay dentro de la partida. Se puede desactivar en Ajustes, y Privacidad dice todo lo que se envía.',
       '¿Funciona tu partida?: en la pantalla de inicio, comprueba si una partida se abre en savDex y, si no se abre, pide el juego. La petición ya viene rellena con lo que se puede leer de la partida o de la ROM, y ninguna de las dos se envía.',

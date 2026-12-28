@@ -328,6 +328,9 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
 /* Seta de "abre outra página" */
 .seta, .facts-grid > div:has(dd a, dd .tip-btn:first-child)::after { flex: none; width: 8px; height: 12px; background: currentColor; clip-path: var(--seta); }
 @media (max-width: 379px) { .dia { grid-template-columns: minmax(0, 1fr) 128px; padding-inline: 16px; } .dia-f { width: 128px; height: 128px; } .dia-f img { width: 128px; height: 128px; } .dia-t > b { font-size: 1.25rem; } }
+/* Palavra de 11 letras ou mais (Brambleghast) passava por baixo do sprite */
+@media (max-width: 419px) { .dia-t > .longo { font-size: 1.25rem; } }
+@media (max-width: 349px) { .dia-t > .longo { font-size: 1rem; } }
 @media (min-width: 768px) { .dia { margin: 0 0 4px; padding-inline: 24px; clip-path: var(--degrau); } }
 .home-acoes { display: grid; gap: 10px; justify-items: start; }
 .home-acoes .btn { width: calc(100% - 6px); text-align: center; }
