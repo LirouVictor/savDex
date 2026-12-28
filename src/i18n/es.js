@@ -1991,6 +1991,7 @@ export default {
   'Pokédex do jogo': 'Pokédex del juego',
   'Enviar': 'Enviar',
   'Vão só os dados desta tela e o idioma do site. O save fica no seu aparelho.': 'Solo se envían los datos de esta pantalla y el idioma del sitio. La partida se queda en tu dispositivo.',
+  'Não escreva senhas nem dados pessoais.': 'No escribas contraseñas ni datos personales.',
   'Recebido, obrigado': 'Recibido, gracias',
   'Não dá para responder por aqui. O que for corrigido aparece nas Novidades.': 'No es posible responder por aquí. Lo que se corrija aparece en Novedades.',
   'Não dá para responder por aqui. O que for feito aparece nas Novidades.': 'No es posible responder por aquí. Lo que se añada aparece en Novedades.',

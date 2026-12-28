@@ -78,7 +78,7 @@ export function Recado({ tipo, jogo = '', lugar = null, volta }) {
       </dl> : null}
       <Escondido campo={site} />
       <Enviar estado={estado} erros={ERROS}>{t('Enviar')}</Enviar>
-      <p class="hint">{t('Vão só os dados desta tela e o idioma do site. O save fica no seu aparelho.')}</p>
+      <p class="hint">{t('Vão só os dados desta tela e o idioma do site. O save fica no seu aparelho.')} {t('Não escreva senhas nem dados pessoais.')}</p>
     </form></section>
   </>);
 }

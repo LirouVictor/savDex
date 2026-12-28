@@ -103,6 +103,15 @@ describe('função que recebe', () => {
     expect({ ...linhas()[0] }).toMatchObject({ tipo: 'ideia', texto: 'Mochila', navegador: null, tela: null, lugar: null, repetir: null });
     expect(JSON.stringify(linhas())).not.toContain('AAAA');
   });
+  it('SQL no texto é guardado como texto, em todos os campos, e não mexe no banco', async () => {
+    const sql = "x'); DROP TABLE recados; DELETE FROM pedidos; --", tudo = { texto: sql, repetir: sql, jogo: sql, lugar: sql, navegador: sql, tela: sql, idioma: sql };
+    await mandar({ jogo: 'Gaia', tamanho: 131072 }, { funcao: pedirJogo });
+    expect((await mandar(tudo)).status).toBe(200);
+    expect((await mandar({ ...tudo, tipo: sql })).status).toBe(400);
+    expect((await mandar({ jogo: sql, versao: sql, pagina: sql, console: sql, codigo: sql, base: sql, titulo: sql, sha1: sql, idioma: sql, tamanho: 131072 }, { funcao: pedirJogo })).status).toBe(200);
+    expect({ ...linhas()[0] }).toMatchObject({ texto: sql, repetir: sql, jogo: sql, lugar: null, idioma: null });
+    expect(banco.db.prepare('SELECT jogo FROM pedidos ORDER BY id').all().map(x => x.jogo)).toEqual(['Gaia', sql]);
+  });
   it('sem o banco ou sem a tabela, avisa em vez de quebrar', async () => {
     expect((await mandar({ texto: 'Sumiu tudo' }, { env: {} })).status).toBe(503);
     vi.spyOn(console, 'error').mockImplementationOnce(() => {});

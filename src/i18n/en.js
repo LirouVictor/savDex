@@ -1801,6 +1801,7 @@ export default {
   'Pokédex do jogo': 'Game Pokédex',
   'Enviar': 'Send',
   'Vão só os dados desta tela e o idioma do site. O save fica no seu aparelho.': 'Only the details on this screen and the site language are sent. The save stays on your device.',
+  'Não escreva senhas nem dados pessoais.': 'Don’t write passwords or personal data.',
   'Recebido, obrigado': 'Got it, thank you',
   'Não dá para responder por aqui. O que for corrigido aparece nas Novidades.': 'We can’t reply here. Fixes show up in What’s new.',
   'Não dá para responder por aqui. O que for feito aparece nas Novidades.': 'We can’t reply here. What gets added shows up in What’s new.',
