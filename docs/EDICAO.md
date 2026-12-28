@@ -1,0 +1,57 @@
+# Edição de save
+
+Código: `src/editor/`, um arquivo por jogo. Nenhuma tela usa essa pasta ainda: no site, o app continua só lendo.
+
+## A regra
+
+**Um campo só fica editável, em cada jogo, depois de passar nos dois níveis de teste.** O resto continua só para leitura, e `editQuetzal` recusa a mudança com erro claro.
+
+| Nível | Comando | O que prova | Quando roda |
+|---|---|---|---|
+| Rápido | `npm test` (`test/editor-*.test.js`) | só muda o que devia mudar, o arquivo reabre com os valores novos e valor inválido é recusado | em todo PR, com save sintético |
+| No jogo | `npm run test:jogo` (`test-jogo/`) | o jogo abre o save editado, mostra os valores, salva por cima, e o savDex lê o resultado | na máquina de quem mexeu, antes de entregar mudança em `src/editor/`, `test-jogo/` ou no leitor do jogo |
+
+O segundo nível não roda no GitHub, porque a ROM e os saves não podem ir para o repositório. Diga no PR se ele rodou e com que resultado. Sem a ROM, o save ou o emulador, ele **falha** e diz o que falta: teste pulado pareceria aprovado.
+
+## Situação
+
+| Jogo | Conferido no jogo | Falta |
+|---|---|---|
+| Quetzal (Alpha 9 PT-BR) | dinheiro; na equipe: nível, IVs, EVs, natureza, golpes e habilidade, com experiência, stats, HP e PP refeitos quando a mudança os afeta | Pokémon do PC, item. A fêmea e a segunda posição da equipe foram conferidas num Meowth copiado dentro do save, e não num save que já fosse assim |
+
+## Preparar o ambiente
+
+```
+apt install gcc libmgba-dev libpng-dev
+npm run test:jogo                  # tudo
+npm run test:jogo -- -t dinheiro   # só um trecho
+```
+
+| Arquivo | Onde pôr | Ou a variável |
+|---|---|---|
+| ROM do Quetzal PT-BR (Alpha 9) | `fixtures/rom/`, com "quetzal" no nome | `QUETZAL_ROM` |
+| Save em que o jogador pode abrir o menu logo ao entrar, com um Meowth macho e shiny de nível 100 sozinho na equipe | `fixtures/quetzal-meowth.sav` | `QUETZAL_SAVE_JOGO` |
+
+Os dois são do autor e estão nos arquivos do projeto dele, fora do repositório: peça a ele. As telas da última execução ficam em `node_modules/.cache/test-jogo/`, uma pasta por teste; quando algo falhar, olhe a foto antes de mexer no código.
+
+## Acrescentar um campo
+
+1. Escreva em `test/editor-quetzal.test.js` o que a pessoa espera, como cenário: "Dado um Meowth macho, quando mudo a natureza, então ele continua macho". O valor esperado vem de fora do código: conta feita à mão ou número que o jogo mostrou.
+2. Veja o teste falhar, programe em `src/editor/quetzal.js` até passar.
+3. Escreva o mesmo cenário em `test-jogo/quetzal.test.js`. Se o campo aparece em outra tela, acrescente o caminho ao roteiro e a leitura em `test-jogo/quetzal.js`.
+4. Desenho novo na tela (letra ou palavra) dá erro com o código dele. Confira a foto no olho e só então ponha em `test-jogo/letras.json`, que guarda códigos, nunca a imagem da letra.
+5. Atualize a tabela Situação.
+
+Jogo novo segue o mesmo caminho, com `src/editor/<jogo>.js`, `test-jogo/<jogo>.js` (roteiro e telas) e os dois testes. `emulador.js` e `tela.js` servem para qualquer jogo de GBA.
+
+## Cuidados ao gravar
+
+- O jogo não refaz os stats salvos ao abrir. Mudou IV, EV ou natureza, grave os stats e o HP junto.
+- Trocar golpes ou habilidade não refaz os stats: num save já mexido por fora, os salvos podem estar desatualizados, e mudariam sem a pessoa pedir.
+- A experiência de cada nível vem da tabela da ROM (`mediumSlow`), que não é a fórmula: com a da fórmula, o jogo pode baixar um nível ao refazer a conta.
+- Golpe novo entra com o PP máximo; o que o Pokémon já sabia mantém o que tinha.
+- O editor aceita qualquer golpe da ROM, mesmo que a espécie não o aprenda, porque o jogo aceita. Quem avisa é a tela.
+- O PID guarda mais de uma coisa: ver a armadilha da natureza em [RESTRICOES.md](RESTRICOES.md).
+- Só o slot mais novo muda; o outro fica como estava, e o checksum da seção é refeito.
+- O arquivo pode ter bytes depois do save (o mGBA guarda 16): eles são mantidos.
+- Save com checksum errado não é editado.

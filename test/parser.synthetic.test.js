@@ -241,8 +241,10 @@ suite('describe', () => {
 suite('levelFromExp (Medium Slow)', () => {
   it('converte experiência em nível', () => {
     expect(levelFromExp(0)).toBe(1);
-    expect(levelFromExp(135)).toBe(5);
-    expect(levelFromExp(134)).toBe(4);
+    // Tabela da ROM: o nível 5 pede 140 (a fórmula daria 135), e o 2 pede 30
+    expect(levelFromExp(140)).toBe(5);
+    expect(levelFromExp(139)).toBe(4);
+    expect(levelFromExp(20)).toBe(1);
     expect(levelFromExp(1059860)).toBe(100);
     expect(levelFromExp(2_000_000)).toBe(100);
     expect(mediumSlow(100)).toBe(1059860);
