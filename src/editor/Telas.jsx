@@ -12,7 +12,8 @@ import { LinhaGolpe } from '../pecas/Linhas.jsx';
 import { BarraDaJanela, BarraDoDetalhe, Icone, nomeDe } from '../save/pecas.jsx';
 import { STAT_NOME } from '../ui/stats-barra.js';
 import { camposDe, golpesDaEspecie, habilidadesDe, linhasDoPokemon, mudancaDe, nomeDaNatureza, statsCom } from './mudancas.js';
-import { LIMITS } from './quetzal.js';
+import { LIMITS } from './comum.js';
+import { editorDe } from './jogos.js';
 
 const STRUGGLE = 165; // o jogo o usa sozinho quando acaba o PP: não é golpe de se ter
 const quando = ms => new Date(ms).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' });
@@ -51,8 +52,8 @@ function EscolherGolpe({ m, T, tem, baixarDex, escolher, tirar }) {
   const dex = useCarregar(baixarDex);
   const q = semAcento(busca.trim());
   const todos = [];
-  T.quetzal.moveData.forEach((dado, id) => {
-    if (!id || !dado || id === STRUGGLE || tem.includes(id)) return;
+  editorDe(T).golpes(T).forEach(id => {
+    if (id === STRUGGLE || tem.includes(id)) return;
     const info = moveInfo(id, T);
     if (info.known && semAcento(info.name).includes(q)) todos.push({ id, ...info });
   });
@@ -71,7 +72,8 @@ function EscolherGolpe({ m, T, tem, baixarDex, escolher, tirar }) {
     </section>
     {!q ? <p class="hint">{t('Para outro golpe do jogo, busque pelo nome.')}</p> : outros.length && !(dex.dados == null && !dex.erro) ? (
       <section class="dsec"><h3>{t('Outros golpes do jogo')}</h3>
-        {dele ? <p class="ed-aviso"><b>{t('{nome} não aprende estes por nível, tutor ou ovo.', { nome })}</b> {t('O jogo aceita, mas o Pokémon deixa de ser legítimo.')}</p> : null}
+        {dele ? <p class="ed-aviso">{dex.dados.dex.egg ? <><b>{t('{nome} não aprende estes por nível, tutor ou ovo.', { nome })}</b> {t('O jogo aceita, mas o Pokémon deixa de ser legítimo.')}</>
+          : <><b>{t('{nome} não aprende estes por nível.', { nome })}</b> {t('O savDex ainda não lê quem aprende por TM, tutor ou ovo neste jogo. Se não for um desses, o jogo aceita, mas o Pokémon deixa de ser legítimo.')}</>}</p> : null}
         <ul class="results">{outros.slice(0, nOutros).map(linha)}</ul><MostrarMais n={nOutros} total={outros.length} mais={maisOutros} passo={30} />
       </section>) : null}
   </>);
@@ -107,7 +109,8 @@ export function EditarPokemon({ original, atual, T, janela, baixarDex, pronto, f
     </>);
   }
   const mudanca = mudancaDe(original, c), n = mudanca ? linhasDoPokemon(original, mudanca, T).length : 0;
-  const stats = statsCom(original, c), soma = BASE_ORDER.reduce((s, k) => s + c.evs[k], 0), sobra = soma - LIMITS.evTotal;
+  const { evTotal } = editorDe(T).limites;
+  const stats = statsCom(original, c), soma = BASE_ORDER.reduce((s, k) => s + c.evs[k], 0), sobra = soma - evTotal;
   const evsErrados = !!(mudanca && mudanca.evs) && sobra > 0;
   const todos = v => Object.fromEntries(BASE_ORDER.map(k => [k, v]));
   return (<>
@@ -130,9 +133,9 @@ export function EditarPokemon({ original, atual, T, janela, baixarDex, pronto, f
               <Numero aria-label={`EV ${STAT_NOME[i]}`} valor={c.evs[k]} max={LIMITS.ev} mudar={v => mudar({ evs: { ...c.evs, [k]: v } })} /></li>
           );
         })}</ul>
-        <p class="ed-total"><span>{t('EVs usados')}</span><b>{soma}/{LIMITS.evTotal}</b></p>
-        <div class={`ed-regua${sobra > 0 ? ' passou' : ''}`} aria-hidden="true"><i style={`width:${Math.min(100, (soma / LIMITS.evTotal) * 100)}%`} /></div>
-        {evsErrados ? <p class="ed-aviso" role="status">{t('Tire {n} EVs: o jogo aceita até {total} no total.', { n: sobra, total: LIMITS.evTotal })}</p> : null}
+        <p class="ed-total"><span>{t('EVs usados')}</span><b>{soma}/{evTotal}</b></p>
+        <div class={`ed-regua${sobra > 0 ? ' passou' : ''}`} aria-hidden="true"><i style={`width:${Math.min(100, (soma / evTotal) * 100)}%`} /></div>
+        {evsErrados ? <p class="ed-aviso" role="status">{t('Tire {n} EVs: o jogo aceita até {total} no total.', { n: sobra, total: evTotal })}</p> : null}
         <div class="ed-dupla"><button class="btn btn-ghost btn-small" type="button" onClick={() => mudar({ ivs: todos(LIMITS.iv) })}>{t('IVs em 31')}</button>
           <button class="btn btn-ghost btn-small" type="button" onClick={() => mudar({ evs: todos(0) })}>{t('Zerar EVs')}</button></div>
       </section>

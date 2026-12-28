@@ -40,6 +40,12 @@ suite('Pokémon Unbound: leitura', () => {
     expect(Object.values(a.stats)).toEqual([272, 359, 156, 273, 167, 156]);
   });
 
+  it('o nível do PC segue a tabela de experiência da ROM, que não é a da fórmula em todas as curvas', () => {
+    const SHEDINJA = 303;
+    const pc = Object.fromEntries([276914, 276915].map((exp, i) => [i, { pid: 0x11, otId, species: SHEDINJA, exp }]));
+    expect(loadSave(makeUnboundSave({ trainer, pc }), T, G, U).data.pc.boxes[0].slots.map(m => m.level)).toEqual([69, 70]);
+  });
+
   it('PC de 58 bytes: golpes de 10 bits, PP pelos PP Ups, IVs, habilidade oculta, formas e caixa 25', () => {
     const { data } = loadSave(save, T, G, U);
     expect(data.pc.boxes).toHaveLength(25);

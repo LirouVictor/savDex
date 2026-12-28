@@ -28,6 +28,9 @@ import { contar } from './uso/contar.js';
 
 let state = null;
 
+/** Os jogos com edição conferida (docs/EDICAO.md). Do Unbound, só a versão 2.1: a mais nova mudou espécies. */
+const jogoEditavel = game => game.id === 'quetzal' || (game.id === 'unbound' && game.note === '2.1');
+
 /** Conta o uso de uma função (docs/USO.md). No save de exemplo, não. */
 const usou = f => { if (state.persist) contar(`funcao:${f}`); };
 
@@ -47,7 +50,7 @@ export async function openSave(buffer, fileName, opts = {}) {
   const all = [...data.party, ...data.pc.boxes.flatMap(b => b.slots)];
   // persist = save do usuário (não o de exemplo): guarda o histórico e permite salvar equipes
   state = { data, fileName, all, persist: !!opts.history, key: saveKey(data), buffer, original: data, mudancas: null, arquivo: opts.arquivo || null };
-  state.podeEditar = data.game.id === 'quetzal' && !unwrap(buffer).container;
+  state.podeEditar = jogoEditavel(data.game) && !unwrap(buffer).container;
   render();
   if (opts.history) {
     setupHistory(buffer).catch(e => console.error(e));

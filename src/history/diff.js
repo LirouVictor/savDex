@@ -8,7 +8,8 @@
 //   Pokémon com a mesma assinatura são pareados pela mesma espécie e pela experiência mais próxima.
 //   IVs, natureza e habilidade podem mudar no jogo (itens de treino): quem sobra é pareado de novo pela
 //   espécie, Poké Ball, shiny e gênero (e, se a espécie mudou, pela mesma posição), com a experiência sem
-//   diminuir; esses aparecem como "treinados". (Nos jogos com PID, PID diferente é sempre outro Pokémon.)
+//   diminuir; esses aparecem como "treinados". (Nos jogos com PID, PID diferente é outro
+//   Pokémon, a não ser o que a edição do Unbound troca: ver o fim de `matchMons`.)
 // - Espécie diferente só vale como o mesmo Pokémon se a nova for uma evolução da antiga (tabela de evoluções da ROM,
 //   `evolutionCheck`) ou a mesma espécie em outra forma. Sem isso, dois Pokémon com a mesma assinatura (IVs todos 31
 //   com IV Max, mesma natureza, bola e gênero) viravam "evoluiu": um Golisopod que saiu aparecia como um Goodra de
@@ -74,11 +75,13 @@ const samePlace = (a, b) => a.location === b.location && a.boxIndex === b.boxInd
 
 /**
  * Pareia os mesmos Pokémon entre duas listas (regras no começo do arquivo).
+ * @param {string|undefined} jogo o ID do jogo (`game.id`)
  * @param {((from: number, to: number) => boolean)|null} [evolves] evolutionCheck: com ela, espécie diferente só pareia
  *   se for evolução (ou a mesma espécie em outra forma)
  * @returns {{ pairs: Array<[object, object]>, added: object[], removed: object[] }} added = só na nova; removed = só na antiga
  */
-export function matchMons(oldList, newList, quetzal, evolves = null) {
+export function matchMons(oldList, newList, jogo, evolves = null) {
+  const quetzal = jogo === 'quetzal';
   // Espécie diferente: só a evolução ou a mesma espécie em outra forma (sem a tabela, como antes)
   const related = (o, n) => o.speciesId === n.speciesId || !evolves || evolves(o.speciesId, n.speciesId)
     || !!(o.species && n.species && o.species.name === n.species.name);
@@ -117,11 +120,11 @@ export function matchMons(oldList, newList, quetzal, evolves = null) {
 
   // 2ª passada: o mesmo Pokémon com IVs, natureza ou habilidade mudados. Mesma espécie (ou, se mudou, a
   // mesma posição: evoluiu sem sair do lugar), mesma bola, shiny e gênero, experiência sem diminuir.
-  // Não vale entre dois Pokémon reconhecidos pelo PID (PID diferente = outro Pokémon).
+  // Não vale entre dois Pokémon reconhecidos pelo PID (PID diferente = outro Pokémon), a não ser com `mesmoComPid`.
   const byPid = m => !quetzal && m.pid !== undefined && !!m.ot;
-  const rematch = (fits, rank, expCai = false) => {
+  const rematch = (fits, rank, expCai = false, mesmoComPid = false) => {
     for (const n of [...added]) {
-      const cand = removed.filter(o => !(byPid(o) && byPid(n)) && looseKey(o) === looseKey(n) && (expCai || (o.exp ?? 0) <= (n.exp ?? 0)) && fits(o, n));
+      const cand = removed.filter(o => (mesmoComPid || !(byPid(o) && byPid(n))) && looseKey(o) === looseKey(n) && (expCai || (o.exp ?? 0) <= (n.exp ?? 0)) && fits(o, n));
       if (!cand.length) continue;
       const o = cand.reduce((a, b) => (rank(b, n) < rank(a, n) ? b : a));
       removed.splice(removed.indexOf(o), 1);
@@ -133,6 +136,12 @@ export function matchMons(oldList, newList, quetzal, evolves = null) {
   rematch((o, n) => samePlace(o, n) && related(o, n), (o, n) => n.exp - o.exp);
   // Editado aqui, o nível também pode baixar. Na equipe do Quetzal há PID, e a edição só mexe no byte baixo dele
   if (quetzal) rematch((o, n) => o.pid != null && n.pid != null && o.speciesId === n.speciesId && o.pid >>> 8 === n.pid >>> 8, () => 0, true);
+  // No Unbound a natureza nova traz outro PID, com a metade de cima igual, menos no shiny (src/editor/unbound.js): esse,
+  // só se continua no mesmo lugar da equipe
+  if (jogo === 'unbound') {
+    rematch((o, n) => byPid(o) && byPid(n) && o.speciesId === n.speciesId && o.ot.tid === n.ot.tid && o.ot.sid === n.ot.sid
+      && (o.pid >>> 16 === n.pid >>> 16 || (n.shiny && n.location === 'party' && samePlace(o, n))), () => 0, true, true);
+  }
   return { pairs, added, removed };
 }
 
@@ -142,8 +151,7 @@ export function matchMons(oldList, newList, quetzal, evolves = null) {
  * @param {((from: number, to: number) => boolean)|null} [evolves] evolutionCheck(T) do jogo
  */
 export function diffSaves(before, after, evolves = null) {
-  const quetzal = !!(after.game && after.game.id === 'quetzal');
-  const { pairs, added, removed } = matchMons(allMons(before), allMons(after), quetzal, evolves);
+  const { pairs, added, removed } = matchMons(allMons(before), allMons(after), after.game?.id, evolves);
 
   const evolved = [], leveled = [], learned = [], trained = [];
   for (const [o, n] of pairs) {

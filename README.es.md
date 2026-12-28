@@ -24,7 +24,7 @@ savDex tiene dos partes, y cambias de una a otra en la parte de arriba de la pan
 - **Dex general**: Pokémon, movimientos, habilidades, tipos, objetos y naturalezas de los juegos oficiales, de la generación 1 a la 9. No necesita partida guardada.
 - **Partida**: abre el archivo de guardado de tu juego y mira el entrenador, el equipo y todas las cajas del PC. Funciona con los juegos oficiales de GBA y DS y con los ROM hacks Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Heart and Soul, Generation 3 Evolved y Super Emerald.
 
-La partida se lee en tu dispositivo y **no se envía a ningún servidor**. La app solo lee el archivo, salvo que edites una partida de Quetzal y toques **Guardar en el juego**; antes, guarda una copia del original.
+La partida se lee en tu dispositivo y **no se envía a ningún servidor**. La app solo lee el archivo, salvo que edites una partida de Quetzal o Unbound y toques **Guardar en el juego**; antes, guarda una copia del original.
 
 ## Dex general
 

@@ -9,6 +9,9 @@ import { Mudancas, Versoes } from '../src/history/Mudancas.jsx';
 import { mediumSlow } from '../src/parser/describe.js';
 import { makeSave } from './helpers/make-save.js';
 import { makeGen3Save } from './helpers/make-gen3.js';
+import { makeUnboundSave } from './helpers/make-unbound.js';
+import { editUnbound } from '../src/editor/unbound.js';
+import U from '../src/data/unbound.json';
 import T from '../src/data/tables.js';
 import G from '../src/data/gen3.json';
 
@@ -76,7 +79,7 @@ suite('histórico: comparação entre versões do save', () => {
     // Evolução de verdade continua valendo, com a mesma assinatura
     const c = load({ pc: { 16: { species: 767, exp: mediumSlow(20), ivs: ivs(31), nature: 3, ball: 1 } } });
     expect(diffSaves(c, b, evolves).evolved.map(e => [e.from.species.name, e.to.species.name])).toEqual([['Wimpod', 'Golisopod']]);
-    expect(matchMons(c.pc.boxes[0].slots, a.pc.boxes[0].slots, true, evolves).pairs.map(([, n]) => n.species.name)).toEqual(['Golisopod']);
+    expect(matchMons(c.pc.boxes[0].slots, a.pc.boxes[0].slots, 'quetzal', evolves).pairs.map(([, n]) => n.species.name)).toEqual(['Golisopod']);
   });
 
   it('ordem pelo tempo de jogo: o save mais antigo aberto por último continua como "antes"', () => {
@@ -162,11 +165,26 @@ suite.skipIf(!existsSync(OLD) || !existsSync(NEW))('histórico com saves reais d
       expect(d.trained.map(e => e.mon.species.name).sort()).toEqual(['Dragonite', 'Pelipper', 'Serperior']);
     }
   });
+});
 
+suite('histórico depois da edição de save', () => {
   it('Dado um Pokémon da equipe editado aqui, com outra natureza e nível mais baixo, então ele aparece como treinado, e não como "novo" e "saiu"', () => {
-    const mon = { species: 25, level: 50, exp: mediumSlow(50), pid: 0x1200, ivs: ivs(20), stats: [1, 1, 1, 1, 1, 1], moves: [[TACKLE, 35]] };
-    const d = diffSaves(load({ party: [mon] }), load({ party: [{ ...mon, pid: 0x120D, level: 30, exp: mediumSlow(30) }] }));
+    const mon = { species: 25, level: 50, exp: mediumSlow(50), pid: 0x1200, ivs: ivs(20), stats: [105, 70, 55, 105, 65, 65], moves: [[TACKLE, 35]] };
+    const d = diffSaves(load({ party: [mon] }), load({ party: [{ ...mon, pid: 0x120D, level: 30, exp: mediumSlow(30), stats: [67, 44, 35, 71, 36, 41] }] }));
     expect([d.added, d.removed]).toEqual([[], []]);
     expect(d.trained).toHaveLength(1);
+  });
+
+  // No Unbound a natureza sai do PID, que é também o que reconhece o Pokémon
+  it('Dado um Pokémon do Unbound editado aqui, shiny ou não, então ele aparece como treinado; outro da mesma espécie é "novo"', () => {
+    const otId = 0x00DE006F, le = b => loadSave(b, T, G, U).data;
+    const mon = pid => ({ pid, otId, species: 133, level: 50, exp: 125000, ivs: ivs(20), moves: [[TACKLE, 35]] });
+    const save = pid => makeUnboundSave({ trainer, party: [mon(pid)] });
+    for (const pid of [0x12345678, 0x5678 | (0x5678 ^ 0x6F ^ 0xDE) << 16]) {
+      const d = diffSaves(le(save(pid)), le(editUnbound(save(pid), { party: [{ slot: 1, nature: 'Jolly', level: 30 }] }, { ...T, unbound: U })));
+      expect([d.added, d.removed, d.trained.length]).toEqual([[], [], 1]);
+    }
+    const outro = diffSaves(le(save(0x12345678)), le(save(0x22345678)));
+    expect([outro.added.length, outro.removed.length]).toEqual([1, 1]);
   });
 });

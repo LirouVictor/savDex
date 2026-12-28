@@ -53,12 +53,17 @@ function lookup(table, rows, what) {
   return found;
 }
 
-/** Número escrito na área; cada algarismo é um desenho separado. */
-export function readNumber(screen, area, colors, table) {
+function readDigits(screen, area, colors, table) {
   const digits = pieces(ink(screen, area, colors)).map(p => lookup(table, crop(p), `número em ${area}`));
   if (!digits.length) throw new Error(`Nenhum número em ${area}: a tela não é a esperada.`);
-  return Number(digits.join(''));
+  return digits.join('');
 }
+
+/** Número escrito na área; cada algarismo é um desenho separado. */
+export const readNumber = (...args) => Number(readDigits(...args));
+
+/** Dois números separados por uma barra, como "35/48". */
+export const readPair = (...args) => readDigits(...args).split('/').map(Number);
 
 /** Palavra ou símbolo inteiro da área, como um desenho só. */
 export function readWord(screen, area, colors, table) {

@@ -46,8 +46,7 @@ export const teamSig = team => team.members.map(m => [m.location, m.boxIndex, m.
  * @returns {Array<{ saved: object, now: object|null }>} now = o Pokémon no save (null se não foi achado)
  */
 export function locateTeam(team, data, evolves = null) {
-  const quetzal = !!(data.game && data.game.id === 'quetzal');
-  const { pairs } = matchMons(team.members, allMons(data), quetzal, evolves);
+  const { pairs } = matchMons(team.members, allMons(data), data.game?.id, evolves);
   const found = new Map(pairs);
   return team.members.map(saved => ({ saved, now: found.get(saved) || null }));
 }
