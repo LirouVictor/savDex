@@ -113,6 +113,24 @@ const GAME_CONTEXT = {
     '- O Journey tem golpes próprios e pode ter mudado espécies; confie nos tipos e dados enviados, não na sua memória.',
     '- Só uma megaevolução pode ser usada por batalha.',
   ],
+  heartsoul: [
+    'Pokémon Heart and Soul, uma ROM hack de Pokémon Emerald com engine expandida, ambientada em Johto e Kanto',
+    '(tipo Fairy, divisão físico/especial por golpe, megaevoluções, Pokémon até a geração 9 e formas regionais).',
+    '- Este hack pode ter mudado espécies, habilidades e golpes; confie nos tipos e dados enviados, não na sua memória.',
+    '- Só uma megaevolução pode ser usada por batalha.',
+  ],
+  gen3evolved: [
+    'Pokémon Generation 3 Evolved, uma ROM hack de Pokémon FireRed com engine expandida, que começa em Kanto',
+    '(tipo Fairy, divisão físico/especial por golpe, megaevoluções, Pokémon até a geração 9 e formas regionais).',
+    '- Este hack pode ter mudado espécies, habilidades e golpes; confie nos tipos e dados enviados, não na sua memória.',
+    '- Só uma megaevolução pode ser usada por batalha.',
+  ],
+  superemerald: [
+    'Pokémon Super Emerald, uma ROM hack de Pokémon Emerald com engine expandida, que começa em Hoenn e tem outras regiões',
+    '(tipo Fairy, divisão físico/especial por golpe, megaevoluções, Pokémon até a geração 9 e formas regionais).',
+    '- Este hack pode ter mudado espécies, habilidades e golpes; confie nos tipos e dados enviados, não na sua memória.',
+    '- Só uma megaevolução pode ser usada por batalha.',
+  ],
   unbound: [
     'Pokémon Unbound, uma ROM hack de Pokémon FireRed com o motor CFRU',
     '(tipo Fairy, divisão físico/especial por golpe, megaevoluções, Pokémon até a geração 8 e formas regionais).',

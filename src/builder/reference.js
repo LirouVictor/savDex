@@ -25,8 +25,8 @@ import { EXPANSION_GAMES } from '../parser/expansion.js';
 /**
  * Formatos de referência de cada jogo (só Singles) e a geração das mecânicas de cada jogo. Cada jogo só recebe equipes da
  * geração dele (decisão do autor: equipe de outra geração usa golpes, habilidades e regras que o jogo não tem). Quetzal,
- * SoulGold, Emerald Imperium e Journey são do pokeemerald-expansion, com as mecânicas da Gen 9 (Fairy, golpes e espécies até a Gen 9): Gen 9. Os
- * oficiais e o Unbound entram quando as tabelas da geração deles forem importadas (Gen 3: Emerald, FR/LG, R/S; Gen 4:
+ * SoulGold e os outros de EXPANSION_GAMES são do pokeemerald-expansion, com as mecânicas da Gen 9 (Fairy, golpes e espécies até
+ * a Gen 9): Gen 9. Os oficiais e o Unbound entram quando as tabelas da geração deles forem importadas (Gen 3: Emerald, FR/LG, R/S; Gen 4:
  * D/P, Pt, HG/SS; Gen 5: B/W, B2/W2; Unbound: Gen 8 National Dex).
  */
 const GEN9 = ['gen9nationaldex', 'gen9nationaldexubers', 'gen9ou', 'gen9uu', 'gen9ru', 'gen9nu', 'gen9pu'];

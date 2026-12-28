@@ -1,6 +1,6 @@
 # savDex
 
-Site estático que abre saves de Pokémon no navegador (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Gen 3 oficial e DS), mostra treinador, equipe e PC, tem uma Dex do jogo e monta equipes a partir das do competitivo. Astro e Preact, publicado em <https://savdex.pages.dev/>. O autor (Victor) escreve em português: converse, comente o código e faça commits em português.
+Site estático que abre saves de Pokémon no navegador (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Heart and Soul, Generation 3 Evolved, Super Emerald, Gen 3 oficial e DS), mostra treinador, equipe e PC, tem uma Dex do jogo e monta equipes a partir das do competitivo. Astro e Preact, publicado em <https://savdex.pages.dev/>. O autor (Victor) escreve em português: converse, comente o código e faça commits em português.
 
 ## Antes de mexer
 

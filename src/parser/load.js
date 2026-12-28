@@ -24,6 +24,9 @@ export const SUPPORTED = [
   'Pokémon SoulGold (hack de Emerald; conferido no próprio jogo)',
   'Pokémon Emerald Imperium (1.3)',
   'Pokémon Journey (1.0)',
+  'Pokémon Heart and Soul (2.0)',
+  'Pokémon Generation 3 Evolved (1.1)',
+  'Pokémon Super Emerald (1.9)',
   'Pokémon Diamond / Pearl',
   'Pokémon Platinum',
   'Pokémon HeartGold / SoulSilver',
@@ -101,7 +104,7 @@ function checkQuetzal(data) {
  * @param {object} [U] tabelas do Unbound (src/data/unbound.json), só para saves do Unbound
  * @param {object} [N] tabelas dos jogos de DS (src/data/nds.json), só para saves de DS
  * @param {object} [Q] tabelas da ROM do Quetzal (src/data/quetzal.json): itens, golpes e espécies > 898
- * @param {object} [X] tabelas do hack do expansion (soulgold.json, imperium.json ou journey.json, conforme expansionId)
+ * @param {object} [X] tabelas do hack do expansion (soulgold.json, imperium.json, journey.json…, conforme expansionId)
  * @returns {{ data: object, T: object }} dados descritos e as tabelas que valem para esse jogo
  */
 export function loadSave(input, T, G, U = null, N = null, Q = null, X = null) {

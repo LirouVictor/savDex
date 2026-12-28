@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Gera as tabelas dos hacks feitos sobre o pokeemerald-expansion, lidas da ROM do jogador: um gerador só para a
-// família. Hoje: Emerald Imperium e Journey. (O SoulGold é anterior a este script, tem formato próprio e o
+// família. Os jogos estão em EXPANSION_GAMES. (O SoulGold é anterior a este script, tem formato próprio e o
 // gerador dele: build-soulgold.mjs.)
 //
 // A ROM NUNCA vai para o repositório (fica em fixtures/rom/, fora do git). Daqui só saem nomes e números.
@@ -12,13 +12,13 @@
 //     (tamanho dos blocos, equipe, flags, Pokédex), conferidas aqui com as que src/parser/expansion.js usa.
 //   - O tamanho de cada registro muda com a versão: sai da distância entre dois nomes conhecidos.
 //   - TM/HM: o golpe está no id secundário do item (1.10) ou numa lista de pares item + golpe (1.17).
-//   - Lugares: tabela que começa em Littleroot Town e Oldale Town (os jogos com mapa de Kanto a mantêm).
+//   - Lugares: tabela com Littleroot Town e Oldale Town em sequência (ou New Bark Town e Cherrygrove City, no Heart and Soul).
 // Evoluções: o 1.10 usa um método por jeito de evoluir; os mais novos, método + condições. Saem todas no
 // formato novo, o mesmo do soulgold.json, para o app ter um texto só (expansionEvoMethod, src/ui/evo-rom.js).
 // Formas: a da PokeAPI (sprite, nome no Showdown) pela Dex Nacional + tipos + stats.
 // Se algo não bater, o script para sem gravar.
 //
-// Uso: npm run expansion -- imperium|journey [rom.gba]   (precisa de rede para a PokeAPI)
+// Uso: npm run expansion -- <id do jogo> [rom.gba]   (precisa de rede para a PokeAPI)
 
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -36,7 +36,7 @@ const FORMS = path.join(ROOT, 'tools/expansion-forms.json'), LAST_FORM = 1488;
 const ROM_BASE = 0x08000000;
 const ROM_TYPES = [null, 'normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', null,
   'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy', null];
-const LAST_ICON = 898, CONDITIONS_END = 39, IF_IN_MAPSEC = 18;
+const LAST_ICON = 898, IF_FRIENDSHIP = 3, IF_IN_MAPSEC = 18, LAST_CONDITION = 38;
 const ABILITY_SIZE = 28; // nome (20) + ponteiro da descrição + valor e marcas
 
 const id = process.argv[2];
@@ -117,6 +117,13 @@ function modernEvolution(method, p, to, dark) {
   }
 }
 
+// O Heart and Soul escreve tudo em maiúsculas (BULBASAUR): fica a grafia de outro jogo da família, ou só a inicial maiúscula
+let spelling = new Map();
+const proper = name => {
+  if (!name || /[a-zà-ÿ]/.test(name.replace(/é/g, '')) || !/[A-Z]{2}/.test(name) || /^(TM|HM|PP)\d*$/.test(name)) return name;
+  return spelling.get(name.toUpperCase()) || name.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+};
+
 function tables(rom) {
   const u16 = o => rom.readUInt16LE(o), u32 = o => rom.readUInt32LE(o);
   const ptr = o => { const v = u32(o); return v >= ROM_BASE && v < ROM_BASE + rom.length ? v - ROM_BASE : -1; };
@@ -133,14 +140,15 @@ function tables(rom) {
 
   // Posições do save: as do leitor precisam ser as desta ROM
   const L = G.save;
-  const dexBytes = Math.ceil(L.dexBits / 8);
-  const same = { sb2: u32(0x188), sb1: u32(0x18C), partyCount: u32(0x190), party: u32(0x194), flags: u32(0x150), seen: u32(0x15C), caught: u32(0x15C) + dexBytes, dexBits: u32(0x170) & 0xFFFF, money: u32(0x1EC) - 8 };
+  const dexBytes = L.dexBytes ?? Math.ceil(L.dexBits / 8);
+  const same = { sb2: u32(0x188), sb1: u32(0x18C), partyCount: u32(0x190), party: u32(0x194), flags: u32(0x150), seen: u32(0x15C), caught: u32(0x15C) + dexBytes, ...(L.dexBytes ? {} : { dexBits: u32(0x170) & 0xFFFF }) };
+  if (u32(0x1EC)) same.money = u32(0x1EC) - 8; // o Generation 3 Evolved deixa este campo zerado
   const off = Object.keys(same).filter(k => same[k] !== L[k]);
   if (off.length) fail(`posições do save diferentes das de src/parser/expansion.js: ${off.map(k => `${k} 0x${same[k].toString(16)}`).join(', ')}`);
 
   // Tamanho do registro: onde o segundo nome conhecido aparece
   const stride = (label, nameAt, first, second) => {
-    for (let s = 16; s <= 512; s += 4) if (nameAt(s) === first && nameAt(2 * s) === second) return s;
+    for (let s = 16; s <= 512; s += 4) if (norm(nameAt(s)) === norm(first) && norm(nameAt(2 * s)) === norm(second)) return s;
     return fail(`${label} fora do lugar`);
   };
   const NAME = 0x2C;
@@ -149,7 +157,7 @@ function tables(rom) {
   const info = i => {
     const o = at(i);
     return {
-      name: text(o + NAME, 13), stats: [0, 1, 2, 4, 5, 3].map(k => rom[o + k]), types: [ROM_TYPES[rom[o + 6]], ROM_TYPES[rom[o + 7]]],
+      name: proper(text(o + NAME, 13)), stats: [0, 1, 2, 4, 5, 3].map(k => rom[o + k]), types: [ROM_TYPES[rom[o + 6]], ROM_TYPES[rom[o + 7]]],
       gender: rom[o + 0x12], growth: rom[o + 0x15], abilities: [0x18, 0x1A, 0x1C].map(k => u16(o + k)), national: u16(o + 0x3C),
     };
   };
@@ -157,7 +165,7 @@ function tables(rom) {
 
   const named = o => (ptr(o) >= 0 ? text(ptr(o), 24) : '');
   const mSize = stride('golpes', s => named(H.moves + s), 'Pound', 'Karate Chop');
-  const raw = i => { const o = H.moves + i * mSize, a = u16(o + 10); return { name: named(o), type: ROM_TYPES[a & 31], cat: (a >> 5) & 3, power: a >> 7, accuracy: u16(o + 12) & 0x7F, pp: rom[o + 14] }; };
+  const raw = i => { const o = H.moves + i * mSize, a = u16(o + 10); return { name: proper(named(o)), type: ROM_TYPES[a & 31], cat: (a >> 5) & 3, power: a >> 7, accuracy: u16(o + 12) & 0x7F, pp: rom[o + 14] }; };
   const firstCat = raw(1).cat; // 0 no 1.10; nos novos o 0 é "nenhuma"
   const move = i => { const m = raw(i); return { ...m, category: Math.max(0, m.cat - firstCat) }; };
 
@@ -165,28 +173,44 @@ function tables(rom) {
   const byPtr = ptr(H.items + 20) >= 0;
   const itemName = byPtr ? o => named(o + 20) : inline;
   const iSize = stride('itens', s => itemName(H.items + s), 'Poké Ball', 'Great Ball');
-  const item = i => ({ name: itemName(H.items + i * iSize), secondary: u16(H.items + i * iSize + 4) });
+  const item = i => ({ name: proper(itemName(H.items + i * iSize)), secondary: u16(H.items + i * iSize + 4) });
 
-  const ability = i => text(X.abil + i * ABILITY_SIZE, 20);
+  const ability = i => proper(text(X.abil + i * ABILITY_SIZE, 20));
   const abilityDesc = i => { const p = ptr(X.abil + i * ABILITY_SIZE + 20); return p < 0 ? '' : text(p, 200); };
-  if (ability(1) !== 'Stench' || ability(2) !== 'Drizzle') fail('habilidades fora do lugar');
+  if (norm(ability(1)) !== 'stench' || norm(ability(2)) !== 'drizzle') fail('habilidades fora do lugar');
+
+  // Golpe novo pode vir depois dos Z-Moves, fora da contagem do bloco (Generation 3 Evolved): vale até onde a tabela tem nome
+  let lastMove = X.moves;
+  while (named(H.moves + (lastMove + 1) * mSize) && raw(lastMove + 1).type) lastMove++;
+
+  // Ponteiros dos golpes e das evoluções: o Heart and Soul tem um campo a mais antes deles. Vale onde o Bulbasaur vira Ivysaur no Nv. 16
+  const extra = [0, 4].find(k => { const p = ptr(at(1) + 0xA0 + k); return p >= 0 && u16(p + 2) === 16 && u16(p + 4) === 2; });
+  if (extra === undefined) fail('evoluções fora do lugar');
+  const LEARNSET = 0x94 + extra, TEACHABLE = 0x98 + extra, EGG = 0x9C + extra, EVOLUTIONS = 0xA0 + extra;
 
   const learnset = i => {
-    const p = ptr(at(i) + 0x94); if (p < 0) return null;
+    const p = ptr(at(i) + LEARNSET); if (p < 0) return null;
     const out = [];
-    for (let k = 0; k < 200; k++) { const mv = u16(p + 4 * k); if (mv === 0xFFFF) return out; if (!mv || mv > X.moves) fail(`golpe ${mv} nos golpes por nível da espécie ${i}`); out.push(u16(p + 4 * k + 2), mv); }
+    for (let k = 0; k < 200; k++) { const mv = u16(p + 4 * k); if (mv === 0xFFFF) return out; if (!mv || mv > lastMove) fail(`golpe ${mv} nos golpes por nível da espécie ${i}`); out.push(u16(p + 4 * k + 2), mv); }
     return fail(`golpes por nível da espécie ${i} sem fim`);
   };
   const moveList = (i, o) => {
     const p = ptr(at(i) + o); if (p < 0) return null;
     const out = [];
-    for (let k = 0; k < 500; k++) { const mv = u16(p + 2 * k); if (mv === 0xFFFF) return out; if (!mv || mv > X.moves) fail(`golpe ${mv} na lista ${o.toString(16)} da espécie ${i}`); out.push(mv); }
+    for (let k = 0; k < 500; k++) { const mv = u16(p + 2 * k); if (mv === 0xFFFF) return out; if (!mv || mv > lastMove) fail(`golpe ${mv} na lista ${o.toString(16)} da espécie ${i}`); out.push(mv); }
     return fail(`lista de golpes da espécie ${i} sem fim`);
   };
-  const oldEvo = u16(ptr(at(1) + 0xA0) + 8) === 0xFFFF && u16(ptr(at(1) + 0xA0)) === 4; // Bulbasaur, Nv. 16
+  const oldEvo = u16(ptr(at(1) + EVOLUTIONS) + 8) === 0xFFFF && u16(ptr(at(1) + EVOLUTIONS)) === 4; // Bulbasaur, Nv. 16
   const darkType = ROM_TYPES.indexOf('dark');
+  // O fim da lista de condições muda com a versão (39; 40 no Generation 3 Evolved): é o que vem depois da amizade do Golbat
+  const golbat = oldEvo ? -1 : ptr(ptr(at(42) + EVOLUTIONS) + 8);
+  const conditionsEnd = oldEvo ? 0 : u16(golbat + 8);
+  // O Generation 3 Evolved pôs uma condição no lugar da 37 (só o Gimmighoul usa; não sabemos o que confere): vira a 39, sem texto próprio, e as
+  // duas empurradas por ela voltam para 37 e 38
+  const sameNumber = c => (conditionsEnd <= LAST_CONDITION + 1 || c < 37 ? c : c === 37 ? 39 : c - 1);
+  if (!oldEvo && (u16(golbat) !== IF_FRIENDSHIP || conditionsEnd <= LAST_CONDITION || conditionsEnd > 48)) fail('condição de evolução do Golbat fora do esperado');
   const evolutions = i => {
-    const p = ptr(at(i) + 0xA0); if (p < 0) return [];
+    const p = ptr(at(i) + EVOLUTIONS); if (p < 0) return [];
     const out = [];
     for (let k = 0; k < 100; k++) {
       const o = p + k * (oldEvo ? 8 : 12), method = u16(o);
@@ -198,10 +222,10 @@ function tables(rom) {
       const evo = [method, p1, to], c = ptr(o + 8), conds = [];
       if (c >= 0) for (let j = 0; ; j++) {
         const cond = u16(c + 8 * j);
-        if (cond === CONDITIONS_END) break;
-        if (cond > CONDITIONS_END || j > 8) fail(`condição de evolução estranha na espécie ${i}`);
+        if (cond === conditionsEnd) break;
+        if (cond > conditionsEnd || j > 8) fail(`condição de evolução estranha na espécie ${i}`);
         // A 31 (derrotar N de uma espécie com um item) usa os três valores
-        conds.push([cond, u16(c + 8 * j + 2), u16(c + 8 * j + 4), ...(cond === 31 ? [u16(c + 8 * j + 6)] : [])]);
+        conds.push([sameNumber(cond), u16(c + 8 * j + 2), u16(c + 8 * j + 4), ...(cond === 31 ? [u16(c + 8 * j + 6)] : [])]);
       }
       if (conds.length) evo.push(conds);
       out.push(evo);
@@ -214,34 +238,41 @@ function tables(rom) {
   for (let i = 1; i <= X.items; i++) { const m = /^(TM|HM)\d+$/.exec(item(i).name); if (m) machines.push(i); }
   if (machines.length < 50) fail('TMs não encontrados');
   let pairs = null;
+  const isMachine = it => it <= X.items && /^(TM|HM)\d+$/.test(item(it).name);
   if (!item(machines[0]).secondary) {
     const sig = Buffer.alloc(4); sig.writeUInt16LE(machines[0], 0);
     for (let o = rom.indexOf(sig.subarray(0, 2)); o >= 0 && !pairs; o = rom.indexOf(sig.subarray(0, 2), o + 1)) {
       if (o % 2) continue;
       const m = new Map(); let k = 0;
-      for (; k < machines.length; k++) { const it = u16(o + 4 * k), mv = u16(o + 4 * k + 2); if (!/^(TM|HM)\d+$/.test(it <= X.items ? item(it).name : '') || !mv || mv > X.moves || it === mv) break; m.set(it, mv); }
-      if (m.size === machines.length) pairs = m;
+      for (; k < machines.length; k++) { const it = u16(o + 4 * k), mv = u16(o + 4 * k + 2); if (!isMachine(it) || !mv || mv > lastMove || it === mv) break; m.set(it, mv); }
+      // Lista completa, ou com TMs do fim sem golpe (Super Emerald): aí ela tem todos os HMs e termina em zeros
+      const hms = machines.filter(i => item(i).name.startsWith('HM'));
+      if (m.size === machines.length || (m.size >= 50 && !u32(o + 4 * k) && hms.every(i => m.has(i)))) pairs = m;
     }
     if (!pairs) fail('lista de golpes dos TMs não encontrada');
   }
   const tm = {}, empty = [];
-  for (const i of machines) { const mv = pairs ? pairs.get(i) : item(i).secondary; if (!mv) { empty.push(item(i).name); continue; } if (mv > X.moves) fail(`${item(i).name} com o golpe ${mv}`); tm[mv] ||= item(i).name; }
+  for (const i of machines) { const mv = pairs ? pairs.get(i) : item(i).secondary; if (!mv) { empty.push(item(i).name); continue; } if (mv > lastMove) fail(`${item(i).name} com o golpe ${mv}`); tm[mv] ||= item(i).name; }
   if (empty.length) console.log(`TMs que o jogo deixou sem golpe: ${empty.join(', ')}`);
 
   // Lugares
   const placeList = [];
-  for (const [a, b] of [['LITTLEROOT TOWN', 'OLDALE TOWN'], ['Littleroot Town', 'Oldale Town']]) {
+  for (const [a, b] of [['LITTLEROOT TOWN', 'OLDALE TOWN'], ['Littleroot Town', 'Oldale Town'], ['NEW BARK TOWN', 'CHERRYGROVE CITY']]) {
     const e = Buffer.from([...encodeText(a, a.length), 0xFF]);
     for (let n = rom.indexOf(e); n >= 0 && !placeList.length; n = rom.indexOf(e, n + 1)) {
       const q = Buffer.alloc(4); q.writeUInt32LE(n + ROM_BASE);
       for (let r = rom.indexOf(q); r >= 0 && !placeList.length; r = rom.indexOf(q, r + 1)) {
         if (r % 4 || ptr(r + 8) < 0 || text(ptr(r + 8), 30) !== b) continue;
-        for (let k = 0; ptr(r + 8 * k) >= 0; k++) placeList.push(text(ptr(r + 8 * k), 30));
+        // No Heart and Soul, Kanto vem antes de Johto, e há lugares vazios (tudo zero) no meio da tabela
+        const entry = k => ptr(r + 8 * k) >= 0 || (b.startsWith('CHERRY') && !u32(r + 8 * k) && !u32(r + 8 * k - 4));
+        let first = 0;
+        while (b.startsWith('CHERRY') && entry(first - 1)) first--;
+        for (let k = first; entry(k); k++) placeList.push(ptr(r + 8 * k) >= 0 ? proper(text(ptr(r + 8 * k), 30)) : null);
       }
     }
   }
   if (!placeList.length) fail('nomes dos lugares não encontrados');
-  return { X, info, move, item, ability, abilityDesc, learnset, teachable: i => moveList(i, 0x98), eggMoves: i => moveList(i, 0x9C), evolutions, tm, placeList, sizes: { sSize, mSize, iSize } };
+  return { X, lastMove, info, move, item, ability, abilityDesc, learnset, teachable: i => moveList(i, TEACHABLE), eggMoves: i => moveList(i, EGG), evolutions, tm, placeList, sizes: { sSize, mSize, iSize } };
 }
 
 // Nome no Showdown e rótulo da forma a partir do identificador da PokeAPI (raichu-alola → Raichu-Alola)
@@ -255,6 +286,10 @@ async function main() {
   const romPath = await findRom();
   const rom = await readFile(romPath);
   const sha1 = createHash('sha1').update(rom).digest('hex');
+  if (id !== 'imperium') {
+    const ref = JSON.parse(await readFile(path.join(DATA, 'imperium.json'), 'utf8'));
+    spelling = new Map([...ref.species.map(r => r?.[0]), ...ref.abilities, ...ref.items].filter(Boolean).map(n => [n.toUpperCase(), n]));
+  }
   const T = tables(rom), X = T.X;
   console.log(`ROM: ${path.basename(romPath)} (sha1 ${sha1.slice(0, 12)}), expansion ${X.version}, registros ${JSON.stringify(T.sizes)}`);
 
@@ -295,8 +330,13 @@ async function main() {
 
   const appMoveByName = new Map(); appMoves.moves.forEach((r, i) => { if (r && !appMoveByName.has(norm(r[0]))) appMoveByName.set(norm(r[0]), i); });
   const moves = [], moveData = [];
-  for (let i = 1; i <= X.moves; i++) {
+  // Depois da contagem só entram os golpes que alguma espécie aprende (o resto são Z-Moves e golpes Max)
+  const used = new Set();
+  if (T.lastMove > X.moves) species.forEach((r, i) => { if (!r) return; (T.learnset(i) || []).forEach((v, k) => k % 2 && used.add(v)); [...(T.teachable(i) || []), ...(T.eggMoves(i) || [])].forEach(v => used.add(v)); });
+  for (let i = 1; i <= T.lastMove; i++) {
+    if (i > X.moves && !used.has(i)) continue;
     const m = T.move(i);
+    if (!m.name) continue; // vaga vazia
     moves[i] = appMoveByName.get(norm(m.name)) ?? m.name;
     moveData[i] = [m.type ? typeIdx(m.type) : null, m.power === 1 ? 0 : m.power, m.accuracy, m.pp, m.category];
   }

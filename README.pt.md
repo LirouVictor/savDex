@@ -22,7 +22,7 @@ Grátis, sem cadastro e sem instalar nada.
 O savDex tem duas partes, que você troca no topo da tela:
 
 - **Dex geral**: Pokémon, golpes, habilidades, tipos, itens e naturezas dos jogos oficiais, da geração 1 à 9. Não precisa de save.
-- **Save**: abra o arquivo de save do seu jogo e veja o treinador, a equipe e todas as caixas do PC. Funciona com jogos oficiais de GBA e DS e com as ROM hacks Quetzal, Unbound, SoulGold, Emerald Imperium e Journey.
+- **Save**: abra o arquivo de save do seu jogo e veja o treinador, a equipe e todas as caixas do PC. Funciona com jogos oficiais de GBA e DS e com as ROM hacks Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Heart and Soul, Generation 3 Evolved e Super Emerald.
 
 O save é lido no seu aparelho e **não é enviado para nenhum servidor**. O app só lê o arquivo, a menos que você edite um save do Quetzal ou do Unbound e toque em **Salvar no jogo**; antes, ele guarda uma cópia do original.
 
@@ -56,7 +56,7 @@ O save é lido no seu aparelho e **não é enviado para nenhum servidor**. O app
 - **Equipe e PC**: stats, IVs, EVs, natureza, habilidade, item, Hidden Power e golpes de cada Pokémon, com busca e filtros em todas as caixas.
 - **Análise da equipe**: fraquezas, resistências e cobertura dos golpes.
 - **Dex do jogo**: os Pokémon, golpes e habilidades do jogo do seu save, incluindo os das ROM hacks. No Quetzal, mostra no mapa onde encontrar cada Pokémon.
-- **Montar equipe**: no Quetzal, no SoulGold, no Emerald Imperium e no Journey, parte de equipes reais do competitivo e adapta com os Pokémon que você tem, dizendo o que ensinar e qual item dar. Nos outros jogos, monta a equipe só com os seus Pokémon.
+- **Montar equipe**: em todas as ROM hacks da lista, menos o Unbound, parte de equipes reais do competitivo e adapta com os Pokémon que você tem, dizendo o que ensinar e qual item dar. Nos outros jogos, monta a equipe só com os seus Pokémon.
 - **O que mudou**: ao abrir o save depois de jogar, mostra quem chegou, evoluiu, subiu de nível ou aprendeu golpes.
 - **Guardar e compartilhar**: equipes salvas, imagem da equipe e exportação para planilha (CSV), Pokémon Showdown ou JSON.
 
@@ -64,7 +64,7 @@ O save é lido no seu aparelho e **não é enviado para nenhum servidor**. O app
 
 | | Jogos |
 |---|---|
-| **ROM hacks de GBA** | Quetzal (testado na Alpha 9), Unbound (2.1 em diante), SoulGold, Emerald Imperium (1.3.1), Journey (1.0.5) |
+| **ROM hacks de GBA** | Quetzal (testado na Alpha 9), Unbound (2.1 em diante), SoulGold, Emerald Imperium (1.3.1), Journey (1.0.5), Heart and Soul (2.0.6), Generation 3 Evolved (1.1.7), Super Emerald (1.9.13) |
 | **GBA** | Ruby / Sapphire, Emerald, FireRed / LeafGreen |
 | **DS** | Diamond / Pearl, Platinum, HeartGold / SoulSilver, Black / White, Black 2 / White 2 |
 

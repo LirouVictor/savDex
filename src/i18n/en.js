@@ -48,8 +48,8 @@ export default {
   'Esquecer este save': 'Forget this save',
   'Projeto de fã, sem vínculo com Nintendo, Game Freak, The Pokémon Company ou com os autores dos hacks (como o Quetzal). Sprites do repositório <a href="https://github.com/PokeAPI/sprites" rel="noopener">PokeAPI/sprites</a>.':
     'Fan project, not affiliated with Nintendo, Game Freak, The Pokémon Company or the authors of the hacks (such as Quetzal). Sprites from the <a href="https://github.com/PokeAPI/sprites" rel="noopener">PokeAPI/sprites</a> repository.',
-  'savDex: veja a equipe e o PC do seu save de Pokémon (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) e exporte em CSV, Showdown ou JSON. Tudo roda no navegador.':
-    'savDex: see the party and PC of your Pokémon save (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) and export to CSV, Showdown or JSON. Everything runs in the browser.',
+  'savDex: veja a equipe e o PC do seu save de Pokémon (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Heart and Soul, Generation 3 Evolved, Super Emerald, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) e exporte em CSV, Showdown ou JSON. Tudo roda no navegador.':
+    'savDex: see the party and PC of your Pokémon save (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Heart and Soul, Generation 3 Evolved, Super Emerald, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) and export to CSV, Showdown or JSON. Everything runs in the browser.',
   'Configurações': 'Settings',
   'Save guardado': 'Saved copy',
   'Sobre o savDex': 'About savDex',
@@ -799,7 +799,7 @@ export default {
   'Pokémon SoulGold, uma ROM hack de Pokémon Emerald com engine expandida, ambientada em Johto': 'Pokémon SoulGold, a ROM hack of Pokémon Emerald with an expanded engine, set in Johto',
   '(tipo Fairy, divisão físico/especial por golpe, megaevoluções, Pokémon até a geração 9 e formas regionais).': '(Fairy type, physical/special split per move, Mega Evolutions, Pokémon up to Generation 9 and regional forms).',
   '- O SoulGold pode ter mudado espécies, habilidades e golpes; confie nos tipos e dados enviados, não na sua memória.': '- SoulGold may have changed species, abilities and moves; trust the types and data sent, not your memory.',
-  // Emerald Imperium e Journey (parser/expansion.js)
+  // Hacks do pokeemerald-expansion (parser/expansion.js)
   'Pokémon Emerald Imperium, uma ROM hack de Pokémon Emerald com engine expandida, ambientada em Hoenn':
     'Pokémon Emerald Imperium, a ROM hack of Pokémon Emerald with an expanded engine, set in Hoenn',
   '- O Emerald Imperium mudou tipos, stats e habilidades de várias espécies e tem megaevoluções e habilidades próprias; confie nos dados enviados, não na sua memória.':
@@ -808,6 +808,14 @@ export default {
     'Pokémon Journey, a ROM hack of Pokémon FireRed with an expanded engine, set in Kanto',
   '- O Journey tem golpes próprios e pode ter mudado espécies; confie nos tipos e dados enviados, não na sua memória.':
     '- Journey has its own moves and may have changed species; trust the types and data sent, not your memory.',
+  'Pokémon Heart and Soul, uma ROM hack de Pokémon Emerald com engine expandida, ambientada em Johto e Kanto':
+    'Pokémon Heart and Soul, a ROM hack of Pokémon Emerald with an expanded engine, set in Johto and Kanto',
+  'Pokémon Generation 3 Evolved, uma ROM hack de Pokémon FireRed com engine expandida, que começa em Kanto':
+    'Pokémon Generation 3 Evolved, a ROM hack of Pokémon FireRed with an expanded engine, starting in Kanto',
+  'Pokémon Super Emerald, uma ROM hack de Pokémon Emerald com engine expandida, que começa em Hoenn e tem outras regiões':
+    'Pokémon Super Emerald, a ROM hack of Pokémon Emerald with an expanded engine, starting in Hoenn and with other regions',
+  '- Este hack pode ter mudado espécies, habilidades e golpes; confie nos tipos e dados enviados, não na sua memória.':
+    '- This hack may have changed species, abilities and moves; trust the types and data sent, not your memory.',
   'Este save parece ser do {game}, mas a equipe não faz sentido. Pode ser de outra versão do jogo.':
     'This save looks like {game}, but the party makes no sense. It may be from another version of the game.',
   'Os stats da equipe não batem com a conta do {game}. Pode ser uma regra do próprio jogo ou outra versão dele: confira os dados.':
