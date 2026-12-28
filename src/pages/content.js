@@ -8,12 +8,15 @@ export const NEWS = [
   {
     date: '2026-12-28',
     pt: [
+      'O que falta, na Pokédex do save: agora é uma tela própria. Mostra o progresso de cada geração, quem do seu save já pode evoluir e quantos níveis faltam aos outros, e, no Quetzal, o melhor lugar para capturar cada um, com busca e filtros. Trinta evoluções, como Meowscarada, Kingambit e Tinkaton, apareciam como se não existissem no Quetzal; foi corrigido.',
       'Dex geral, golpes por nível: quando um Pokémon aprende vários no mesmo nível, como no nível 1, eles agora seguem a ordem do jogo.',
     ],
     en: [
+      'What’s missing, in the save’s Pokédex: it now has its own screen. It shows the progress of each generation, who in your save can already evolve and how many levels the others need, and, in Quetzal, the best place to catch each one, with search and filters. Thirty evolutions, such as Meowscarada, Kingambit and Tinkaton, were shown as if they weren’t in Quetzal; that is fixed.',
       'General Dex, level-up moves: when a Pokémon learns several at the same level, such as level 1, they now follow the in-game order.',
     ],
     es: [
+      'Lo que falta, en la Pokédex de la partida: ahora tiene su propia pantalla. Muestra el progreso de cada generación, quién de tu partida ya puede evolucionar y cuántos niveles les faltan a los demás, y, en Quetzal, el mejor lugar para capturar a cada uno, con búsqueda y filtros. Treinta evoluciones, como Meowscarada, Kingambit y Tinkaton, aparecían como si no existieran en Quetzal; está corregido.',
       'Dex general, movimientos por nivel: cuando un Pokémon aprende varios en el mismo nivel, como en el nivel 1, ahora siguen el orden del juego.',
     ],
   },

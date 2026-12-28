@@ -10,13 +10,14 @@ import { METHOD, REGIONS, STATIC, lv, mapaDe, regionName, requisitos, wildAncest
 
 export { obtainable } from './wild.js';
 
-/** O mapa da região com um retângulo em cada lugar; `ligado` = a posição do que está em destaque. */
-export function Mapa({ regiao, lugares, ligado, ...resto }) {
+/** O mapa da região com um retângulo em cada lugar; `ligado` = a posição do que está em destaque; `soLigado` = só marca esse. */
+export function Mapa({ regiao, lugares, ligado, soLigado = false, ...resto }) {
   const { src, w, h, pinos } = mapaDe(regiao, lugares);
   return (
     <div class="wild-map" style={`aspect-ratio:${w}/${h}`} {...resto}>
       <img src={src} width={w} height={h} alt={t('Mapa de {r}', { r: regionName(regiao) })} decoding="async" loading="lazy" />
-      {pinos.map((p, i) => <span key={i} class={`wild-pin${i === ligado ? ' on' : ''}`} style={p} />)}
+      {pinos.map((p, i) => (p && (!soLigado || i === ligado) ? <span key={i} class={`wild-pin${i === ligado ? ' on' : ''}`} style={p} /> : null))}
+      {ligado >= 0 && !pinos[ligado] ? <p class="wild-fora" role="status">{t('O jogo não mostra este lugar no mapa.')}</p> : null}
     </div>
   );
 }

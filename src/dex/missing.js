@@ -1,5 +1,5 @@
-// Pokédex: o que falta capturar. A janela (Falta.jsx) é aberta pelo bloco da Pokédex no card do treinador; este pacote só é
-// carregado ao abrir. Os capturados (e os vistos, onde o jogo foi conferido) vêm do resumo do save
+// Pokédex: o que falta capturar. A tela (Falta.jsx, `#dex-falta`) é aberta pelo bloco da Pokédex no card do treinador; este
+// pacote só é carregado ao abrir. Os capturados (e os vistos, onde o jogo foi conferido) vêm do resumo do save
 // (summary.dex); "dá para conseguir evoluindo" usa as evoluções do próprio jogo (ROM no Quetzal, Unbound e
 // SoulGold; as dos jogos oficiais, do dex.json, nos demais) a partir dos Pokémon da equipe e do PC.
 
@@ -12,29 +12,31 @@ const LAST_GEN8_ICON = 898;
 export const genOf = n => GEN_END.findIndex(end => n <= end) + 1;
 
 /**
- * Como andar pelas evoluções no jogo do save: a partir do ID da espécie no save, os IDs das evoluções e o
- * número da Dex Nacional de cada uma.
+ * Como andar pelas evoluções no jogo do save: a partir do ID da espécie no save, as evoluções (cada uma do jeito que a
+ * tabela do jogo guarda; quem lê é evoluir.js), o ID para onde cada uma leva e o número da Dex Nacional de um ID.
  * @param {object} T tabelas do jogo (T.quetzal / T.unbound / T.soulgold)
  * @param {object|null} official dex.json (jogos oficiais)
  */
-function evolutionWalker(T, official) {
-  if (T.quetzal) {
-    const Q = T.quetzal;
-    return { start: m => m.speciesId, next: id => (Q.evolutions[id] || []).map(e => e[2]), nat: id => (id <= LAST_GEN8_ICON ? id : Q.species[id]?.[5] ?? null) };
-  }
-  for (const R of [T.unbound, T.soulgold]) {
-    if (R) return { start: m => m.speciesId, next: id => (R.evolutions[id] || []).map(e => e[2]), nat: id => R.species[id]?.[2] ?? null };
+export function evolutionWalker(T, official) {
+  const R = T.quetzal || T.unbound || T.soulgold;
+  if (R) {
+    const nat = T.quetzal ? id => (id <= LAST_GEN8_ICON ? id : R.species[id]?.[5] ?? null) : id => R.species[id]?.[2] ?? null;
+    return { start: m => m.speciesId, evos: id => (R.evolutions[id] || []).filter(e => e[2]), to: e => e[2], nat };
   }
   if (!official) return null;
   // Jogos oficiais: as cadeias do dex.json, pela Dex Nacional (formas, com ID > 10000, ficam de fora)
   const children = new Map();
-  for (const chain of official.chains) for (const [id, parent] of chain) {
+  for (const chain of official.chains) for (const e of chain) {
+    const [id, parent] = e;
     if (!parent || id > 10000 || parent > 10000) continue;
     if (!children.has(parent)) children.set(parent, []);
-    children.get(parent).push(id);
+    children.get(parent).push(e);
   }
-  return { start: m => m.dexNo ?? null, next: id => children.get(id) || [], nat: id => id };
+  return { start: m => m.dexNo ?? null, evos: id => children.get(id) || [], to: e => e[0], nat: id => id };
 }
+
+/** Os Pokémon da equipe e do PC que podem evoluir (ovos não). */
+export const donos = data => [...data.party, ...data.pc.boxes.flatMap(b => b.slots)].filter(m => !m.egg);
 
 /**
  * Espécies que faltam na Pokédex, com as marcas de visto e de "dá para conseguir evoluindo".
@@ -53,15 +55,14 @@ export function missingDex(data, T, official = null) {
   const evolve = new Map();
   const walk = evolutionWalker(T, official);
   if (walk) {
-    const mons = [...data.party, ...data.pc.boxes.flatMap(b => b.slots)].filter(m => !m.egg);
-    for (const m of mons) {
+    for (const m of donos(data)) {
       const first = walk.start(m);
       if (first == null) continue;
       const own = walk.nat(first);
       const seenIds = new Set([first]);
       const queue = [first];
       while (queue.length) {
-        for (const next of walk.next(queue.shift())) {
+        for (const next of walk.evos(queue.shift()).map(walk.to)) {
           if (seenIds.has(next)) continue;
           seenIds.add(next);
           queue.push(next);
@@ -91,9 +92,14 @@ export function dexNamer(T, official = null) {
 
 export const iconFor = n => (n <= LAST_GEN8_ICON ? { src: iconUrl(n), icone: true } : { src: `${SPRITE_BASE}/${n}.png`, icone: false });
 
+/** Quantos capturados em cada geração, só das que têm espécie na Pokédex do jogo: [geração, capturados, total]. */
+export const porGeracao = info => GEN_END.map((_, i) => {
+  const daqui = info.list.filter(n => genOf(n) === i + 1);
+  return [i + 1, daqui.filter(n => info.caught.has(n)).length, daqui.length];
+}).filter(([, , total]) => total);
+
 /** Observação sobre a lista usada em cada jogo. */
 export function listNote(game) {
-  if (game === 'quetzal') return t('Lista da Dex Nacional (1025). O app não sabe quais espécies existem no Quetzal: algumas podem não ser capturáveis no jogo.');
   if (game === 'unbound') return t('Pokédex Nacional do jogo: até o Melmetal (809).');
   if (game === 'soulgold') return t('Pokédex de Johto do jogo ({n} espécies), com o número da Dex Nacional.', { n: 702 });
   return '';
