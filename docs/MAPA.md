@@ -140,6 +140,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Testes no GitHub | `.github/workflows/ci.yml` |
 | Logo do topo e ícones do app | `tools/make-icons.mjs` |
 | Geradores de tabelas | `tools/` ([DADOS.md](DADOS.md)) |
+| Trava contra publicar save, ROM ou arquivo de tipo desconhecido (commit, envio e `npm test`) | `tools/trava.mjs`, `.githooks/`, `test/trava.test.js` |
 | Skills do agente: achar bugs (`diagnosing-bugs`), testes primeiro (`tdd`) e revisar telas (`impeccable`) | `.claude/skills/` |
 | Apresentação do projeto no GitHub, em inglês, português e espanhol (mudou um, mude os outros) | `README.md` (inglês, o principal), `README.pt.md`, `README.es.md`; as imagens, em `docs/img/` |
 | Decisões visuais e ajustes da `impeccable` | `DESIGN.md`, `.impeccable/config.json` |
