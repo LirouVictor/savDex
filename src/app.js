@@ -20,9 +20,10 @@ import { Efeito } from './pecas/Efeito.jsx';
 import { montar } from './pecas/montar.js';
 import { saveKey, signature, diffSaves, orderSaves, evolutionCheck } from './history/diff.js';
 import { Mudancas, PrimeiraVersao, Versoes } from './history/Mudancas.jsx';
-import { listHistory, addHistory, clearHistory, listTeams, addTeam, putTeam, deleteTeam } from './ui/store.js';
+import { listHistory, addHistory, clearHistory, listTeams, addTeam, putTeam, deleteTeam, lerOriginal, apagarOriginal } from './ui/store.js';
 import { installTips, moveText, abilityText } from './ui/tips.js';
 import { freeAbilityMode } from './ai/free.js';
+import { unwrap } from './parser/container.js';
 import { contar } from './uso/contar.js';
 
 let state = null;
@@ -36,7 +37,8 @@ let T = BASE;
 /**
  * @param {ArrayBuffer} buffer
  * @param {string} fileName
- * @param {{ history?: boolean }} [opts] history = guardar esta versão e mostrar o que mudou (não no exemplo)
+ * @param {{ history?: boolean, arquivo?: object }} [opts] history = guardar esta versão e mostrar o que mudou (não no exemplo);
+ *   arquivo = como a edição grava e relê o arquivo (`noArquivo`, em main.js)
  */
 export async function openSave(buffer, fileName, opts = {}) {
   const loaded = loadSave(buffer, BASE, G3, ...(await extraTables(buffer)));
@@ -44,13 +46,59 @@ export async function openSave(buffer, fileName, opts = {}) {
   T = loaded.T;
   const all = [...data.party, ...data.pc.boxes.flatMap(b => b.slots)];
   // persist = save do usuário (não o de exemplo): guarda o histórico e permite salvar equipes
-  state = { data, fileName, all, persist: !!opts.history, key: saveKey(data) };
+  state = { data, fileName, all, persist: !!opts.history, key: saveKey(data), buffer, original: data, mudancas: null, arquivo: opts.arquivo || null };
+  state.podeEditar = data.game.id === 'quetzal' && !unwrap(buffer).container;
   render();
   if (opts.history) {
     setupHistory(buffer).catch(e => console.error(e));
     refreshTeams().catch(e => console.error(e));
   }
+  naPagina();
   return data;
+}
+
+// Edição de save (docs/EDICAO.md): o pacote só carrega ao tocar no lápis ou quando há cópia de um original guardada
+let edicaoMod = null;
+const loadEdicao = () => (edicaoMod ||= import('./editor/controle.jsx').then(m => m.ligarEdicao({
+  estado: () => state, T: () => T, abrirJanela: showSheet, mostrar: mostrarMudancas, baixarDex: loadDex, chaveDe, usou: () => usou('editar'),
+})).catch(e => { edicaoMod = null; throw e; }));
+const editar = faz => loadEdicao().then(faz).catch(e => { console.error(e); alert(t('Não consegui abrir esta parte. Confira a internet e tente de novo.')); });
+
+async function naPagina() {
+  document.body.classList.toggle('com-mudancas', !!state.mudancas);
+  if (state.podeEditar && (state.mudancas || (state.persist && (await lerOriginal(state.key))))) loadEdicao().then(E => E.mostrarNaPagina()).catch(e => console.error(e));
+}
+
+/** Redesenha a página com as mudanças que esperam para ser salvas (`editado` = os bytes com elas); null volta ao arquivo. */
+async function mostrarMudancas(mudancas, editado) {
+  const cur = state, y = window.scrollY;
+  const data = editado ? loadSave(editado.buffer, BASE, G3, ...(await extraTables(editado.buffer))).data : cur.original;
+  const { fileName, persist, key, buffer, original, arquivo, podeEditar, history: hist } = cur;
+  state = { data, fileName, persist, key, buffer, original, arquivo, podeEditar, history: hist, mudancas, editado, all: [...data.party, ...data.pc.boxes.flatMap(b => b.slots)] };
+  render();
+  window.scrollTo(0, y);
+  if (hist) {
+    const base = hist.list.find(e => e.id === hist.baseId);
+    if (base) showChanges(base); else montar(document.getElementById('changes-slot'), h(PrimeiraVersao));
+  }
+  refreshTeams().catch(e => console.error(e));
+  naPagina();
+}
+
+/** Há mudança que se perderia? O que já foi baixado, não. */
+export const temMudancas = () => !!(state && state.mudancas && !state.baixado);
+addEventListener('beforeunload', e => { if (temMudancas()) e.preventDefault(); });
+/** "Esquecer este save": sai também a cópia do original. */
+export async function esquecer() {
+  if (!state) return;
+  if (state.persist) await apagarOriginal(state.key);
+  state.mudancas = null;
+  naPagina();
+}
+
+/** De quem é este save (`saveKey`); null se ele não abre. */
+async function chaveDe(buffer) {
+  try { return saveKey(loadSave(buffer, BASE, G3, ...(await extraTables(buffer))).data); } catch { return null; }
 }
 
 /** Só confere se o save abre, sem mostrar nada (aba "Seu save funciona?"). Lança SaveError como openSave. */
@@ -90,11 +138,12 @@ export async function demoBytes() {
 function render() {
   const { data, fileName, all, persist, key } = state;
   state.trofeus = conquistas(data, { T, antes: persist ? trofeusGuardados(key) : {} });
-  if (persist) guardarTrofeus(key, state.trofeus.todas);
+  if (persist && !state.mudancas) guardarTrofeus(key, state.trofeus.todas);
   const out = document.getElementById('out');
   desenharPagina(out, {
     d: data, arquivo: fileName, T, todos: all,
     abrir: openDetail, verFalta: () => openDexArea(FALTA), verImagem: openTeamImage, trofeus: state.trofeus, verConquistas: openConquistas, exportar: exportAs,
+    editarDinheiro: state.podeEditar && data.summary?.money ? b => editar(E => E.editarDinheiro(b)) : null,
     salvar: persist ? () => saveTeam(data.party, t('Equipe de {date}', { date: new Date().toLocaleDateString(locale()) }), 'party') : null,
     montador: {
       T, montar: buildTeams, pedir: askAi, abrirJanela: openCard, telas: { abrir: openDetail, abrirCartao: openCard },
@@ -633,6 +682,9 @@ function stickyName(dlg) {
   dlg.addEventListener('close', () => io.disconnect(), { once: true });
 }
 
+/** Só a equipe por enquanto; sem stats base, o editor não sabe refazer a conta. */
+const podeEditar = m => m.location === 'party' && !m.egg && !!m.species.baseStats && !!m.nature && !!m.ability;
+
 /** O detalhe de um Pokémon do save. `vizinhos` = a equipe, a caixa ou a busca de onde ele foi aberto, para ‹ e ›. */
 function openDetail(m, opener, vizinhos = []) {
   usou('detalhe');
@@ -643,6 +695,7 @@ function openDetail(m, opener, vizinhos = []) {
   desenharDetalhe(dlg, {
     m, T, nav, lados: nav ? [vizinhos[nav.i - 1], vizinhos[nav.i + 1]] : [], ir: go,
     copiar: () => copyText(showdownTeam([m])), fechar: () => dlg.close(), baixarDex: loadDex,
+    editar: state.podeEditar && podeEditar(m) ? b => editar(E => E.editarPokemon(m, b)) : null,
   });
   swipeNav(dlg.querySelector('.mon'), go);
   wireDexDetail(dlg, { go, nav, wasOpen, open: () => showSheet(dlg, opener) });
@@ -692,7 +745,7 @@ async function showChanges(base) {
   try { old = loadSave(base.bytes, BASE, G3, ...(await extraTables(base.bytes))).data; } catch { return; }
   if (state !== cur) return; // outro save foi aberto nesse meio-tempo
   // Sempre do mais antigo para o mais novo (pelo tempo de jogo), mesmo se o save mais antigo foi aberto por último
-  const { older, newer, swapped } = orderSaves(old, cur.data);
+  const { older, newer, swapped } = orderSaves(old, cur.original); // sem as mudanças ainda não salvas
   cur.history.baseId = base.id;
   montar(document.getElementById('changes-slot'), h(Mudancas, {
     d: diffSaves(older, newer, evolutionCheck(T)), base, versoes: cur.history.list.length, trocado: swapped, abrir: openDetail, verHistorico: openHistory,

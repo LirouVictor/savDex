@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "prepare": "node tools/trava.mjs --ligar",
     "dev": "astro dev --root site --port 5173",
     "build": "astro build --root site",
     "preview": "astro preview --root site --port 4173",

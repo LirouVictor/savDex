@@ -3,7 +3,7 @@
 
 const JOGOS = ['quetzal', 'unbound', 'soulgold', 'imperium', 'journey', 'emerald', 'rs', 'frlg', 'dp', 'pt', 'hgss', 'bw', 'b2w2'];
 const FUNCOES = ['detalhe', 'pc', 'dex-pokemon', 'dex-golpes', 'dex-habilidades', 'falta', 'montar', 'ia', 'historico', 'salvar-equipe', 'imagem',
-  'copiar-equipe', 'baixar-csv', 'baixar-txt', 'baixar-json', 'exemplo', 'funciona', 'conquistas', 'imagem-conquistas'];
+  'copiar-equipe', 'baixar-csv', 'baixar-txt', 'baixar-json', 'exemplo', 'funciona', 'conquistas', 'imagem-conquistas', 'editar'];
 
 export const EVENTOS = [
   ...JOGOS.map(j => `jogo:${j}`), ...FUNCOES.map(f => `funcao:${f}`), 'arquivo:nao-abriu',

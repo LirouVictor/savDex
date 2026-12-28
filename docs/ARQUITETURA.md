@@ -24,7 +24,7 @@ Site estático (só duas partes rodam num servidor: a que recebe os pedidos de j
 5. `render()` monta os blocos `#grp-summary`, `#grp-party`, `#grp-pc` e `#grp-dex`. O PC desenha uma caixa por vez.
 6. Se não for o exemplo, o save vai para o IndexedDB, é comparado com a versão anterior (`src/history/diff.js`) e as equipes salvas são localizadas nele.
 
-O app só lê: nenhuma tela grava no arquivo do usuário. A edição (`src/editor/`) devolve bytes novos e ainda não está ligada a tela nenhuma ([EDICAO.md](EDICAO.md)).
+Só a edição (`src/editor/`, carregada sob demanda) grava no arquivo da pessoa. Enquanto há mudança sem salvar, `state.buffer` e `state.original` são o arquivo aberto, e `state.data`, o save já com elas ([EDICAO.md](EDICAO.md)).
 
 ## Contratos
 

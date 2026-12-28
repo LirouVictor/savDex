@@ -5,6 +5,13 @@ dist/
 # Saves reais ficam só na máquina local (os testes com save real pulam se não houver arquivo).
 fixtures/*
 !fixtures/.gitkeep
+# Em qualquer pasta: um roteiro de teste já deixou um save na raiz, e ele foi parar num commit
+*.sav
+*.sps
+*.srm
+*.dsv
+*.gba
+*.nds
 # Impeccable (skill de design): só o config.json é compartilhado
 .impeccable/*
 !.impeccable/config.json

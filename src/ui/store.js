@@ -59,6 +59,20 @@ export async function forgetSave() {
   try { await tx('readwrite', s => s.delete(KEY)); } catch { /* nada a fazer */ }
 }
 
+// Edição: o arquivo como era antes da última edição de cada save, para desfazer. Só some quando a pessoa apaga ou desfaz.
+const chaveDoOriginal = saveKey => `original:${saveKey}`;
+
+/** @param {{ name: string, original: ArrayBuffer, editado: ArrayBuffer, gravado: boolean, savedAt: number }} rec `gravado` = foi para o arquivo; senão, baixado */
+export async function guardarOriginal(saveKey, rec) {
+  try { await tx('readwrite', s => s.put(rec, chaveDoOriginal(saveKey))); return true; } catch { return false; }
+}
+export async function lerOriginal(saveKey) {
+  try { return (await tx('readonly', s => s.get(chaveDoOriginal(saveKey)))) || null; } catch { return null; }
+}
+export async function apagarOriginal(saveKey) {
+  try { await tx('readwrite', s => s.delete(chaveDoOriginal(saveKey))); } catch { /* nada a fazer */ }
+}
+
 /** Registros de um save numa store com índice `saveKey`, cada um com o `id` (chave). */
 async function listBy(store, saveKey) {
   const db = await open();

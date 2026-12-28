@@ -24,7 +24,7 @@ O savDex tem duas partes, que você troca no topo da tela:
 - **Dex geral**: Pokémon, golpes, habilidades, tipos, itens e naturezas dos jogos oficiais, da geração 1 à 9. Não precisa de save.
 - **Save**: abra o arquivo de save do seu jogo e veja o treinador, a equipe e todas as caixas do PC. Funciona com jogos oficiais de GBA e DS e com as ROM hacks Quetzal, Unbound, SoulGold, Emerald Imperium e Journey.
 
-O save é lido no seu aparelho e **não é enviado para nenhum servidor**. O app só lê o arquivo, nunca o altera.
+O save é lido no seu aparelho e **não é enviado para nenhum servidor**. O app só lê o arquivo, a menos que você edite um save do Quetzal e toque em **Salvar no jogo**; antes, ele guarda uma cópia do original.
 
 ## Dex geral
 

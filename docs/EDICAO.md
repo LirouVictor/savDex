@@ -1,6 +1,6 @@
 # Edição de save
 
-Código: `src/editor/`, um arquivo por jogo. Nenhuma tela usa essa pasta ainda: no site, o app continua só lendo.
+Código: `src/editor/`. `quetzal.js` muda os bytes (um arquivo por jogo); `mudancas.js`, `Telas.jsx` e `controle.jsx` são as telas; `gravar.js` põe no arquivo da pessoa.
 
 ## A regra
 
@@ -18,6 +18,19 @@ O segundo nível não roda no GitHub, porque a ROM e os saves não podem ir para
 | Jogo | Conferido no jogo | Falta |
 |---|---|---|
 | Quetzal (Alpha 9 PT-BR) | dinheiro; na equipe: nível, IVs, EVs, natureza, golpes e habilidade, com experiência, stats, HP e PP refeitos quando a mudança os afeta | Pokémon do PC, item. A fêmea e a segunda posição da equipe foram conferidas num Meowth copiado dentro do save, e não num save que já fosse assim |
+
+## Do lápis ao arquivo
+
+1. O lápis só aparece em save do Quetzal sem embrulho (`.sps` não: o editor conta com o save no começo do arquivo), no dinheiro e nos Pokémon da equipe.
+2. Cada "Pronto" junta uma mudança em `state.mudancas`, sempre em relação ao arquivo aberto, e a página é redesenhada com ela. Nada foi gravado: a faixa embaixo leva à revisão.
+3. "Salvar no jogo" (`gravar`): pede a permissão, confere se o arquivo ainda é o que foi aberto, guarda a cópia do original, grava, lê de novo e compara. Se não bateu, devolve o que estava lá.
+4. Sem referência ao arquivo (iPhone, Firefox, save vindo do Compartilhar ou arrastado), só "Baixar save editado".
+5. "Desfazer" devolve a cópia ao arquivo. Fica guardada uma por save, a de antes da última edição. Se a pessoa jogou depois, o app avisa e guarda a versão de agora no lugar.
+6. O navegador não acha mais o arquivo (movido, renomeado ou trocado por outro): o aviso traz "Escolher o arquivo", e a gravação ou o Desfazer segue dali. Só vale um arquivo do mesmo save (`saveKey`).
+
+No save de exemplo dá para editar e revisar, e nada é salvo.
+
+**Testar sem emulador nem aparelho:** no Playwright, troque `showOpenFilePicker` por uma função que devolve um arquivo de `navigator.storage.getDirectory()`. Ele tem os mesmos métodos, menos o pedido de permissão, e a referência também fica guardada.
 
 ## Preparar o ambiente
 
