@@ -131,6 +131,6 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Logo do topo e ícones do app | `tools/make-icons.mjs` |
 | Geradores de tabelas | `tools/` ([DADOS.md](DADOS.md)) |
 | Skills do agente: achar bugs (`diagnosing-bugs`), testes primeiro (`tdd`) e revisar telas (`impeccable`) | `.claude/skills/` |
-| Apresentação do projeto no GitHub, em português e em inglês (mudou um, mude o outro) | `README.md`, `README.en.md`; as imagens, em `docs/img/` |
+| Apresentação do projeto no GitHub, em português, inglês e espanhol (mudou um, mude os outros) | `README.md`, `README.en.md`, `README.es.md`; as imagens, em `docs/img/` |
 | Decisões visuais e ajustes da `impeccable` | `DESIGN.md`, `.impeccable/config.json` |
 | Protótipo original, fora do build | `reference/quetzal-viewer.html` |

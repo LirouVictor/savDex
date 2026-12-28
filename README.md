@@ -13,7 +13,7 @@
 
 Grátis, sem cadastro e sem instalar nada.
 
-**Português** · [English](README.en.md)
+**Português** · [English](README.en.md) · [Español](README.es.md)
 
 <img src="docs/img/pt/capa.png" alt="savDex no computador, com a página do Garchomp na Dex geral, e no celular, com o resumo de um save">
 
@@ -68,7 +68,7 @@ O save é lido no seu aparelho e **não é enviado para nenhum servidor**. O app
 | **GBA** | Ruby / Sapphire, Emerald, FireRed / LeafGreen |
 | **DS** | Diamond / Pearl, Platinum, HeartGold / SoulSilver, Black / White, Black 2 / White 2 |
 
-Um arquivo de outro jogo mostra um aviso, em vez de dados errados.
+Seu jogo não está na lista? Em **Seu save funciona?**, na tela inicial, confira se o save abre. Se não abrir, dá para pedir suporte ali mesmo.
 
 ### Como abrir o save
 
@@ -94,12 +94,13 @@ Sem um save à mão? Toque em **Ver um save de exemplo**.
 - O arquivo do save não sai do aparelho. Uma cópia do último fica guardada só no seu navegador, e o botão **Esquecer este save** a apaga.
 - Não há conta, anúncios nem cookies. O site conta visitas com o Cloudflare Web Analytics, que não recebe nada do seu save, e soma por dia quais jogos e funções são usados, sem identificar ninguém. Essa soma pode ser desligada nas Configurações.
 - **Com IA**, no Montar equipe, é opcional. Se você usar, a lista dos seus Pokémon (nunca o arquivo) vai para o serviço que você escolher, Google Gemini ou Groq, com a sua própria chave.
+- **Pedir suporte a um jogo** também é opcional. O pedido leva só os dados que aparecem na tela, como o nome do jogo e o código da ROM, nunca o save nem a ROM.
 
 O texto completo está em [Privacidade](https://savdex.pages.dev/#privacidade), no site.
 
 ## Por dentro
 
-Site estático feito com [Astro](https://astro.build/) e [Preact](https://preactjs.com/), publicado no Cloudflare Pages. Para mexer no código, comece pelo [`AGENTS.md`](AGENTS.md) e pelo [índice dos documentos](docs/INDEX.md).
+Site estático feito com [Astro](https://astro.build/) e [Preact](https://preactjs.com/), publicado no Cloudflare Pages. Só os pedidos de jogos e a contagem de uso passam por um servidor, em [`functions/`](functions). Para mexer no código, comece pelo [`AGENTS.md`](AGENTS.md) e pelo [índice dos documentos](docs/INDEX.md).
 
 ## Créditos
 
