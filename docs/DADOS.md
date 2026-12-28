@@ -12,6 +12,7 @@ Os JSON de `src/data/` são gerados por `tools/` e versionados; o build não ace
 | `npm run nds` | `nds.json` | rede |
 | `npm run texts` | `ability-text.json` | rede |
 | `npm run textos` | `textos/` (veja [Dex geral](#dex-geral)) | nada |
+| `npm run do-dia` | `do-dia.json` (lista embaralhada do Pokémon do dia; `npm run dados` também a refaz) | nada |
 | `npm run texts-pt` | `move-text-pt.json`, `ability-text-pt.json` | ROM do Quetzal PT-BR |
 | `npm run quetzal` | `quetzal.json`, `quetzal-learn.json`, `quetzal-teach.json` | ROM do Quetzal e rede |
 | `npm run quetzal-wild` | `quetzal-wild.json` e os mapas em `maps/` | ROM do Quetzal |

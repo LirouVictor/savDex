@@ -7,7 +7,8 @@ import { acharPokemon, jogadores, mundiais, nomeDoTorneio, setsDoMundial, smogon
 import { CONDICOES } from '../site/src/dados/evolucao.js';
 import { MARCA, POS, na } from '../site/src/geracoes.js';
 import { NOMES } from '../site/src/dados/itens-pt.js';
-import { DO_DIA, doDia } from '../src/inicio.js';
+import DO_DIA from '../src/data/do-dia.json';
+import { doDia } from '../src/inicio.js';
 import { achar, enderecoDe, passo } from '../src/busca.js';
 import { setLang } from '../src/i18n.js';
 import { chave, endereco } from '../site/src/chave.js';
@@ -23,17 +24,23 @@ const item = n => ITENS.find(i => i.n === n);
 const GS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 describe('Pokémon do dia', () => {
-  it('existe na Dex, com o sprite, os tipos e o endereço certos, sem repetir', () => {
-    for (const p of DO_DIA) {
-      const e = ESPECIES.find(x => x.url === p.nome.toLowerCase());
+  const DIA = 864e5, inicio = new Date(2026, 11, 28, 12).getTime();
+  const ciclo = DO_DIA.map((_, i) => doDia(DO_DIA, new Date(inicio + i * DIA)));
+  it('passa por todos os Pokémon antes de repetir', () => {
+    expect(ciclo.map(p => p.nome).sort()).toEqual(ESPECIES.filter(e => !e.f).map(e => e.n).sort());
+    expect(doDia(DO_DIA, new Date(inicio + DO_DIA.length * DIA))).toEqual(ciclo[0]);
+  });
+  it('tem o sprite, os tipos e o endereço da Dex', () => {
+    const porUrl = new Map(ESPECIES.map(e => [e.url, e]));
+    for (const p of ciclo) {
+      const e = porUrl.get(p.url);
       expect([e?.n, e?.sp, e?.v.at(-1)[1][0]], p.nome).toEqual([p.nome, p.sprite, p.tipos]);
     }
-    expect(new Set(DO_DIA.map(p => p.nome)).size).toBe(DO_DIA.length);
   });
   it('é o mesmo o dia todo e muda no dia seguinte', () => {
-    const dia = doDia(new Date(2026, 11, 26, 0, 1));
-    expect(doDia(new Date(2026, 11, 26, 23, 59))).toBe(dia);
-    expect(doDia(new Date(2026, 11, 27, 0, 1))).not.toBe(dia);
+    const dia = doDia(DO_DIA, new Date(2026, 11, 26, 0, 1));
+    expect(doDia(DO_DIA, new Date(2026, 11, 26, 23, 59))).toEqual(dia);
+    expect(doDia(DO_DIA, new Date(2026, 11, 27, 0, 1))).not.toEqual(dia);
   });
 });
 
