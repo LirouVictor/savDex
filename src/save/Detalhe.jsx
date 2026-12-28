@@ -70,16 +70,17 @@ function Copiar({ copiar }) {
 }
 
 /**
- * @param {{ m: object, T: object, nav: { i: number, n: number }|null, lados: Array, ir: (d: number) => void, copiar: () => Promise<boolean>, fechar: () => void, baixarDex: () => Promise }} p
- *   `lados` = o anterior e o próximo da equipe, da caixa ou da busca; `baixarDex` traz a evolução e os golpes que ele pode aprender
+ * @param {{ m: object, T: object, nav: { i: number, n: number }|null, lados: Array, ir: (d: number) => void, copiar: () => Promise<boolean>, editar?: ((botao: HTMLElement) => void)|null, fechar: () => void, baixarDex: () => Promise }} p
+ *   `lados` = o anterior e o próximo da equipe, da caixa ou da busca; `baixarDex` traz a evolução e os golpes que ele pode aprender; sem `editar`, não há lápis
  */
-export function DetalheDoSave({ m, T, nav = null, lados = [], ir, copiar, fechar, baixarDex }) {
+export function DetalheDoSave({ m, T, nav = null, lados = [], ir, copiar, editar, fechar, baixarDex }) {
   const sp = m.species, onde = `${m.location === 'party' ? t('Equipe') : m.where}, ${t('posição {n}', { n: m.slot })}`;
   const lado = (x, d) => x && { abre: { onClick: () => ir(d) }, ...spriteDe(x), nome: nomeDe(x), rotulo: `${t('Nv.')} ${x.level ?? '?'}` };
   const dex = useCarregar(baixarDex);
   const dano = T ? danoPorHabilidade(sp.types, m.ability ? [m.ability.name] : [], T) : null;
   return (<>
-    <BarraDoDetalhe nome={m.hasNickname ? m.nickname : especieDe(sp)} sp={sp} tipo={sp.types[0]} nav={nav} ir={ir} fechar={fechar}><Copiar copiar={copiar} /></BarraDoDetalhe>
+    <BarraDoDetalhe nome={m.hasNickname ? m.nickname : especieDe(sp)} sp={sp} tipo={sp.types[0]} nav={nav} ir={ir} fechar={fechar}><Copiar copiar={copiar} />
+      {editar ? <button class="btn btn-ghost btn-icon" type="button" aria-label={t('Editar')} title={t('Editar')} onClick={e => editar(e.currentTarget)}><Desenho id="lapis" /></button> : null}</BarraDoDetalhe>
     <div class="mon pdx-detail">
       <Palco tipos={sp.types} foto={spriteDe(m).src} reserva={spriteDe(m)['data-next']} alt={sp.name} num={m.dexNo ?? m.speciesId} nome={m.hasNickname ? m.nickname : sp.name}
         marca={<><Genero g={m.gender} /><Estrela m={m} />{m.hasNickname ? null : <Selo conf={sp.confidence} />}</>}

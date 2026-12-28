@@ -46,6 +46,9 @@
   & .fold > summary { border-radius: 16px; box-shadow: 0 0 0 3px var(--b); }
   & :is(input:not([type="radio"]), select, .cfg-op span) { border-radius: 22px; }
   & .cfg-op span { border-radius: 18px; }
+  & :is(.ed-golpes button, .ed-lista li, .ed-aviso) { border-radius: 14px; }
+  & .ed-regua { border-radius: 99px; }
+  & .ed-corpo :is(.ed-stats, .ed-topo, .ed-dinheiro) :is(input, select) { border-radius: 14px; }
   & :is(.pdx-qchip, .type, .chip, .badge, .pdx-chip, .pdx-fchip, .cat-chip, .dex-m, .own-pill, .how-tag, .mu-x, .ptile-types i, .learn-count, .games span, .tc-n i) { border-radius: 99px; }
   & :is(.type, .chip, .pdx-chip, .how-tag, .cat-chip, .dex-m, .learn-count, .games span) { padding-inline: 8px; }
   & .ptile-types i { padding: 2px 6px 1px; }

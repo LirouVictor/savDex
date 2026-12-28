@@ -1,6 +1,5 @@
 // Edição do save do Quetzal: recebe os bytes do arquivo e as mudanças, e devolve um arquivo novo.
-// Só entra aqui campo conferido dentro do próprio jogo (test-jogo/, docs/EDICAO.md). Nada nesta pasta é
-// usado pelas telas ainda: o app continua só lendo.
+// Só entra aqui campo conferido dentro do próprio jogo (test-jogo/, docs/EDICAO.md).
 
 import { t } from '../i18n.js';
 import { describe, femaleThreshold, mediumSlow } from '../parser/describe.js';

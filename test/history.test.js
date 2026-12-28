@@ -162,4 +162,11 @@ suite.skipIf(!existsSync(OLD) || !existsSync(NEW))('histórico com saves reais d
       expect(d.trained.map(e => e.mon.species.name).sort()).toEqual(['Dragonite', 'Pelipper', 'Serperior']);
     }
   });
+
+  it('Dado um Pokémon da equipe editado aqui, com outra natureza e nível mais baixo, então ele aparece como treinado, e não como "novo" e "saiu"', () => {
+    const mon = { species: 25, level: 50, exp: mediumSlow(50), pid: 0x1200, ivs: ivs(20), stats: [1, 1, 1, 1, 1, 1], moves: [[TACKLE, 35]] };
+    const d = diffSaves(load({ party: [mon] }), load({ party: [{ ...mon, pid: 0x120D, level: 30, exp: mediumSlow(30) }] }));
+    expect([d.added, d.removed]).toEqual([[], []]);
+    expect(d.trained).toHaveLength(1);
+  });
 });

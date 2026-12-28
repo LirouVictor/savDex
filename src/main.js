@@ -99,16 +99,26 @@ function showDemoNote() {
   $('#saved-note').classList.remove('hidden');
 }
 
+// O que a edição de save (src/editor/) precisa do arquivo aberto
+const noArquivo = {
+  ref: () => savedHandle, escolhe: typeof window.showOpenFilePicker === 'function', atualizar: () => refreshSave(),
+  /** O arquivo passou a ter estes bytes: a página e a cópia guardada acompanham. */
+  adotar: async (bytes, name) => {
+    await openBytes(bytes, name, { fica: true });
+    await rememberSave({ name, bytes, handle: savedHandle || undefined });
+  },
+};
+
 /**
  * Abre um save a partir dos bytes.
  * @param {ArrayBuffer} buf
  * @param {string} name
- * @param {{ fromCopy?: number }} [opts] fromCopy = data em que a cópia guardada foi feita
+ * @param {{ fromCopy?: number, demo?: boolean, fica?: boolean }} [opts] fromCopy = data em que a cópia guardada foi feita; fica = não rola ao topo
  */
 async function openBytes(buf, name, opts = {}) {
   await ready;
   const app = await loadApp();
-  const data = await app.openSave(buf, name, { history: !opts.demo });
+  const data = await app.openSave(buf, name, { history: !opts.demo, arquivo: opts.demo ? null : noArquivo });
   if (opts.demo) contar('funcao:exemplo'); else contarJogo(data.game.id);
   showingDemo = !!opts.demo;
   if (!opts.fromCopy && location.hash === FUNCIONA) location.hash = ''; // "Trocar save" com a aba "Seu save funciona?" aberta
@@ -117,7 +127,7 @@ async function openBytes(buf, name, opts = {}) {
   if (opts.fromCopy) showSavedNote(name, opts.fromCopy);
   else if (opts.demo) showDemoNote();
   else $('#saved-note').classList.add('hidden');
-  scrollTo(0, 0);
+  if (!opts.fica) scrollTo(0, 0);
 }
 
 /**
@@ -125,14 +135,17 @@ async function openBytes(buf, name, opts = {}) {
  * @param {FileSystemFileHandle} [handle] referência ao arquivo, quando escolhido pelo seletor do sistema
  */
 async function load(file, handle) {
+  const anterior = savedHandle;
   try {
+    if (!$('#out').classList.contains('hidden') && (await loadApp()).temMudancas() && !confirm(t('As mudanças que você ainda não salvou serão descartadas. Continuar?'))) return;
     const buf = await file.arrayBuffer();
+    savedHandle = handle || null; // antes de abrir: a página já mostra se dá para gravar nele
     await openBytes(buf, file.name);
-    savedHandle = handle || null;
     // Guarda uma cópia para abrir automaticamente na próxima visita (só neste aparelho)
     // e, se houver, a referência ao arquivo para reler a versão atualizada sem escolher de novo.
     rememberSave({ name: file.name, bytes: buf, handle: savedHandle || undefined });
   } catch (e) {
+    savedHandle = anterior;
     console.error(e);
     contar('arquivo:nao-abriu');
     showError(e && e.name === 'SaveError'
@@ -156,6 +169,7 @@ async function openDemo(volta) {
 $('#demo').addEventListener('click', () => openDemo());
 
 $('#forget').addEventListener('click', async () => {
+  await (await loadApp()).esquecer();
   await forgetSave();
   savedHandle = null;
   $('#saved-note').classList.add('hidden');

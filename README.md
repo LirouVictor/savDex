@@ -24,7 +24,7 @@ savDex has two parts, and you switch between them at the top of the screen:
 - **Full Dex**: Pokémon, moves, abilities, types, items and natures from the official games, generations 1 to 9. No save needed.
 - **Save**: open your game's save file to see the trainer, the party and every PC box. It works with the official GBA and DS games and with the ROM hacks Quetzal, Unbound and SoulGold.
 
-Your save is read on your device and is **never uploaded to any server**. The app only reads the file and never changes it.
+Your save is read on your device and is **never uploaded to any server**. The app only reads the file, unless you edit a Quetzal save and tap **Save to the game**; it keeps a copy of the original first.
 
 ## Full Dex
 

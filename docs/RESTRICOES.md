@@ -10,6 +10,8 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **O registro do PC do Quetzal tem três tamanhos** (38, 31 e 21 bytes) e o save não diz qual: `pcFormat` testa os três.
 - **Natureza no Quetzal** é `(PID & 0xFF) % 25`, não `PID % 25`.
 - **Trocar a natureza no Quetzal não é somar no PID**: a soma passa do byte baixo, e o jogo mostra outra natureza e outro gênero. O pior é que o savDex não acusa, porque escolhe a natureza que fecha com os stats salvos. Use `pidWithNature` (`src/editor/quetzal.js`).
+- **O PP em `m.moves` da equipe do Quetzal é o base do golpe**, e não o que resta: `moveInfo` o sobrescreve em `describe.js`. Para o que resta, leia os bytes.
+- **A curva de experiência do Quetzal não é a da fórmula**: a tabela da ROM sobe de 10 em 10 (`mediumSlow`).
 - **Save editado é save válido**: com EVs mudados por fora, os stats salvos ficam antigos. `checkQuetzal` (`src/parser/load.js`) aceita qualquer valor entre EV 0 e EV 255; a conta exata recusava save real.
 - **Ruby/Sapphire × Emerald**: `0xAC` da seção 0 pode ter valor também no Ruby/Sapphire. Usar só ele mostra o dinheiro errado.
 - **Espécie "só de aparência" no Quetzal**: não filtre por essa marca direto; use `quetzalListed`. Sem ele somem Koraidon, Miraidon, Maushold, Squawkabilly, Tatsugiri e Dudunsparce.
@@ -31,6 +33,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **A numeração de golpes do app não é a oficial** nos golpes da geração 8 (é a do pokeemerald-expansion). Usar `src/data/move-text-pt.json` com o número do Showdown ou do PokeAPI troca as descrições sem erro nenhum: ligue pelo nome.
 - **18 golpes de Hisui (Stone Axe, Wave Crash…) contam como da geração 9 no `@pkmn/dex`**, mas o PokeAPI os lista em Pokémon da 8. `na(valores, 8)` devolve `null` neles: quem lê os valores de um golpe da lista de um Pokémon precisa tratar isso (a página inteira parava).
 - **O índice de itens do PokeAPI é o da tabela interna do jogo**: conta itens que a geração não usa mais (Mega Stones na 8). Não serve sozinho para dizer que um item aparece no jogo.
+- **A página do save é redesenhada a cada edição** (`mostrarMudancas`, em `src/app.js`), num `state` novo. O que só existe em `state` precisa passar de um para o outro ali.
 - **O save de exemplo não mostra tudo**: "O que mudou" e "Equipes salvas" só aparecem com save aberto como arquivo. Para revisá-las, gere dois saves com `buildDemoSave` (`src/demo/demo.js`) e abra pelo `#file`.
 - **Fundo que acompanha conteúdo não usa porcentagem da altura.** A faixa do card da equipe era 34% do card: com a barra de HP ou letra maior o card crescia e o nome saía dela. Prenda ao elemento de cima, em px.
 - **Janela e botão desenham a borda com `--b`**, que é a cor do próprio fundo. Mudou o fundo de um `.win`, `.btn` ou `.fold > summary`? Mude `--b` junto, senão sobra um contorno de outra cor.

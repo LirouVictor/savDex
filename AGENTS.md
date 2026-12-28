@@ -26,7 +26,7 @@ Para ver o app com dados, toque em "Ver um save de exemplo" (`#demo`). No Playwr
 
 - **ROM e save real nunca vão para o git** nem para um PR. O repositório é público. Eles ficam em `fixtures/`, que o git ignora.
 - **O save nunca sai do aparelho.** Nada de servidor que o receba. A parte "Com IA" manda só a lista dos Pokémon, com a chave do próprio usuário.
-- **O site só lê.** Nenhuma tela grava no save sem pedido do autor. A edição, em `src/editor/`, só aceita campo que passou no `npm test` e no `npm run test:jogo` daquele jogo ([docs/EDICAO.md](docs/EDICAO.md)).
+- **Só a edição grava no save**, e só quando a pessoa toca em "Salvar no jogo" ou "Desfazer", com a cópia do original guardada antes. O resto do site só lê. A edição, em `src/editor/`, só aceita campo que passou no `npm test` e no `npm run test:jogo` daquele jogo ([docs/EDICAO.md](docs/EDICAO.md)).
 - **Não chute.** Só chame de confirmado o que foi testado, em qualquer assunto: formato de save, comportamento da tela, resultado de comando. Na tela, o que não foi confirmado aparece como "provável" ou "não lido".
 - **A ROM é a fonte da verdade.** Guias, wikis e o Discord do hack podem estar velhos; quando divergem, vale a ROM.
 - **Sem assets dos jogos** (logos, telas, sons). Exceção: o mapa de região dos hacks suportados, tirado da ROM; mapa novo só quando o autor pedir. Sprites vêm do PokeAPI por URL.

@@ -119,9 +119,9 @@ export function matchMons(oldList, newList, quetzal, evolves = null) {
   // mesma posição: evoluiu sem sair do lugar), mesma bola, shiny e gênero, experiência sem diminuir.
   // Não vale entre dois Pokémon reconhecidos pelo PID (PID diferente = outro Pokémon).
   const byPid = m => !quetzal && m.pid !== undefined && !!m.ot;
-  const rematch = (fits, rank) => {
+  const rematch = (fits, rank, expCai = false) => {
     for (const n of [...added]) {
-      const cand = removed.filter(o => !(byPid(o) && byPid(n)) && looseKey(o) === looseKey(n) && (o.exp ?? 0) <= (n.exp ?? 0) && fits(o, n));
+      const cand = removed.filter(o => !(byPid(o) && byPid(n)) && looseKey(o) === looseKey(n) && (expCai || (o.exp ?? 0) <= (n.exp ?? 0)) && fits(o, n));
       if (!cand.length) continue;
       const o = cand.reduce((a, b) => (rank(b, n) < rank(a, n) ? b : a));
       removed.splice(removed.indexOf(o), 1);
@@ -131,6 +131,8 @@ export function matchMons(oldList, newList, quetzal, evolves = null) {
   };
   rematch((o, n) => o.speciesId === n.speciesId, (o, n) => (samePlace(o, n) ? -1 : n.exp - o.exp));
   rematch((o, n) => samePlace(o, n) && related(o, n), (o, n) => n.exp - o.exp);
+  // Editado aqui, o nível também pode baixar. Na equipe do Quetzal há PID, e a edição só mexe no byte baixo dele
+  if (quetzal) rematch((o, n) => o.pid != null && n.pid != null && o.speciesId === n.speciesId && o.pid >>> 8 === n.pid >>> 8, () => 0, true);
   return { pairs, added, removed };
 }
 

@@ -15,13 +15,13 @@ import { CartaoDaEquipe, Icone, Selo, nomeDe } from './pecas.jsx';
 const cinco = n => String(n).padStart(5, '0');
 
 /** `v` = o texto do valor, para a letra diminuir quando ele é comprido. */
-const Bloco = ({ cls, ico, rotulo, v, conf, children, extra }) => (
-  <div class={`sum-tile ${cls}`}><dt><Desenho id={ico} px={20} class="sum-ico" /><span>{rotulo}</span></dt>
+const Bloco = ({ cls, ico, rotulo, v, conf, children, extra, lapis }) => (
+  <div class={`sum-tile ${cls}`}><dt><Desenho id={ico} px={20} class="sum-ico" /><span>{rotulo}</span>{lapis}</dt>
     <dd><b class="sum-v" style={`--n:${v.length}`}>{children}</b><Selo conf={conf} />{extra}</dd></div>
 );
 
 /** Só os campos lidos neste jogo: tempo, dinheiro, insígnias e Pokédex. */
-export function Resumo({ s, verFalta }) {
+export function Resumo({ s, verFalta, editarDinheiro }) {
   if (!s || !Object.keys(s).length) return null;
   const { playTime: tempo, money, badges: b, dex } = s;
   const min = tempo && String(tempo.m).padStart(2, '0'), pct = dex && Math.round(Math.min(1, dex.owned / dex.total) * 100);
@@ -29,7 +29,8 @@ export function Resumo({ s, verFalta }) {
   return (<>
     <dl class="sum">
       {tempo ? <Bloco cls="st-time" ico="clock" rotulo={t('Tempo de jogo')} v={`${tempo.h}h ${min}m`} conf={tempo.confidence}>{tempo.h}<small>h</small> {min}<small>m</small></Bloco> : null}
-      {money ? <Bloco cls="st-money" ico="coin" rotulo={t('Dinheiro')} v={`₽ ${num(money.value)}`} conf={money.confidence}><small>₽</small> {num(money.value)}</Bloco> : null}
+      {money ? <Bloco cls="st-money" ico="coin" rotulo={t('Dinheiro')} v={`₽ ${num(money.value)}`} conf={money.confidence}
+        lapis={editarDinheiro ? <button class="sum-lapis" type="button" aria-label={t('Editar dinheiro')} title={t('Editar dinheiro')} onClick={e => editarDinheiro(e.currentTarget)}><Desenho id="lapis" /></button> : null}><small>₽</small> {num(money.value)}</Bloco> : null}
       {b ? <Bloco cls="st-badges" ico="medal" rotulo={t('Insígnias')} v={`${b.count}/${b.total}`} conf={b.confidence}
         // Com a região conhecida, as próprias insígnias (as que faltam, apagadas); senão, pinos
         extra={b.icons ? <span class="bdgs" aria-hidden="true">{b.icons.map((id, i) => <img key={id} class={`bdg${tem(i) ? '' : ' off'}`} src={badgeUrl(id)} width="24" height="24" alt="" loading="lazy" decoding="async" crossorigin="anonymous" />)}</span>
@@ -41,7 +42,7 @@ export function Resumo({ s, verFalta }) {
   </>);
 }
 
-export const Treinador = ({ d, arquivo, verFalta }) => {
+export const Treinador = ({ d, arquivo, verFalta, editarDinheiro }) => {
   const tr = d.trainer;
   return (
     <section class="win trainer" aria-labelledby="trainer-h">
@@ -53,7 +54,7 @@ export const Treinador = ({ d, arquivo, verFalta }) => {
         <dl class="kv"><div><dt>ID</dt><dd>{cinco(tr.tid)}</dd></div><div><dt>SID</dt><dd>{cinco(tr.sid)}</dd></div>
           {tr.saveIndex != null ? <div><dt>{t('Save nº')}</dt><dd>{tr.saveIndex}</dd></div> : null}</dl>
       </div>
-      <Resumo s={d.summary} verFalta={verFalta} />
+      <Resumo s={d.summary} verFalta={verFalta} editarDinheiro={editarDinheiro} />
     </section>
   );
 };
@@ -155,8 +156,8 @@ export const Navegacao = () => (
  * Três blocos (a barra de baixo leva a cada um; no computador, Equipe e PC ficam lado a lado) e a Dex, com as dex do jogo
  * e as ferramentas, que ocupa a tela no lugar deles (`#dex` no endereço). Desenhada uma vez por save aberto.
  */
-export const Pagina = ({ d, arquivo, T, todos, montador, abrir, verFalta, verImagem, trofeus, verConquistas, salvar, exportar, copiar }) => (<>
-  <div class="grp" id="grp-summary"><Treinador d={d} arquivo={arquivo} verFalta={verFalta} /><Avisos avisos={d.warnings} />
+export const Pagina = ({ d, arquivo, T, todos, montador, abrir, verFalta, verImagem, trofeus, verConquistas, salvar, exportar, copiar, editarDinheiro }) => (<>
+  <div class="grp" id="grp-summary"><Treinador d={d} arquivo={arquivo} verFalta={verFalta} editarDinheiro={editarDinheiro} /><div id="original-slot" /><Avisos avisos={d.warnings} />
     <QuadroDasConquistas c={trofeus} ver={verConquistas} /><div id="changes-slot" /></div>
   <div class="grp" id="grp-party"><Equipe equipe={d.party} abrir={abrir} verImagem={verImagem} salvar={salvar} /><Analise equipe={d.party} T={T} /><div id="teams-slot" /></div>
   <div class="grp" id="grp-pc"><Pc caixas={d.pc.boxes} todos={todos} T={T} abrir={abrir} /><Exportar exportar={exportar} copiar={copiar} /></div>
@@ -164,7 +165,7 @@ export const Pagina = ({ d, arquivo, T, todos, montador, abrir, verFalta, verIma
     <ParteDaDex id="pokedex-win" nome={t('Pokédex')} solta /><ParteDaDex id="moves-win" nome={t('Golpes')} /><ParteDaDex id="abilities-win" nome={t('Habilidades')} />
     <MontarEquipe {...montador} jogo={d.game} semEquipe={!d.party.length} />
     {d.summary?.dex?.caught ? <ParteDaDex id={FALTA} nome={t('O que falta')} solta /> : null}</div>
-  <Navegacao />
+  <div id="edicao-faixa" /><Navegacao />
 </>);
 
 export const desenharPagina = (el, p) => montar(el, <Pagina {...p} />);
