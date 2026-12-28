@@ -20,7 +20,8 @@ const LAST_GEN8_ICON = 898;
 const QUETZAL_NATIONAL = 898;
 
 /** Curva Medium Slow: no Quetzal vale para todas as espécies (níveis do PC conferidos no jogo). */
-export const mediumSlow = n => (n <= 1 ? 0 : Math.floor((6 * n ** 3) / 5) - 15 * n * n + 100 * n - 140);
+export const mediumSlow = n => (
+  n <= 1 ? 10 : n === 2 ? 30 : Math.ceil((Math.floor((6 * n ** 3) / 5) - 15 * n * n + 100 * n - 140) / 10) * 10);
 
 /**
  * Nome, tipo, poder, precisão e categoria de um golpe. No Quetzal e no Unbound, os da ROM do jogo

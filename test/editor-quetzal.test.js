@@ -105,6 +105,48 @@ suite('editar o save do Quetzal', () => {
     }
   });
 
+  it('Dado um Meowth de nível 100, quando mudo para o 50, então a experiência, os stats e o HP são os do nível 50', () => {
+    const m = read(editQuetzal(save(), { party: [{ slot: 1, level: 50 }] }, T)).party[0];
+    // Experiência da tabela da ROM: 117 360 no nível 50. HP = 111 / 2 + 60; os outros = (2 × base + 31) / 2 + 5
+    expect([m.level, m.exp]).toEqual([50, 117360]);
+    expect(m.stats).toEqual({ hp: 115, atk: 65, def: 55, spe: 110, spa: 60, spd: 60 });
+    expect(m.hp).toBe(115);
+  });
+
+  it('mandar o nível que ele já tem não apaga a experiência ganha dentro do nível', () => {
+    expect(read(editQuetzal(save({ level: 50, exp: 120000 }), { party: [{ slot: 1, level: 50 }] }, T)).party[0].exp).toBe(120000);
+  });
+
+  // Valores da tabela da ROM, que sobe de 10 em 10. Pela fórmula, o 7 daria 236: abaixo dos 240 que o jogo pede
+  it('a experiência é a que a ROM pede para o nível, e não a da fórmula', () => {
+    const exp = level => read(editQuetzal(save({ level: 20 }), { party: [{ slot: 1, level }] }, T)).party[0].exp;
+    expect([1, 2, 7, 51, 100].map(exp)).toEqual([10, 30, 240, 125130, 1059860]);
+  });
+
+  it('Dado um golpe novo, então ele entra com o PP cheio, e o que ele já sabia mantém o PP que tinha', () => {
+    const mon = { moves: [[10, 12], [45, 64]] }; // Scratch gasto e Growl
+    const { moves } = parseSave(editQuetzal(save(mon), { party: [{ slot: 1, moves: [6, 10] }] }, T)).party[0];
+    // Pay Day (6) tem 20 PP; o Quetzal dá o máximo com 3 PP Ups: 32, como o jogo mostra
+    expect(moves).toEqual([{ id: 6, pp: 32 }, { id: 10, pp: 12 }]);
+  });
+
+  it('Dada outra habilidade da espécie, então só ela muda', () => {
+    const [before] = read(save()).party;
+    for (const [ability, name] of [[0, 'Pickup'], [1, 'Technician'], [2, 'Unnerve']]) {
+      const m = read(editQuetzal(save(), { party: [{ slot: 1, ability }] }, T)).party[0];
+      expect([m.ability.name, m.nature, m.gender, m.shiny, m.ivs, m.stats]).toEqual([name, before.nature, before.gender, before.shiny, before.ivs, before.stats]);
+      expect(m.unknown.misc54).toBe(`0x${4 + ability}0000000`); // o bit 30, que não sabemos o que é, fica ligado
+    }
+  });
+
+  // Comum em save já mexido por fora: o jogo só refaz os stats ao subir de nível ou sair do PC
+  it('trocar golpes ou habilidade não mexe nos stats, mesmo que os salvos estejam desatualizados', () => {
+    const old = { stats: [230, 164, 121, 241, 130, 142], hp: 90 };
+    const m = read(editQuetzal(save(old), { party: [{ slot: 1, moves: [6], ability: 1 }] }, T)).party[0];
+    expect(m.stats).toEqual({ hp: 230, atk: 164, def: 121, spe: 241, spa: 130, spd: 142 });
+    expect(m.hp).toBe(90);
+  });
+
   const refused = {
     'dinheiro negativo': { money: -1 },
     'dinheiro acima do que o jogo guarda': { money: 1000000000 },
@@ -115,7 +157,15 @@ suite('editar o save do Quetzal', () => {
     'EVs que somam mais de 508': { party: [{ slot: 1, evs: { ...zero, atk: 252, spe: 252, hp: 8 } }] },
     'natureza que não existe': { party: [{ slot: 1, nature: 'Feliz' }] },
     'posição vazia da equipe': { party: [{ slot: 3, ivs: zero }] },
-    'campo que ainda não foi conferido no jogo': { party: [{ slot: 1, level: 50 }] },
+    'nível 0': { party: [{ slot: 1, level: 0 }] },
+    'nível acima de 100': { party: [{ slot: 1, level: 101 }] },
+    'Pokémon sem nenhum golpe': { party: [{ slot: 1, moves: [] }] },
+    'mais de 4 golpes': { party: [{ slot: 1, moves: [1, 2, 3, 4, 5] }] },
+    'golpe repetido': { party: [{ slot: 1, moves: [6, 6] }] },
+    'golpe que o Quetzal não tem': { party: [{ slot: 1, moves: [849] }] },
+    'habilidade que não existe': { party: [{ slot: 1, ability: 3 }] },
+    'habilidade que a espécie não tem': { party: [{ slot: 2, ability: 1 }] }, // Pikachu só tem a 1ª e a oculta
+    'campo que ainda não foi conferido no jogo': { party: [{ slot: 1, item: 1 }] },
     'campo do save que ainda não foi conferido no jogo': { badges: 8 },
   };
   for (const [name, changes] of Object.entries(refused)) {

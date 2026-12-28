@@ -17,7 +17,7 @@ O segundo nível não roda no GitHub, porque a ROM e os saves não podem ir para
 
 | Jogo | Conferido no jogo | Falta |
 |---|---|---|
-| Quetzal (Alpha 9 PT-BR) | dinheiro; na equipe: IVs, EVs e natureza, com stats e HP refeitos | Pokémon do PC, nível, golpes, habilidade, item; mais de um Pokémon na equipe; uma fêmea de verdade |
+| Quetzal (Alpha 9 PT-BR) | dinheiro; na equipe: nível, IVs, EVs, natureza, golpes e habilidade, com experiência, stats, HP e PP refeitos quando a mudança os afeta | Pokémon do PC, item. A fêmea e a segunda posição da equipe foram conferidas num Meowth copiado dentro do save, e não num save que já fosse assim |
 
 ## Preparar o ambiente
 
@@ -47,6 +47,10 @@ Jogo novo segue o mesmo caminho, com `src/editor/<jogo>.js`, `test-jogo/<jogo>.j
 ## Cuidados ao gravar
 
 - O jogo não refaz os stats salvos ao abrir. Mudou IV, EV ou natureza, grave os stats e o HP junto.
+- Trocar golpes ou habilidade não refaz os stats: num save já mexido por fora, os salvos podem estar desatualizados, e mudariam sem a pessoa pedir.
+- A experiência de cada nível vem da tabela da ROM (`mediumSlow`), que não é a fórmula: com a da fórmula, o jogo pode baixar um nível ao refazer a conta.
+- Golpe novo entra com o PP máximo; o que o Pokémon já sabia mantém o que tinha.
+- O editor aceita qualquer golpe da ROM, mesmo que a espécie não o aprenda, porque o jogo aceita. Quem avisa é a tela.
 - O PID guarda mais de uma coisa: ver a armadilha da natureza em [RESTRICOES.md](RESTRICOES.md).
 - Só o slot mais novo muda; o outro fica como estava, e o checksum da seção é refeito.
 - O arquivo pode ter bytes depois do save (o mGBA guarda 16): eles são mantidos.

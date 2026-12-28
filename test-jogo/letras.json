@@ -50,5 +50,52 @@
     "a4b24f1bab": "Sassy",
     "043146f94e": "Careful",
     "670c16c6c6": "Quirky"
+  },
+  "nivel": {
+    "4742980bda": "7",
+    "a715f5e2d1": "5",
+    "2c560e0f38": "0",
+    "35c561418f": "1",
+    "9351c7d4f4": "9",
+    "0fac5634ac": "2",
+    "05813f0eff": "3",
+    "f5419b49d4": "6",
+    "2fc4f1ca53": "8",
+    "bc326fbe58": "4"
+  },
+  "proximo": {
+    "7e78703452": "8",
+    "47d493b8eb": "0",
+    "cbc3a26cb1": "7",
+    "c7cc13bd9a": "2",
+    "abf8d7cc93": "3",
+    "2bd3f16092": "5",
+    "6915f2542d": "1",
+    "1f695bbe6d": "4",
+    "95bb1e6015": "9",
+    "c840f68ef2": "6"
+  },
+  "habilidades": {
+    "9abcd439bb": "Unnerve",
+    "6fbbdd9463": "Technician",
+    "b335029f97": "Pickup"
+  },
+  "golpes": {
+    "fa94e2f866": "Flamethrower",
+    "0789e3ec30": "Surf",
+    "be05e3e972": "Ice Beam",
+    "010de8a714": "Earthquake",
+    "99de689727": "Scratch",
+    "0e53a53d61": "Growl",
+    "7a654b6ddf": "Thunderbolt",
+    "d908bce92f": "Tackle",
+    "fd26bf0bbc": "Nihil Light",
+    "a668bfda14": "Sludge Bomb",
+    "a6da8e58ac": "Swords Dance",
+    "66565ddd1a": "Shadow Ball",
+    "3a7459c2bd": "Pay Day",
+    "0bc360c424": "Make It Rain",
+    "bb21c221cc": "Play Rough",
+    "5e9068cccc": "Present"
   }
 }
