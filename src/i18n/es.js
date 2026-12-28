@@ -218,7 +218,7 @@ export default {
   'Ver modelos da chave': 'Ver modelos de la clave',
   'Apagar chave deste aparelho': 'Borrar clave de este dispositivo',
   'Buscar': 'Buscar',
-  'Pokémon, golpe, habilidade ou item': 'Pokémon, movimiento, habilidad u objeto',
+  'Pokémon, golpe, habilidade, item': 'Pokémon, movimiento, habilidad…',
   'Ver a caixa': 'Ver la caja',
   'Tipo': 'Tipo',
   'Ordem': 'Orden',

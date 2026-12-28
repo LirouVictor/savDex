@@ -180,7 +180,7 @@ export function CartaoDaOriginal({ x, tag, byRef, T, cartao }) {
       ]} />
       {u ? <>
         <Golpes titulo={t('O que o formato costuma usar')} golpes={u.moves.map(g => comEtiqueta(g.name, null, T, `${g.pct}%`))}>
-          {u.item || u.ability ? <dl class="facts-grid">{u.item ? <div><dt>Item</dt><dd><b>{u.item.name}</b> {dos(u.item)}</dd></div> : null}
+          {u.item || u.ability ? <dl class="facts-grid">{u.item ? <div><dt>{t('Item')}</dt><dd><b>{u.item.name}</b> {dos(u.item)}</dd></div> : null}
             {u.ability ? <div><dt>{t('Habilidade')}</dt><dd><DicaHabilidade nome={u.ability.name}><b>{u.ability.name}</b></DicaHabilidade> {dos(u.ability)}</dd></div> : null}</dl> : null}
           <p class="hint">{t('Estatísticas de uso do formato (Smogon): a fração dos sets da espécie que leva cada um. O app não guarda o set da original.')}</p></Golpes>
       </> : null}
