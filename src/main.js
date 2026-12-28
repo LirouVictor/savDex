@@ -42,6 +42,8 @@ function trocarIdioma(l) {
 }
 // Ida à Dex geral (/dex/) e volta: abre a última página vista lá, e na volta o save reabre onde estava
 const LUGAR = 'savdex-lugar', INICIO = '#inicio', FUNCIONA = '#funciona';
+// As telas que tomam o lugar do save ou da tela inicial (mostrarFunciona)
+const RECADOS = { '#bug': 'bug', '#ideia': 'ideia' }, ehTela = h => h === FUNCIONA || h in RECADOS;
 let inicio = null;
 const guardado = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
 function guardarLugar() {
@@ -131,8 +133,9 @@ async function openBytes(buf, name, opts = {}) {
   const data = await app.openSave(buf, name, { history: !opts.demo, arquivo: opts.demo ? null : noArquivo });
   if (opts.demo) contar('funcao:exemplo'); else contarJogo(data.game.id);
   showingDemo = !!opts.demo;
+  jogoAberto = data.game.name;
   // "Trocar save" na aba "Seu save funciona?" ou na tela inicial
-  if (!opts.sozinho && (inicio || location.hash === FUNCIONA)) { if (inicio) inicio = { hash: '', y: 0 }; location.hash = ''; }
+  if (!opts.sozinho && (inicio || ehTela(location.hash))) { if (inicio) inicio = { hash: '', y: 0 }; location.hash = ''; }
   $('#intro').classList.add('hidden');
   $('#reopen').classList.remove('hidden');
   if (opts.fromCopy) showSavedNote(name, opts.fromCopy);
@@ -318,7 +321,7 @@ ready.then(() => { syncNewsMark(); pageFromHash(); });
 // Tela inicial (#inicio, o logo): aparece por cima do save aberto, que continua como estava. `inicio` guarda o lugar em que
 // ele ficou; as janelas do rodapé e "Seu save funciona?" abrem de lá e voltam para lá.
 function mostrarInicio(e) {
-  const h = location.hash, fica = PAGES.includes(h.slice(1)) || h === FUNCIONA;
+  const h = location.hash, fica = PAGES.includes(h.slice(1)) || ehTela(h);
   if (h === INICIO && !inicio) {
     inicio = $('#out').classList.contains('hidden') && lerLugar() || { hash: e?.oldURL ? new URL(e.oldURL).hash : '', y: scrollY };
     scrollTo(0, 0);
@@ -328,7 +331,7 @@ function mostrarInicio(e) {
     document.body.classList.remove('inicio-mode');
     scrollTo(0, y);
   }
-  document.body.classList.toggle('inicio-mode', !!inicio && h !== FUNCIONA);
+  document.body.classList.toggle('inicio-mode', !!inicio && !ehTela(h));
   if (inicio) $('#ir-save').removeAttribute('aria-current'); else $('#ir-save').setAttribute('aria-current', 'page');
 }
 // Na volta (popstate), antes de a Dex do jogo medir a rolagem; na ida, depois de ela ter fechado
@@ -346,12 +349,36 @@ for (const s of ['#ir-save', '#voltar-save']) $(s).addEventListener('click', e =
 
 // "Seu save funciona?" (#funciona): confere um save ou uma ROM aqui mesmo e, se o jogo não abrir, monta o pedido de suporte.
 // É um endereço com # porque o service worker responde a página inicial em toda navegação fora de /dex/.
-let arquivoDoPedido = null, soltarNoPedido = null;
-async function mostrarFunciona() {
-  const el = $('#funciona'), abrir = location.hash === FUNCIONA;
+// "Relatar um bug" (#bug) e "Sugerir um recurso" (#ideia) usam o mesmo espaço.
+let arquivoDoPedido = null, soltarNoPedido = null, jogoAberto = '';
+/** De onde a pessoa veio para relatar um bug: { lugar, volta }. Da tela inicial, o lugar fica vazio: o erro foi em outra parte. */
+function origem(e) {
+  if (e?.oldURL) {
+    const h = new URL(e.oldURL).hash;
+    if (inicio || $('#out').classList.contains('hidden')) return { lugar: null, volta: inicio ? INICIO : '#' };
+    if (!ehTela(h) && !PAGES.includes(h.slice(1))) return { lugar: h || 'save', volta: h || '#' };
+  } else if (document.referrer.startsWith(`${location.origin}/dex/`)) {
+    const { pathname, search } = new URL(document.referrer);
+    return { lugar: pathname, volta: pathname + search };
+  }
+  return { lugar: null, volta: inicio ? INICIO : '#' };
+}
+async function mostrarFunciona(e) {
+  const el = $('#funciona'), tela = location.hash, abrir = ehTela(tela);
   document.body.classList.toggle('funciona-mode', abrir);
   el.hidden = !abrir;
   if (!abrir) { montar(el, null); soltarNoPedido = null; return; }
+  if (tela in RECADOS) {
+    const { lugar, volta } = origem(e);
+    soltarNoPedido = null;
+    try {
+      const { Recado } = await import('./pedido/Recado.jsx');
+      if (location.hash !== tela) return;
+      montar(el, h(Recado, { tipo: RECADOS[tela], jogo: lugar?.startsWith('/dex/') ? '' : jogoAberto, lugar, volta }));
+    } catch (erro) { semTela(el, erro); }
+    scrollTo(0, 0);
+    return;
+  }
   const arquivo = arquivoDoPedido;
   arquivoDoPedido = null;
   try {
@@ -364,18 +391,19 @@ async function mostrarFunciona() {
       abrirSave: file => { location.hash = ''; load(file); },
       receber: f => { soltarNoPedido = f; },
     }));
-  } catch (e) {
-    console.error(e);
-    el.textContent = t('Não consegui abrir esta parte. Confira a internet e tente de novo.');
-  }
+  } catch (erro) { semTela(el, erro); }
   scrollTo(0, 0);
+}
+function semTela(el, erro) {
+  console.error(erro);
+  el.textContent = t('Não consegui abrir esta parte. Confira a internet e tente de novo.');
 }
 function pedirJogo(file) {
   arquivoDoPedido = file;
   location.hash = FUNCIONA;
 }
 addEventListener('hashchange', mostrarFunciona);
-ready.then(mostrarFunciona);
+ready.then(() => mostrarFunciona());
 
 const drop = $('#drop');
 ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));

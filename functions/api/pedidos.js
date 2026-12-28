@@ -2,15 +2,10 @@
 // Só aceita os campos abaixo: save e ROM nunca chegam aqui. Tabelas e consultas: docs/PEDIDOS.md.
 
 import { chaveDoJogo } from '../../src/pedido/arquivo.js';
+import { marca, receber, resposta, seFor, texto } from '../comum.js';
 
 const MAX_CORPO = 2000, POR_PESSOA = 10, POR_DIA = 2000;
 
-const resposta = (status, erro) => new Response(JSON.stringify(erro ? { erro } : { ok: true }), {
-  status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
-});
-
-const texto = (v, max) => (typeof v === 'string' ? v.replace(/\p{C}/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
-const seFor = (v, forma) => (typeof v === 'string' && forma.test(v) ? v : null);
 function pagina(v) {
   try { const u = new URL(texto(v, 200)); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null; } catch { return null; }
 }
@@ -30,36 +25,14 @@ export function limpar(p) {
   };
 }
 
-/**
- * Uma marca de quem pediu que só vale no dia: o IP misturado a um segredo sorteado, apagado no dia seguinte. Depois disso não
- * há como voltar da marca ao IP. No IPv6, a rede (os 4 primeiros grupos), porque um aparelho troca o resto sozinho.
- */
-async function marca(db, ip, dia) {
-  await db.batch([
-    db.prepare('DELETE FROM sal WHERE dia < ?').bind(dia),
-    db.prepare('INSERT OR IGNORE INTO sal (dia, sal) VALUES (?, ?)').bind(dia, crypto.randomUUID()),
-  ]);
-  const { sal } = await db.prepare('SELECT sal FROM sal WHERE dia = ?').bind(dia).first();
-  const rede = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${sal} ${rede}`));
-  return [...new Uint8Array(h).subarray(0, 12)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-export async function onRequestPost({ request, env }) {
-  if (!env.PEDIDOS) return resposta(503, 'desligado');
-  // O navegador põe a origem sozinho; quem não a manda, ou manda outra, não é a página
-  if (request.headers.get('origin') !== new URL(request.url).origin) return resposta(403, 'origem');
-  const corpo = await request.text();
-  if (corpo.length > MAX_CORPO) return resposta(413, 'grande');
-  let p;
-  try { p = JSON.parse(corpo); } catch { return resposta(400, 'formato'); }
-  // Campo escondido na tela: só robô preenche. A resposta é a mesma, para ele não insistir
-  if (p?.site) return resposta(200);
+export async function onRequestPost(ctx) {
+  const { p, r } = await receber(ctx, MAX_CORPO);
+  if (r) return r;
   const x = limpar(p);
   if (!x) return resposta(400, 'jogo');
   try {
-    const db = env.PEDIDOS, dia = new Date().toISOString().slice(0, 10);
-    const quem = await marca(db, request.headers.get('cf-connecting-ip') || '', dia);
+    const db = ctx.env.PEDIDOS, dia = new Date().toISOString().slice(0, 10);
+    const quem = await marca(db, ctx.request.headers.get('cf-connecting-ip') || '', dia);
     const n = await db.prepare('SELECT count(*) AS total, coalesce(sum(quem = ?), 0) AS meus FROM pedidos WHERE dia = ?').bind(quem, dia).first();
     if (n.meus >= POR_PESSOA || n.total >= POR_DIA) return resposta(429, 'muitos');
     // O mesmo jogo pedido de novo no mesmo dia pela mesma rede não conta duas vezes (índice único)

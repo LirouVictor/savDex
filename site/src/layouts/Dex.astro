@@ -21,7 +21,7 @@ const emMais = abas.some(([url, , , onde]) => onde && url === aba);
   <main id="main" class="dex-main">
     <slot />
   </main>
-  <footer class="foot"><p>{t('Dex dos jogos oficiais, separada dos saves e das hackroms. Dados do Pokémon Showdown, do PokeAPI, do Smogon e do Victory Road. savDex é um projeto de fã, sem ligação com a Nintendo ou a The Pokémon Company.')}</p></footer>
+  <footer class="foot"><nav class="foot-links" aria-label={t('Sobre o savDex')}><a href="/#bug">{t('Relatar um bug')}</a></nav><p>{t('Dex dos jogos oficiais, separada dos saves e das hackroms. Dados do Pokémon Showdown, do PokeAPI, do Smogon e do Victory Road. savDex é um projeto de fã, sem ligação com a Nintendo ou a The Pokémon Company.')}</p></footer>
   <script>
     import { installImageFallback, installIconFit, spriteUrl } from '../../../src/ui/sprites.js';
     import { ligarConfig } from '../../../src/pecas/Config.jsx';

@@ -351,7 +351,18 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
 .home-save.over { outline: 3px dashed var(--accent); outline-offset: -8px; }
 @media (min-width: 560px) { .home-acoes { display: flex; flex-wrap: wrap; } .home-acoes .btn { width: auto; } }
 @media (min-width: 760px) { .home-atalhos { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-/* "Seu save funciona?" (#funciona, src/pedido/Tela.jsx): toma o lugar da abertura ou do save aberto */
+/* Pedir um jogo, relatar um bug e sugerir um recurso, na tela inicial */
+.fale { display: grid; gap: 8px; }
+.fale a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 64px; padding: 8px 14px; color: var(--ink); text-decoration: none; background: var(--win-2); clip-path: var(--degrau); }
+.fale a::after { content: ""; width: 8px; height: 12px; background: currentColor; clip-path: var(--seta); }
+.fale a:hover { background: var(--sel); }
+.fale a:focus-visible { outline-offset: -4px; }
+.fale svg { color: var(--accent-t); }
+.fale b { display: block; font: .86rem var(--pixel); text-transform: uppercase; }
+.fale small { display: block; font: .9rem/1.35 var(--body); color: var(--muted); }
+@media (min-width: 760px) { .fale { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fale a { grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 8px 10px; } .fale a::after { display: none; } }
+
+/* "Seu save funciona?" (#funciona, src/pedido/Tela.jsx), "Relatar um bug" e "Sugerir um recurso" (Recado.jsx): tomam o lugar da abertura ou do save aberto */
 .funciona-mode :is(#intro, #out, #saved-note) { display: none; }
 /* Tela inicial com um save aberto (#inicio, o logo): o save fica escondido, e "Save" no topo volta a ele */
 .inicio-mode #intro { display: grid !important; }
@@ -381,8 +392,9 @@ body:has(#out.hidden) .com-save, body:not(:has(#out.hidden)) .sem-save { display
 .f-dois { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; }
 .f-campo { display: grid; gap: 5px; font: .78rem var(--pixel); text-transform: uppercase; }
 .f-campo small { font: .85rem var(--body); text-transform: none; color: var(--muted); }
-.f-campo input { width: 100%; min-height: 48px; margin: 0; padding: 0 12px; font: 1rem var(--body); color: var(--ink); background: var(--win-2); border: 0; border-radius: 0; clip-path: var(--degrau); }
-.f-campo input:focus-visible { outline-offset: -4px; }
+.f-campo input, .f-campo textarea { width: 100%; min-height: 48px; margin: 0; padding: 0 12px; font: 1rem var(--body); color: var(--ink); background: var(--win-2); border: 0; border-radius: 0; clip-path: var(--degrau); }
+.f-campo textarea { padding: 12px; line-height: 1.45; resize: none; }
+.f-campo input:focus-visible, .f-campo textarea:focus-visible { outline-offset: -4px; }
 .f-dados > .f-todo, .f-dados > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #funciona .f-toda { width: calc(100% - 6px); }
 .f-site { position: absolute; left: -9999px; }

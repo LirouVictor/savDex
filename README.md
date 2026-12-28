@@ -68,7 +68,7 @@ Your save is read on your device and is **never uploaded to any server**. The ap
 | **GBA** | Ruby / Sapphire, Emerald, FireRed / LeafGreen |
 | **DS** | Diamond / Pearl, Platinum, HeartGold / SoulSilver, Black / White, Black 2 / White 2 |
 
-Is your game not on the list? In **Does your save work?**, on the home screen, check whether the save opens. If it does not, you can request support right there.
+Is your game not on the list? In **Request a game**, on the home screen, check whether the save opens. If it does not, you can request support right there.
 
 ### How to open your save
 
