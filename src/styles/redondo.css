@@ -55,11 +55,11 @@
   & select option { border-radius: 16px; }
   & .type { box-shadow: none; }
   & .type.t-dark { box-shadow: inset 0 0 0 1px var(--dark-line, transparent); }
-  & :is(.ptile, .pdx-row, .result, .slot, .move, .sp-chip, .usage-mate, .cmp-head, .tcell, .home-atalhos a, .home-achados a, .wild-place, .dex-xc, .dex-mudou li, .dex-tms li, .dex-lado, .facts-grid > div, .dx-stats div) { border-radius: 16px; }
+  & :is(.ptile, .pdx-row, .result, .slot, .move, .sp-chip, .usage-mate, .tcell, .home-atalhos a, .home-achados a, .wild-place, .dex-xc, .dex-mudou li, .dex-tms li, .dex-lado, .facts-grid > div, .dx-stats div) { border-radius: 16px; }
   & :is(.box-grid, .results, .home-achados, .dex-gaveta, .tt-panel, .unread-list, .ai-panel, .ai-hero, .ai-summary, .tip, .error, .wild-map) { border-radius: 18px; }
   & .slot { border-radius: 12px; }
-  & :is(.sp-chip, .result:not(.pdx-row), .ptile, .usage-mate, .cmp-head) { overflow: hidden; }
-  & :is(.sp-chip, .usage-mate, .cmp-head, .result:not(.pdx-row), .slot) { box-shadow: none; }
+  & :is(.sp-chip, .result:not(.pdx-row), .ptile, .usage-mate) { overflow: hidden; }
+  & :is(.sp-chip, .usage-mate, .result:not(.pdx-row), .slot) { box-shadow: none; }
   & .evo-in { border-radius: 16px; overflow: hidden; }
   & .falta-gens button { border-radius: 14px; }
   & .falta-gens i { border-radius: 9px; }
@@ -100,6 +100,14 @@
   & :is(.sb-t, .sb-b) { border-radius: 99px; }
   & .sb-b span { font-size: .85rem; font-weight: 500; text-transform: none; }
   & :is(.sb-b, .sb-tot) b { font-weight: 600; }
+  & :is(.vs-lado, .vs .dsec) { border-radius: 26px; }
+  & :is(.vs-ataca, .vs-habs > div > :not(h4)) { border-radius: 16px; }
+  & .vs-mu td:first-child { border-radius: 99px 0 0 99px; }
+  & .vs-mu td:last-child { border-radius: 0 99px 99px 0; }
+  & :is(.vs-foto, .vs-x) { border-radius: 50%; }
+  & .vs-foto { width: 108px; height: 108px; }
+  & :is(.vs-t, .vs-b) { border-radius: 99px; }
+  & :is(.vs-quem b, .vs-b b, .vs-total > b, .vs-rapido b) { font-weight: 600; }
   & .dex-tabs[role="tablist"] { border-radius: 25px; overflow: hidden; }
   & .dex-tabs[role="tablist"] button { border-radius: 22px; }
   & :is(.info-btn) { border-radius: 99px; }
@@ -139,3 +147,4 @@
 }
 @media (min-width: 768px) { :root[data-estilo="redondo"] .dia { border-radius: 34px; } }
 @media (min-width: 760px) and (max-width: 999px) { :root[data-estilo="redondo"] .dex-main .mon-hero.dex-palco { border-radius: 34px; } }
+@media (min-width: 900px) { :root[data-estilo="redondo"] .vs-foto { width: 172px; height: 172px; } }

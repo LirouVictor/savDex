@@ -106,8 +106,8 @@ export function DuasEspecies({ a, b, T, abrir, fechar }) {
   const lado = e => {
     const sp = e.species;
     return {
-      abre: { onClick: () => abrir(e) }, src: spriteSrc(sp), nome: sp.name, forma: nomeDaForma(sp), tipos: sp.types, total: bst(sp), dano: danoDaEspecie(sp, T)[''],
-      habilidades: [...new Set(sp.abilities.filter(Boolean))].map((n, i) => <span key={n}>{i ? <br /> : null}<DicaHabilidade nome={n} /></span>),
+      abre: { onClick: () => abrir(e) }, src: spriteSrc(sp), nome: sp.name, forma: nomeDaForma(sp), tipos: sp.types, total: bst(sp), dano: danoDaEspecie(sp, T),
+      habilidades: [...new Set(sp.abilities.filter(Boolean))].map(n => <DicaHabilidade key={n} nome={n} />),
     };
   };
   const stats = SHOWDOWN_ORDER.map(k => { const i = BASE_ORDER.indexOf(k); return [STAT_LABEL[k], a.species.baseStats[i], b.species.baseStats[i]]; });
