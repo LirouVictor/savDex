@@ -50,6 +50,10 @@ import Base from '../layouts/Base.astro';
         </div>
         <p class="hint" data-i18n>O exemplo é um save do Quetzal com Pokémon fictícios. Uma cópia do último save aberto fica neste navegador para abrir sozinha na próxima visita.</p>
       </div>
+      <details class="games-more fold">
+        <summary data-i18n>Onde fica o save</summary>
+        <p class="hint" data-i18n>No Android, procure na pasta de saves do emulador (My Boy!, Pizza Boy, RetroArch…). No computador, dá para arrastar o arquivo até aqui. Aceita .sav, o .dsv do DeSmuME e exports do GameShark (.sps) e do Action Replay DS (.duc).</p>
+      </details>
       <div class="win">
         <h2 class="pixel" data-i18n>Falta alguma coisa?</h2>
         <nav class="fale" aria-label="Pedidos, bugs e sugestões" data-i18n-attr="aria-label">
@@ -61,10 +65,6 @@ import Base from '../layouts/Base.astro';
       <div class="supported">
         <h2 class="pixel" data-i18n>Jogos suportados</h2>
         <div id="jogos"></div>
-        <details class="games-more fold">
-          <summary data-i18n>Onde fica o save</summary>
-          <p class="hint" data-i18n>No Android, procure na pasta de saves do emulador (My Boy!, Pizza Boy, RetroArch…). No computador, dá para arrastar o arquivo até aqui. Aceita .sav, o .dsv do DeSmuME e exports do GameShark (.sps) e do Action Replay DS (.duc).</p>
-        </details>
       </div>
     </section>
 
