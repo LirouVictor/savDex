@@ -13,4 +13,16 @@ export const EXPANSION_PACKS = {
     tables: () => import('./journey.json'), learn: () => import('./journey-learn.json'),
     teach: () => import('./journey-teach.json'), abilities: () => import('./journey-ability-text.json'),
   },
+  heartsoul: {
+    tables: () => import('./heartsoul.json'), learn: () => import('./heartsoul-learn.json'),
+    teach: () => import('./heartsoul-teach.json'), abilities: () => import('./heartsoul-ability-text.json'),
+  },
+  gen3evolved: {
+    tables: () => import('./gen3evolved.json'), learn: () => import('./gen3evolved-learn.json'),
+    teach: () => import('./gen3evolved-teach.json'), abilities: () => import('./gen3evolved-ability-text.json'),
+  },
+  superemerald: {
+    tables: () => import('./superemerald.json'), learn: () => import('./superemerald-learn.json'),
+    teach: () => import('./superemerald-teach.json'), abilities: () => import('./superemerald-ability-text.json'),
+  },
 };

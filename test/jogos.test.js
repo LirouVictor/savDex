@@ -26,7 +26,7 @@ describe('busca de jogos suportados', () => {
   });
 
   it('o nome vem antes da nota: "emerald" começa pelo Emerald, e não pelos hacks dele', () => {
-    expect(nomes('emerald')).toEqual(['Emerald', 'Emerald Imperium', 'Quetzal', 'SoulGold']);
+    expect(nomes('emerald')).toEqual(['Emerald', 'Emerald Imperium', 'Super Emerald', 'Quetzal', 'SoulGold', 'Heart and Soul']);
   });
 
   it('acha pelo console, e mostra tudo sem texto ou só com "pokemon"', () => {

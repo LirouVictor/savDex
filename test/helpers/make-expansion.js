@@ -1,4 +1,4 @@
-// Monta saves sintéticos do Emerald Imperium e do Journey (formato em docs/formatos/expansion.md), para testes que não
+// Monta saves sintéticos dos hacks do pokeemerald-expansion (formato em docs/formatos/expansion.md), para testes que não
 // dependem de um save real. Os números de posição estão escritos aqui de novo, de propósito: se o leitor mudar sem querer,
 // o teste acusa.
 import { encodeText } from '../../src/parser/charset.js';
@@ -6,9 +6,14 @@ import { encodeText } from '../../src/parser/charset.js';
 const ORDERS = ['GAEM', 'GAME', 'GEAM', 'GEMA', 'GMAE', 'GMEA', 'AGEM', 'AGME', 'AEGM', 'AEMG', 'AMGE', 'AMEG',
   'EGAM', 'EGMA', 'EAGM', 'EAMG', 'EMGA', 'EMAG', 'MGAE', 'MGEA', 'MAGE', 'MAEG', 'MEGA', 'MEAG'];
 
+// Posições comuns a quase todos; cada jogo muda o que é dele
+const COMMON = { signature: 0x08012025, pcHead: 4, name: 7, tid: 0x0A, time: 0x0E, party: 0x234, money: 0x490 };
 const LAYOUT = {
-  imperium: { signature: 0x08012025, sectors: 28, data: 0xFF4, pc: 17, mon: 80, boxes: 14, key: 0x44, flags: 0x19C4, badges: 0x867, seen: 0x2F58, caught: 0x2FD9, noEvs: 0x31A },
-  journey: { signature: 0x21325842, sectors: 14, data: 0xF80, pc: 5, mon: 68, boxes: 21, key: 0xAC, flags: 0x1270, badges: 0x820, seen: 0x358C, caught: 0x360D },
+  imperium: { ...COMMON, sectors: 28, data: 0xFF4, pc: 17, mon: 80, boxes: 14, key: 0x44, flags: 0x19C4, badges: 0x867, seen: 0x2F58, caught: 0x2FD9, noEvs: 0x31A },
+  journey: { ...COMMON, signature: 0x21325842, sectors: 14, data: 0xF80, pc: 5, mon: 68, boxes: 21, key: 0xAC, flags: 0x1270, badges: 0x820, seen: 0x358C, caught: 0x360D },
+  heartsoul: { ...COMMON, sectors: 14, data: 0xF80, pc: 5, mon: 80, boxes: 14, key: 0xAC, party: 0x238, money: 0x494, flags: 0x198C, badges: 0x880, seen: 0x39C0, caught: 0x3A7F },
+  gen3evolved: { ...COMMON, sectors: 18, data: 0xF80, pc: 6, mon: 80, boxes: 18, key: 0xB0, name: 12, tid: 0x0F, time: 0x14, flags: 0x1760, badges: 0x820, seen: 0x2BD4, caught: 0x2C55 },
+  superemerald: { ...COMMON, sectors: 14, data: 0xF80, pc: 5, pcSignature: 0x08015025, pcHead: 1, mon: 78, boxes: 15, key: 0xAC, flags: 0x1270, badges: 0x867, seen: 0x33AC, caught: 0x342D },
 };
 
 const ivWord = m => (m.ivs || [0, 0, 0, 0, 0, 0]).reduce((w, v, j) => w | (v << (5 * j)), 0);
@@ -43,14 +48,14 @@ function words(game, m) {
 }
 
 /**
- * Pokémon de 80 (Imperium) ou 68 bytes (Journey); na equipe, 100 nos dois.
+ * Pokémon de 80 bytes, 68 (Journey) ou 78 (PC do Super Emerald: sem os 2 do checksum); na equipe, 100 em todos.
  * @param {{pid:number, otId:number, species:number, item?:number, ball?:number, exp?:number, friendship?:number, hpLost?:number,
  *   moves?:Array<[number,number]>, evs?:number[], ivs?:number[], hyper?:string[], egg?:boolean, nickname?:string, otName?:string,
  *   abilityNum?:number, mint?:number, shinyFlip?:boolean, level?:number, hp?:number, stats?:number[]}} m `evs`, `ivs` e `stats`
  *   na ordem do jogo: HP, Ataque, Defesa, Velocidade, Sp. Atk, Sp. Def; `mint` = natureza da personalidade XOR a mudada
  */
 export function encodeMon(game, m, party = false) {
-  const out = new Uint8Array(party ? 100 : LAYOUT[game].mon), dv = new DataView(out.buffer);
+  const out = new Uint8Array(party ? 100 : Math.max(LAYOUT[game].mon, game === 'journey' ? 68 : 80)), dv = new DataView(out.buffer);
   dv.setUint32(0, m.pid >>> 0, true);
   dv.setUint32(4, m.otId >>> 0, true);
   out.set(encodeText(m.nickname ?? '', 12).subarray(0, 10), 8);
@@ -66,47 +71,48 @@ export function encodeMon(game, m, party = false) {
     dv.setUint16(86, m.hp ?? m.stats?.[0] ?? 1, true);
     (m.stats || [1, 1, 1, 1, 1, 1]).forEach((v, j) => dv.setUint16(88 + 2 * j, v, true));
   }
-  return out;
+  return !party && LAYOUT[game].mon === 78 ? Uint8Array.from([...out.subarray(0, 28), ...out.subarray(30)]) : out;
 }
 
 /**
- * Save inteiro. `pc`: { posição: pokémon }, com 30 posições por caixa; `noEvs` liga o Minimal Grinding do Imperium;
- * `semExtra` deixa vazios os setores em que o Journey guarda o fim do PC.
+ * Save inteiro. `pc`: { posição: pokémon }, com 30 posições por caixa; `noEvs` liga o Minimal Grinding do Imperium; `flags`, outras flags;
+ * `turn`, quantos setores o save está girado; `semExtra` deixa vazios os setores em que o Journey guarda o fim do PC.
  */
 export function makeExpansionSave(game, o) {
   const L = LAYOUT[game], u8 = new Uint8Array(0x20000).fill(0xFF), dv = new DataView(u8.buffer);
   const blocks = new Uint8Array(L.data * L.sectors), b = new DataView(blocks.buffer), sb1 = L.data;
   const S = { hours: 1, minutes: 2, seconds: 3, money: 3000, badges: 0, caught: [], seen: [], ...o.summary }, key = 0x12345678;
   const bit = (at, n) => { blocks[at + (n >> 3)] |= 1 << (n & 7); };
-  blocks.set(encodeText(o.trainer.name, 7), 0);
-  b.setUint16(0x0A, o.trainer.tid, true);
-  b.setUint16(0x0C, o.trainer.sid, true);
-  b.setUint16(0x0E, S.hours, true);
-  blocks[0x10] = S.minutes;
-  blocks[0x11] = S.seconds;
+  blocks.set(encodeText(o.trainer.name, L.name), 0);
+  b.setUint16(L.tid, o.trainer.tid, true);
+  b.setUint16(L.tid + 2, o.trainer.sid, true);
+  b.setUint16(L.time, S.hours, true);
+  blocks[L.time + 2] = S.minutes;
+  blocks[L.time + 3] = S.seconds;
   b.setUint32(L.key, key, true);
   const party = o.party || [];
-  blocks[sb1 + 0x234] = party.length;
-  party.forEach((m, i) => blocks.set(encodeMon(game, m, true), sb1 + 0x238 + i * 100));
-  b.setUint32(sb1 + 0x490, (S.money ^ key) >>> 0, true);
+  blocks[sb1 + L.party] = party.length;
+  party.forEach((m, i) => blocks.set(encodeMon(game, m, true), sb1 + L.party + 4 + i * 100));
+  b.setUint32(sb1 + L.money, (S.money ^ key) >>> 0, true);
   for (let i = 0; i < S.badges; i++) bit(sb1 + L.flags, L.badges + i);
+  for (const n of o.flags || []) bit(sb1 + L.flags, n);
   if (o.noEvs) bit(sb1 + L.flags, L.noEvs);
   for (const n of S.seen) bit(sb1 + L.seen, n - 1);
   for (const n of S.caught) bit(sb1 + L.caught, n - 1);
 
-  const pc = new Uint8Array(L.data * 11), names = 4 + L.boxes * 30 * L.mon;
-  for (const [i, m] of Object.entries(o.pc || {})) pc.set(encodeMon(game, m), 4 + Number(i) * L.mon);
+  const pc = new Uint8Array(L.data * 11), names = L.pcHead + L.boxes * 30 * L.mon;
+  for (const [i, m] of Object.entries(o.pc || {})) pc.set(encodeMon(game, m), L.pcHead + Number(i) * L.mon);
   for (let k = 0; k < L.boxes; k++) pc.set(encodeText(o.boxNames?.[k] ?? `Box${k + 1}`, 9), names + k * 9);
   const inSlot = (L.sectors - L.pc) * L.data;
   blocks.set(pc.subarray(0, inSlot), L.pc * L.data);
 
   const sum = (at, size) => { let s = 0; for (let k = 0; k < size; k += 4) s = (s + dv.getUint32(at + k, true)) >>> 0; return ((s >>> 16) + (s & 0xFFFF)) & 0xFFFF; };
   for (let id = 0; id < L.sectors; id++) {
-    const at = ((id + 3) % L.sectors) * 0x1000; // o jogo grava os setores girados
+    const at = ((id + (o.turn ?? 3)) % L.sectors) * 0x1000; // o jogo grava os setores girados, um a mais a cada vez que salva
     u8.set(blocks.subarray(id * L.data, (id + 1) * L.data), at);
     dv.setUint16(at + 0xFF4, id, true);
     dv.setUint16(at + 0xFF6, sum(at, L.data), true);
-    dv.setUint32(at + 0xFF8, L.signature, true);
+    dv.setUint32(at + 0xFF8, (id >= L.pc && L.pcSignature) || L.signature, true);
     dv.setUint32(at + 0xFFC, 3, true);
   }
   if (game === 'journey' && !o.semExtra) [30, 31].forEach((sector, k) => {

@@ -50,8 +50,8 @@ export default {
   'Esquecer este save': 'Olvidar esta partida',
   'Projeto de fã, sem vínculo com Nintendo, Game Freak, The Pokémon Company ou com os autores dos hacks (como o Quetzal). Sprites do repositório <a href="https://github.com/PokeAPI/sprites" rel="noopener">PokeAPI/sprites</a>.':
     'Proyecto de fans, sin relación con Nintendo, Game Freak, The Pokémon Company ni con los autores de los hacks (como Quetzal). Sprites del repositorio <a href="https://github.com/PokeAPI/sprites" rel="noopener">PokeAPI/sprites</a>.',
-  'savDex: veja a equipe e o PC do seu save de Pokémon (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) e exporte em CSV, Showdown ou JSON. Tudo roda no navegador.':
-    'savDex: mira el equipo y el PC de tu partida guardada de Pokémon (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) y exporta en CSV, Showdown o JSON. Todo funciona en el navegador.',
+  'savDex: veja a equipe e o PC do seu save de Pokémon (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Heart and Soul, Generation 3 Evolved, Super Emerald, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) e exporte em CSV, Showdown ou JSON. Tudo roda no navegador.':
+    'savDex: mira el equipo y el PC de tu partida guardada de Pokémon (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Heart and Soul, Generation 3 Evolved, Super Emerald, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) y exporta en CSV, Showdown o JSON. Todo funciona en el navegador.',
   'Configurações': 'Ajustes',
   'Save guardado': 'Partida guardada',
   'Sobre o savDex': 'Sobre savDex',
@@ -856,7 +856,7 @@ export default {
     '(tipo Fairy, división físico/especial por movimiento, megaevoluciones, Pokémon hasta la generación 9 y formas regionales).',
   '- O SoulGold pode ter mudado espécies, habilidades e golpes; confie nos tipos e dados enviados, não na sua memória.':
     '- SoulGold puede haber cambiado especies, habilidades y movimientos; fíate de los tipos y datos enviados, no de tu memoria.',
-  // Emerald Imperium e Journey (parser/expansion.js)
+  // Hacks do pokeemerald-expansion (parser/expansion.js)
   'Pokémon Emerald Imperium, uma ROM hack de Pokémon Emerald com engine expandida, ambientada em Hoenn':
     'Pokémon Emerald Imperium, un ROM hack de Pokémon Emerald con motor ampliado, ambientado en Hoenn',
   '- O Emerald Imperium mudou tipos, stats e habilidades de várias espécies e tem megaevoluções e habilidades próprias; confie nos dados enviados, não na sua memória.':
@@ -865,6 +865,14 @@ export default {
     'Pokémon Journey, un ROM hack de Pokémon FireRed con motor ampliado, ambientado en Kanto',
   '- O Journey tem golpes próprios e pode ter mudado espécies; confie nos tipos e dados enviados, não na sua memória.':
     '- Journey tiene movimientos propios y puede haber cambiado especies; confía en los tipos y datos enviados, no en tu memoria.',
+  'Pokémon Heart and Soul, uma ROM hack de Pokémon Emerald com engine expandida, ambientada em Johto e Kanto':
+    'Pokémon Heart and Soul, un ROM hack de Pokémon Emerald con motor ampliado, ambientado en Johto y Kanto',
+  'Pokémon Generation 3 Evolved, uma ROM hack de Pokémon FireRed com engine expandida, que começa em Kanto':
+    'Pokémon Generation 3 Evolved, un ROM hack de Pokémon FireRed con motor ampliado, que empieza en Kanto',
+  'Pokémon Super Emerald, uma ROM hack de Pokémon Emerald com engine expandida, que começa em Hoenn e tem outras regiões':
+    'Pokémon Super Emerald, un ROM hack de Pokémon Emerald con motor ampliado, que empieza en Hoenn y tiene otras regiones',
+  '- Este hack pode ter mudado espécies, habilidades e golpes; confie nos tipos e dados enviados, não na sua memória.':
+    '- Este hack puede haber cambiado especies, habilidades y movimientos; confía en los tipos y datos enviados, no en tu memoria.',
   'Este save parece ser do {game}, mas a equipe não faz sentido. Pode ser de outra versão do jogo.':
     'Esta partida parece ser de {game}, pero el equipo no tiene sentido. Puede ser de otra versión del juego.',
   'Os stats da equipe não batem com a conta do {game}. Pode ser uma regra do próprio jogo ou outra versão dele: confira os dados.':

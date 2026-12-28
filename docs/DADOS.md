@@ -78,6 +78,7 @@ Ficam em `fixtures/`, só na máquina local. Sem o arquivo, o teste é pulado, e
 | `quetzal-cmp-old.sav`, `quetzal-cmp-new.sav` | duas versões do mesmo save, para o histórico |
 | `unbound-a.sav`, `unbound-b.sav`, `unbound-c.sav` | Unbound 2.1.1 (dois, valores no máximo) e 2.1.0 (11h48m) |
 | `soulgold-a.sav`, `soulgold-b.sav` | SoulGold 1.0.5, começo do jogo |
+| `heartsoul-a.sav`, `gen3evolved-a.sav`, `superemerald-a.sav` | Heart and Soul 2.0.6, Generation 3 Evolved 1.1.7 e Super Emerald 1.9.13, gravados pelo jogo no emulador, com o Pokémon inicial |
 | `imperium-a.sav`, `journey-b.sav` | Emerald Imperium 1.3.1 e Journey 1.0.5, gravados pelo jogo no emulador; no segundo, os Pokémon do PC foram postos por nós |
 | `emerald.sav`, `firered.sav`, `rs-a.sps`, `rs-b.sps` | Gen 3 oficial (`rs-a` é Sapphire, `rs-b` é Ruby) |
 | `dp.duc`, `dppt.duc`, `hgss.duc`, `bw.duc`, `b2w2.duc` | DS; `dppt` é Platinum, `b2w2` é Black 2 |

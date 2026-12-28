@@ -18,7 +18,7 @@ Site estático (só duas partes rodam num servidor: a que recebe os pedidos de j
 ## Fluxo típico: abrir um save
 
 1. `openBytes` em `src/main.js` recebe os bytes (seletor, arrastar, compartilhar ou cópia guardada) e chama `openSave` de `src/app.js`.
-2. `extraTables` descobre se é DS, Quetzal, Unbound ou hack do expansion (SoulGold, Emerald Imperium, Journey) e carrega só a tabela daquele jogo.
+2. `extraTables` descobre se é DS, Quetzal, Unbound ou hack do expansion (`EXPANSION_GAMES`) e carrega só a tabela daquele jogo.
 3. `loadSave` (`src/parser/load.js`) tira o embrulho do arquivo (`container.js`), identifica o formato e **confere a coerência antes de mostrar qualquer coisa**. A ordem de teste é: save state do DeSmuME (erro explicativo), DS, Quetzal, Unbound, Emerald Imperium e Journey, Gen 3 oficial, SoulGold. Se nada bate, lança `SaveError`; nunca devolve dado parcial.
 4. O leitor do jogo lê os números crus e a função `describe*` dele os transforma no contrato abaixo.
 5. `render()` monta os blocos `#grp-summary`, `#grp-party`, `#grp-pc` e `#grp-dex`. O PC desenha uma caixa por vez.
