@@ -8,16 +8,19 @@ export const NEWS = [
   {
     date: '2026-12-28',
     pt: [
+      'Conquistas: a página do save ganhou 14 conquistas e 39 troféus, iguais em todos os jogos, com quanto falta para o próximo e quais Pokémon contam. Na Pokédex e nos lendários, as metas são porcentagens do total do seu jogo, até 100%. O troféu ganho fica, mesmo se você gastar o dinheiro ou soltar o Pokémon, e dá para compartilhar uma imagem com todas.',
       'Imagem da equipe: desenho novo, com um Pokémon por linha na cor do tipo, letras maiores, nomes de golpe inteiros e as insígnias do jogo. Sai no estilo que você usa no site, Pixelado ou Arredondado, e com o dobro da resolução.',
       'O que falta, na Pokédex do save: agora é uma tela própria. Mostra o progresso de cada geração, quem do seu save já pode evoluir e quantos níveis faltam aos outros, e, no Quetzal, o melhor lugar para capturar cada um, com busca e filtros. Trinta evoluções, como Meowscarada, Kingambit e Tinkaton, apareciam como se não existissem no Quetzal; foi corrigido.',
       'Dex geral, golpes por nível: quando um Pokémon aprende vários no mesmo nível, como no nível 1, eles agora seguem a ordem do jogo.',
     ],
     en: [
+      'Achievements: the save page now has 14 achievements and 39 trophies, the same in every game, showing how close the next one is and which Pokémon count. For the Pokédex and Legendaries, the goals are percentages of your game’s total, up to 100%. A trophy you earned stays, even if you spend the money or release the Pokémon, and you can share an image with all of them.',
       'Party image: new design, with one Pokémon per row in its type color, larger text, full move names and the game’s badges. It comes out in the style you use on the site, Pixel or Rounded, at twice the resolution.',
       'What’s missing, in the save’s Pokédex: it now has its own screen. It shows the progress of each generation, who in your save can already evolve and how many levels the others need, and, in Quetzal, the best place to catch each one, with search and filters. Thirty evolutions, such as Meowscarada, Kingambit and Tinkaton, were shown as if they weren’t in Quetzal; that is fixed.',
       'General Dex, level-up moves: when a Pokémon learns several at the same level, such as level 1, they now follow the in-game order.',
     ],
     es: [
+      'Logros: la página de la partida ahora tiene 14 logros y 39 trofeos, iguales en todos los juegos, con cuánto falta para el próximo y qué Pokémon cuentan. En la Pokédex y los legendarios, las metas son porcentajes del total de tu juego, hasta el 100%. El trofeo conseguido se queda, aunque gastes el dinero o liberes al Pokémon, y puedes compartir una imagen con todos.',
       'Imagen del equipo: diseño nuevo, con un Pokémon por fila en el color de su tipo, letras más grandes, nombres de movimientos completos y las medallas del juego. Sale en el estilo que usas en el sitio, Pixelado o Redondeado, y con el doble de resolución.',
       'Lo que falta, en la Pokédex de la partida: ahora tiene su propia pantalla. Muestra el progreso de cada generación, quién de tu partida ya puede evolucionar y cuántos niveles les faltan a los demás, y, en Quetzal, el mejor lugar para capturar a cada uno, con búsqueda y filtros. Treinta evoluciones, como Meowscarada, Kingambit y Tinkaton, aparecían como si no existieran en Quetzal; está corregido.',
       'Dex general, movimientos por nivel: cuando un Pokémon aprende varios en el mismo nivel, como en el nivel 1, ahora siguen el orden del juego.',
@@ -978,7 +981,8 @@ const PRIVACY = {
   <li>Uma cópia do último save aberto fica guardada <b>só neste navegador</b> (IndexedDB), para abrir sozinha na próxima visita. Quando o navegador permite, fica junto uma referência ao arquivo escolhido, para o botão <b>Atualizar</b> ler a versão nova; o navegador só deixa ler esse arquivo. O botão <b>Esquecer este save</b> apaga a cópia e a referência. O save de exemplo não é guardado.</li>
   <li><b>Histórico</b>: cada vez que você abre o save depois de jogar, uma versão dele fica guardada neste navegador (até 30 por save), para o app mostrar o que mudou. O botão <b>Apagar o histórico deste save</b>, na janela Histórico, apaga essas versões.</li>
   <li><b>Equipes salvas</b>: quando você toca em <b>Salvar equipe</b>, os dados dos Pokémon dessa equipe (espécie, golpes, item, natureza, IVs, onde estavam) ficam guardados neste navegador (até 20 por save), para o app mostrar onde cada um está nas próximas versões do save. O botão <b>Apagar</b> de cada equipe, em Ferramentas → Equipes salvas, apaga a equipe.</li>
-  <li>A <b>imagem da equipe</b> é desenhada no aparelho; ela só sai daqui se você a compartilhar.</li>
+  <li><b>Conquistas</b>: os troféus que cada save já ganhou ficam guardados neste navegador (localStorage), junto do jogo, do nome do treinador, do ID e do SID, que dizem de qual save eles são. Nada disso é enviado.</li>
+  <li>As imagens da <b>equipe</b> e das <b>conquistas</b> são desenhadas no aparelho; elas só saem daqui se você as compartilhar.</li>
   <li>Quando você abre o save pelo menu Compartilhar do Android, o arquivo passa pelo cache do navegador só até a página lê-lo.</li>
 </ul>
 <h3>O que fica guardado neste aparelho</h3>
@@ -1014,7 +1018,8 @@ const PRIVACY = {
   <li>A copy of the last save you opened is kept <b>only in this browser</b> (IndexedDB) so it opens by itself next time. When the browser allows it, a reference to the file you picked is kept too, so the <b>Refresh</b> button can read the new version; the browser only lets it read that file. The <b>Forget this save</b> button deletes the copy and the reference. The example save is not kept.</li>
   <li><b>History</b>: each time you open the save after playing, a version of it is kept in this browser (up to 30 per save) so the app can show what changed. The <b>Delete this save’s history</b> button, in the History window, deletes those versions.</li>
   <li><b>Saved teams</b>: when you tap <b>Save team</b>, the data of that team’s Pokémon (species, moves, item, nature, IVs, where they were) is kept in this browser (up to 20 per save), so the app can show where each one is in later versions of the save. The <b>Delete</b> button of each team, in Tools → Saved teams, deletes it.</li>
-  <li>The <b>party image</b> is drawn on your device; it only leaves it if you share it.</li>
+  <li><b>Achievements</b>: the trophies each save has earned are kept in this browser (localStorage), along with the game, trainer name, ID and SID, which tell which save they belong to. None of this is sent.</li>
+  <li>The <b>party</b> and <b>achievements</b> images are drawn on your device; they only leave it if you share them.</li>
   <li>When you open the save from the Android Share menu, the file goes through the browser cache only until the page reads it.</li>
 </ul>
 <h3>What is stored on this device</h3>
@@ -1050,7 +1055,8 @@ const PRIVACY = {
   <li>Una copia de la última partida abierta se guarda <b>solo en este navegador</b> (IndexedDB), para abrirse sola en la próxima visita. Cuando el navegador lo permite, se guarda también una referencia al archivo elegido, para que el botón <b>Actualizar</b> lea la versión nueva; el navegador solo deja leer ese archivo. El botón <b>Olvidar esta partida</b> borra la copia y la referencia. La partida de ejemplo no se guarda.</li>
   <li><b>Historial</b>: cada vez que abres la partida después de jugar, una versión de ella se guarda en este navegador (hasta 30 por partida), para que la app muestre lo que cambió. El botón <b>Borrar el historial de esta partida</b>, en la ventana Historial, borra esas versiones.</li>
   <li><b>Equipos guardados</b>: cuando tocas <b>Guardar equipo</b>, los datos de los Pokémon de ese equipo (especie, movimientos, objeto, naturaleza, IVs, dónde estaban) se guardan en este navegador (hasta 20 por partida), para que la app muestre dónde está cada uno en las próximas versiones de la partida. El botón <b>Borrar</b> de cada equipo, en Herramientas → Equipos guardados, borra el equipo.</li>
-  <li>La <b>imagen del equipo</b> se dibuja en el dispositivo; solo sale de aquí si tú la compartes.</li>
+  <li><b>Logros</b>: los trofeos que cada partida ya consiguió se guardan en este navegador (localStorage), junto con el juego, el nombre del entrenador, el ID y el SID, que indican de qué partida son. Nada de esto se envía.</li>
+  <li>Las imágenes del <b>equipo</b> y de los <b>logros</b> se dibujan en el dispositivo; solo salen de aquí si tú las compartes.</li>
   <li>Cuando abres la partida desde el menú Compartir de Android, el archivo pasa por la caché del navegador solo hasta que la página lo lee.</li>
 </ul>
 <h3>Qué se guarda en este dispositivo</h3>

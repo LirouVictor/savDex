@@ -120,7 +120,10 @@ suite('parseSave (save sintético)', () => {
         }
         if (id === 1 || id === 4) dv.setUint16(o + 0xFF6, sectorChecksum(dv, o), true);
       }
-      return parseSave(u8).summary;
+      const r = parseSave(u8);
+      // As três campanhas saem sempre, qualquer que seja a do mapa
+      expect(r.campaigns.map(c => [c.id, c.badges, c.caught])).toEqual([['hoenn', 0, []], ['johto', 8, [1, 2, 3]], ['kanto', 4, [1]]]);
+      return r.summary;
     };
     const johto = withRegion(34);
     expect([johto.badges.count, johto.dex.owned, johto.dex.caught]).toEqual([8, 4, [1, 2, 3]]);

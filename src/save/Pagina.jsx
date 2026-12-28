@@ -8,6 +8,7 @@ import { Desenho, Tipo } from '../pecas/base.jsx';
 import { montar } from '../pecas/montar.js';
 import { MontarEquipe } from '../builder/Janela.jsx';
 import { badgeUrl } from '../ui/sprites.js';
+import { QuadroDasConquistas } from '../conquistas/Conquistas.jsx';
 import { Pc } from './Pc.jsx';
 import { CartaoDaEquipe, Icone, Selo, nomeDe } from './pecas.jsx';
 
@@ -154,8 +155,9 @@ export const Navegacao = () => (
  * Três blocos (a barra de baixo leva a cada um; no computador, Equipe e PC ficam lado a lado) e a Dex, com as dex do jogo
  * e as ferramentas, que ocupa a tela no lugar deles (`#dex` no endereço). Desenhada uma vez por save aberto.
  */
-export const Pagina = ({ d, arquivo, T, todos, montador, abrir, verFalta, verImagem, salvar, exportar, copiar }) => (<>
-  <div class="grp" id="grp-summary"><Treinador d={d} arquivo={arquivo} verFalta={verFalta} /><Avisos avisos={d.warnings} /><div id="changes-slot" /></div>
+export const Pagina = ({ d, arquivo, T, todos, montador, abrir, verFalta, verImagem, trofeus, verConquistas, salvar, exportar, copiar }) => (<>
+  <div class="grp" id="grp-summary"><Treinador d={d} arquivo={arquivo} verFalta={verFalta} /><Avisos avisos={d.warnings} />
+    <QuadroDasConquistas c={trofeus} ver={verConquistas} /><div id="changes-slot" /></div>
   <div class="grp" id="grp-party"><Equipe equipe={d.party} abrir={abrir} verImagem={verImagem} salvar={salvar} /><Analise equipe={d.party} T={T} /><div id="teams-slot" /></div>
   <div class="grp" id="grp-pc"><Pc caixas={d.pc.boxes} todos={todos} T={T} abrir={abrir} /><Exportar exportar={exportar} copiar={copiar} /></div>
   <div class="grp" id="grp-dex"><AbasDaDex />

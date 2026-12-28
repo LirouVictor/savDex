@@ -37,7 +37,10 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Evolução e golpes que aprende, em cada jogo | `src/pokedex/Aprende.jsx`; as contas, em `src/ui/dex.js` e `src/ui/evo-rom.js` (hacks) |
 | O que mudou e histórico | `src/history/` (telas em `Mudancas.jsx`) |
 | Equipes salvas | `src/teams/` (telas em `Equipes.jsx`) |
-| Imagem da equipe | `src/save/ImagemDaEquipe.jsx`; o desenho, em `src/ui/team-image.js` |
+| Imagem da equipe | `src/ui/team-image.js` |
+| Janela da imagem pronta, com Compartilhar e Baixar | `src/save/ImagemParaEnviar.jsx`; quem abre, `abrirImagem` em `src/app.js` |
+| Conquistas: quadro, janela e detalhe | `src/conquistas/Conquistas.jsx`; a lista, as metas e as contas, em `src/conquistas/contas.js`; os troféus guardados, em `src/conquistas/guardadas.js` |
+| Conquistas: ícones e imagem para compartilhar | `src/conquistas/icones.js`, `src/conquistas/imagem.js` |
 | Exportar CSV, Showdown e JSON | `src/save/Pagina.jsx` (`Exportar`), `src/export.js`, `src/ui/io.js` |
 | O que falta na Pokédex (`#dex-falta`): Evoluir, Capturar e Por lugar | `src/dex/Falta.jsx`, `src/dex/PorLugar.jsx`; as contas, em `src/dex/missing.js` (o que falta), `src/dex/evoluir.js` (quem já pode evoluir) e `src/dex/hunt.js` (onde capturar) |
 

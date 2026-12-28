@@ -349,6 +349,7 @@ export function describe(raw, T) {
     },
     warnings: raw.warnings,
     summary: raw.summary || {},
+    campaigns: raw.campaigns || [],
     party,
     pc: { currentBox: raw.pc.currentBox, boxCount: raw.pc.boxCount, capacity: raw.pc.capacity, boxes },
   };

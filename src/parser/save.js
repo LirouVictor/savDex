@@ -284,6 +284,10 @@ export function parseSave(input) {
   // Jogador em Johto ou Kanto: Pokédex e insígnias da região (seção 4); senão, as de Hoenn (ver SUMMARY)
   const region = tag(SUMMARY.regTag, 'REG') ? SUMMARY.regions.find(r => r.groups.includes(u8[s1 + SUMMARY.mapGroup])) : null;
   const dexAt = region ? s4 + region.dex : tag(SUMMARY.dexTag, 'ROP') ? s4 + SUMMARY.dex : null;
+  // As três campanhas, e não só a do mapa atual: as conquistas olham o save inteiro
+  const hoenn = { id: 'hoenn', badges: countBits(u8, s1, 8, SUMMARY.badgeBit), caught: tag(SUMMARY.dexTag, 'ROP') ? dexBits(u8, s4 + SUMMARY.dex, SUMMARY.dexTotal) : [] };
+  const campaigns = [hoenn, ...(tag(SUMMARY.regTag, 'REG') ? SUMMARY.regions.map(r => (
+    { id: r.id, badges: countBits(u8, s4, 8, r.badgeBit), caught: dexBits(u8, s4 + r.dex, SUMMARY.dexTotal) })) : [])];
   const info = summary({
     playTime: playTime(dv.getUint16(s0 + SUMMARY.hours, true), u8[s0 + SUMMARY.minutes], u8[s0 + SUMMARY.seconds], 'confirmado'),
     money: { value: (dv.getUint32(s1 + SUMMARY.money, true) ^ key) >>> 0, confidence: 'confirmado' },
@@ -297,6 +301,7 @@ export function parseSave(input) {
     warnings,
     trainer,
     summary: info,
+    campaigns,
     party,
     pc: { currentBox: pc[PC.currentBox], boxCount: F.boxCount, capacity, boxes, recordSize: F.monSize },
   };
