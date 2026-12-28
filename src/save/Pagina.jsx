@@ -36,7 +36,7 @@ export function Resumo({ s, verFalta }) {
       {dex ? <Bloco cls="st-dex" ico="dex-ico" rotulo={t('Pokédex (capturados)')} v={`${num(dex.owned)}/${num(dex.total)}`} conf={dex.confidence}
         extra={<><span class="sum-bar" aria-hidden="true"><span style={`width:${pct}%`} /></span><small class="sum-pct">{pct}%</small></>}>{num(dex.owned)}<small>/{num(dex.total)}</small></Bloco> : null}
     </dl>
-    {dex && dex.caught && dex.owned < dex.total ? <button class="btn btn-ghost btn-small sum-falta" type="button" onClick={e => verFalta(e.currentTarget)}><Desenho id="dex-ico" /><span>{t('Ver o que falta na Pokédex')}</span></button> : null}
+    {dex && dex.caught && dex.owned < dex.total ? <button class="btn btn-ghost btn-small sum-falta" type="button" onClick={verFalta}><Desenho id="dex-ico" /><span>{t('Ver o que falta na Pokédex')}</span></button> : null}
   </>);
 }
 
@@ -129,6 +129,8 @@ export function Exportar({ exportar, copiar }) {
 
 /** As abas da Dex: cada uma abre a janela dela (app.js marca a aberta). */
 export const DEX_TABS = ['pokedex-win', 'moves-win', 'abilities-win', 'builder-win'];
+/** O que falta fica na área da Dex, mas sem aba: quem abre é o bloco da Pokédex no resumo. */
+export const FALTA = 'falta-win';
 export const AbasDaDex = () => (
   <div class="dex-head"><h2 class="sr" id="dex-h">Dex</h2>
     <div class="dex-tabs" role="tablist" aria-labelledby="dex-h">
@@ -158,7 +160,8 @@ export const Pagina = ({ d, arquivo, T, todos, montador, abrir, verFalta, verIma
   <div class="grp" id="grp-pc"><Pc caixas={d.pc.boxes} todos={todos} T={T} abrir={abrir} /><Exportar exportar={exportar} copiar={copiar} /></div>
   <div class="grp" id="grp-dex"><AbasDaDex />
     <ParteDaDex id="pokedex-win" nome={t('Pokédex')} solta /><ParteDaDex id="moves-win" nome={t('Golpes')} /><ParteDaDex id="abilities-win" nome={t('Habilidades')} />
-    <MontarEquipe {...montador} jogo={d.game} semEquipe={!d.party.length} /></div>
+    <MontarEquipe {...montador} jogo={d.game} semEquipe={!d.party.length} />
+    {d.summary?.dex?.caught ? <ParteDaDex id={FALTA} nome={t('O que falta')} solta /> : null}</div>
   <Navegacao />
 </>);
 

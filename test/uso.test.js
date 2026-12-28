@@ -73,7 +73,7 @@ describe('lista', () => {
     expect(EVENTOS.filter(e => e.startsWith('jogo:')).sort()).toEqual(ids.map(i => `jogo:${i}`).sort());
   });
   it('tem tudo o que o app conta, e nada que ele não conte', () => {
-    const app = read('src/app.js'), usadas = new Set([...app.matchAll(/usou\('([\w-]+)'\)/g), ...app.matchAll(/'(dex-(?:pokemon|golpes|habilidades))'/g)].map(m => m[1]));
+    const app = read('src/app.js'), usadas = new Set([...app.matchAll(/usou\('([\w-]+)'\)/g), ...app.matchAll(/'(dex-(?:pokemon|golpes|habilidades))'/g), ...app.matchAll(/\[FALTA\]: '(\w+)'/g)].map(m => m[1]));
     for (const m of app.matchAll(/kind === '(csv|txt)'/g)) usadas.add(`baixar-${m[1]}`);
     for (const m of read('src/main.js').matchAll(/'funcao:([\w-]+)'/g)) usadas.add(m[1]);
     expect([...usadas, 'baixar-json'].sort()).toEqual(EVENTOS.filter(e => e.startsWith('funcao:')).map(e => e.slice(7)).sort());
