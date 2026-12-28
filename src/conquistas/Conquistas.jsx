@@ -58,7 +58,7 @@ export function Detalhe({ c, abrir }) {
   const quem = c.quem || [], [n, mais] = useAosPoucos(quem.length, c.id, 24);
   return (<>
     <div class="cq-metas">{c.metas.map((m, i) => (
-      <div key={m} class={i < c.ganhas ? undefined : 'falta'}><Desenho id="trofeu" px={22} /><span>{num(m)}</span><span class="sr">{i < c.ganhas ? t('Ganho') : t('Falta')}</span></div>))}</div>
+      <div key={m} class={i < c.ganhas ? undefined : 'falta'}><Desenho id="trofeu" px={22} />{c.partes && c.partes[i] ? <span>{c.partes[i]}%<small>{num(m)}</small></span> : <span>{num(m)}</span>}<span class="sr">{i < c.ganhas ? t('Ganho') : t('Falta')}</span></div>))}</div>
     {c.diz ? <p class="hint">{c.diz}</p> : null}
     {c.falta && c.falta.length ? <><h3>{t('Faltam')}</h3>
       <p class="cq-falta">{c.falta.map(x => (TIPOS.includes(x) ? <Tipo key={x} t={x} /> : <span key={x} class="chip">{x}</span>))}</p></> : null}

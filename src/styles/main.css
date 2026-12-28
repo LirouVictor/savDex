@@ -1078,6 +1078,7 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .cq-topo p { margin: 4px 0 0; }
 .cq-metas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 12px 0; }
 .cq-metas div { display: grid; justify-items: center; gap: 5px; padding: 9px 4px; font: .95rem var(--pixel); background: var(--win-2); clip-path: var(--degrau); }
+.cq-metas small { display: block; text-align: center; font: .85rem/1.2 var(--body); color: var(--muted); }
 .cq-metas .falta { color: var(--muted); }
 .cq-metas .falta svg { opacity: .35; }
 .cq-falta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }

@@ -6,11 +6,12 @@ import { Dex } from '@pkmn/dex';
 import BASE from '../src/data/tables.js';
 import G3 from '../src/data/gen3.json';
 import Q from '../src/data/quetzal.json';
+import WILD from '../src/data/quetzal-wild.json';
 import speciesData from '../src/data/species.json';
 import { loadSave } from '../src/parser/load.js';
 import { buildDemoSave } from '../src/demo/demo.js';
 import { makeGen3Save } from './helpers/make-gen3.js';
-import { GRUPOS, conquistas, lendario, maisPerto } from '../src/conquistas/contas.js';
+import { DA_PARA_TER, GRUPOS, conquistas, lendario, maisPerto } from '../src/conquistas/contas.js';
 import { guardarTrofeus, trofeusGuardados } from '../src/conquistas/guardadas.js';
 import { PIXELADO, REDONDO, tracos } from '../src/conquistas/icones.js';
 import { Detalhe, JanelaDasConquistas, QuadroDasConquistas } from '../src/conquistas/Conquistas.jsx';
@@ -22,20 +23,20 @@ const save = (party, pc = [], resto = {}) => ({ party: party.map(m => ({ ...m, l
 const pega = (d, id, o = {}) => conquistas(d, { T, ...o }).todas.find(c => c.id === id);
 
 suite('contas', () => {
-  it('uma lista só: 14 conquistas e 33 troféus num jogo com tudo lido', () => {
+  it('uma lista só: 14 conquistas e 37 troféus num jogo com tudo lido', () => {
     const c = conquistas(data, { T });
-    expect([c.todas.length, c.total]).toEqual([14, 33]);
+    expect([c.todas.length, c.total]).toEqual([14, 37]);
     expect(c.ganhas).toBe(c.todas.reduce((a, x) => a + x.metas.filter(m => x.tem >= m).length, 0));
   });
 
   it('num jogo oficial é a mesma lista, com os tipos que o jogo tem', () => {
     const r = loadSave(makeGen3Save({ trainer: { name: 'MAY', tid: 1, sid: 2 }, party: [], pc: {} }), BASE, G3), c = conquistas(r.data, { T: r.T });
-    expect([c.todas.length, c.total]).toEqual([14, 33]);
+    expect([c.todas.length, c.total]).toEqual([14, 37]);
     expect(c.todas.find(x => x.id === 'tip').metas).toEqual([17]);
   });
 
   it('o que o save não deixa ler não aparece', () => {
-    expect(conquistas(save([]), { T }).todas.map(c => c.id)).toEqual(['tip', 'nat', 'bol', 'niv', 'ev', 'iv', 'equ', 'ami', 'shi', 'len']);
+    expect(conquistas(save([]), { T }).todas.map(c => c.id)).toEqual(['tip', 'nat', 'bol', 'niv', 'ev', 'iv', 'equ', 'ami', 'shi']);
   });
 
   it('nível, EVs, IV, brilhante e amizade contam equipe e PC, e ovo não conta', () => {
@@ -71,6 +72,31 @@ suite('contas', () => {
     expect(Array.from({ length: 1025 }, (_, i) => i + 1).filter(n => lendario(n) !== certos.has(n))).toEqual([]);
   });
 
+  it('Quetzal: o que dá para ter sai dos encontros e das evoluções sem troca', () => {
+    const TROCA = [5, 6], vistos = new Set(Object.keys(WILD.wild).map(Number)), fila = [...vistos];
+    while (fila.length) for (const [jeito, , alvo] of Q.evolutions[fila.pop()] || []) if (alvo && !TROCA.includes(jeito) && !vistos.has(alvo)) { vistos.add(alvo); fila.push(alvo); }
+    const dex = new Set([...vistos].map(i => (Q.species[i] || [])[5] || i).filter(n => n <= 1025));
+    expect([dex.size, [...dex].filter(lendario).length]).toEqual(DA_PARA_TER.quetzal);
+  });
+
+  it('Pokédex e lendários: metas são partes do que dá para ter no jogo, e crescem em todos', () => {
+    const metas = (id, total) => { const d = save([], [], { game: { id }, summary: { dex: { owned: 0, total, caught: [] } } }); return ['dex', 'len'].map(x => pega(d, x).metas); };
+    expect(metas('quetzal', 1025)).toEqual([[101, 253, 505, 758], [1, 24, 47, 70]]);
+    expect(metas('bw', 649)).toEqual([[32, 79, 157, 235], [1, 2, 4, 6]]);
+    for (const id of Object.keys(DA_PARA_TER)) for (const m of metas(id, 1025)) expect([id, m, m.every((n, i) => !i || n > m[i - 1])]).toEqual([id, m, true]);
+  });
+
+  it('sem os encontros lidos, vale a Pokédex do jogo, e a tela avisa', () => {
+    const c = pega(save([], [], { game: { id: 'unbound' }, summary: { dex: { owned: 90, total: 809, caught: [] } } }), 'dex');
+    expect([c.metas, c.ganhas, c.pede, c.conta]).toEqual([[81, 203, 405, 607], 1, 'Capture 25% da Pokédex', '90 de 809']);
+    expect(c.diz).toContain('ainda não foi conferido');
+  });
+
+  it('insígnias: a primeira, a metade e todas as do jogo', () => {
+    const de = total => pega(save([], [], { summary: { badges: { count: 0, total } } }), 'ins').metas;
+    expect([de(8), de(16)]).toEqual([[1, 4, 8], [1, 8, 16]]);
+  });
+
   it('mais perto de ganhar: pela parte que já tem da próxima meta, sem as completas', () => {
     const c = (id, tem, meta) => ({ id, tem, meta });
     expect(maisPerto([c('a', 1, 10), c('b', 9, 10), c('c', 50, null), c('d', 5, 10), c('e', 2, 10)]).map(x => x.id)).toEqual(['b', 'd', 'e']);
@@ -103,7 +129,7 @@ suite('telas', () => {
   const c = conquistas(data, { T }), nada = () => {};
   it('o quadro mostra o total e as três mais perto', () => {
     const html = desenhar(h(QuadroDasConquistas, { c, ver: nada }));
-    expect(html).toContain(`<b>${c.ganhas}<small>/33</small></b>`);
+    expect(html).toContain(`<b>${c.ganhas}<small>/37</small></b>`);
     expect(html.match(/class="cq( zero)?"/g)).toHaveLength(3);
   });
 

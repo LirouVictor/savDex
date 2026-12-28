@@ -10,6 +10,20 @@ import { tiposDoJogo } from '../pecas/tipos.js';
 const FAIXAS = [[144, 146], [150, 151], [243, 245], [249, 251], [377, 386], [480, 494], [638, 649], [716, 721], [772, 773], [785, 792],
   [800, 802], [807, 809], [888, 898], [905, 905], [1001, 1004], [1007, 1008], [1014, 1017], [1024, 1025]];
 export const lendario = n => FAIXAS.some(([a, b]) => n >= a && n <= b);
+
+/**
+ * Quantas espécies, e quantas delas lendárias ou míticas, dá para ter em cada jogo sem troca nem evento. As metas são partes
+ * disto, e não da Pokédex inteira: no Ruby, a Pokédex tem 386, mas só dá para chegar a 192.
+ * Quetzal: encontros e evoluções da ROM (o teste refaz a conta). Oficiais: encontros da PokeAPI numa versão só, a que tem
+ * menos do par; como contam escolhas que excluem outra (o inicial, o fóssil), o número real é um pouco menor.
+ * Unbound e SoulGold não estão aqui: os encontros deles não foram lidos, e vale a Pokédex do jogo.
+ */
+export const DA_PARA_TER = {
+  quetzal: [1010, 93], rs: [192, 9], emerald: [237, 13], frlg: [206, 11],
+  dp: [379, 11], pt: [400, 16], hgss: [415, 13], bw: [313, 8], b2w2: [383, 15],
+};
+const PARTES = [10, 25, 50, 75];
+const parte = (total, p) => Math.ceil(total * p / 100);
 const NOMES = new Set(speciesData.legendary);
 const chave = sp => String(sp.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -20,18 +34,22 @@ const cheio = m => m.level === 100;
 const pronto = m => cheio(m) && treinado(m) && !!m.item && m.moves.length === 4;
 
 const pokemon = n => t('{n} Pokémon', { n: num(n) });
-const especies = n => t(n === 1 ? '{n} espécie' : '{n} espécies', { n: num(n) });
 const de = (n, total) => t('{n} de {total}', { n: num(n), total: num(total) });
+
+/** Sem os encontros do jogo lidos, o total é o da Pokédex dele, e a tela avisa. */
+const explica = (s, frase) => (s.conferido ? frase : t('As metas são partes da Pokédex deste jogo. É provável que dê para ter todos, mas isso ainda não foi conferido.'));
 
 /**
  * Por grupo, cada um com a sua cor (`--g`, a medalha) e o segundo tom do ícone (`--a`).
- * `metas` = os troféus; `pede(n)` = a frase da meta; `conta(n)` = quanto já tem; `le(s)` = número, ou `{ tem, quem, falta }`
+ * `metas` = os troféus; `pede(n)` = a frase da meta; `conta(n)` = quanto já tem; `partes` = a porcentagem de cada meta, quando ela
+ * vem do total do jogo; `le(s)` = número, ou `{ tem, quem, falta }`
  * com os Pokémon que contam ou o que falta; null = o jogo não deixa ler, e a conquista não aparece.
  */
 export const GRUPOS = [
   { id: 'colecao', nome: () => t('Coleção'), cor: '#2f6fb5', tom: '#ffd166', lista: [
-    { id: 'dex', nome: () => t('Pokédex'), metas: [10, 50, 100, 150], pede: n => t('Capture {n} espécies', { n }), conta: especies,
-      diz: () => t('Contam as espécies marcadas como capturadas na Pokédex do jogo.'), le: s => (s.dex ? s.dex.n : null) },
+    { id: 'dex', nome: () => t('Pokédex'), metas: s => PARTES.map(p => parte(s.especies, p)), partes: () => PARTES,
+      pede: (n, p) => t('Capture {p}% da Pokédex', { p }), conta: (n, _, s) => de(n, Math.max(n, s.especies)),
+      diz: s => explica(s, t('Dá para ter cerca de {n} espécies neste jogo sem troca nem evento, e as metas são partes desse total.', { n: num(s.especies) })), le: s => (s.dex && s.especies ? s.dex.n : null) },
     { id: 'tip', nome: () => t('Tipos'), metas: s => [s.tipos.length], pede: () => t('Tenha um Pokémon de cada tipo'), conta: de,
       diz: () => t('Contam os Pokémon da equipe e do PC.'),
       le: s => { const tem = new Set(s.mons.flatMap(m => m.species.types)), falta = s.tipos.filter(x => !tem.has(x)); return { tem: s.tipos.length - falta.length, falta }; } },
@@ -50,7 +68,7 @@ export const GRUPOS = [
       diz: () => t('Conta cada um da equipe no nível 100, com 508 EVs ou mais, um item e os 4 golpes.'), quem: m => m.location === 'party' && pronto(m) },
   ] },
   { id: 'jornada', nome: () => t('Jornada'), cor: '#3b7a4b', tom: '#ffe08a', lista: [
-    { id: 'ins', nome: () => t('Insígnias'), metas: [1, 4, 8], pede: n => t(n === 1 ? 'Ganhe uma insígnia' : 'Ganhe {n} insígnias', { n }), conta: n => t(n === 1 ? '{n} insígnia' : '{n} insígnias', { n }),
+    { id: 'ins', nome: () => t('Insígnias'), metas: s => [1, s.totalDeInsignias / 2, s.totalDeInsignias], pede: n => t(n === 1 ? 'Ganhe uma insígnia' : 'Ganhe {n} insígnias', { n }), conta: n => t(n === 1 ? '{n} insígnia' : '{n} insígnias', { n }),
       diz: s => (s.quetzal ? t('No Quetzal, vale a região com mais insígnias.') : ''), le: s => s.insignias },
     { id: 'tem', nome: () => t('Horas de jogo'), metas: [10, 50, 100, 200], pede: n => t('Jogue {n} horas', { n }), conta: n => t(n === 1 ? '{n} hora' : '{n} horas', { n: num(n) }), le: s => s.horas },
     { id: 'din', nome: () => t('Dinheiro'), metas: [100000, 500000, 999999], pede: n => t('Junte ₽ {n}', { n: num(n) }), conta: n => `₽ ${num(n)}`, le: s => s.dinheiro },
@@ -58,10 +76,11 @@ export const GRUPOS = [
       diz: s => (s.quetzal ? t('No Quetzal, só a equipe conta: o PC não guarda a amizade.') : ''), quem: m => m.friendship === 255 },
   ] },
   { id: 'raridade', nome: () => t('Raridade'), cor: '#6a4fa8', tom: '#8fe3ea', lista: [
-    { id: 'shi', nome: () => t('Brilhante'), metas: [1], pede: () => t('Tenha um Pokémon brilhante'), conta: pokemon, quem: m => !!m.shiny },
-    { id: 'len', nome: () => t('Lendários'), metas: [1, 5], pede: n => t(n === 1 ? 'Capture um lendário ou mítico' : 'Capture {n} lendários ou míticos', { n }), conta: especies,
-      diz: () => t('Contam os capturados na Pokédex e os da equipe e do PC.'),
-      le: s => { const quem = s.mons.filter(m => NOMES.has(chave(m.species))); return { quem, tem: Math.max(new Set(quem.map(m => chave(m.species))).size, s.dex ? s.dex.lista.filter(lendario).length : 0) }; } },
+    { id: 'shi', nome: () => t('Brilhantes'), metas: [1, 5, 10], pede: n => t(n === 1 ? 'Tenha um Pokémon brilhante' : 'Tenha {n} Pokémon brilhantes', { n }), conta: pokemon, quem: m => !!m.shiny },
+    { id: 'len', nome: () => t('Lendários'), metas: s => [1, ...PARTES.slice(1).map(p => parte(s.lendarios, p))], partes: () => [null, ...PARTES.slice(1)],
+      pede: (n, p) => (p ? t('Capture {p}% dos lendários e míticos', { p }) : t('Capture um lendário ou mítico')), conta: (n, _, s) => de(n, Math.max(n, s.lendarios)),
+      diz: s => explica(s, t('Dá para ter cerca de {n} lendários e míticos neste jogo sem troca nem evento, e as metas são partes desse total.', { n: num(s.lendarios) })),
+      le: s => { if (!s.lendarios) return null; const quem = s.mons.filter(m => NOMES.has(chave(m.species))); return { quem, tem: Math.max(new Set(quem.map(m => chave(m.species))).size, s.dex ? s.dex.lista.filter(lendario).length : 0) }; } },
   ] },
 ];
 
@@ -70,7 +89,10 @@ function resumir(d, T) {
   const s = d.summary || {}, regioes = d.campaigns || [];
   // No Quetzal, o resumo traz só a campanha da região atual: aqui valem as três
   const lista = s.dex ? [...new Set([...s.dex.caught, ...regioes.flatMap(r => r.caught)])] : [];
+  const jogo = d.game && DA_PARA_TER[d.game.id], doJogo = s.dex ? s.dex.list || Array.from({ length: s.dex.total }, (_, i) => i + 1) : [];
   return {
+    conferido: !!jogo, especies: jogo ? jogo[0] : doJogo.length, lendarios: jogo ? jogo[1] : doJogo.filter(lendario).length,
+    totalDeInsignias: (s.badges && s.badges.total) || 8,
     mons: [...d.party, ...d.pc.boxes.flatMap(b => b.slots)].filter(m => !m.egg), tipos: tiposDoJogo(T), quetzal: !!T.quetzal,
     dex: s.dex ? { lista, n: Math.max(lista.length, s.dex.owned) } : null,
     insignias: s.badges ? Math.max(s.badges.count, ...regioes.map(r => r.badges)) : null,
@@ -89,12 +111,12 @@ export function conquistas(d, { T, antes = {} }) {
       const quem = c.quem ? s.mons.filter(c.quem) : null, lido = quem ? { tem: quem.length, quem } : c.le(s);
       if (lido == null) return null;
       const { tem, quem: mons = null, falta = null } = typeof lido === 'number' ? { tem: lido } : lido;
-      const metas = typeof c.metas === 'function' ? c.metas(s) : c.metas;
+      const metas = typeof c.metas === 'function' ? c.metas(s) : c.metas, partes = c.partes ? c.partes() : null;
       const ganhas = Math.min(metas.length, Math.max(metas.filter(m => tem >= m).length, antes[c.id] || 0));
       const meta = metas[ganhas] ?? null; // a próxima; null = completa
       return {
         id: c.id, cor: g.cor, tom: g.tom, nome: c.nome(), tem, metas, ganhas, meta, quem: mons, falta,
-        pede: c.pede(meta ?? metas.at(-1)), conta: c.conta(tem, metas.at(-1)), diz: c.diz ? c.diz(s) : quem ? t('Contam os Pokémon da equipe e do PC.') : '',
+        partes, pede: c.pede(meta ?? metas.at(-1), partes && partes[Math.min(ganhas, metas.length - 1)]), conta: c.conta(tem, metas.at(-1), s), diz: c.diz ? c.diz(s) : quem ? t('Contam os Pokémon da equipe e do PC.') : '',
         // Quem gastou o dinheiro ou soltou o Pokémon tem o troféu e um número menor que o dele
         guardado: ganhas > 0 && tem < metas[ganhas - 1],
       };
