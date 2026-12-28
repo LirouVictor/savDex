@@ -9,6 +9,7 @@
     "preview": "astro preview --root site --port 4173",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:jogo": "vitest run --config vitest.jogo.config.js",
     "tables": "node tools/build-tables.mjs",
     "texts": "node tools/build-texts.mjs",
     "texts-pt": "node tools/build-texts-pt.mjs",

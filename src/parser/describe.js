@@ -220,10 +220,7 @@ export function makeResolver(T) {
    * (taxa de fêmeas em oitavos → 31, 63, 127, 191, 223). Conferido no jogo (Tyranitar fêmea, machos).
    */
   function genderFromPid(sp, pid) {
-    const r = sp.genderRate;
-    if (r === null || r === undefined || r <= 0 || r >= 8) return gender(sp, 0);
-    const threshold = Math.min(254, Math.floor((r * 12.5 * 255) / 100));
-    return gender(sp, (pid & 0xFF) < threshold ? 1 : 0);
+    return gender(sp, (pid & 0xFF) < femaleThreshold(sp.genderRate) ? 1 : 0);
   }
 
   /**
@@ -248,6 +245,12 @@ const showdownSpecies = name => SHOWDOWN_NAMES[name] || name;
 // O jogo escreve Farfetch’d com o apóstrofo curvo; a tabela, com o reto
 const plainName = s => (s || '').toLowerCase().replace(/[’']/g, "'");
 const sameName = (a, b) => plainName(a) === plainName(b);
+
+/** Byte baixo do PID a partir do qual o Pokémon é macho; 0 quando o gênero não depende do PID. */
+export function femaleThreshold(genderRate) {
+  if (!(genderRate > 0 && genderRate < 8)) return 0;
+  return Math.min(254, Math.floor((genderRate * 12.5 * 255) / 100));
+}
 
 /**
  * @param {ReturnType<import('./save.js').parseSave>} raw

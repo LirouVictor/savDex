@@ -108,6 +108,14 @@ export default {
     'El archivo tiene {n} bytes; una partida de Pokémon de GBA tiene {size} (128 KB).',
   'Não encontrei a assinatura de save do GBA neste arquivo. Confira se é o .sav do Quetzal.':
     'No encontré la firma de partida de GBA en este archivo. Comprueba que sea el .sav de Quetzal.',
+  'Esta mudança ainda não foi conferida no jogo, então o savDex não a grava.': 'Este cambio aún no se ha comprobado en el juego, así que savDex no lo guarda.',
+  'O dinheiro vai de 0 a {max}.': 'El dinero va de 0 a {max}.',
+  'Cada IV vai de 0 a {max}.': 'Cada IV va de 0 a {max}.',
+  'Os EVs vão de 0 a {max} em cada stat e somam até {total}.': 'Los EVs van de 0 a {max} en cada stat y suman como máximo {total}.',
+  'Esta natureza não existe.': 'Esta naturaleza no existe.',
+  'Não conheço os stats base deste Pokémon, então não dá para editar.': 'No conozco los stats base de este Pokémon, así que no se puede editar.',
+  'Este save tem dados corrompidos, então o savDex não o edita.': 'Esta partida tiene datos dañados, así que savDex no la edita.',
+  'Não há Pokémon nesta posição da equipe.': 'No hay ningún Pokémon en esta posición del equipo.',
   'Setor {id} do PC ausente.': 'Falta el sector {id} del PC.',
   'Os setores do PC só comportam {n} Pokémon; o esperado eram {total}. As caixas que não couberam não são lidas.':
     'En los sectores del PC solo caben {n} Pokémon; se esperaban {total}. Las cajas que no caben no se leen.',

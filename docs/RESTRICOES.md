@@ -9,6 +9,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **PC do Quetzal**: cada seção tem 0xF80 bytes úteis, não 0xFF4. O erro só aparece em PCs que passam da primeira seção.
 - **O registro do PC do Quetzal tem três tamanhos** (38, 31 e 21 bytes) e o save não diz qual: `pcFormat` testa os três.
 - **Natureza no Quetzal** é `(PID & 0xFF) % 25`, não `PID % 25`.
+- **Trocar a natureza no Quetzal não é somar no PID**: a soma passa do byte baixo, e o jogo mostra outra natureza e outro gênero. O pior é que o savDex não acusa, porque escolhe a natureza que fecha com os stats salvos. Use `pidWithNature` (`src/editor/quetzal.js`).
 - **Save editado é save válido**: com EVs mudados por fora, os stats salvos ficam antigos. `checkQuetzal` (`src/parser/load.js`) aceita qualquer valor entre EV 0 e EV 255; a conta exata recusava save real.
 - **Ruby/Sapphire × Emerald**: `0xAC` da seção 0 pode ter valor também no Ruby/Sapphire. Usar só ele mostra o dinheiro errado.
 - **Espécie "só de aparência" no Quetzal**: não filtre por essa marca direto; use `quetzalListed`. Sem ele somem Koraidon, Miraidon, Maushold, Squawkabilly, Tatsugiri e Dudunsparce.

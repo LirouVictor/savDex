@@ -86,3 +86,4 @@ Os do Quetzal também aceitam outro caminho por variável de ambiente (`QUETZAL_
 
 - `npm run diff-saves -- a.sav b.sav` compara dois saves do Quetzal bit a bit.
 - `tools/gbarun.c` abre ROM e save no mGBA sem janela, aperta botões por roteiro e tira fotos da tela. Como compilar e usar está no topo do arquivo.
+- `npm run test:jogo` faz isso sozinho para a edição de save, e lê os valores da tela ([EDICAO.md](EDICAO.md)).

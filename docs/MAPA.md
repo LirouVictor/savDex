@@ -131,6 +131,8 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Offline, cache, service worker e regra de segurança dos scripts | `src/sw-template.js`, `site/publicar.mjs` |
 | Geração do site e dos testes | `site/astro.config.mjs`, `vitest.config.js` |
 | Cabeçalhos e CSP do Cloudflare Pages | `public/_headers` |
+| Edição de save (ainda sem tela) | `src/editor/quetzal.js` ([EDICAO.md](EDICAO.md)) |
+| Testes dentro do próprio jogo (`npm run test:jogo`) | `test-jogo/`: `emulador.js` abre a ROM, `tela.js` lê a tela, `quetzal.js` tem o roteiro; `vitest.jogo.config.js` |
 | Testes no GitHub | `.github/workflows/ci.yml` |
 | Logo do topo e ícones do app | `tools/make-icons.mjs` |
 | Geradores de tabelas | `tools/` ([DADOS.md](DADOS.md)) |

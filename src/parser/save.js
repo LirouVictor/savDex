@@ -151,6 +151,15 @@ export function isQuetzalLayout(input) {
   return readSlots(dv).some(s => s.sections[14] !== undefined && s.sections[15] !== undefined && s.sections[0] !== undefined && s.sections[1] !== undefined);
 }
 
+/** O slot que o jogo abre, com a posição de cada seção no arquivo; é também o único que a edição muda. */
+export function activeSlot(dv) {
+  const slots = readSlots(dv).filter(s => s.usable);
+  if (!slots.length) throw new SaveError(t('Não encontrei a assinatura de save do GBA neste arquivo. Confira se é o .sav do Quetzal.'));
+  // Prefere o slot mais recente com todos os checksums válidos; se nenhum estiver íntegro, usa o mais recente.
+  slots.sort((a, b) => (a.badChecksums.length === 0 ? 0 : 1) - (b.badChecksums.length === 0 ? 0 : 1) || b.saveIndex - a.saveIndex);
+  return slots[0];
+}
+
 /**
  * Lê o save e devolve os dados crus.
  * @param {ArrayBuffer|Uint8Array} input
@@ -163,11 +172,7 @@ export function parseSave(input) {
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   const warnings = [];
 
-  const slots = readSlots(dv).filter(s => s.usable);
-  if (!slots.length) throw new SaveError(t('Não encontrei a assinatura de save do GBA neste arquivo. Confira se é o .sav do Quetzal.'));
-  // Prefere o slot mais recente com todos os checksums válidos; se nenhum estiver íntegro, usa o mais recente.
-  slots.sort((a, b) => (a.badChecksums.length === 0 ? 0 : 1) - (b.badChecksums.length === 0 ? 0 : 1) || b.saveIndex - a.saveIndex);
-  const active = slots[0];
+  const active = activeSlot(dv);
   if (active.badChecksums.length) {
     warnings.push(t('Checksum inválido nos setores {list}; os dados podem estar corrompidos.', { list: active.badChecksums.join(', ') }));
   }
