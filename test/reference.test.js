@@ -7,7 +7,7 @@ import SG from '../src/data/soulgold.json';
 import { EXPANSION_GAMES } from '../src/parser/expansion.js';
 import { prepareBuild, scoreParts, allowed, planHolds } from '../src/builder/build.js';
 import { referenceTeams, refPlan, normId, fidelity, FID_W, MIN_KEEP, refFormats, GAME_GEN } from '../src/builder/reference.js';
-import { runBuilder } from '../src/builder/index.js';
+import { runBuilder, teamChoices } from '../src/builder/index.js';
 import { setRoleKeys, STRATEGIES } from '../src/builder/strategies.js';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
@@ -214,11 +214,14 @@ describe('equipes de referência', () => {
     // Sem contas, interações nem o painel antigo "Para reproduzir"; lista de equipes sem rolar para o lado (os próximos
     // passos só aparecem sem o moveset, como aqui: com ele, o que fazer está no card de cada membro)
     for (const s of ['Contas da equipe', 'Interações', 'Para reproduzir a original', 'builder-tabs']) expect(html).not.toContain(s);
-    // A equipe escolhida numa barra (sem a lista na página); a janela tem todas as compatíveis, com a ordem explicada
-    expect(html).toContain('class="builder-current"');
+    // A equipe escolhida num cartão (sem a lista na página); a janela tem todas as compatíveis, com a ordem explicada
+    expect(html).toContain('class="mt-topo"');
     expect(html).not.toContain('class="builder-list');
     const pick = pickerHtml(res, 0);
     for (const s of ['Escolher equipe', 'Primeiro as equipes com mais Pokémon seus', 'aria-pressed="true"', 'Você tem 4 dos 6', '4/6']) expect(pick).toContain(s);
+    // Os 6 da original, com os que faltam no save marcados
+    expect(teamChoices(res)[0].seis.map(x => [x.nome, x.meu])).toEqual([['Pelipper', true], ['Barraskewda', false], ['Kingdra', true], ['Ferrothorn', true], ['Raichu', true], ['Tapu Fini', false]]);
+    expect(pick.match(/ falta"/g)).toHaveLength(2);
     expect(html).toContain('4 dos 6 são seus');
     expect(pick).not.toMatch(/Nota|≈/);
     expect(html).not.toContain('Montagem livre'); // sem o botão da montagem do zero (só quando nenhuma referência serve)
@@ -249,7 +252,7 @@ describe('equipes de referência', () => {
     const res = runBuilder(save(), T, '', null, { saveGame: game, refs: tour([r]) });
     expect(res[0].tag).toBe('Campeã');
     const html = resultsHtml(res, 0, T);
-    for (const s of ['Adaptada da campeã de Torneio X (P)', 'Equipe de P na final de Torneio X.', 'Campeão de Torneio X (2026-09-01), P: venceu a final por 2-1.',
+    for (const s of ['Sua equipe adaptada de:', 'Equipe de P na final de Torneio X.', 'Campeão de Torneio X (2026-09-01), P: venceu a final por 2-1.',
       'href="https://replay.pokemonshowdown.com/smogtours-gen9ou-1"', 'href="https://www.smogon.com/forums/threads/torneio-x.1/"',
       '(1 de finais de torneio)', '<span class="builder-tag">Campeã</span>', 'Torneio X · P']) expect(html).toContain(s);
     expect(html).not.toContain('Resultado em torneio: nenhum registrado');

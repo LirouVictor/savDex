@@ -7,7 +7,7 @@
 1. `setupBuilder` em `src/app.js` ouve o botão `#builder-run`, carrega `src/builder/index.js`, os golpes do jogo (`loadDex`), a referência competitiva (`loadSmogon`) e as equipes de referência (`loadReferences`).
 2. `runBuilder` chama `prepareBuild` (`build.js`): um Pokémon por espécie, o de nível mais alto, sem ovos, contado na forma evoluída final (`src/ai/evolve.js`) e na forma de batalha (com a megapedra).
 3. Se alguma equipe de referência é compatível, `referenceTeams` adapta as melhores. Senão, `freeOptions` roda a montagem livre (`freeTeams`) e a tela avisa que ela não parte de uma equipe competitiva.
-4. `resultsHtml` desenha a equipe escolhida, e `chooseTeam` adapta na hora outra que o jogador escolher na janela "Trocar equipe".
+4. `resultsHtml` desenha a equipe escolhida, e `chooseTeam` adapta na hora outra que o jogador escolher na janela "Escolher equipe".
 
 | Arquivo de `src/builder/` | Responsabilidade |
 |---|---|
