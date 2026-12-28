@@ -687,7 +687,7 @@ export default {
   'Compartilhar': 'Share',
   'Baixar imagem': 'Download image',
   'Não consegui gerar a imagem.': 'Couldn’t create the image.',
-  'Feito com savDex · savdex.pages.dev': 'Made with savDex · savdex.pages.dev',
+  'Feito com': 'Made with',
   // Unbound
   'Este save é do Pokémon Unbound 2.0, que o savDex ainda não lê. Saves da versão 2.1 em diante são suportados.': 'This save is from Pokémon Unbound 2.0, which savDex can’t read yet. Saves from version 2.1 onward are supported.',
   'Este save parece ser do Pokémon Unbound, mas está incompleto ou corrompido.': 'This save looks like Pokémon Unbound, but it is incomplete or corrupted.',

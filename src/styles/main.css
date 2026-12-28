@@ -1038,7 +1038,7 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 
 /* Imagem da equipe */
 .party-actions { margin-top: 12px; }
-.team-img { display: block; width: 100%; height: auto; margin-block: 8px 12px; box-shadow: 0 0 0 3px var(--edge); image-rendering: auto; }
+.team-img { display: block; width: 100%; height: auto; margin-block: 16px 4px; box-shadow: 0 0 0 3px var(--edge); image-rendering: auto; }
 
 /* Equipes salvas */
 .team-msg { margin-top: 8px; }

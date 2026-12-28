@@ -31,7 +31,7 @@ export function Resumo({ s, verFalta }) {
       {money ? <Bloco cls="st-money" ico="coin" rotulo={t('Dinheiro')} v={`₽ ${num(money.value)}`} conf={money.confidence}><small>₽</small> {num(money.value)}</Bloco> : null}
       {b ? <Bloco cls="st-badges" ico="medal" rotulo={t('Insígnias')} v={`${b.count}/${b.total}`} conf={b.confidence}
         // Com a região conhecida, as próprias insígnias (as que faltam, apagadas); senão, pinos
-        extra={b.icons ? <span class="bdgs" aria-hidden="true">{b.icons.map((id, i) => <img key={id} class={`bdg${tem(i) ? '' : ' off'}`} src={badgeUrl(id)} width="24" height="24" alt="" loading="lazy" decoding="async" />)}</span>
+        extra={b.icons ? <span class="bdgs" aria-hidden="true">{b.icons.map((id, i) => <img key={id} class={`bdg${tem(i) ? '' : ' off'}`} src={badgeUrl(id)} width="24" height="24" alt="" loading="lazy" decoding="async" crossorigin="anonymous" />)}</span>
           : <span class="pips" aria-hidden="true">{Array.from({ length: b.total }, (_, i) => <i key={i} class={tem(i) ? 'on' : undefined} />)}</span>}>{b.count}<small>/{b.total}</small></Bloco> : null}
       {dex ? <Bloco cls="st-dex" ico="dex-ico" rotulo={t('Pokédex (capturados)')} v={`${num(dex.owned)}/${num(dex.total)}`} conf={dex.confidence}
         extra={<><span class="sum-bar" aria-hidden="true"><span style={`width:${pct}%`} /></span><small class="sum-pct">{pct}%</small></>}>{num(dex.owned)}<small>/{num(dex.total)}</small></Bloco> : null}
