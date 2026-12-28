@@ -1,8 +1,8 @@
 // Busca geral da Dex: a lupa no topo de toda página da Dex geral e o campo da tela inicial. As contas ficam em src/busca.js.
 
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n.js';
-import { achar, enderecoDe } from '../busca.js';
+import { achar, enderecoDe, passo } from '../busca.js';
 import { raiz } from '../ui/raiz.js';
 import { spriteUrl } from '../ui/sprites.js';
 import { Desenho, MostrarMais, Sprite, Tipo, useAosPoucos } from './base.jsx';
@@ -18,11 +18,13 @@ const iconeDe = x => (x.tipo === 'pokemon' ? <Sprite src={spriteUrl(x.sprite)} l
 function Grupo({ tipo, lista }) {
   const [aberto, setAberto] = useState(false);
   const [n, mais] = useAosPoucos(lista.length, tipo, PASSO);
-  const mostra = lista.slice(0, aberto ? n : POUCOS);
+  const mostra = lista.slice(0, aberto ? n : POUCOS), ul = useRef(null);
+  // O "Ver os N" some ao ser tocado: o foco vai para o primeiro que apareceu, senão as setas e o Tab recomeçariam do topo
+  useEffect(() => { if (aberto) ul.current.querySelectorAll('a')[POUCOS]?.focus({ preventScroll: true }); }, [aberto]);
   return (
     <section class="busca-g" aria-label={titulo(tipo)}>
       <div class="busca-h"><h3>{titulo(tipo)}</h3>{!aberto && lista.length > POUCOS ? <button type="button" onClick={() => setAberto(true)} aria-label={t('Ver os {n} de {nome}', { n: lista.length, nome: titulo(tipo) })}>{t('Ver os {n}', { n: lista.length })}</button> : null}</div>
-      <ul class="home-achados">
+      <ul class="home-achados" ref={ul}>
         {mostra.map(x => <Linha key={x.url + x.nome} href={enderecoDe(x)} icone={iconeDe(x)} nome={tipo === 'tipos' ? <Tipo t={x.url} /> : x.nome} sub={detalhe(x)} />)}
         {/* Um tipo só: a pessoa pode querer quem é dele, e não a tabela */}
         {tipo === 'tipos' && lista.length === 1 ? <>
@@ -59,6 +61,22 @@ function useBusca() {
   return { q, setQ, pedir, ir, indice, erro, grupos };
 }
 
+/**
+ * As setas andam pelos resultados, e o Enter abre o que está marcado, que é um link com o foco. Escrever volta para o campo.
+ * Fica no elemento que tem o campo e a lista.
+ */
+function setas(e) {
+  if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const area = e.currentTarget, campo = area.querySelector('input'), links = [...area.querySelectorAll('.home-achados a')];
+  const atual = links.indexOf(e.target);
+  if (atual < 0 && e.target !== campo) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const i = passo(e.key, atual, links.length);
+    if (links.length) e.preventDefault(); // senão a página rola junto
+    if (i != null) (links[i] || campo).focus();
+  } else if (atual >= 0 && ((e.key.length === 1 && e.key !== ' ') || e.key === 'Backspace')) campo.focus(); // a letra já entra nele
+}
+
 /** O que a busca achou. `vazio` = o que mostrar antes de a pessoa escrever. */
 const Achados = ({ busca: { q, indice, erro, grupos, pedir }, id, vazio }) => (
   <div id={id} class="busca-lista" aria-live="polite">{!q.trim() ? vazio
@@ -71,29 +89,37 @@ const Achados = ({ busca: { q, indice, erro, grupos, pedir }, id, vazio }) => (
 export function BuscaDoInicio() {
   const b = useBusca();
   const ir = e => { if (b.q.trim()) return b.ir(e); e.preventDefault(); location.href = raiz(); };
-  return (<>
+  return (<div class="busca-inicio" onKeyDown={setas}>
     <form class="home-busca" role="search" onSubmit={ir}>
-      <input type="search" id="busca-q" aria-label={t('Buscar na Dex')} placeholder={t('Buscar na Dex')} autocomplete="off" enterkeyhint="go" value={b.q} onInput={e => b.setQ(e.currentTarget.value)} onFocus={b.pedir} />
+      <label class="busca-campo"><input type="search" id="busca-q" aria-label={t('Buscar na Dex')} placeholder={t('Buscar na Dex')} autocomplete="off" enterkeyhint="go" value={b.q} onInput={e => b.setQ(e.currentTarget.value)} onFocus={b.pedir} /></label>
       <button class="btn" type="submit">{t('Ir')}</button>
     </form>
     <Achados busca={b} id="busca-lista" vazio={null} />
-  </>);
+  </div>);
 }
 
-/** A lupa do topo: no celular abre a tela inteira; no computador tem cara de campo, e a lista abre embaixo dela. */
+/** A lupa do topo: no celular abre a tela inteira; no computador o campo abre no mesmo lugar, e a lista desce dele. */
 export default function BuscaGeral() {
-  const b = useBusca(), janela = useRef(null);
-  const abrir = () => { b.pedir(); janela.current.showModal(); };
+  const b = useBusca(), janela = useRef(null), botao = useRef(null);
+  /** No computador, o CSS põe o campo da janela exatamente em cima do botão. */
+  const alinhar = () => {
+    const r = botao.current.getBoundingClientRect(), s = janela.current.style;
+    s.setProperty('--campo-x', `${document.documentElement.clientWidth - r.right}px`);
+    s.setProperty('--campo-y', `${r.top}px`);
+    s.setProperty('--campo-w', `${r.width}px`);
+  };
+  useEffect(() => { addEventListener('resize', alinhar); return () => removeEventListener('resize', alinhar); }, []);
+  const abrir = () => { b.pedir(); alinhar(); janela.current.showModal(); };
   // No campo de busca, o primeiro Esc só apagaria o texto
-  const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); janela.current.close(); } };
+  const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); janela.current.close(); } else setas(e); };
   return (<>
-    <button type="button" class="btn btn-small btn-ghost btn-icon busca-abre" aria-haspopup="dialog" aria-label={t('Buscar em toda a Dex')} title={t('Buscar em toda a Dex')} onClick={abrir}><Desenho id="lupa" px={24} /><span>{t('Buscar em toda a Dex')}</span></button>
+    <button type="button" class="btn btn-small btn-ghost btn-icon busca-abre" ref={botao} aria-haspopup="dialog" aria-label={t('Buscar em toda a Dex')} title={t('Buscar em toda a Dex')} onClick={abrir}><Desenho id="lupa" px={24} /><span>{t('Buscar em toda a Dex')}</span></button>
     <dialog class="busca-tela" ref={janela} onKeyDown={tecla} aria-label={t('Buscar em toda a Dex')} onClick={e => { if (e.target === janela.current) janela.current.close(); }}>
       <form class="busca-topo" role="search" onSubmit={b.ir}>
-        <label><Desenho id="lupa" /><input type="search" aria-label={t('Buscar em toda a Dex')} placeholder={t('Buscar em toda a Dex')} autocomplete="off" enterkeyhint="go" autofocus value={b.q} onInput={e => b.setQ(e.currentTarget.value)} /></label>
+        <label class="busca-campo"><Desenho id="lupa" /><input type="search" aria-label={t('Buscar em toda a Dex')} placeholder={t('Buscar em toda a Dex')} autocomplete="off" enterkeyhint="go" autofocus value={b.q} onInput={e => b.setQ(e.currentTarget.value)} /></label>
         <button type="button" class="btn btn-small btn-ghost btn-icon" aria-label={t('Fechar')} onClick={() => janela.current.close()}><Desenho id="x" /></button>
       </form>
-      <Achados busca={b} vazio={<p class="hint">{t('Pokémon, tipos, golpes, habilidades, itens, naturezas e times, pelo nome.')}</p>} />
+      <div class="busca-painel"><Achados busca={b} vazio={<p class="hint busca-dica">{t('Pokémon, tipos, golpes, habilidades, itens, naturezas e times, pelo nome.')}</p>} /></div>
     </dialog>
   </>);
 }

@@ -270,13 +270,18 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
 .intro .win :is(h1, h2) svg { flex: none; }
 .intro .supported { margin: 8px 0 0; }
 .home-busca { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
-.home-busca input { width: 100%; min-height: 50px; margin: 0; padding: 0 12px; font: 1rem var(--body); color: var(--ink); background: var(--win-2); border: 0; border-radius: 0; clip-path: var(--degrau); }
+/* Campo da busca geral. O recorte em degrau corta o contorno de foco nos cantos: aqui quem acende é a moldura em volta */
+.busca-campo { --campo: var(--win-2); position: relative; min-width: 0; display: block; padding: 3px; background: var(--campo); clip-path: var(--degrau); }
+.busca-campo:focus-within { background: var(--accent-t); }
+.busca-campo input, .busca-campo input:focus-visible { width: 100%; min-height: 44px; margin: 0; padding: 0 9px; font: 1rem var(--body); color: var(--ink); background: var(--campo); border: 0; border-radius: 0; outline: 0; clip-path: var(--degrau-p); }
+.busca-inicio { display: grid; gap: 12px; }
 .home-busca .btn { margin: 3px; }
 #busca-dex { display: contents; }
 #busca-lista:empty { display: none; }
 .home-achados { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; background: var(--hi); border: 3px solid var(--hi); }
 .home-achados a { min-height: 44px; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 2px 10px 2px 6px; background: var(--win); color: var(--ink); text-decoration: none; }
 .home-achados a:hover { background: var(--win-2); }
+.home-achados a:focus-visible { background: var(--sel); outline-offset: -3px; }
 .home-achados img { width: 40px; height: 36px; object-fit: contain; image-rendering: pixelated; }
 .home-achados svg { justify-self: center; }
 .home-achados small { color: var(--muted); }
@@ -292,27 +297,35 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
 .busca-tela[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .busca-tela::backdrop { background: rgba(13, 19, 34, .6); }
 .busca-topo { display: flex; align-items: center; gap: 8px; padding: calc(8px + var(--safe-t)) 12px 8px; background: var(--top-bg); box-shadow: 0 4px 0 var(--top-line); z-index: 1; }
-.busca-topo label { position: relative; flex: 1; min-width: 0; }
-.busca-topo label svg { position: absolute; z-index: 1; left: 12px; top: calc(50% - 8px); color: var(--muted); }
-.busca-topo input { width: 100%; min-height: 50px; margin: 0; padding: 0 12px 0 38px; font: 1rem var(--body); color: var(--ink); background: var(--win); border: 0; border-radius: 0; clip-path: var(--degrau); }
-.busca-topo input:focus-visible { outline-offset: -4px; }
+.busca-topo .busca-campo { --campo: var(--win); flex: 1; }
+.busca-topo .busca-campo svg { position: absolute; z-index: 1; left: 12px; top: calc(50% - 8px); color: var(--muted); }
+.busca-topo .busca-campo input { padding-left: 35px; }
 .busca-topo .btn { font-size: 1.1rem; --b: var(--top-bg); color: var(--top-ink); }
+.busca-painel { min-height: 0; display: grid; }
 .busca-tela .busca-lista { overflow: auto; overscroll-behavior: contain; padding: 14px 16px calc(24px + var(--safe-b)); }
 @media (min-width: 760px) {
-  .topbar .busca-abre { width: min(420px, 36vw); --b: var(--win); color: var(--muted); justify-content: flex-start; padding-inline: 10px; font: 1rem var(--body); }
+  .topbar .busca-abre { width: min(420px, 36vw); min-height: 50px; margin: 0; --b: var(--win); color: var(--muted); justify-content: flex-start; padding-inline: 12px; font: 1rem var(--body); box-shadow: none; clip-path: var(--degrau); }
+  .topbar .busca-abre:active { transform: none; }
+  .topbar .busca-abre:focus-visible { outline-offset: -9px; }
   .busca-abre span { display: inline; }
   .busca-abre svg { width: 16px; height: 16px; }
-  .busca-tela { position: fixed; inset: 6px 60px auto auto; width: 460px; height: auto; max-height: calc(100dvh - 24px); box-shadow: 0 0 0 4px var(--edge); }
+  /* A janela não tem fundo: o campo cobre o botão, no mesmo lugar e tamanho, e a lista desce dele (--campo-*, de BuscaGeral.jsx) */
+  .busca-tela { position: fixed; inset: var(--campo-y) var(--campo-x) auto auto; width: max(var(--campo-w), 360px); height: auto; max-height: calc(100dvh - var(--campo-y) - 16px); background: none; overflow: hidden; gap: 4px; }
   .busca-tela::backdrop { background: none; }
+  .busca-topo { padding: 0; background: none; box-shadow: none; }
+  .busca-topo .btn { display: none; } /* fecha com Esc ou tocando fora */
+  .busca-painel { padding: 3px; background: var(--edge); clip-path: var(--degrau); }
+  .busca-painel:has(.busca-dica) { display: none; }
+  .busca-tela .busca-lista { padding: 6px 12px 12px; background: var(--bg); clip-path: var(--degrau-p); }
+  .busca-tela .busca-lista > p { padding-top: 6px; }
 }
-@media (min-width: 1000px) { .busca-tela { right: calc(max(16px, (100% - 1168px) / 2) + 44px); } }
 .home-atalhos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .home-atalhos a { min-height: 60px; display: grid; justify-items: center; align-content: center; gap: 7px; padding: 4px 2px; font: .69rem var(--pixel); letter-spacing: -.02em; text-transform: uppercase; color: var(--ink); text-decoration: none; background: var(--win-2); clip-path: var(--degrau); }
 .home-atalhos a:hover { background: var(--sel); }
 /* "Movimientos" pede mais que um terço da tela: cada coluna fica do tamanho do seu nome */
 @media (max-width: 359px) { .home-atalhos:lang(es) { grid-template-columns: repeat(3, auto); } }
 .home-atalhos svg { width: 20px; height: 20px; }
-:is(.home-atalhos a, .home-busca input):focus-visible { outline-offset: -4px; }
+.home-atalhos a:focus-visible { outline-offset: -4px; }
 /* Pokémon do dia: de borda a borda embaixo da barra, como o topo da página de um Pokémon */
 .dia {
   min-height: 180px; margin: -20px -20px 4px; padding: 16px 20px; display: grid; grid-template-columns: minmax(0, 1fr) 148px; align-items: center; gap: 12px;

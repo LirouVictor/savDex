@@ -9,6 +9,7 @@ export const NEWS = [
     date: '2026-12-27',
     pt: [
       'Pokémon do dia: a tela inicial agora passa por todos os Pokémon, em ordem embaralhada, em vez de repetir uma lista de 70 conhecidos.',
+      'Busca geral: as setas ↑ e ↓ do teclado andam pelos resultados e o Enter abre o escolhido, também na tela inicial. No computador, a lista agora desce do próprio campo.',
       'Espanhol: "Item" agora aparece como "Objeto" na ficha do Pokémon do save, nos times da Dex geral e na parte com IA. No PC, o texto do campo de busca não fica mais cortado no celular.',
       'Contagem de uso: o savDex passa a somar, por dia, quais jogos e funções são usados, sem identificar ninguém e sem enviar nada de dentro do save. Dá para desligar nas Configurações, e a Privacidade diz tudo o que vai.',
       'Seu save funciona?: na tela inicial, confira se um save abre no savDex e, se não abrir, peça o jogo. O pedido já vem preenchido com o que dá para ler do save ou da ROM, e nenhum dos dois é enviado.',
@@ -47,6 +48,7 @@ export const NEWS = [
     ],
     en: [
       'Pokémon of the day: the home screen now goes through every Pokémon, in shuffled order, instead of repeating a list of 70 well-known ones.',
+      'Search everything: the ↑ and ↓ keys move through the results and Enter opens the selected one, on the home page too. On a computer, the list now drops down from the field itself.',
       'Spanish: "Item" now shows as "Objeto" on the save Pokémon page, in the Full Dex teams and in the AI section. In the PC, the search field text is no longer cut off on phones.',
       'Usage count: savDex now adds up, per day, which games and features are used, without identifying anyone and without sending anything inside the save. You can turn it off in Settings, and Privacy lists everything that is sent.',
       'Does your save work?: on the home screen, check whether a save opens in savDex and, if it does not, request the game. The request comes filled in with what can be read from the save or the ROM, and neither of them is sent.',
@@ -85,6 +87,7 @@ export const NEWS = [
     ],
     es: [
       'Pokémon del día: la pantalla de inicio ahora pasa por todos los Pokémon, en orden mezclado, en vez de repetir una lista de 70 conocidos.',
+      'Búsqueda general: las teclas ↑ y ↓ recorren los resultados y Enter abre el elegido, también en la pantalla de inicio. En el ordenador, la lista ahora baja del propio campo.',
       'Español: "Item" ahora aparece como "Objeto" en la ficha del Pokémon de la partida, en los equipos de la Dex general y en la parte con IA. En el PC, el texto del campo de búsqueda ya no se corta en el móvil.',
       'Recuento de uso: savDex ahora suma, por día, qué juegos y funciones se usan, sin identificar a nadie y sin enviar nada de lo que hay dentro de la partida. Se puede desactivar en Ajustes, y Privacidad dice todo lo que se envía.',
       '¿Funciona tu partida?: en la pantalla de inicio, comprueba si una partida se abre en savDex y, si no se abre, pide el juego. La petición ya viene rellena con lo que se puede leer de la partida o de la ROM, y ninguna de las dos se envía.',
