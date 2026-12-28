@@ -74,8 +74,9 @@
   & .f-campo { font-size: .9rem; font-weight: 500; }
   & .home-atalhos a { font-size: .8rem; }
   & .busca-h :is(h3, button) { font-size: .95rem; font-weight: 500; text-transform: none; }
-  & .busca-tela { @media (min-width: 760px) { border-radius: 22px; } }
-  & :is(.busca-topo input, .busca-abre) { border-radius: 99px; }
+  & :is(.busca-campo, .busca-campo input, .busca-abre) { border-radius: 99px; }
+  & .busca-painel { border-radius: 22px; }
+  & .busca-painel .busca-lista { border-radius: 19px; }
   & .dia { border-radius: 0 0 34px 34px; }
   & .dia-f { clip-path: none; border-radius: 50%; }
   & .move { overflow: hidden; }
@@ -121,6 +122,7 @@
   :root[data-estilo="redondo"] {
     & .topbar { background: var(--win); --top-btn: var(--win); box-shadow: 0 2px 0 var(--edge); }
     & .topbar:not(.top-tipo) :is(.troca, .busca-abre) { --b: var(--win-2); background: var(--win-2); }
+    & .busca-topo .busca-campo { --campo: var(--win-2); }
     & .topbar.top-tipo { box-shadow: 0 2px 0 color-mix(in srgb, var(--card) 82%, var(--strong)); }
     & .dex-nav { --faixa: var(--win-2); }
     & .top-tipo .dex-nav { --faixa: color-mix(in srgb, var(--soft) 45%, var(--card)); }
