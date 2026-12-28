@@ -8,6 +8,7 @@ export const NEWS = [
   {
     date: '2026-12-28',
     pt: [
+      'Tela inicial: “Onde fica o save” agora vem logo depois de “Tem um save?”, e não mais no fim da lista de jogos.',
       'Relatar um bug e Sugerir um recurso: a tela inicial agora tem um lugar para cada um, ao lado de Pedir um jogo. Não precisa de conta, e o save não vai junto. “Relatar um bug” também fica no fim de todas as páginas.',
       'Editar o save também no Pokémon Unbound, da 2.1.0 à 2.1.1.1: dinheiro e, na equipe, nível, natureza, habilidade, IVs, EVs e golpes, com o mesmo lápis, a mesma revisão e o mesmo Desfazer do Quetzal. Cada campo foi conferido dentro do jogo, na 2.1.1.1. Trocar a natureza ou a habilidade não muda o gênero nem tira o brilho de um shiny. Os Pokémon do PC ainda não dá para editar.',
       'Novos jogos: Pokémon Heart and Soul, Pokémon Generation 3 Evolved e Pokémon Super Emerald. Mostram treinador, equipe, PC, insígnias, dinheiro e Pokédex, com a Dex e os golpes de cada jogo e o Montar equipe. Foram conferidos dentro do jogo nas versões 2.0.6, 1.1.7 e 1.9.13, só com o começo de cada um; se algo não bater no seu save, avise em "Seu save funciona?". No Super Emerald, por enquanto só aparecem as insígnias de Hoenn e Kanto.',
@@ -27,6 +28,7 @@ export const NEWS = [
       'Jogos suportados: a lista da tela inicial agora tem busca. Digite o seu jogo para ver se ele abre e em que versão foi conferido; se não estiver lá, dá para conferir o arquivo ou pedir o jogo.',
     ],
     en: [
+      'Home screen: “Where to find the save” now comes right after “Got a save?”, instead of at the end of the game list.',
       'Report a bug and Suggest a feature: the home screen now has a place for each, next to Request a game. No account needed, and your save is not sent. “Report a bug” is also at the bottom of every page.',
       'Editing now works for Pokémon Unbound too, from 2.1.0 to 2.1.1.1: money and, for the party, level, nature, Ability, IVs, EVs and moves, with the same pencil, review and undo as in Quetzal. Every field was checked inside the game, in 2.1.1.1. Changing the nature or the Ability keeps the gender, and a shiny stays shiny. PC Pokémon can’t be edited yet.',
       'New games: Pokémon Heart and Soul, Pokémon Generation 3 Evolved and Pokémon Super Emerald. They show the trainer, party, PC, badges, money and Pokédex, with each game’s own Dex and moves and the team builder. They were checked inside the game on versions 2.0.6, 1.1.7 and 1.9.13, only with the start of each one; if something doesn’t match your save, tell us in "Does your save work?". In Super Emerald, only the Hoenn and Kanto badges are shown for now.',
@@ -46,6 +48,7 @@ export const NEWS = [
       'Supported games: the list on the home screen now has a search. Type your game to see if it opens and which version was checked; if it isn’t there, you can check your file or request the game.',
     ],
     es: [
+      'Pantalla de inicio: «Dónde está la partida» ahora aparece justo después de «¿Tienes una partida guardada?», y no al final de la lista de juegos.',
       'Informar de un error y Sugerir una función: la pantalla de inicio ahora tiene un lugar para cada uno, junto a Pedir un juego. No hace falta una cuenta, y la partida no se envía. «Informar de un error» también está al final de todas las páginas.',
       'Ahora también puedes editar la partida de Pokémon Unbound, de la 2.1.0 a la 2.1.1.1: dinero y, en el equipo, nivel, naturaleza, habilidad, IVs, EVs y movimientos, con el mismo lápiz, la misma revisión y el mismo Deshacer que en Quetzal. Cada campo se comprobó dentro del juego, en la 2.1.1.1. Cambiar la naturaleza o la habilidad no cambia el género, y un shiny sigue siendo shiny. Los Pokémon del PC aún no se pueden editar.',
       'Juegos nuevos: Pokémon Heart and Soul, Pokémon Generation 3 Evolved y Pokémon Super Emerald. Muestran entrenador, equipo, PC, medallas, dinero y Pokédex, con la Dex y los movimientos de cada juego y Montar equipo. Se comprobaron dentro del juego en las versiones 2.0.6, 1.1.7 y 1.9.13, solo con el comienzo de cada uno; si algo no coincide con tu partida, avísanos en "¿Funciona tu partida?". En Super Emerald, por ahora solo aparecen las medallas de Hoenn y Kanto.',

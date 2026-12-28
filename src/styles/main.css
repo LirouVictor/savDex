@@ -415,7 +415,6 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
 .jogos i { font: .69rem var(--pixel); color: var(--muted); }
 .jogos-nada { display: grid; gap: 10px; justify-items: start; }
 .jogos-nada p { margin: 0; overflow-wrap: anywhere; }
-.games-more { margin-top: 10px; }
 .games-more:not([open]) > summary { --b: var(--win); }
 .supported small { color: var(--muted); }
 
