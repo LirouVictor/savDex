@@ -10,6 +10,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { Dex } from '@pkmn/dex';
 import { chave } from '../src/chave.js';
+import { emOrdemDoJogo } from './ordem-golpes.mjs';
 
 const COMMIT = 'acf7a9d3a061c6865648e8dc6ce970ae664962fc';
 const CSV = `https://raw.githubusercontent.com/PokeAPI/pokeapi/${COMMIT}/data/v2/csv`;
@@ -209,20 +210,20 @@ for (const x of T.pokemon_moves) {
   const m = golpeDaApi.get(x.move_id);
   if (m === undefined || !NOME_JOGO[x.version_group_id]) continue;
   const k = `${x.pokemon_id}|${x.version_group_id}`;
-  const l = porMon.get(k) || porMon.set(k, [new Map(), new Set(), new Set(), new Set()]).get(k);
+  const l = porMon.get(k) || porMon.set(k, [[], new Set(), new Set(), new Set()]).get(k);
   const onde = METODO[x.pokemon_move_method_id];
   if (onde === undefined) continue;
-  if (onde === 0) l[0].set(`${x.level}|${m}`, [+x.level, m]); else l[onde].add(m);
+  if (onde === 0) l[0].push(x); else l[onde].add(m);
 }
 /** "nível.golpe nível.golpe;tm tm;tutor;ovo", tudo em base 36: centenas de milhares de pares num arquivo só. */
-const juntar = l => [[...l[0].values()].sort((a, b) => a[0] - b[0]).map(([n, m]) => `${b36(n)}.${b36(m)}`), ...[1, 2, 3].map(i => [...l[i]].sort((a, b) => a - b).map(b36))].map(x => x.join(' ')).join(';');
+const juntar = (l, reserva) => [[...new Set(emOrdemDoJogo(l[0], reserva).map(x => `${b36(+x.level)}.${b36(golpeDaApi.get(x.move_id))}`))], ...[1, 2, 3].map(i => [...l[i]].sort((a, b) => a - b).map(b36))].map(x => x.join(' ')).join(';');
 especies.forEach((e, i) => {
   const ap = {}, presente = [];
   // Forma de batalha sem lista própria (Tera da Ogerpon, Zen Mode): a página usa a da forma normal
   for (const g of GERACOES) {
     if (g < e.g) continue;
     const vg = JOGOS[g].find(v => porMon.has(`${e.sp}|${v}`));
-    if (vg) ap[g] = [vg, juntar(porMon.get(`${e.sp}|${vg}`))];
+    if (vg) ap[g] = [vg, juntar(porMon.get(`${e.sp}|${vg}`), JOGOS[g].filter(v => v !== vg).map(v => porMon.get(`${e.sp}|${v}`)?.[0]).find(Boolean))];
     const no = D[g].species.get(escolhidas[i].name);
     if (g < 8 || vg || !no.isNonstandard) presente.push(g);
   }
