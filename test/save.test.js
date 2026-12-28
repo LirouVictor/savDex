@@ -56,6 +56,20 @@ suite('página do save', () => {
     expect(html).toMatch(/tt-grp weak"><b>Fracos<\/b><ul>.*AURA<\/span><i>2×/);
     expect(html).toMatch(/tt-grp immune.*Gyarados/);
   });
+
+  it('análise: abre com até 3 tipos que mais pesam e com o que os golpes não cobrem', () => {
+    const html = desenhar(h(Analise, { equipe: data.party, T }));
+    const piores = html.match(/<ul class="an-piores">.*?<\/ul>/s)[0];
+    // Nesta ordem: quem tem menos membros segurando vem primeiro
+    expect([...piores.matchAll(/<li class="t-(\w+)"/g)].map(x => x[1])).toEqual(['ice', 'rock', 'ground']);
+    expect(piores).toContain('2 fracos · 1 segura');
+    expect(piores).toContain('Garchomp, Serperior');
+    expect(html).toContain('Acertam os 18 tipos em cheio.');
+    // Um fraco só não é aviso; sem golpe de dano, tudo fica descoberto
+    const um = desenhar(h(Analise, { equipe: [{ ...data.party[0], moves: [] }], T }));
+    expect(um).not.toContain('Cuidado com');
+    expect(um).toContain('Nada super efetivo contra');
+  });
 });
 
 suite('PC e busca', () => {

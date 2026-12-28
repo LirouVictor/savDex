@@ -207,6 +207,9 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Card da equipe** (`.ptile`): a faixa com a cor do tipo começa no pé do sprite, e nome, nível, tipos e HP ficam dentro dela.
 - **Equipe**: a do save, as salvas, as do montador e as da IA usam o mesmo card (`EquipeEmBlocos`, em `src/save/pecas.jsx`), três por linha no celular, com a função embaixo quando há. Tocar num membro abre a página do Pokémon, com os vizinhos da equipe dos lados.
 - **Imagem da equipe** (`src/ui/team-image.js`): para compartilhar, lida no celular. Um Pokémon por linha: sprite sobre a cor clara do tipo, dados no meio e golpes numa coluna, com o nome inteiro. Segue o estilo escolhido, sempre no tema claro.
+- **Montador** (`#builder-win`): cartões soltos na página. No topo, um só com a equipe de origem e os botões (`.mt-topo`); as abas ocupam a largura toda, também no computador, sem vão ao lado. Em "Escolher equipe", cada time mostra os 6 (`.mt-seis`), e os que faltam no save ficam em cinza.
+- **Análise da equipe**: primeiro o que pesa ("Cuidado com", até 3 tipos, na cor deles) e o que os golpes não cobrem; as grades com os 18 tipos ficam recolhidas.
+- **Linhas de golpe, habilidade e item** (`.mv-row`, `.dex-hab`): um cartão por linha, sem moldura em volta da lista; o golpe, na cor do tipo.
 - **Lista de Pokémon do save** (O que mudou, trocas): a mesma linha do PC (`LinhaDoSave`).
 - **Apagar**: botão comum com o texto na cor de perigo. Equipe e histórico pedem confirmação antes.
 - **Janela** (`.win`): fundo `win`, borda em degrau, título sem enfeite. A variante `.solta` não tem fundo, para conteúdo que já é cartão.

@@ -423,6 +423,9 @@ export function refTitle(ref, tb) {
 }
 const kindOf = tb => (tb.kind === 'tournament' ? 'tour' : 'sample');
 
+/** Os 6 de uma referência, para a janela mostrar: o sprite, a cor e se a pessoa tem. */
+const osSeis = (results, w) => w.orig.members.map((m, i) => ({ sprite: m.spec ? spriteOf(results.ctx.T, m.spec) : null, tipo: m.spec && m.spec.types[0], nome: m.spec ? m.spec.name : m.x.s, meu: !!w.keep[i] }));
+
 /**
  * Todas as equipes que dá para escolher: as já montadas (referências adaptadas e montagem livre) e as referências
  * compatíveis ainda não adaptadas. As referências primeiro pelas que têm mais Pokémon do jogador, depois na ordem do
@@ -431,14 +434,14 @@ const kindOf = tb => (tb.kind === 'tournament' ? 'tour' : 'sample');
 export function teamChoices(results) {
   const out = [];
   results.forEach((x, k) => {
-    if (x.kind === 'ref') out.push({ key: `r${k}`, rank: x.ref.rank, owned: x.ref.owned, kind: kindOf(x.ref.format), tag: x.tag, title: refTitle(x.ref.ref, x.ref.format), sub: x.name });
+    if (x.kind === 'ref') out.push({ key: `r${k}`, rank: x.ref.rank, owned: x.ref.owned, kind: kindOf(x.ref.format), tag: x.tag, title: refTitle(x.ref.ref, x.ref.format), sub: x.name, seis: osSeis(results, x.ref) });
   });
   const c = results.refs && results.refs.candidates;
   if (c) c.list.forEach((w, j) => {
     if (w.result !== undefined) return;
     const r0 = w.format.kind === 'tournament' ? (w.format.results || []).find(r => r.team === w.ref.id && r.url) : null;
     out.push({ key: `c${j}`, rank: w.estimate, owned: w.owned, kind: kindOf(w.format), tag: r0 ? (r0.placement === 'champion' ? t('Campeã') : t('Finalista')) : null,
-      title: refTitle(w.ref, w.format), sub: `${planName(w.target)} · ${formatShort(w.format)}` });
+      title: refTitle(w.ref, w.format), sub: `${planName(w.target)} · ${formatShort(w.format)}`, seis: osSeis(results, w) });
   });
   out.sort(byOwned((a, b) => b.rank - a.rank));
   results.forEach((x, k) => { if (x.kind === 'free') out.push({ key: `r${k}`, kind: 'free', owned: null, tag: null, title: x.name, sub: '' }); });

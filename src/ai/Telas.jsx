@@ -223,9 +223,9 @@ function Conferencia({ mons, byRef, T }) {
  *   `r` = checkBuild (IA) ou o de builder/index.js; `app` = montada pelo app; `evolved` = referência → forma evoluída de quem o
  *   app contou já evoluído; `dex` = golpes por nível, para conferir os que a IA citar;
  *   `abrirCartao(desenhar, pokemon[], i, botao)` abre a janela do membro; `abrir(m, botao)`, o detalhe do save;
- *   `copiar()` e `salvar()` (só no save da pessoa) devolvem se deu certo e a frase; `inicio` = a aba já aberta (testes)
+ *   `topo(botoes)` desenha o cabeçalho no lugar do daqui (montador); `copiar()` e `salvar()` (só no save da pessoa) devolvem se deu certo e a frase; `inicio` = a aba já aberta (testes)
  */
-export function Montada({ r, byRef, reais = byRef, T, app = false, evolved = new Map(), dex, abrir, abrirCartao, copiar, salvar, inicio = 'equipe', ...rodape }) {
+export function Montada({ r, byRef, reais = byRef, T, app = false, evolved = new Map(), dex, abrir, abrirCartao, copiar, salvar, topo, inicio = 'equipe', ...rodape }) {
   const [diz, setDiz] = useState('');
   const [aba, setAba] = useState(inicio);
   const mons = r.membros.map(x => evolved.get(x.ref) || byRef.get(x.ref)), o = r.referencia;
@@ -249,13 +249,14 @@ export function Montada({ r, byRef, reais = byRef, T, app = false, evolved = new
       {r.ameacas ? <PainelDeLista titulo={t('Ameaças do jogo (estimativa)')} cor="info" itens={r.ameacas.lines} byRef={byRef} nota={r.ameacas.note} /> : null}</>],
     o && ['original', t('Original'), <Original o={o.original} byRef={byRef} T={T} abrirCartao={abrirCartao} />],
   ].filter(Boolean);
+  const botoes = <><BotaoCopiar copiar={copiar} />
+    {salvar && mons.length ? <button class="btn btn-ghost btn-small" type="button" onClick={async () => setDiz(await salvar())}>{t('Salvar equipe')}</button> : null}</>;
   return (
     <div class="ai-result">
-      <div class="ai-hero build">
-        <div class="ai-hero-text"><p class="ai-kicker">{!app ? t('Equipe sugerida') : o ? t('Sua equipe adaptada') : t('Equipe montada pelo app')}</p><p class="ai-team-name">{r.nome}</p></div>
-        <div class="export-btns"><BotaoCopiar copiar={copiar} />
-          {salvar && mons.length ? <button class="btn btn-ghost btn-small" type="button" onClick={async () => setDiz(await salvar())}>{t('Salvar equipe')}</button> : null}</div>
-      </div>
+      {topo ? topo(botoes) : <div class="ai-hero build">
+        <div class="ai-hero-text"><p class="ai-kicker">{t('Equipe sugerida')}</p><p class="ai-team-name">{r.nome}</p></div>
+        <div class="export-btns">{botoes}</div>
+      </div>}
       <p class="hint team-msg" role="status">{diz}</p>
       {r.resumo ? <p class="ai-summary"><Texto byRef={byRef}>{r.resumo}</Texto></p> : null}
       {app ? <>
