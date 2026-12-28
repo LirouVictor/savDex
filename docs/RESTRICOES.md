@@ -13,6 +13,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **Ruby/Sapphire × Emerald**: `0xAC` da seção 0 pode ter valor também no Ruby/Sapphire. Usar só ele mostra o dinheiro errado.
 - **Espécie "só de aparência" no Quetzal**: não filtre por essa marca direto; use `quetzalListed`. Sem ele somem Koraidon, Miraidon, Maushold, Squawkabilly, Tatsugiri e Dudunsparce.
 - **ID interno × Dex Nacional no SoulGold**: `johto` (`src/data/soulgold.json`) lista números da **Dex Nacional**, e a posição em `species` é o ID interno. Compare com `row[2]`, nunca com o ID, e busque a espécie com `soulgoldSpecies`, não com `makeResolver`: já tirou 80 espécies do montador e deixou outras sem sprite.
+- **Espécie do 899 em diante não tem ID igual ao da Dex Nacional no Quetzal**: só existe na tabela da ROM (`Q.species`). Um laço de 1 a 898 deixou 30 evoluções, como Meowscarada, fora do "Onde capturar"; use `natDe` (`src/dex/hunt.js`).
 - **IVs todos 31 são comuns** no Quetzal (item IV Max), e a assinatura de dois Pokémon pode coincidir. Pareie com `evolutionCheck`: sem ele, um Golisopod "evoluiu" para Goodra.
 
 ## Interface

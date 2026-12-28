@@ -42,7 +42,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Conquistas: quadro, janela e detalhe | `src/conquistas/Conquistas.jsx`; a lista, as metas e as contas, em `src/conquistas/contas.js`; os troféus guardados, em `src/conquistas/guardadas.js` |
 | Conquistas: ícones e imagem para compartilhar | `src/conquistas/icones.js`, `src/conquistas/imagem.js` |
 | Exportar CSV, Showdown e JSON | `src/save/Pagina.jsx` (`Exportar`), `src/export.js`, `src/ui/io.js` |
-| Pokédex: o que falta e Onde capturar | `src/dex/Falta.jsx`, `src/dex/PorLugar.jsx`; as contas, em `src/dex/missing.js` e `src/dex/hunt.js` |
+| O que falta na Pokédex (`#dex-falta`): Evoluir, Capturar e Por lugar | `src/dex/Falta.jsx`, `src/dex/PorLugar.jsx`; as contas, em `src/dex/missing.js` (o que falta), `src/dex/evoluir.js` (quem já pode evoluir) e `src/dex/hunt.js` (onde capturar) |
 
 ## Dex
 

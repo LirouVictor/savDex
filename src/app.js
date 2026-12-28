@@ -8,7 +8,7 @@ import { toCSV, toShowdown, showdownTeam, toJSON, fileBase } from './export.js';
 import { t, locale } from './i18n.js';
 import { download, downloadBlob, copyText } from './ui/io.js';
 import { MEGA_GAMES } from './ui/render.js';
-import { DEX_TABS, desenharPagina } from './save/Pagina.jsx';
+import { DEX_TABS, FALTA, desenharPagina } from './save/Pagina.jsx';
 import { ImagemParaEnviar } from './save/ImagemParaEnviar.jsx';
 import { conquistas } from './conquistas/contas.js';
 import { guardarTrofeus, trofeusGuardados } from './conquistas/guardadas.js';
@@ -95,7 +95,7 @@ function render() {
   const out = document.getElementById('out');
   desenharPagina(out, {
     d: data, arquivo: fileName, T, todos: all,
-    abrir: openDetail, verFalta: openDex, verImagem: openTeamImage, trofeus: state.trofeus, verConquistas: openConquistas, exportar: exportAs,
+    abrir: openDetail, verFalta: () => openDexArea(FALTA), verImagem: openTeamImage, trofeus: state.trofeus, verConquistas: openConquistas, exportar: exportAs,
     salvar: persist ? () => saveTeam(data.party, t('Equipe de {date}', { date: new Date().toLocaleDateString(locale()) }), 'party') : null,
     montador: {
       T, montar: buildTeams, pedir: askAi, abrirJanela: openCard, telas: { abrir: openDetail, abrirCartao: openCard },
@@ -113,9 +113,10 @@ function render() {
 
   // As janelas da Dex abrem pelas abas (só uma aberta por vez). A parte com IA, dentro do Montar equipe, lembra se
   // ficou aberta
-  for (const id of ['ai-win', ...DEX_TABS]) {
+  for (const id of ['ai-win', ...DEX_PARTES]) {
     const det = out.querySelector('#' + id);
-    const dexWin = DEX_TABS.includes(id);
+    if (!det) continue;
+    const dexWin = DEX_PARTES.includes(id);
     det.addEventListener('toggle', () => {
       if (!dexWin) setFoldOpen(id, det.open);
       if (det.open && DEX_LISTS[id]) setupDexList(id, det);
@@ -127,10 +128,12 @@ function render() {
 
 // Dex: Pokédex, Golpes, Habilidades e Montar equipe numa área de tela inteira, no lugar da página do save. O
 // endereço diz qual aba está aberta (`#dex`, `#dex-golpes`…): o Voltar do Android fecha a Dex e o link pode ser
-// guardado. A aba escolhida fica para a próxima vez.
-const DEX_HASH = { 'pokedex-win': '#dex', 'moves-win': '#dex-golpes', 'abilities-win': '#dex-habilidades', 'builder-win': '#dex-montar' };
-const DEX_USO = { 'pokedex-win': 'dex-pokemon', 'moves-win': 'dex-golpes', 'abilities-win': 'dex-habilidades' }; // Montar conta ao montar
+// guardado. A aba escolhida fica para a próxima vez. "O que falta" é uma tela dessa área, sem aba.
+const DEX_PARTES = [...DEX_TABS, FALTA];
+const DEX_HASH = { 'pokedex-win': '#dex', 'moves-win': '#dex-golpes', 'abilities-win': '#dex-habilidades', 'builder-win': '#dex-montar', [FALTA]: '#dex-falta' };
+const DEX_USO = { 'pokedex-win': 'dex-pokemon', 'moves-win': 'dex-golpes', 'abilities-win': 'dex-habilidades', [FALTA]: 'falta' }; // Montar conta ao montar
 const dexFromHash = () => Object.keys(DEX_HASH).find(id => DEX_HASH[id] === location.hash) || null;
+const naFalta = () => dexFromHash() === FALTA;
 let dexPushed = false, dexScroll = 0, dexGoTo = null;
 // A rolagem ao sair da Dex é do app (volta onde estava ou vai ao bloco tocado na barra), não do navegador
 try { history.scrollRestoration = 'manual'; } catch { /* sem suporte */ }
@@ -140,7 +143,7 @@ export function openDexArea(tab) {
   if (!state.data) return;
   let last = null;
   try { last = localStorage.getItem('dex-tab'); } catch { /* sem armazenamento */ }
-  const id = tab || dexFromHash() || (DEX_TABS.includes(last) ? last : 'pokedex-win');
+  const id = tab || (!naFalta() && dexFromHash()) || (DEX_TABS.includes(last) ? last : 'pokedex-win');
   if (dexFromHash()) history.replaceState(null, '', DEX_HASH[id]);
   else { history.pushState(null, '', DEX_HASH[id]); dexPushed = true; }
   applyDex();
@@ -154,12 +157,14 @@ function closeDexArea() {
   applyDex();
 }
 
+const partesDaDex = out => DEX_PARTES.map(id => out.querySelector('#' + id)).filter(Boolean);
+
 /** Mostra a Dex ou a página do save conforme o endereço. */
 function applyDex() {
   const out = document.getElementById('out');
   const grp = out && out.querySelector('#grp-dex');
   if (!grp || !state.data) return;
-  const id = dexFromHash();
+  const parte = dexFromHash(), id = parte && !out.querySelector('#' + parte) ? 'pokedex-win' : parte; // jogo sem a Pokédex lida não tem "O que falta"
   const was = document.body.classList.contains('dex-mode');
   if (!id) {
     if (!was) return;
@@ -167,7 +172,7 @@ function applyDex() {
     // O detalhe aberto na Dex é dela: sai junto
     const dlg = document.getElementById('detail');
     if (dlg.open) dlg.close();
-    for (const w of DEX_TABS) out.querySelector('#' + w).open = false;
+    for (const w of partesDaDex(out)) w.open = false;
     syncDexBtn(out);
     const to = dexGoTo && document.getElementById(dexGoTo);
     dexGoTo = null;
@@ -176,11 +181,8 @@ function applyDex() {
   }
   if (!was) { dexScroll = window.scrollY; document.body.classList.add('dex-mode'); }
   if (DEX_USO[id]) usou(DEX_USO[id]);
-  try { localStorage.setItem('dex-tab', id); } catch { /* sem armazenamento */ }
-  for (const w of DEX_TABS) {
-    const det = out.querySelector('#' + w);
-    if (det.open !== (w === id)) det.open = w === id;
-  }
+  if (id !== FALTA) try { localStorage.setItem('dex-tab', id); } catch { /* sem armazenamento */ }
+  for (const det of partesDaDex(out)) if (det.open !== (det.id === id)) det.open = det.id === id;
   grp.querySelectorAll('[data-dex-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.dexTab === id)));
   syncDexBtn(out);
   window.scrollTo(0, 0);
@@ -200,7 +202,7 @@ function setupDex(out) {
     if (b) openDexArea(b.dataset.dexTab);
   });
   const top = document.getElementById('dex-open');
-  if (top) { top.hidden = false; top.onclick = () => (dexFromHash() ? closeDexArea() : openDexArea()); }
+  if (top) { top.hidden = false; top.onclick = () => (dexFromHash() && !naFalta() ? closeDexArea() : openDexArea()); }
   // Um save novo aberto com a Dex no endereço já abre nela
   document.body.classList.remove('dex-mode');
   if (dexFromHash()) applyDex();
@@ -250,6 +252,18 @@ const DEX_LISTS = {
   'abilities-win': {
     fail: () => t('Não consegui abrir as habilidades.'),
     draw: async () => { const ad = await abilitiesState(); return el => ad.A.desenharLista(el, { ad, abrir: openAbility }); },
+  },
+  [FALTA]: {
+    fail: () => t('Não consegui abrir o que falta na Pokédex.'),
+    draw: async () => {
+      const { data } = state, tabelas = T, oficial = !T.quetzal && !T.unbound && !T.soulgold;
+      // Nos jogos oficiais, também o dex.json, pelas evoluções
+      const [F, pd, dex] = await Promise.all([import('./dex/Falta.jsx'), pokedexState(), oficial ? import('./data/dex.json').then(m => m.default) : null]);
+      return el => F.desenharFalta(el, {
+        data, T: tabelas, info: F.missingDex(data, tabelas, dex), official: dex, entradas: pd.entries, nome: F.dexNamer(tabelas, dex), jogo: data.game && data.game.id,
+        abrir: openSpecies, voltar: closeDexArea, casa: homeRegion(), baixarLugares: tabelas.quetzal ? () => import('./dex/PorLugar.jsx') : null,
+      });
+    },
   },
 };
 async function setupDexList(id, win) {
@@ -701,43 +715,6 @@ function openHistory(opener) {
     },
   }));
   showSheet(dlg, opener);
-}
-
-// Pokédex: o que falta capturar (pacote carregado só ao abrir; nos jogos oficiais, também o dex.json, pelas evoluções)
-let dexMissing = null;
-async function openDex(opener) {
-  usou('falta');
-  const dlg = document.getElementById('dex');
-  const official = !T.quetzal && !T.unbound && !T.soulgold;
-  if (!dexMissing) {
-    dexMissing = Promise.all([import('./dex/Falta.jsx'), official ? import('./data/dex.json').then(m => m.default) : null]);
-  }
-  let mod, chains;
-  try { [mod, chains] = await dexMissing; } catch (e) { dexMissing = null; console.error(e); return; }
-  if (official && !chains) chains = (await import('./data/dex.json')).default;
-  const info = mod.missingDex(state.data, T, official ? chains : null);
-  const name = mod.dexNamer(T, official ? chains : null);
-  // Uma espécie que falta: os dados dela na Pokédex do jogo (por cima desta janela); por lugar, a forma exata
-  const abrir = async ({ nat, id = null }, el) => {
-    try {
-      const pd = await pokedexState();
-      openSpecies((id != null && pd.entries.find(x => x.id === id)) || pd.entries.find(x => x.nat === nat && !x.species.form) || pd.entries.find(x => x.nat === nat), el);
-    } catch (err) { console.error(err); }
-  };
-  mod.desenharFalta(dlg, {
-    info, nome: name, jogo: state.data.game && state.data.game.id, abrir, fechar: () => dlg.close(),
-    // Por lugar (Quetzal): pacote e contas só na primeira vez que a aba é aberta
-    lugares: T.quetzal ? async () => {
-      const L = await import('./dex/PorLugar.jsx');
-      return h(L.PorLugar, { hunt: L.huntPlaces(info, T.quetzal), info, Q: T.quetzal, nome: name, casa: homeRegion(), abrir });
-    } : null,
-  });
-  const scroll = window.scrollY;
-  dlg.addEventListener('close', () => {
-    opener.focus({ preventScroll: true });
-    if (window.scrollY !== scroll) window.scrollTo(0, scroll);
-  }, { once: true });
-  dlg.showModal();
 }
 
 // Imagens para enviar: geradas no aparelho; Compartilhar (Android) ou Baixar

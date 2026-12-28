@@ -61,7 +61,9 @@
   & :is(.sp-chip, .result:not(.pdx-row), .ptile, .usage-mate, .cmp-head) { overflow: hidden; }
   & :is(.sp-chip, .usage-mate, .cmp-head, .result:not(.pdx-row), .slot) { box-shadow: none; }
   & .evo-in { border-radius: 16px; overflow: hidden; }
-  & .dex-mon { border-radius: 14px; }
+  & .falta-gens button { border-radius: 14px; }
+  & .falta-gens i { border-radius: 9px; }
+  & :is(.falta-prog, .falta-lug) { border-radius: 18px; }
   & :is(.time, .dex-partes a, .time-escolhido) { border-radius: 18px; }
   & .dex-tipos button { border-radius: 99px; font-size: .88rem; font-weight: 500; text-transform: none; }
   & .dex-tipos button::first-letter { text-transform: uppercase; }

@@ -1,48 +1,56 @@
+// O que falta, com os encontros lidos da ROM (Quetzal): onde fica cada espécie (aba Capturar) e os lugares no mapa, os que
+// têm mais espécies que faltam primeiro (aba Por lugar). Pacote à parte, pelas tabelas de encontros e pelos mapas.
+
 import { useState } from 'preact/hooks';
 import { t, num } from '../i18n.js';
-import { Sprite } from '../pecas/base.jsx';
+import { semAcento } from '../pecas/base.jsx';
 import { AbasDasRegioes, Mapa, comoAparece } from '../pokedex/Lugares.jsx';
 import { REGIONS } from '../pokedex/wild.js';
-import { DaParaEvoluir } from './Falta.jsx';
-import { huntPlaces, monLook } from './hunt.js';
+import { Cartao, ComMini, ComNome } from './Falta.jsx';
 
-export { huntPlaces };
+export { huntPlaces, melhorLugar, natDe } from './hunt.js';
+export { REGIONS, regionName } from '../pokedex/wild.js';
 
-// Fechado por padrão, e só se desenha o aberto: com a Pokédex no começo são mais de mil espécies por região
-export function Lugar({ p, inicio = false, aoAbrir, evolui, look, abrir }) {
-  const [aberto, setAberto] = useState(inicio);
-  return (
-    <li><details class="hunt-place" open={aberto} onToggle={e => { const on = e.currentTarget.open; if (on !== aberto) { setAberto(on); aoAbrir(on); } }}>
-      <summary class="wild-place"><b>{p.name}</b><span class="wild-how">{t('{n} que faltam', { n: num(p.count) })}</span></summary>
-      {aberto ? <ul class="hunt-mons">{p.mons.map(m => {
-        const { name, src, icone } = look(m.id, m.nat);
-        return (
-          <li key={m.id}><button class="hunt-mon" type="button" onClick={e => abrir(m, e.currentTarget)}><Sprite src={src} class={icone ? 'ico' : 'spr'} width="68" height="56" />
-            <span class="hunt-txt"><b>{name}</b>{m.via != null ? <span class="hunt-via">{t('Capture {name} e evolua', { name: look(m.via).name })}</span> : null}
-              {m.rows.map((r, i) => <span key={i} class="wild-how">{comoAparece(r)}</span>)}<DaParaEvoluir de={evolui.get(m.nat)} /></span></button></li>
-        );
-      })}</ul> : null}
-    </details></li>
-  );
-}
+const Capture = ({ via, entrada, natDe }) => <ComMini nat={natDe(via)}><ComNome texto={t('Capture {name} e evolua')} nome={entrada(natDe(via), via).species.name} /></ComMini>;
+
+/** O melhor lugar de uma espécie (melhorLugar) e em quantos outros ela aparece. */
+export const OndeFica = ({ x, entrada, natDe }) => (<>
+  {x.mon.via != null ? <Capture via={x.mon.via} entrada={entrada} natDe={natDe} /> : null}
+  <span class="falta-onde"><span><strong>{x.place.name}</strong>{x.lugares > 1 ? <> <span title={t(x.lugares === 2 ? 'e mais 1 lugar' : 'e mais {n} lugares', { n: x.lugares - 1 })}>+{x.lugares - 1}</span></> : null}</span><span>{comoAparece(x.row)}</span></span>
+</>);
+
+export const Fonte = () => <p class="hint">{t('Lugares, níveis e chances lidos da ROM do Quetzal, com as chances pelas regras do motor. Toque num Pokémon para ver todos os lugares e os requisitos dele.')}</p>;
 
 /**
- * Onde capturar o que falta: as regiões, o mapa e os lugares, o que tem mais espécies que faltam primeiro.
- * @param {{ hunt: object, info: object, Q: object, nome: (n: number) => string, casa?: string|null, abrir: (m, el) => void }} p
- *   `hunt` = huntPlaces; `casa` = a região do jogador, onde abre se tiver lugares
+ * @param {{ hunt: object, casa?: string|null, entrada: (nat: number, id?: number) => object, natDe: (id: number) => number,
+ *   passa: (e: object, comBusca: boolean) => boolean, termo?: string, direto?: boolean, abrir: (e, el) => void, inicio?: number }} p
+ *   `casa` = a região do jogador, onde abre se tiver lugares; `termo` também acha o lugar pelo nome; `inicio` = o lugar aberto
  */
-export function PorLugar({ hunt, info, Q, nome, casa = null, abrir }) {
+export function PorLugar({ hunt, casa = null, entrada, natDe, passa, termo = '', direto = false, abrir, inicio = -1 }) {
   const regioes = REGIONS.filter(r => hunt.regions.has(r));
-  const [regiao, setRegiao] = useState(regioes.includes(casa) ? casa : regioes[0]), [ligado, setLigado] = useState(-1);
+  const [escolhida, setEscolhida] = useState(casa), [aberto, setAberto] = useState(inicio);
   if (!regioes.length) return <p class="hint">{t('Nada do que falta aparece na natureza do jogo.')}</p>;
-  const lugares = hunt.regions.get(regiao);
+  const regiao = regioes.includes(escolhida) ? escolhida : regioes[0];
+  const daRegiao = r => hunt.regions.get(r).map(p => {
+    const achou = !!termo && semAcento(p.name).includes(termo);
+    const mons = p.mons.map(m => ({ ...m, e: entrada(m.nat, m.id) })).filter(m => passa(m.e, !achou) && (!direto || m.via == null));
+    return { ...p, mons, count: new Set(mons.map(m => m.nat)).size };
+  }).filter(p => p.count).sort((a, b) => b.count - a.count || a.place - b.place);
+  const por = new Map(regioes.map(r => [r, daRegiao(r)])), lugares = por.get(regiao);
+  const quantos = r => new Set(por.get(r).flatMap(p => p.mons.map(m => m.nat))).size;
+  const i = lugares.findIndex(p => p.place === aberto);
   return (<>
-    <AbasDasRegioes regioes={regioes} atual={regiao} mudar={r => { setRegiao(r); setLigado(-1); }} quantos={r => new Set(hunt.regions.get(r).flatMap(p => p.mons.map(m => m.nat))).size} />
-    <div class={`wild-region hunt-region${ligado >= 0 ? ' focus' : ''}`}>
-      <Mapa regiao={regiao} lugares={lugares.map(p => p.place)} ligado={ligado} />
-      <ul class="hunt-list">{lugares.map((p, i) => <Lugar key={p.place} p={p} aoAbrir={on => setLigado(on ? i : -1)} evolui={info.evolve} look={(id, nat) => monLook(id, Q, nome, nat)} abrir={abrir} />)}</ul>
-    </div>
-    {hunt.none.length ? <p class="hint">{t('{n} espécies que faltam não aparecem na natureza do jogo (nem pela pré-evolução): podem vir de evento, presente, ovo ou troca, ou não existir no Quetzal.', { n: num(hunt.none.length) })}</p> : null}
-    <p class="hint">{t('Lido da ROM do Quetzal (grama, cavernas, água, Rock Smash, varas e encontros únicos), com as chances pelas regras do motor. Toque num lugar para ver no mapa e o que falta nele, e numa espécie para ver os dados e os requisitos dela.')}</p>
+    <AbasDasRegioes regioes={regioes} atual={regiao} mudar={r => { setEscolhida(r); setAberto(-1); }} quantos={quantos} />
+    {lugares.length ? <div class="falta-lugar wild-region">
+      {/* Quase todo lugar da região está na lista: marcar todos cobriria o mapa e esconderia o aberto */}
+      <Mapa regiao={regiao} lugares={lugares.map(p => p.place)} ligado={i} soLigado />
+      {/* Só se desenha o aberto: no começo do jogo são centenas de espécies por região */}
+      <ul class="falta-lugares">{lugares.map(p => (
+        <li key={p.place}><button type="button" class="falta-lug" aria-expanded={String(p.place === aberto)} onClick={() => setAberto(p.place === aberto ? -1 : p.place)}>
+          <b>{p.name}</b><span>{num(p.count)}<span class="sr"> {t('que faltam')}</span></span></button>
+          {p.place === aberto ? <ul class="results">{p.mons.map(m => (
+            <li key={m.id}><Cartao e={m.e} abrir={abrir}>{m.via != null ? <Capture via={m.via} entrada={entrada} natDe={natDe} /> : null}
+              <span class="falta-onde">{m.rows.map((r, k) => <span key={k}>{comoAparece(r)}</span>)}</span></Cartao></li>))}</ul> : null}</li>))}</ul>
+    </div> : <p class="hint" role="status">{t('Nenhum Pokémon com esses filtros.')}</p>}
   </>);
 }
