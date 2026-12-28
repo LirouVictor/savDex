@@ -9,7 +9,10 @@ import { t, locale } from './i18n.js';
 import { download, downloadBlob, copyText } from './ui/io.js';
 import { MEGA_GAMES } from './ui/render.js';
 import { DEX_TABS, desenharPagina } from './save/Pagina.jsx';
-import { ImagemDaEquipe } from './save/ImagemDaEquipe.jsx';
+import { ImagemParaEnviar } from './save/ImagemParaEnviar.jsx';
+import { conquistas } from './conquistas/contas.js';
+import { guardarTrofeus, trofeusGuardados } from './conquistas/guardadas.js';
+import { JanelaDasConquistas } from './conquistas/Conquistas.jsx';
 import { desenharDetalhe } from './save/Detalhe.jsx';
 import { makeResolver } from './parser/describe.js';
 import { Efeito } from './pecas/Efeito.jsx';
@@ -86,11 +89,13 @@ export async function demoBytes() {
 }
 
 function render() {
-  const { data, fileName, all, persist } = state;
+  const { data, fileName, all, persist, key } = state;
+  state.trofeus = conquistas(data, { T, antes: persist ? trofeusGuardados(key) : {} });
+  if (persist) guardarTrofeus(key, state.trofeus.todas);
   const out = document.getElementById('out');
   desenharPagina(out, {
     d: data, arquivo: fileName, T, todos: all,
-    abrir: openDetail, verFalta: openDex, verImagem: openTeamImage, exportar: exportAs,
+    abrir: openDetail, verFalta: openDex, verImagem: openTeamImage, trofeus: state.trofeus, verConquistas: openConquistas, exportar: exportAs,
     salvar: persist ? () => saveTeam(data.party, t('Equipe de {date}', { date: new Date().toLocaleDateString(locale()) }), 'party') : null,
     montador: {
       T, montar: buildTeams, pedir: askAi, abrirJanela: openCard, telas: { abrir: openDetail, abrirCartao: openCard },
@@ -735,33 +740,44 @@ async function openDex(opener) {
   dlg.showModal();
 }
 
-// Imagem da equipe: gerada no aparelho; Compartilhar (Android) ou Baixar
-async function openTeamImage(opener, opts = {}) {
+// Imagens para enviar: geradas no aparelho; Compartilhar (Android) ou Baixar
+function openTeamImage(opener, opts = {}) {
   usou('imagem');
+  abrirImagem(opener, { titulo: t('Imagem da equipe'), arquivo: '-equipe.png', gerar: async () => (await import('./ui/team-image.js')).teamImage(state.data, opts) });
+}
+async function abrirImagem(opener, { titulo, arquivo, gerar }) {
   const dlg = document.getElementById('image');
-  const desenhar = p => montar(dlg, h(ImagemDaEquipe, { ...p, fechar: () => dlg.close() }));
+  const desenhar = p => montar(dlg, h(ImagemParaEnviar, { titulo, ...p, fechar: () => dlg.close() }));
   desenhar({});
-  const scroll = window.scrollY;
   let url = '';
-  dlg.addEventListener('close', () => {
-    if (url) URL.revokeObjectURL(url);
-    opener.focus({ preventScroll: true });
-    if (window.scrollY !== scroll) window.scrollTo(0, scroll);
-  }, { once: true });
-  dlg.showModal();
+  dlg.addEventListener('close', () => { if (url) URL.revokeObjectURL(url); }, { once: true });
+  showSheet(dlg, opener);
   try {
-    const { teamImage } = await import('./ui/team-image.js');
-    const blob = await teamImage(state.data, opts);
+    const blob = await gerar();
     if (!dlg.open) return;
     url = URL.createObjectURL(blob);
-    const name = fileBase(state.data) + '-equipe.png';
+    const name = fileBase(state.data) + arquivo;
     const file = new File([blob], name, { type: 'image/png' });
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
-    desenhar({ url, baixar: () => downloadBlob(name, blob), compartilhar: canShare ? () => navigator.share({ files: [file], title: t('Imagem da equipe') }).catch(() => {}) : null });
+    desenhar({ url, baixar: () => downloadBlob(name, blob), compartilhar: canShare ? () => navigator.share({ files: [file], title: titulo }).catch(() => {}) : null });
   } catch (e) {
     console.error(e);
     if (dlg.open) desenhar({ erro: true });
   }
+}
+
+/** Conquistas: todas, ou já no detalhe de uma (`id`). */
+function openConquistas(opener, id = null) {
+  usou('conquistas');
+  const dlg = document.getElementById('conquistas'), { data, trofeus } = state;
+  montar(dlg, h(JanelaDasConquistas, {
+    c: trofeus, id, janela: dlg, abrir: openDetail, fechar: () => dlg.close(),
+    compartilhar: el => {
+      usou('imagem-conquistas');
+      abrirImagem(el, { titulo: t('Conquistas'), arquivo: '-conquistas.png', gerar: async () => (await import('./conquistas/imagem.js')).imagemDasConquistas(data, trofeus) });
+    },
+  }));
+  showSheet(dlg, opener);
 }
 
 // Equipes salvas (só neste aparelho, por save): o pacote da janela só carrega quando há equipe ou ao salvar

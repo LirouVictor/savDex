@@ -8,6 +8,7 @@ export const NEWS = [
   {
     date: '2026-12-27',
     pt: [
+      'Conquistas: a página do save ganhou 14 conquistas e 33 troféus, iguais em todos os jogos, com quanto falta para o próximo e quais Pokémon contam. O troféu ganho fica, mesmo se você gastar o dinheiro ou soltar o Pokémon, e dá para compartilhar uma imagem com todas.',
       'Pokémon do dia: a tela inicial agora passa por todos os Pokémon, em ordem embaralhada, em vez de repetir uma lista de 70 conhecidos.',
       'Busca geral: as setas ↑ e ↓ do teclado andam pelos resultados e o Enter abre o escolhido, também na tela inicial. No computador, a lista agora desce do próprio campo.',
       'Espanhol: "Item" agora aparece como "Objeto" na ficha do Pokémon do save, nos times da Dex geral e na parte com IA. No PC, o texto do campo de busca não fica mais cortado no celular.',
@@ -47,6 +48,7 @@ export const NEWS = [
       'Dex geral: Kleavor, Ursaluna e outros Pokémon ligados a Hisui não travam mais a página ao escolher a geração 8.',
     ],
     en: [
+      'Achievements: the save page now has 14 achievements and 33 trophies, the same in every game, showing how close the next one is and which Pokémon count. A trophy you earned stays, even if you spend the money or release the Pokémon, and you can share an image with all of them.',
       'Pokémon of the day: the home screen now goes through every Pokémon, in shuffled order, instead of repeating a list of 70 well-known ones.',
       'Search everything: the ↑ and ↓ keys move through the results and Enter opens the selected one, on the home page too. On a computer, the list now drops down from the field itself.',
       'Spanish: "Item" now shows as "Objeto" on the save Pokémon page, in the Full Dex teams and in the AI section. In the PC, the search field text is no longer cut off on phones.',
@@ -86,6 +88,7 @@ export const NEWS = [
       'Full Dex: Kleavor, Ursaluna and other Pokémon tied to Hisui no longer break the page when generation 8 is chosen.',
     ],
     es: [
+      'Logros: la página de la partida ahora tiene 14 logros y 33 trofeos, iguales en todos los juegos, con cuánto falta para el próximo y qué Pokémon cuentan. El trofeo conseguido se queda, aunque gastes el dinero o liberes al Pokémon, y puedes compartir una imagen con todos.',
       'Pokémon del día: la pantalla de inicio ahora pasa por todos los Pokémon, en orden mezclado, en vez de repetir una lista de 70 conocidos.',
       'Búsqueda general: las teclas ↑ y ↓ recorren los resultados y Enter abre el elegido, también en la pantalla de inicio. En el ordenador, la lista ahora baja del propio campo.',
       'Español: "Item" ahora aparece como "Objeto" en la ficha del Pokémon de la partida, en los equipos de la Dex general y en la parte con IA. En el PC, el texto del campo de búsqueda ya no se corta en el móvil.',
@@ -960,7 +963,8 @@ const PRIVACY = {
   <li>Uma cópia do último save aberto fica guardada <b>só neste navegador</b> (IndexedDB), para abrir sozinha na próxima visita. Quando o navegador permite, fica junto uma referência ao arquivo escolhido, para o botão <b>Atualizar</b> ler a versão nova; o navegador só deixa ler esse arquivo. O botão <b>Esquecer este save</b> apaga a cópia e a referência. O save de exemplo não é guardado.</li>
   <li><b>Histórico</b>: cada vez que você abre o save depois de jogar, uma versão dele fica guardada neste navegador (até 30 por save), para o app mostrar o que mudou. O botão <b>Apagar o histórico deste save</b>, na janela Histórico, apaga essas versões.</li>
   <li><b>Equipes salvas</b>: quando você toca em <b>Salvar equipe</b>, os dados dos Pokémon dessa equipe (espécie, golpes, item, natureza, IVs, onde estavam) ficam guardados neste navegador (até 20 por save), para o app mostrar onde cada um está nas próximas versões do save. O botão <b>Apagar</b> de cada equipe, em Ferramentas → Equipes salvas, apaga a equipe.</li>
-  <li>A <b>imagem da equipe</b> é desenhada no aparelho; ela só sai daqui se você a compartilhar.</li>
+  <li><b>Conquistas</b>: os troféus que cada save já ganhou ficam guardados neste navegador (localStorage), junto do jogo, do nome do treinador, do ID e do SID, que dizem de qual save eles são. Nada disso é enviado.</li>
+  <li>As imagens da <b>equipe</b> e das <b>conquistas</b> são desenhadas no aparelho; elas só saem daqui se você as compartilhar.</li>
   <li>Quando você abre o save pelo menu Compartilhar do Android, o arquivo passa pelo cache do navegador só até a página lê-lo.</li>
 </ul>
 <h3>O que fica guardado neste aparelho</h3>
@@ -996,7 +1000,8 @@ const PRIVACY = {
   <li>A copy of the last save you opened is kept <b>only in this browser</b> (IndexedDB) so it opens by itself next time. When the browser allows it, a reference to the file you picked is kept too, so the <b>Refresh</b> button can read the new version; the browser only lets it read that file. The <b>Forget this save</b> button deletes the copy and the reference. The example save is not kept.</li>
   <li><b>History</b>: each time you open the save after playing, a version of it is kept in this browser (up to 30 per save) so the app can show what changed. The <b>Delete this save’s history</b> button, in the History window, deletes those versions.</li>
   <li><b>Saved teams</b>: when you tap <b>Save team</b>, the data of that team’s Pokémon (species, moves, item, nature, IVs, where they were) is kept in this browser (up to 20 per save), so the app can show where each one is in later versions of the save. The <b>Delete</b> button of each team, in Tools → Saved teams, deletes it.</li>
-  <li>The <b>party image</b> is drawn on your device; it only leaves it if you share it.</li>
+  <li><b>Achievements</b>: the trophies each save has earned are kept in this browser (localStorage), along with the game, trainer name, ID and SID, which tell which save they belong to. None of this is sent.</li>
+  <li>The <b>party</b> and <b>achievements</b> images are drawn on your device; they only leave it if you share them.</li>
   <li>When you open the save from the Android Share menu, the file goes through the browser cache only until the page reads it.</li>
 </ul>
 <h3>What is stored on this device</h3>
@@ -1032,7 +1037,8 @@ const PRIVACY = {
   <li>Una copia de la última partida abierta se guarda <b>solo en este navegador</b> (IndexedDB), para abrirse sola en la próxima visita. Cuando el navegador lo permite, se guarda también una referencia al archivo elegido, para que el botón <b>Actualizar</b> lea la versión nueva; el navegador solo deja leer ese archivo. El botón <b>Olvidar esta partida</b> borra la copia y la referencia. La partida de ejemplo no se guarda.</li>
   <li><b>Historial</b>: cada vez que abres la partida después de jugar, una versión de ella se guarda en este navegador (hasta 30 por partida), para que la app muestre lo que cambió. El botón <b>Borrar el historial de esta partida</b>, en la ventana Historial, borra esas versiones.</li>
   <li><b>Equipos guardados</b>: cuando tocas <b>Guardar equipo</b>, los datos de los Pokémon de ese equipo (especie, movimientos, objeto, naturaleza, IVs, dónde estaban) se guardan en este navegador (hasta 20 por partida), para que la app muestre dónde está cada uno en las próximas versiones de la partida. El botón <b>Borrar</b> de cada equipo, en Herramientas → Equipos guardados, borra el equipo.</li>
-  <li>La <b>imagen del equipo</b> se dibuja en el dispositivo; solo sale de aquí si tú la compartes.</li>
+  <li><b>Logros</b>: los trofeos que cada partida ya consiguió se guardan en este navegador (localStorage), junto con el juego, el nombre del entrenador, el ID y el SID, que indican de qué partida son. Nada de esto se envía.</li>
+  <li>Las imágenes del <b>equipo</b> y de los <b>logros</b> se dibujan en el dispositivo; solo salen de aquí si tú las compartes.</li>
   <li>Cuando abres la partida desde el menú Compartir de Android, el archivo pasa por la caché del navegador solo hasta que la página lo lee.</li>
 </ul>
 <h3>Qué se guarda en este dispositivo</h3>

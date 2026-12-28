@@ -88,6 +88,11 @@
   & .dex-foto::before { inset: 0 auto; width: 172px; height: 172px; border-radius: 50%; clip-path: none; }
   & :is(.builder-current, .builder-pick, .ai-fix, .hist-row, .ai-swap, .ai-tip) { border-radius: 18px; }
   & :is(.ai-role, .builder-tag, .ai-tag) { border-radius: 999px; padding-inline: 8px; }
+  & :is(.cq, .cq-metas div) { border-radius: 18px; }
+  & .cq { overflow: hidden; }
+  & .cq-medalha { border-radius: 50%; }
+  & :is(.cq-prog i, .cq-prog i b, .cq-total i, .cq-total i span) { border-radius: 9px; }
+  & :is(.cq-nome b, .cq-total b, .cq-grupo h3, .cq-detalhe h3, .cq-topo h2) { font-weight: 600; }
   & .bt-tabs { border-radius: 25px; overflow: hidden; }
   & .bt-tabs button { border-radius: 24px; }
   & :is(.sb-t, .sb-b) { border-radius: 99px; }

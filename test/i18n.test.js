@@ -13,6 +13,8 @@ import { makeGen3Save } from './helpers/make-gen3.js';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
 import { Analise, Pagina } from '../src/save/Pagina.jsx';
+import { conquistas } from '../src/conquistas/contas.js';
+import { JanelaDasConquistas } from '../src/conquistas/Conquistas.jsx';
 import { Caixa, Pc } from '../src/save/Pc.jsx';
 import { DetalheDoSave } from '../src/save/Detalhe.jsx';
 import { Evolucao, GolpesQueAprende } from '../src/pokedex/Aprende.jsx';
@@ -95,7 +97,8 @@ suite.each(Object.keys(TELAS))('telas em outro idioma, nenhum texto sem traduÃ§Ã
   function renderAll(data, T2) {
     const all = [...data.party, ...data.pc.boxes.flatMap(b => b.slots)];
     const nada = () => {};
-    let html = desenhar(h(Pagina, { d: data, arquivo: 'x.sav', T: T2, todos: all, montador: { T: T2 }, abrir: nada, salvar: nada }))
+    let html = desenhar(h(Pagina, { d: data, arquivo: 'x.sav', T: T2, todos: all, montador: { T: T2 }, trofeus: conquistas(data, { T: T2 }), abrir: nada, salvar: nada }))
+      + desenhar(h(JanelaDasConquistas, { c: conquistas(data, { T: T2 }) }))
       + desenhar(h(Analise, { equipe: data.party, T: T2, aberto: 'ground' })) + desenhar(h(Pc, { caixas: data.pc.boxes, todos: all, T: T2, abrir: nada, inicio: { sort: 'level' } }));
     // Montador de equipes (sem IA): todas as equipes que o save comporta
     const built = runBuilder([...data.party, ...data.pc.boxes.flatMap(b => b.slots)], T2);
