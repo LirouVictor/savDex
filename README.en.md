@@ -13,7 +13,7 @@
 
 Free, with no sign-up and nothing to install.
 
-[Português](README.md) · **English**
+[Português](README.md) · **English** · [Español](README.es.md)
 
 <img src="docs/img/en/capa.png" alt="savDex on desktop, showing Garchomp's page in the Full Dex, and on a phone, showing a save summary">
 
@@ -68,7 +68,7 @@ Your save is read on your device and is **never uploaded to any server**. The ap
 | **GBA** | Ruby / Sapphire, Emerald, FireRed / LeafGreen |
 | **DS** | Diamond / Pearl, Platinum, HeartGold / SoulSilver, Black / White, Black 2 / White 2 |
 
-A file from any other game shows a warning instead of wrong data.
+Is your game not on the list? In **Does your save work?**, on the home screen, check whether the save opens. If it does not, you can request support right there.
 
 ### How to open your save
 
@@ -94,12 +94,13 @@ No save at hand? Tap **See an example save**.
 - The save file stays on your device. A copy of the last one is kept only in your browser, and the **Forget this save** button deletes it.
 - There are no accounts, ads or cookies. The site counts visits with Cloudflare Web Analytics, which receives nothing from your save, and adds up per day which games and features are used, without identifying anyone. You can turn that count off in Settings.
 - **With AI**, in the team builder, is optional. If you use it, the list of your Pokémon (never the file) goes to the service you choose, Google Gemini or Groq, with your own key.
+- **Requesting support for a game** is also optional. The request carries only the details shown on the screen, such as the game's name and the ROM's code, never the save or the ROM.
 
 The full text is under [Privacy](https://savdex.pages.dev/#privacidade), on the site.
 
 ## Under the hood
 
-A static site built with [Astro](https://astro.build/) and [Preact](https://preactjs.com/), hosted on Cloudflare Pages. To work on the code, start with [`AGENTS.md`](AGENTS.md) and the [documentation index](docs/INDEX.md) (both in Portuguese).
+A static site built with [Astro](https://astro.build/) and [Preact](https://preactjs.com/), hosted on Cloudflare Pages. Only game requests and the usage count go through a server, in [`functions/`](functions). To work on the code, start with [`AGENTS.md`](AGENTS.md) and the [documentation index](docs/INDEX.md) (both in Portuguese).
 
 ## Credits
 
