@@ -38,10 +38,12 @@ import Base from '../layouts/Base.astro';
         </nav>
       </div>
       <div class="win home-save" id="drop">
-        <h2 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#folder"/></svg><span data-i18n>Tem um save?</span></h2>
+        <h2 class="pixel"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href="#folder"/></svg><span class="sem-save" data-i18n>Tem um save?</span><span class="com-save" data-i18n>Seu save está aberto</span></h2>
         <p data-i18n>Veja a equipe e o PC, monte times e exporte. O arquivo não sai do seu aparelho.</p>
         <div class="home-acoes">
-          <label class="btn btn-big" for="file"><span data-i18n>Abrir meu save</span></label>
+          <a class="btn btn-big com-save" id="voltar-save" href="#" data-i18n>Voltar ao save</a>
+          <label class="btn btn-big sem-save" for="file"><span data-i18n>Abrir meu save</span></label>
+          <label class="btn btn-ghost com-save" for="file"><span data-i18n>Trocar save</span></label>
           {/* Sem "accept": no Android, filtrar por .sav costuma deixar o arquivo acinzentado no seletor. O conteúdo é validado ao abrir. */}
           <input type="file" id="file">
           <button class="btn btn-ghost" type="button" id="demo" data-i18n>Ver um save de exemplo</button>

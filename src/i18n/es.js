@@ -14,6 +14,8 @@ export default {
   'Itens': 'Objetos',
   'Partes da Dex': 'Partes de la Dex',
   'Tem um save?': '¿Tienes una partida guardada?',
+  'Seu save está aberto': 'Tu partida está abierta',
+  'Voltar ao save': 'Volver a la partida',
   'Veja a equipe e o PC, monte times e exporte. O arquivo não sai do seu aparelho.':
     'Mira el equipo y el PC, monta equipos y exporta. El archivo no sale de tu dispositivo.',
   'Dex geral ou save': 'Dex general o partida',

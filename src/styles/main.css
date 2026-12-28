@@ -207,6 +207,7 @@ h1, h2, .mon-name { color: var(--strong); }
 .troca > * { min-height: 40px; display: flex; align-items: center; padding: 0 12px; clip-path: var(--degrau-p); font: .69rem var(--pixel); text-transform: uppercase; white-space: pre; color: var(--top-ink); text-decoration: none; }
 .troca > [aria-current] { background: var(--top-on); color: var(--top-on-ink); }
 body:has(#out.hidden) .troca { display: none; }
+#ir-save[aria-current] { cursor: default; }
 @media (max-width: 559px) {
   body:not(:has(#out.hidden)) .topbar .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
@@ -352,6 +353,12 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; display: grid
 @media (min-width: 760px) { .home-atalhos { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 /* "Seu save funciona?" (#funciona, src/pedido/Tela.jsx): toma o lugar da abertura ou do save aberto */
 .funciona-mode :is(#intro, #out, #saved-note) { display: none; }
+/* Tela inicial com um save aberto (#inicio, o logo): o save fica escondido, e "Save" no topo volta a ele */
+.inicio-mode #intro { display: grid !important; }
+.inicio-mode :is(#out, #saved-note, #dex-open, #reopen) { display: none !important; }
+body.inicio-mode { padding-bottom: 0; }
+body.inicio-mode .foot { max-width: 768px; }
+body:has(#out.hidden) .com-save, body:not(:has(#out.hidden)) .sem-save { display: none; }
 #funciona { width: calc(100% - 2 * var(--px)); max-width: 760px; justify-self: center; display: grid; gap: 16px; }
 #funciona[hidden] { display: none; }
 #funciona > .win { display: grid; gap: 14px; align-content: start; }

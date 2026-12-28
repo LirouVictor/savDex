@@ -26,6 +26,8 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **`src/app.js` tem trechos quase iguais** nas quatro abas da Dex. Uma substituição de texto já pegou a linha errada e deixou a Pokédex em "Carregando…", com todos os testes passando. Depois de mexer nele, abra as quatro abas no navegador.
 - **`display` no CSS vence o atributo `hidden`**: elemento com `display: grid` ou `flex` que se esconde precisa de uma regra `[hidden] { display: none; }`.
 - **`.win` define `position: relative`**: o diálogo `.sheet` precisa manter `position: fixed`, senão a página rola até ele.
+- **Link para a tela inicial é `/#inicio`**, não `/`: com um save guardado, `/` abre o save sozinho.
+- **`location.hash = ''` rola a página ao topo** depois do `popstate`. Para voltar a um lugar da página sem `#`, use `history.pushState` e chame quem mostra a tela.
 - **Seletor de arquivo sem `accept`**: no Android, filtrar por `.sav` deixa o arquivo cinza.
 - **A referência guardada do arquivo pode morrer**: num Android real (Soul Browser), o savDex gravou o save e, depois de o jogo ser aberto num emulador, não achou mais o arquivo. A causa exata não foi confirmada. Quem lê ou grava pela referência precisa de um caminho para a pessoa escolher o arquivo de novo.
 - **Ícones de menu presos num commit** (`ICON_COMMIT` em `src/ui/sprites.js`): o PokeAPI apagou a pasta na versão atual. Não aponte para `master`.
