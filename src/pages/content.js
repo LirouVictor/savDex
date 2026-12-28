@@ -8,6 +8,7 @@ export const NEWS = [
   {
     date: '2026-12-27',
     pt: [
+      'Imagem da equipe: desenho novo, com um Pokémon por linha na cor do tipo, letras maiores, nomes de golpe inteiros e as insígnias do jogo. Sai no estilo que você usa no site, Pixelado ou Arredondado, e com o dobro da resolução.',
       'Pokémon do dia: a tela inicial agora passa por todos os Pokémon, em ordem embaralhada, em vez de repetir uma lista de 70 conhecidos.',
       'Busca geral: as setas ↑ e ↓ do teclado andam pelos resultados e o Enter abre o escolhido, também na tela inicial. No computador, a lista agora desce do próprio campo.',
       'Espanhol: "Item" agora aparece como "Objeto" na ficha do Pokémon do save, nos times da Dex geral e na parte com IA. No PC, o texto do campo de busca não fica mais cortado no celular.',
@@ -47,6 +48,7 @@ export const NEWS = [
       'Dex geral: Kleavor, Ursaluna e outros Pokémon ligados a Hisui não travam mais a página ao escolher a geração 8.',
     ],
     en: [
+      'Party image: new design, with one Pokémon per row in its type color, larger text, full move names and the game’s badges. It comes out in the style you use on the site, Pixel or Rounded, at twice the resolution.',
       'Pokémon of the day: the home screen now goes through every Pokémon, in shuffled order, instead of repeating a list of 70 well-known ones.',
       'Search everything: the ↑ and ↓ keys move through the results and Enter opens the selected one, on the home page too. On a computer, the list now drops down from the field itself.',
       'Spanish: "Item" now shows as "Objeto" on the save Pokémon page, in the Full Dex teams and in the AI section. In the PC, the search field text is no longer cut off on phones.',
@@ -86,6 +88,7 @@ export const NEWS = [
       'Full Dex: Kleavor, Ursaluna and other Pokémon tied to Hisui no longer break the page when generation 8 is chosen.',
     ],
     es: [
+      'Imagen del equipo: diseño nuevo, con un Pokémon por fila en el color de su tipo, letras más grandes, nombres de movimientos completos y las medallas del juego. Sale en el estilo que usas en el sitio, Pixelado o Redondeado, y con el doble de resolución.',
       'Pokémon del día: la pantalla de inicio ahora pasa por todos los Pokémon, en orden mezclado, en vez de repetir una lista de 70 conocidos.',
       'Búsqueda general: las teclas ↑ y ↓ recorren los resultados y Enter abre el elegido, también en la pantalla de inicio. En el ordenador, la lista ahora baja del propio campo.',
       'Español: "Item" ahora aparece como "Objeto" en la ficha del Pokémon de la partida, en los equipos de la Dex general y en la parte con IA. En el PC, el texto del campo de búsqueda ya no se corta en el móvil.',
