@@ -56,7 +56,7 @@ export function Pc({ caixas, todos, T, abrir, inicio = {} }) {
     <section class="win" id="pc-win" aria-labelledby="pc-h" ref={el}>
       <div class="win-title"><h2 id="pc-h">PC</h2>{caixas.length ? <small>{t('{n} Pokémon no total', { n: caixas.reduce((a, b) => a + b.slots.length, 0) })}</small> : null}</div>
       <div class="search-form pc-search">
-        <Busca id="q" rotulo={t('Pokémon, golpe, habilidade ou item')} valor={f.q} mudar={q => mudar({ q })} />
+        <Busca id="q" rotulo={t('Pokémon, golpe, habilidade, item')} valor={f.q} mudar={q => mudar({ q })} />
         <div class="pdx-quick dex-fila">
           <MenuDaFila aria-label={t('Tipo')} valor={f.type} mudar={type => mudar({ type })} opcoes={[['', t('Tipos')], ...tiposDoJogo(T).map(k => [k, maiuscula(k)])]} />
           <MenuDaFila aria-label={t('Ordem')} neutro="pos" valor={f.sort} mudar={sort => mudar({ sort })}

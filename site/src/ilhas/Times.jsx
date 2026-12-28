@@ -23,7 +23,7 @@ function Sets({ x, chave, marcado }) {
     <ul class="time-sets">{s.map(([item, hab, tera, golpes, nat, ev, iv], i) => (
       <li key={i} class={x.t[i][0] === marcado ? 'on' : undefined}>
         <h3><Icone sprite={x.t[i][3]} /><span><a href={link('pokemon', x.t[i][5] || x.t[i][0])}>{nomeDe(x.t[i])}</a>{tera ? <small>Tera <Tipo t={tera} /></small> : null}</span></h3>
-        <dl>{item ? <div><dt>Item</dt><dd><Nome tipo="itens" n={item} /></dd></div> : null}<div><dt>{t('Habilidade')}</dt><dd><Nome tipo="habilidades" n={hab} /></dd></div>
+        <dl>{item ? <div><dt>{t('Item')}</dt><dd><Nome tipo="itens" n={item} /></dd></div> : null}<div><dt>{t('Habilidade')}</dt><dd><Nome tipo="habilidades" n={hab} /></dd></div>
           {nat ? <div><dt>{t('Natureza')}</dt><dd>{nat}</dd></div> : null}{ev ? <div><dt>EVs</dt><dd>{ev}</dd></div> : null}{iv ? <div><dt>IVs</dt><dd>{iv}</dd></div> : null}</dl>
         <ul class="time-golpes">{golpes.map(n => <li key={n}><Nome tipo="golpes" n={n} /></li>)}</ul>
       </li>

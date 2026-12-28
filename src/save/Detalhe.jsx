@@ -23,7 +23,7 @@ function Ficha({ m }) {
     <section class="dsec"><h3>{t('Ficha')}</h3><dl class="facts-grid">
       <div title={m.pidNature ? t('Natureza tirada dos stats salvos (o PID indica {name}).', { name: m.pidNature.name }) : undefined}><dt>{t('Natureza')}</dt>
         <dd>{n ? <><b>{n.name}</b> <span class="k">{n.plus ? `+${STAT_LABEL[n.plus]} −${STAT_LABEL[n.minus]}` : t('neutra')}</span></> : naoLida}</dd></div>
-      <div><dt>Item</dt><dd>{item ? <><b>{item.name}</b><Selo conf={item.confidence} /></> : t('nenhum')}</dd></div>
+      <div><dt>{t('Item')}</dt><dd>{item ? <><b>{item.name}</b><Selo conf={item.confidence} /></> : t('nenhum')}</dd></div>
       <div class={ab ? undefined : 'unread'}><dt>{ab && ab.hidden ? t('Habilidade oculta') : t('Habilidade')}</dt><dd>{ab ? <><DicaHabilidade nome={ab.name}><b>{ab.name}</b></DicaHabilidade><Selo conf={ab.confidence} /></> : naoLida}</dd></div>
       <div class={ball ? undefined : 'unread'}><dt>{t('Bola')}</dt><dd>{ball ? <><b>{ball.name}</b><Selo conf={ball.confidence} /></> : naoLida}</dd></div>
       {m.hiddenPower ? <div><dt>Hidden Power</dt><dd><Tipo t={m.hiddenPower} /></dd></div> : null}
