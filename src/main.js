@@ -357,9 +357,9 @@ function origem(e) {
     const h = new URL(e.oldURL).hash;
     if (inicio || $('#out').classList.contains('hidden')) return { lugar: null, volta: inicio ? INICIO : '#' };
     if (!ehTela(h) && !PAGES.includes(h.slice(1))) return { lugar: h || 'save', volta: h || '#' };
-  } else if (document.referrer.startsWith(`${location.origin}/dex/`)) {
-    const { pathname, search } = new URL(document.referrer);
-    return { lugar: pathname, volta: pathname + search };
+  } else {
+    const pagina = guardado('bug-de');
+    if (pagina && raizDe(pagina)) return { lugar: pagina.split('?')[0], volta: pagina };
   }
   return { lugar: null, volta: inicio ? INICIO : '#' };
 }
