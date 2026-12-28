@@ -39,8 +39,8 @@ function PeloApp({ T, montar, abrirJanela, telas, copiarEquipe, salvarEquipe }) 
   }), [null], 0, botao);
   const cur = b && b.results && b.results[b.i];
   return (<>
-    <p class="ai-intro">{t('Parte de equipes do competitivo (Smogon) e troca os Pokémon que faltam pelos seus (equipe e PC). Sem chave e sem cota.')}</p>
-    <div class="export-btns ai-actions ai-actions-one"><button class="btn" type="button" id="builder-run" disabled={!!(b && (b.espera || b.ocupado))} onClick={comecar}>{t('Montar equipes')}</button></div>
+    {b && b.results ? null : <div class="mt-inicio"><p class="ai-intro">{t('Parte de equipes do competitivo (Smogon) e troca os Pokémon que faltam pelos seus (equipe e PC). Sem chave e sem cota.')}</p>
+    <div class="export-btns ai-actions ai-actions-one"><button class="btn" type="button" id="builder-run" disabled={!!(b && (b.espera || b.ocupado))} onClick={comecar}>{t('Montar equipes')}</button></div></div>}
     <div id="builder-out" class="ai-out" aria-live="polite" ref={saida}>{!b ? null : b.espera ? <Espera>{t('Montando as equipes')}</Espera> : b.erro ? <Erro>{t('Não consegui montar as equipes.')}</Erro> : (
       <b.mod.Resultado results={b.results} i={b.i} T={T} ocupado={b.ocupado} escolher={escolher} verOutras={() => calcular('outras', () => b.mod.moreOptions(b.results, b.i, T))} {...telas}
         // Com o moveset do app: os golpes sugeridos, prontos para o Showdown
@@ -129,7 +129,7 @@ function ComIa({ jogo, semEquipe, pedir, telas, copiarEquipe, salvarEquipe }) {
 
 /** Desenhada fechada: a aba da Dex abre, e app.js lembra se a parte com IA ficou aberta. */
 export const MontarEquipe = ({ T, jogo, semEquipe, montar, pedir, abrirJanela, telas, copiarEquipe, salvarEquipe }) => (
-  <details class="win win-fold tool-win" id="builder-win">
+  <details class="win win-fold tool-win solta" id="builder-win">
     <summary class="win-title"><h2 id="builder-h">{t('Montar equipe')}</h2><small>{t('app + IA')}</small></summary>
     <PeloApp T={T} montar={montar} abrirJanela={abrirJanela} telas={telas} copiarEquipe={copiarEquipe} salvarEquipe={salvarEquipe} />
     <ComIa jogo={jogo} semEquipe={semEquipe} pedir={pedir} telas={telas} copiarEquipe={copiarEquipe} salvarEquipe={salvarEquipe} />

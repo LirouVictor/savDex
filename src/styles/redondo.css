@@ -91,7 +91,7 @@
   & .ptile { background: radial-gradient(120% 94px at 50% 0, var(--soft) 99%, transparent) no-repeat, var(--card); }
   & .pdx-detail .dsec { border-radius: 22px; }
   & .dex-foto::before { inset: 0 auto; width: 172px; height: 172px; border-radius: 50%; clip-path: none; }
-  & :is(.builder-current, .builder-pick, .ai-fix, .hist-row, .ai-swap, .ai-tip) { border-radius: 18px; }
+  & :is(.ai-fix, .hist-row, .ai-swap, .ai-tip) { border-radius: 18px; }
   & :is(.ai-role, .builder-tag, .ai-tag) { border-radius: 999px; padding-inline: 8px; }
   & :is(.cq, .cq-metas div) { border-radius: 18px; }
   & .cq { overflow: hidden; }
@@ -151,3 +151,9 @@
 @media (min-width: 768px) { :root[data-estilo="redondo"] .dia { border-radius: 34px; } }
 @media (min-width: 760px) and (max-width: 999px) { :root[data-estilo="redondo"] .dex-main .mon-hero.dex-palco { border-radius: 34px; } }
 @container vs (min-width: 1060px) { :root[data-estilo="redondo"] .vs-foto { width: 172px; height: 172px; } }
+:root[data-estilo="redondo"] {
+  & :is(.mt-inicio, .mt-topo, #ai-win, .an-piores li, .mv-row, .dex-hab, .builder-pick) { border-radius: 18px; }
+  & #builder-win .ai-panel { overflow: hidden; }
+  & :is(.mt-seis > span, .tcell, .tt-grp li) { border-radius: 12px; }
+  & .cov .type { border-radius: 99px; }
+}

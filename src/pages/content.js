@@ -16,6 +16,9 @@ export const NEWS = [
       'Dex geral, golpes por nível: quando um Pokémon aprende vários no mesmo nível, como no nível 1, eles agora seguem a ordem do jogo.',
       'Versus: desenho novo, com os dois Pokémon na cor do tipo e as barras de stats, que tinham sumido. Agora mostra quem é mais rápido, quanto os golpes do próprio tipo de um causam no outro e o dano recebido com cada habilidade. A lista para escolher já aparece antes de digitar. Vale também para comparar na Dex do save.',
       'Versus na Dex do save, no computador: os nomes e os tipos ficavam atrás dos Pokémon, e as colunas, espremidas. A janela agora é mais larga e mostra tudo.',
+      'Montar equipe: desenho novo. A equipe de origem e os botões ficam juntos no topo, e a lista para trocar mostra os 6 Pokémon de cada time, com os que você não tem em cinza.',
+      'Análise da equipe: começa pelos tipos que mais ameaçam, com quem é fraco e quantos seguram, e pelo que os seus golpes não cobrem. Os quadros completos continuam embaixo.',
+      'Golpes, habilidades e itens: as listas agora são cartões, e os golpes ganharam a cor do tipo.',
     ],
     en: [
       'Edit your Quetzal save: the pencil next to Money and on the page of each party Pokémon changes money, level, nature, Ability, IVs, EVs and moves. You review everything first, and in Chrome and Edge savDex writes to the file itself, keeping a copy of the original so you can undo; in other browsers it downloads the edited save. Every field was checked inside the game, in the Portuguese version (Alpha 9). PC Pokémon and the other games can’t be edited yet.',
@@ -26,6 +29,9 @@ export const NEWS = [
       'General Dex, level-up moves: when a Pokémon learns several at the same level, such as level 1, they now follow the in-game order.',
       'Versus: new design, with both Pokémon in their type color and the stat bars, which had disappeared. It now shows which one is faster, how much each one’s same-type moves deal to the other, and the damage taken with each Ability. The list to choose from shows up before you type. It also applies to comparing in the save’s Dex.',
       'Versus in the save’s Dex, on a computer: names and types were hidden behind the Pokémon, and the columns were squeezed. The window is now wider and shows everything.',
+      'Build a team: new design. The source team and the buttons are together at the top, and the list for switching teams shows the 6 Pokémon of each one, with the ones you don’t have in gray.',
+      'Party analysis: it now starts with the most threatening types, showing who is weak and how many can hold, and with what your moves don’t cover. The full tables are still below.',
+      'Moves, Abilities and items: the lists are now cards, and moves got their type color.',
     ],
     es: [
       'Editar la partida de Quetzal: el lápiz en Dinero y en la página de cada Pokémon del equipo cambia dinero, nivel, naturaleza, habilidad, IVs, EVs y movimientos. Lo revisas todo antes, y en Chrome y Edge savDex graba en el propio archivo, con copia del original y Deshacer; en los demás navegadores, descarga la partida editada. Cada campo se comprobó dentro del juego, en la versión en portugués (Alpha 9). Los Pokémon del PC y los otros juegos aún no se pueden editar.',
@@ -36,6 +42,9 @@ export const NEWS = [
       'Dex general, movimientos por nivel: cuando un Pokémon aprende varios en el mismo nivel, como en el nivel 1, ahora siguen el orden del juego.',
       'Versus: diseño nuevo, con los dos Pokémon en el color de su tipo y las barras de características, que habían desaparecido. Ahora muestra quién es más rápido, cuánto daño hacen los movimientos del propio tipo de uno al otro y el daño recibido con cada habilidad. La lista para elegir aparece antes de escribir. También vale para comparar en la Dex de la partida.',
       'Versus en la Dex de la partida, en la computadora: los nombres y los tipos quedaban detrás de los Pokémon, y las columnas, apretadas. La ventana ahora es más ancha y muestra todo.',
+      'Montar equipo: diseño nuevo. El equipo de origen y los botones están juntos arriba, y la lista para cambiar muestra los 6 Pokémon de cada equipo, con los que no tienes en gris.',
+      'Análisis del equipo: empieza por los tipos que más amenazan, con quién es débil y cuántos aguantan, y por lo que tus movimientos no cubren. Los cuadros completos siguen abajo.',
+      'Movimientos, habilidades y objetos: las listas ahora son tarjetas, y los movimientos tienen el color de su tipo.',
     ],
   },
   {

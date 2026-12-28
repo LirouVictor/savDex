@@ -86,9 +86,19 @@ export function Analise({ equipe, T, aberto = null }) {
   const a = analyzeTeam(equipe, { types: T.types, chart: T.typechart }), cobertos = new Set(a.coverage);
   const grupos = r => [['weak', t('Fracos'), r.weak], ['resist', t('Resistem'), r.resist], ['immune', t('Imunes'), r.immune]];
   const linha = a.defense.find(r => r.type === tipo);
+  // As fraquezas que mais pesam: muitos fracos e poucos que seguram
+  const peso = r => r.weak.length - r.resist.length - r.immune.length;
+  const piores = a.defense.filter(r => r.weak.length > 1).sort((x, y) => peso(y) - peso(x) || y.weak.length - x.weak.length).slice(0, 3);
+  const segura = r => { const n = r.resist.length + r.immune.length; return n ? t(n === 1 ? '1 segura' : '{n} seguram', { n }) : t('ninguém segura'); };
   return (
     <section class="win" id="analysis-win" aria-labelledby="analysis-h">
       <div class="win-title"><h2 id="analysis-h">{t('Análise da equipe')}</h2><small>{t('tipos')}</small></div>
+      {piores.length ? <><p class="an-rotulo">{t('Cuidado com')}</p>
+        <ul class="an-piores">{piores.map(r => (
+          <li key={r.type} class={`t-${r.type}`}><Tipo t={r.type} /><span class="an-quem">{r.weak.map(m => <Icone key={m.slot} sp={m.species} />)}</span>
+            <span class="an-diz"><b>{t('{n} fracos', { n: r.weak.length })} · {segura(r)}</b><small>{r.weak.map(nomeDe).join(', ')}</small></span></li>))}</ul></> : null}
+      <p class="an-rotulo">{t('Seus golpes')}</p>
+      <p class="an-golpes">{a.gaps.length ? <>{t('Nada super efetivo contra')} {a.gaps.map(k => <Tipo key={k} t={k} />)}</> : t('Acertam os {n} tipos em cheio.', { n: a.coverage.length })}</p>
       <details class="analysis fold"><summary>{t('Fraquezas e resistências')}</summary>
         <p class="tt-legend"><span><i class="weak" />{t('Fracos')}</span><span><i class="resist" />{t('Resistem')}</span><span><i class="immune" />{t('Imunes')}</span></p>
         <div class="tgrid">{a.defense.map(r => {
