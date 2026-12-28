@@ -1,6 +1,6 @@
 // Gravar no arquivo da pessoa: o save dela nunca pode ficar pior do que estava (docs/EDICAO.md).
 import { describe as suite, it, expect } from 'vitest';
-import { comSufixo, gravar } from '../src/editor/gravar.js';
+import { comSufixo, escolherDeNovo, gravar } from '../src/editor/gravar.js';
 
 const bytes = (...v) => new Uint8Array(v);
 /** Um arquivo de mentira com os métodos do navegador que o app usa. */
@@ -77,5 +77,38 @@ suite('gravar o save editado no arquivo', () => {
   it('o download leva o nome do save com "-editado"', () => {
     expect(comSufixo('Pokemon Quetzal.v1.sav', 'editado')).toBe('Pokemon Quetzal.v1-editado.sav');
     expect(comSufixo('save', 'editado')).toBe('save-editado.sav');
+  });
+});
+
+suite('escolher de novo o arquivo que o navegador não acha mais', () => {
+  // A referência guardada pode morrer: arquivo movido, renomeado ou trocado por outro com o mesmo nome
+  const chaveDe = async b => (new Uint8Array(b)[0] === 1 ? 'meu-save' : 'outro');
+  const preparar = handle => { const p = { adotado: null, chave: 'meu-save', chaveDe, escolher: async () => handle, trocar: h => { p.adotado = h; } }; return p; };
+
+  it('Dado o .sav recriado, quando a pessoa o escolhe, então a edição passa a gravar nele', async () => {
+    const f = arquivo(editado), p = preparar(f);
+    expect(await escolherDeNovo(p)).toBe(null);
+    expect(p.adotado).toBe(f);
+    await gravar(p.adotado, { esperado: editado, novo: original });
+    expect(f.conteudo).toEqual(original);
+  });
+
+  it('Dado o save de outro jogo ou treinador, quando ela o escolhe, então ele não é adotado nem gravado', async () => {
+    const f = arquivo(bytes(5, 5, 5)), p = preparar(f);
+    expect(await escolherDeNovo(p)).toBe('outro-save');
+    expect(p.adotado).toBe(null);
+    expect(f.gravacoes).toBe(0);
+  });
+
+  it('desistir da escolha não muda nada', async () => {
+    const p = preparar(null);
+    expect(await escolherDeNovo(p)).toBe('');
+    expect(p.adotado).toBe(null);
+  });
+
+  it('o arquivo escolhido também não abre: avisa', async () => {
+    const p = preparar(arquivo(original, { some: true }));
+    expect(await escolherDeNovo(p)).toBe('sumiu');
+    expect(p.adotado).toBe(null);
   });
 });

@@ -27,6 +27,7 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **`display` no CSS vence o atributo `hidden`**: elemento com `display: grid` ou `flex` que se esconde precisa de uma regra `[hidden] { display: none; }`.
 - **`.win` define `position: relative`**: o diálogo `.sheet` precisa manter `position: fixed`, senão a página rola até ele.
 - **Seletor de arquivo sem `accept`**: no Android, filtrar por `.sav` deixa o arquivo cinza.
+- **A referência guardada do arquivo pode morrer**: num Android real (Soul Browser), o savDex gravou o save e, depois de o jogo ser aberto num emulador, não achou mais o arquivo. A causa exata não foi confirmada. Quem lê ou grava pela referência precisa de um caminho para a pessoa escolher o arquivo de novo.
 - **Ícones de menu presos num commit** (`ICON_COMMIT` em `src/ui/sprites.js`): o PokeAPI apagou a pasta na versão atual. Não aponte para `master`.
 - **Cada cor tem um sentido** (`:root` em `src/styles/main.css`): azul (`--accent`, e `--accent-t` em link) é ligado ou escolhido, nunca aviso; o vermelho de Poké Ball (`--poke`) fica nas barras, no logo e no ponto de Novidades; aviso e "provável" são pêssego (`--warn`); verde (`--ok`) é sucesso, HP e resistência; `--bad` é erro e fraqueza. Em texto, use a versão `-t`: no claro, a cor cheia não chega a 4,5 de contraste sobre `--win-2`. `--edge` é só borda, não serve de fundo com texto.
 - **`background_color` do manifest** é igual ao fundo do ícone; outra cor mostra um quadrado na abertura do app instalado.

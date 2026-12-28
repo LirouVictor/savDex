@@ -1848,6 +1848,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .ed-certo { display: flex; align-items: center; gap: 8px; color: var(--ok-t); }
 .ed-grande { font: 1.05rem var(--pixel); text-transform: uppercase; }
 .ed-original p { margin: 0 0 10px; }
+.ed-original .ed-aviso { margin-bottom: 12px; }
 .ed-original .ed-aviso p { margin: 0; }
 .ed-faixa { position: fixed; left: 0; right: 0; bottom: calc(60px + var(--safe-b)); z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 16px 12px; background: var(--win); box-shadow: 0 -3px 0 var(--edge); }
 body.com-mudancas:has(#out:not(.hidden)) { padding-bottom: calc(140px + var(--safe-b)); }

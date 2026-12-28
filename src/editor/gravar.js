@@ -53,5 +53,21 @@ export async function gravar(handle, { esperado, novo, guardar, mesmoMudado = fa
   throw new ErroAoGravar('estragou', causa);
 }
 
+/**
+ * Troca a referência que o navegador não acha mais pelo arquivo que a pessoa escolher, se ele for do mesmo save: sem essa
+ * conferência, o Desfazer gravaria o original por cima do save de outro jogo.
+ * @param {{ chave: string, chaveDe: (bytes: ArrayBuffer) => Promise<string|null>, escolher: () => Promise<FileSystemFileHandle|null>, trocar: (h: FileSystemFileHandle) => void }} p
+ * @returns {Promise<string|null>} null = trocou; '' = a pessoa desistiu; ou o código do erro (sumiu, outro-save)
+ */
+export async function escolherDeNovo({ chave, chaveDe, escolher, trocar }) {
+  const handle = await escolher();
+  if (!handle) return '';
+  let bytes;
+  try { bytes = await ler(handle); } catch (e) { console.error(e); return 'sumiu'; }
+  if ((await chaveDe(bytes)) !== chave) return 'outro-save';
+  trocar(handle);
+  return null;
+}
+
 /** "jogo.sav" → "jogo-editado.sav", para o download não se confundir com o original. */
 export const comSufixo = (nome, sufixo) => (/\.[^.]+$/.test(nome) ? nome.replace(/(\.[^.]+)$/, `-${sufixo}$1`) : `${nome}-${sufixo}.sav`);

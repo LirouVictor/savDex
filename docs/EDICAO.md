@@ -26,6 +26,7 @@ O segundo nível não roda no GitHub, porque a ROM e os saves não podem ir para
 3. "Salvar no jogo" (`gravar`): pede a permissão, confere se o arquivo ainda é o que foi aberto, guarda a cópia do original, grava, lê de novo e compara. Se não bateu, devolve o que estava lá.
 4. Sem referência ao arquivo (iPhone, Firefox, save vindo do Compartilhar ou arrastado), só "Baixar save editado".
 5. "Desfazer" devolve a cópia ao arquivo. Fica guardada uma por save, a de antes da última edição. Se a pessoa jogou depois, o app avisa e guarda a versão de agora no lugar.
+6. O navegador não acha mais o arquivo (movido, renomeado ou trocado por outro): o aviso traz "Escolher o arquivo", e a gravação ou o Desfazer segue dali. Só vale um arquivo do mesmo save (`saveKey`).
 
 No save de exemplo dá para editar e revisar, e nada é salvo.
 

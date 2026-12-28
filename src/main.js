@@ -102,6 +102,8 @@ function showDemoNote() {
 // O que a edição de save (src/editor/) precisa do arquivo aberto
 const noArquivo = {
   ref: () => savedHandle, escolhe: typeof window.showOpenFilePicker === 'function', atualizar: () => refreshSave(),
+  escolher: async () => { try { return (await window.showOpenFilePicker({ id: 'save' }))[0]; } catch { return null; } },
+  trocar: handle => { savedHandle = handle; },
   /** O arquivo passou a ter estes bytes: a página e a cópia guardada acompanham. */
   adotar: async (bytes, name) => {
     await openBytes(bytes, name, { fica: true });

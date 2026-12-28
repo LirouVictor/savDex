@@ -60,7 +60,7 @@ export async function openSave(buffer, fileName, opts = {}) {
 // Edição de save (docs/EDICAO.md): o pacote só carrega ao tocar no lápis ou quando há cópia de um original guardada
 let edicaoMod = null;
 const loadEdicao = () => (edicaoMod ||= import('./editor/controle.jsx').then(m => m.ligarEdicao({
-  estado: () => state, T: () => T, abrirJanela: showSheet, mostrar: mostrarMudancas, baixarDex: loadDex, usou: () => usou('editar'),
+  estado: () => state, T: () => T, abrirJanela: showSheet, mostrar: mostrarMudancas, baixarDex: loadDex, chaveDe, usou: () => usou('editar'),
 })).catch(e => { edicaoMod = null; throw e; }));
 const editar = faz => loadEdicao().then(faz).catch(e => { console.error(e); alert(t('Não consegui abrir esta parte. Confira a internet e tente de novo.')); });
 
@@ -94,6 +94,11 @@ export async function esquecer() {
   if (state.persist) await apagarOriginal(state.key);
   state.mudancas = null;
   naPagina();
+}
+
+/** De quem é este save (`saveKey`); null se ele não abre. */
+async function chaveDe(buffer) {
+  try { return saveKey(loadSave(buffer, BASE, G3, ...(await extraTables(buffer))).data); } catch { return null; }
 }
 
 /** Só confere se o save abre, sem mostrar nada (aba "Seu save funciona?"). Lança SaveError como openSave. */

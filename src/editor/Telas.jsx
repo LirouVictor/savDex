@@ -167,24 +167,27 @@ export function EditarDinheiro({ original, atual, pronto, fechar }) {
 
 const ERROS = {
   permissao: () => t('O navegador não deu permissão para gravar. Toque em Salvar no jogo de novo e aceite, ou baixe o save editado.'),
-  sumiu: () => t('Não encontrei o arquivo: ele pode ter sido movido ou renomeado. Abra o save de novo ou baixe o editado.'),
+  sumiu: () => t('O navegador não acha mais o arquivo: ele pode ter sido movido, renomeado ou trocado por outro. Escolha o .sav de novo para continuar daqui.'),
+  'outro-save': () => t('Este arquivo é de outro save, então nada foi gravado nele. Escolha o .sav deste treinador.'),
   mudou: () => t('O arquivo mudou desde que você abriu aqui, talvez porque você jogou. Nada foi gravado, para não apagar o seu progresso.'),
   'sem-copia': () => t('Não consegui guardar a cópia do original neste navegador, então nada foi gravado. Você ainda pode baixar o save editado.'),
   'nao-gravou': () => t('A gravação falhou, e o arquivo continua como estava. Tente de novo ou baixe o save editado.'),
   estragou: () => t('A gravação falhou no meio e o arquivo pode estar incompleto. Baixe o original e coloque no lugar dele antes de jogar.'),
 };
+const pedeArquivo = erro => erro === 'sumiu' || erro === 'outro-save';
 const outroErro = () => t('Algo deu errado, e nada foi gravado. Tente de novo.');
 
 /**
- * @param {{ resumo: object, arquivo: string, modo: 'grava'|'baixa'|'exemplo', podeEscolher: boolean, baixado: boolean, erro?: string|null, salvar: () => void,
+ * @param {{ resumo: object, arquivo: string, modo: 'grava'|'baixa'|'exemplo', podeEscolher: boolean, baixado: boolean, erro?: string|null, salvar: () => void, escolher: (() => void)|null,
  *   baixar: () => void, descartar: () => void, reabrir: () => void, baixarOriginal: () => void, fechar: () => void, ocupado: boolean }} p
  *   `podeEscolher` = o navegador grava, mas este save foi aberto de um jeito que não dá a referência ao arquivo
  */
-export const Revisar = ({ resumo, arquivo, modo, podeEscolher, baixado, erro, ocupado, salvar, baixar, descartar, reabrir, baixarOriginal, fechar }) => (<>
+export const Revisar = ({ resumo, arquivo, modo, podeEscolher, baixado, erro, ocupado, salvar, escolher, baixar, descartar, reabrir, baixarOriginal, fechar }) => (<>
   <BarraDaJanela id="edicao-title" titulo={t('Revisar mudanças')} fechar={fechar} />
   <div class="ed-corpo">
     <Lista resumo={resumo} />
     {erro ? <div class="ed-aviso" role="alert"><p>{(ERROS[erro] || outroErro)()}</p>
+      {pedeArquivo(erro) && escolher ? <button class="btn btn-small" type="button" onClick={escolher}>{t('Escolher o arquivo')}</button> : null}
       {erro === 'mudou' ? <button class="btn btn-ghost btn-small" type="button" onClick={reabrir}>{t('Abrir o save atual')}</button> : null}
       {erro === 'estragou' ? <button class="btn btn-small" type="button" onClick={baixarOriginal}>{t('Baixar original')}</button> : null}</div> : null}
     {modo === 'exemplo' ? <p class="hint">{t('Este é o save de exemplo: não há arquivo para gravar. Abra o seu save para salvar as mudanças.')}</p> : <>
@@ -204,23 +207,25 @@ export const Revisar = ({ resumo, arquivo, modo, podeEscolher, baixado, erro, oc
   </div>
 </>);
 
-export const Gravado = ({ resumo, erro, ocupado, desfazer, baixarOriginal, fechar }) => (<>
+export const Gravado = ({ resumo, erro, ocupado, desfazer, escolher, baixarOriginal, fechar }) => (<>
   <BarraDaJanela id="edicao-title" titulo={t('Salvar no jogo')} fechar={fechar} />
   <div class="ed-corpo">
     <p class="ed-certo ed-grande" role="status"><Desenho id="check" px={24} /> {t('Save gravado')}</p>
     <p>{t(resumo.n === 1 ? 'O arquivo foi lido de novo e a mudança está nele.' : 'O arquivo foi lido de novo e as {n} mudanças estão nele.', { n: resumo.n })}</p>
     <Lista resumo={resumo} />
     <p class="ed-aviso"><b>{t('Abra o jogo pelo Continuar.')}</b> {t('Um save state antigo traz o save de antes de volta.')}</p>
-    {erro ? <Falha erro={erro} baixarOriginal={baixarOriginal} /> : null}
+    {erro ? <Falha erro={erro} escolher={escolher} baixarOriginal={baixarOriginal} /> : null}
     <button class="btn" type="button" onClick={fechar}>{t('Fechar')}</button>
     <button class="btn btn-ghost" type="button" disabled={ocupado} onClick={desfazer}>{t('Desfazer')}</button>
   </div>
 </>);
 
-const Falha = ({ erro, baixarOriginal }) => (
-  <div class="ed-aviso" role="alert"><p>{erro === 'estragou' ? ERROS.estragou() : erro === 'permissao' ? t('O navegador não deu permissão para gravar. Tente de novo ou baixe o original.')
-    : erro === 'sumiu' ? t('Não encontrei o arquivo: ele pode ter sido movido ou renomeado. Baixe o original e coloque no lugar dele.') : t('Não consegui desfazer, e o arquivo continua como estava. Tente de novo ou baixe o original.')}</p>
-    <button class="btn btn-ghost btn-small" type="button" onClick={baixarOriginal}>{t('Baixar original')}</button></div>
+/** Por que o Desfazer falhou. Sem `baixarOriginal`, o botão já está logo abaixo. */
+const Falha = ({ erro, escolher, baixarOriginal }) => (
+  <div class="ed-aviso" role="alert"><p>{erro === 'estragou' || pedeArquivo(erro) ? ERROS[erro]() : erro === 'permissao' ? t('O navegador não deu permissão para gravar. Tente de novo ou baixe o original.')
+    : t('Não consegui desfazer, e o arquivo continua como estava. Tente de novo ou baixe o original.')}</p>
+    {pedeArquivo(erro) ? <button class="btn btn-small" type="button" onClick={escolher}>{t('Escolher o arquivo')}</button> : null}
+    {baixarOriginal ? <button class="btn btn-ghost btn-small" type="button" onClick={baixarOriginal}>{t('Baixar original')}</button> : null}</div>
 );
 
 export const Aviso = ({ titulo, texto, fechar }) => (<>
@@ -235,10 +240,10 @@ export const Faixa = ({ n, revisar }) => (
 );
 
 /** Fica na página do save enquanto houver a cópia de antes da última edição. */
-export const Original = ({ copia, podeDesfazer, erro, ocupado, desfazer, baixar, apagar }) => (
+export const Original = ({ copia, podeDesfazer, erro, ocupado, desfazer, escolher, baixar, apagar }) => (
   <section class="win ed-original" aria-labelledby="original-h"><div class="win-title"><h2 id="original-h">{t('Save editado')}</h2><small>{quando(copia.savedAt)}</small></div>
     <p>{copia.gravado ? t('O savDex gravou uma edição neste save e guardou neste aparelho o arquivo de antes.') : t('Você baixou este save editado, e o savDex guardou neste aparelho o arquivo de antes.')}</p>
-    {erro ? <Falha erro={erro} baixarOriginal={baixar} /> : null}
+    {erro ? <Falha erro={erro} escolher={escolher} /> : null}
     <div class="export-btns">
       {podeDesfazer ? <button class="btn btn-ghost btn-small" type="button" disabled={ocupado} onClick={desfazer}>{t('Desfazer edição')}</button> : null}
       <button class="btn btn-ghost btn-small" type="button" onClick={baixar}>{t('Baixar original')}</button>

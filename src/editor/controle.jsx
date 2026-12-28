@@ -6,7 +6,7 @@ import { t } from '../i18n.js';
 import { montar } from '../pecas/montar.js';
 import { downloadBlob } from '../ui/io.js';
 import { apagarOriginal, guardarOriginal, lerOriginal } from '../ui/store.js';
-import { comSufixo, gravar, mesmosBytes } from './gravar.js';
+import { comSufixo, escolherDeNovo, gravar, mesmosBytes } from './gravar.js';
 import { comDinheiro, comPokemon, resumoDe } from './mudancas.js';
 import { editQuetzal } from './quetzal.js';
 import { Aviso, EditarDinheiro, EditarPokemon, Faixa, Gravado, Original, Revisar } from './Telas.jsx';
@@ -15,15 +15,21 @@ const baixarBytes = (nome, bytes) => downloadBlob(nome, new Blob([bytes], { type
 
 /**
  * @param {{ estado: () => object, T: () => object, abrirJanela: (dlg: HTMLElement, quem: HTMLElement) => void, mostrar: (mudancas: object|null, bytes: Uint8Array|null) => Promise<void>,
- *   baixarDex: () => Promise, usou: () => void }} app
+ *   baixarDex: () => Promise, chaveDe: (bytes: ArrayBuffer) => Promise<string|null>, usou: () => void }} app
  *   `estado()` tem, além do save na tela: `buffer` (o arquivo aberto), `original` (o save lido dele), `mudancas`, `editado` e
- *   `arquivo` (o que main.js oferece: `ref`, `escolhe`, `atualizar` e `adotar`; null no save de exemplo)
+ *   `arquivo` (o que main.js oferece: `ref`, `escolhe`, `escolher`, `trocar`, `atualizar` e `adotar`; null no save de exemplo)
  */
 export function ligarEdicao(app) {
   const dlg = document.getElementById('edicao');
   const abrir = (peca, quem) => { montar(dlg, peca); if (!dlg.open) app.abrirJanela(dlg, quem); dlg.scrollTop = 0; };
   const fechar = () => dlg.close();
   const resumo = () => { const s = app.estado(); return resumoDe(s.original, s.mudancas, app.T()); };
+
+  /** O navegador não acha mais o arquivo: a pessoa aponta para ele de novo, e a gravação segue de onde parou. */
+  const apontar = () => {
+    const s = app.estado();
+    return escolherDeNovo({ chave: s.key, chaveDe: app.chaveDe, escolher: s.arquivo.escolher, trocar: s.arquivo.trocar });
+  };
 
   /** Uma edição que o save não aceita (dados corrompidos, por exemplo) vira aviso, e não tela quebrada. */
   function editado(mudancas, quem) {
@@ -58,33 +64,39 @@ export function ligarEdicao(app) {
 
   function revisar(quem) {
     const s = app.estado(), { arquivo } = s, nome = s.fileName;
-    const ref = arquivo && arquivo.ref();
+    const ref = () => arquivo && arquivo.ref();
     let ocupado = false, erro = null;
-    const desenhar = () => abrir(h(Revisar, {
-      resumo: resumo(), arquivo: nome, modo: !arquivo ? 'exemplo' : ref ? 'grava' : 'baixa', podeEscolher: !!arquivo && arquivo.escolhe, baixado: !!s.baixado, erro, ocupado, fechar,
-      salvar: async () => {
-        if (ocupado) return;
-        ocupado = true; erro = null;
+    const salvar = async () => {
+      if (ocupado) return;
+      ocupado = true; erro = null;
+      desenhar();
+      const feito = resumo(), antes = await lerOriginal(s.key);
+      try {
+        await gravar(ref(), {
+          esperado: s.buffer, novo: s.editado,
+          guardar: original => guardarOriginal(s.key, { name: nome, original, editado: s.editado.buffer, gravado: true, savedAt: Date.now() }),
+        });
+      } catch (e) {
+        console.error(e);
+        // Nada foi gravado: vale a cópia que já havia
+        if (e.codigo !== 'estragou') await (antes ? guardarOriginal(s.key, antes) : apagarOriginal(s.key));
+        ocupado = false; erro = e.codigo || 'outro';
         desenhar();
-        const feito = resumo(), antes = await lerOriginal(s.key);
-        try {
-          await gravar(ref, {
-            esperado: s.buffer, novo: s.editado,
-            guardar: original => guardarOriginal(s.key, { name: nome, original, editado: s.editado.buffer, gravado: true, savedAt: Date.now() }),
-          });
-        } catch (e) {
-          console.error(e);
-          // Nada foi gravado: vale a cópia que já havia
-          if (e.codigo !== 'estragou') await (antes ? guardarOriginal(s.key, antes) : apagarOriginal(s.key));
-          ocupado = false; erro = e.codigo || 'outro';
-          desenhar();
-          return;
-        }
-        app.usou();
-        s.mudancas = null;
-        await arquivo.adotar(s.editado.buffer, nome);
-        mostrarGravado(feito, quem);
-      },
+        return;
+      }
+      app.usou();
+      s.mudancas = null;
+      await arquivo.adotar(s.editado.buffer, nome);
+      mostrarGravado(feito, quem);
+    };
+    const desenhar = () => abrir(h(Revisar, {
+      resumo: resumo(), arquivo: nome, modo: !arquivo ? 'exemplo' : ref() ? 'grava' : 'baixa', podeEscolher: !!arquivo && arquivo.escolhe, baixado: !!s.baixado, erro, ocupado, fechar,
+      salvar,
+      escolher: arquivo && arquivo.escolhe ? async () => {
+        const r = await apontar();
+        if (r === null) return salvar();
+        if (r) { erro = r; desenhar(); }
+      } : null,
       baixar: async () => {
         const antes = await lerOriginal(s.key);
         // Baixar não mexe no arquivo: não troca a cópia de uma edição gravada nele
@@ -110,7 +122,8 @@ export function ligarEdicao(app) {
   /** Devolve o original ao arquivo. @returns {Promise<string|null>} o código do erro; '' = a pessoa desistiu */
   async function desfazer() {
     const s = app.estado(), c = await lerOriginal(s.key), ref = s.arquivo.ref();
-    if (!c || !ref) return 'sumiu';
+    if (!c) return 'outro';
+    if (!ref) return 'sumiu';
     if (s.mudancas && !confirm(t('As mudanças que você ainda não salvou serão descartadas. Continuar?'))) return '';
     let atual, jogou = false;
     try {
@@ -133,16 +146,22 @@ export function ligarEdicao(app) {
     await s.arquivo.adotar(c.original, s.fileName);
     return null;
   }
+  /** Aponta para o arquivo e desfaz nele. */
+  async function escolherEDesfazer() {
+    const r = await apontar();
+    return r === null ? desfazer() : r;
+  }
   const desfeito = quem => abrir(h(Aviso, { titulo: t('Desfazer'), texto: t('Pronto: o arquivo voltou a ser o de antes da edição.'), fechar }), quem);
 
   function mostrarGravado(feito, quem, erro = null, ocupado = false) {
+    const tentar = faz => async () => {
+      mostrarGravado(feito, quem, null, true);
+      const r = await faz();
+      if (r === null) desfeito(quem); else mostrarGravado(feito, quem, r || null);
+    };
     abrir(h(Gravado, {
       resumo: feito, erro, ocupado, fechar, baixarOriginal: () => baixarOriginal(app.estado().key),
-      desfazer: async () => {
-        mostrarGravado(feito, quem, null, true);
-        const r = await desfazer();
-        if (r === null) desfeito(quem); else mostrarGravado(feito, quem, r || null);
-      },
+      desfazer: tentar(desfazer), escolher: tentar(escolherEDesfazer),
     }), quem);
   }
 
@@ -156,15 +175,15 @@ export function ligarEdicao(app) {
     if (app.estado() !== s) return;
     const el = document.getElementById('original-slot');
     if (!c || mesmosBytes(c.original, s.buffer)) { montar(el, null); return; } // o arquivo já é o de antes: nada a desfazer
+    const tentar = async (quem, faz) => {
+      desenhar(null, true);
+      const r = await faz();
+      if (r === null) desfeito(quem); else desenhar(r || null);
+    };
     const desenhar = (erro = null, ocupado = false) => montar(el, h(Original, {
-      copia: c, erro, ocupado, podeDesfazer: !!c.gravado && !!s.arquivo.ref(), baixar: () => baixarOriginal(s.key),
-      desfazer: async e => {
-        const quem = e.currentTarget;
-        if (!confirm(t('Voltar o arquivo ao que era antes da edição?'))) return;
-        desenhar(null, true);
-        const r = await desfazer();
-        if (r === null) desfeito(quem); else desenhar(r || null);
-      },
+      copia: c, erro, ocupado, podeDesfazer: !!c.gravado && (!!s.arquivo.ref() || s.arquivo.escolhe), baixar: () => baixarOriginal(s.key),
+      desfazer: e => { if (confirm(t('Voltar o arquivo ao que era antes da edição?'))) tentar(e.currentTarget, desfazer); },
+      escolher: e => tentar(e.currentTarget, escolherEDesfazer),
       apagar: async () => {
         if (!confirm(t('Apagar a cópia do original? Depois disso não dá para desfazer a edição.'))) return;
         await apagarOriginal(s.key);
