@@ -15,13 +15,8 @@
 
 import { t } from '../i18n.js';
 import { decodeText } from './charset.js';
-import { natureFromId } from './natures.js';
-import { calcStats, hiddenPowerType } from './stats.js';
 import { SaveError, STAT_ORDER } from './save.js';
-import { levelForExp } from './gen3.js';
-import { countBits, dexSummary, playTime, summary, bitList, badgeSummary } from './summary.js';
-
-export const SOULGOLD = { id: 'soulgold', name: 'Pokémon SoulGold', short: 'SoulGold' };
+import { dexBits, playTime, bitList, badgeSummary } from './summary.js';
 
 const SIGNATURE = 0x08012025;
 const DATA = 0xF80;
@@ -147,105 +142,15 @@ export function parseSoulGold(u8) {
   const key = dv.getUint32(s0 + MONEY_KEY, true);
   const flags = sb1Bytes(FLAGS + (BADGE_FLAG >> 3), 2);
   return {
+    id: 'soulgold',
     trainer: { name: decodeText(u8, s0, 7), tid: dv.getUint16(s0 + 0xA, true), sid: dv.getUint16(s0 + 0xC, true), saveIndex: slot.index },
     summary: {
       playTime: playTime(dv.getUint16(s0 + 0x0E, true), u8[s0 + 0x10], u8[s0 + 0x11], 'confirmado'),
       money: { value: (new DataView(sb1Bytes(MONEY, 4).buffer).getUint32(0, true) ^ key) >>> 0, confidence: 'confirmado' },
       badges: badgeSummary(bitList(flags, 0, 8, BADGE_FLAG & 7), ['johto']),
     },
-    caught: sb1Bytes(DEX_CAUGHT, Math.ceil(DEX_BITS / 8)),
-    seen: sb1Bytes(DEX_SEEN, Math.ceil(DEX_BITS / 8)),
+    caught: dexBits(sb1Bytes(DEX_CAUGHT, Math.ceil(DEX_BITS / 8)), 0, DEX_BITS),
+    seen: dexBits(sb1Bytes(DEX_SEEN, Math.ceil(DEX_BITS / 8)), 0, DEX_BITS),
     warnings, party, pc: { currentBox: pc[0], boxes },
-  };
-}
-
-/** Espécie pela numeração do SoulGold (src/data/soulgold.json), no formato do app. */
-export function soulgoldSpecies(id, SG, T, isEgg = false) {
-  const row = SG.species[id];
-  if (!row) return { name: t('Espécie {id}', { id }), form: null, showdown: null, confidence: 'desconhecido', evidence: null, spriteId: null, dexId: null, hasIcon: false, types: [], abilities: [null, null, null], baseStats: null, growth: 3, genderByte: 255 };
-  const [name, form, national, spriteId, icon, t1, t2, a1, a2, ha, genderByte, growth, ...base] = row;
-  return {
-    name, form: isEgg ? 'ovo' : form, showdown: SG.showdown[id] || name,
-    confidence: 'confirmado', evidence: null, spriteId, dexId: spriteId, nationalDex: national, hasIcon: !!icon,
-    types: [t1, t2].filter(Boolean).map(i => T.types[i] || null),
-    abilities: [SG.abilities[a1] || null, SG.abilities[a2] || null, SG.abilities[ha] || null],
-    baseStats: base, growth, genderByte,
-  };
-}
-
-/** Converte a leitura crua no mesmo formato de describe() do Quetzal. */
-export function describeSoulGold(raw, T, SG) {
-  const typeName = i => T.types[i] || null;
-  // Shiny: fórmula das gerações 6+ (1/4096, como no expansion) ou a marca do registro
-  const shiny = (p) => p.shinyFlag || (((p.otId & 0xFFFF) ^ (p.otId >>> 16) ^ (p.pid & 0xFFFF) ^ (p.pid >>> 16)) >>> 0) < 16;
-
-  const species = (id, isEgg) => soulgoldSpecies(id, SG, T, isEgg);
-  // Golpes: ID do app quando há par (nome, descrição, golpes por nível); tipo, poder, PP… da ROM
-  const move = m => {
-    const ref = SG.moves[m.id];
-    const appId = typeof ref === 'number' ? ref : null;
-    const row = appId ? T.moves[appId] : null;
-    const md = SG.moveData[m.id] || null;
-    return {
-      id: appId ?? -m.id, name: row ? row[0] : typeof ref === 'string' ? ref : t('Golpe {n}', { n: m.id }),
-      type: md && md[0] !== null ? typeName(md[0]) : row ? typeName(row[1]) : null,
-      pp: m.pp, power: md ? md[1] : null, accuracy: md ? md[2] : null, category: md ? md[4] : null,
-    };
-  };
-  const item = id => (id ? { id, name: SG.items[id] || `Item ${id}`, confidence: SG.items[id] ? 'confirmado' : 'desconhecido', evidence: null } : null);
-  const ball = id => ({ id, name: SG.balls[id] || t('Bola {id}', { id }), confidence: SG.balls[id] ? 'confirmado' : 'desconhecido', evidence: null });
-  // Número da habilidade (0 = 1ª, 1 = 2ª, 2 ou 3 = oculta, como o jogo mostra); slot vazio = a 1ª, como no expansion
-  const ability = (sp, n) => {
-    const num = Math.min(n, 2);
-    const name = sp.abilities[num] || sp.abilities[0];
-    return { num, name: name || t('Habilidade {n}', { n: num + 1 }), hidden: num === 2 && !!sp.abilities[2], confidence: name ? 'confirmado' : 'desconhecido' };
-  };
-  const gender = (sp, pid) => {
-    const g = sp.genderByte;
-    if (g === 255) return { symbol: null, name: 'sem gênero', confidence: 'confirmado' };
-    const female = g === 254 ? true : g === 0 ? false : (pid & 0xFF) < g;
-    return { symbol: female ? '♀' : '♂', name: female ? 'fêmea' : 'macho', confidence: 'confirmado' };
-  };
-
-  function mon(p, location, box) {
-    const sp = species(p.speciesId, p.isEgg);
-    const nature = natureFromId((p.pid % 25) ^ p.hiddenNature);
-    const level = p.level ?? levelForExp(sp.growth, p.exp);
-    const stats = p.stats || (sp.baseStats ? calcStats(sp.baseStats, p.ivs, p.evs, level, nature) : null);
-    const nick = p.isEgg ? t('Ovo') : p.nickname;
-    return {
-      location, where: box ? box.name : 'Equipe', boxIndex: box ? box.index : null, slot: p.slot,
-      speciesId: p.speciesId, species: sp, dexNo: sp.nationalDex ?? null,
-      nickname: nick || sp.name,
-      hasNickname: !!nick && nick.toLowerCase() !== sp.name.toLowerCase(),
-      complete: true,
-      level, levelFromExp: !p.stats, exp: p.exp,
-      nature, pidNature: null,
-      item: item(p.itemId), ability: ability(sp, p.abilityNum), ball: ball(p.ballId),
-      shiny: shiny(p), gender: gender(sp, p.pid),
-      friendship: p.friendship,
-      ot: { name: p.otName, tid: p.otId & 0xFFFF, sid: p.otId >>> 16 },
-      pid: p.pid,
-      moves: p.moves.map(move),
-      stats, statsCalculated: !p.stats && !!stats, ivs: p.ivs, evs: p.evs,
-      hiddenPower: hiddenPowerType(p.ivs),
-      hp: p.hp ?? (stats ? Math.max(0, stats.hp - p.hpLost) : null), egg: p.isEgg,
-      raw: p.raw,
-    };
-  }
-
-  // Pokédex como no jogo: capturados da Pokédex de Johto (702 espécies), pela Dex Nacional
-  // (vistos também conferidos: "Johto: vistos 6, capturados 1" na Pokédex do jogo)
-  const bit = (arr, n) => (arr[(n - 1) >> 3] >> ((n - 1) & 7)) & 1;
-  const dex = dexSummary(SG.johto.filter(n => bit(raw.caught, n)), SG.johto.length,
-    { seen: SG.johto.filter(n => bit(raw.seen, n)), list: SG.johto });
-  const boxes = raw.pc.boxes.map(b => ({ ...b, slots: b.slots.map(s => mon(s, 'pc', b)) }));
-  return {
-    game: SOULGOLD,
-    trainer: raw.trainer,
-    warnings: raw.warnings,
-    summary: summary({ ...raw.summary, dex }),
-    party: raw.party.map(p => mon(p, 'party', null)),
-    pc: { ...raw.pc, boxes },
   };
 }

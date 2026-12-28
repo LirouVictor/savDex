@@ -410,7 +410,7 @@ async function main() {
   species.forEach((r, id) => { if (r && r.showdown !== r[0]) showdown[id] = r.showdown; });
   const data = {
     meta: { generatedAt: new Date().toISOString().slice(0, 10), rom: { file: path.basename(romPath), sha1 }, source: 'ROM do Pokémon SoulGold (tools/build-soulgold.mjs; a ROM não é versionada) + PokeAPI' },
-    species: species.map(r => (r ? [...r] : null)), showdown, abilities, moves, moveData, items, balls, johto, evolutions, places,
+    species: species.map(r => (r ? [...r] : null)), showdown, abilities, moves, moveData, items, balls, dex: johto, evolutions, places,
   };
   await writeFile(OUT, JSON.stringify(data) + '\n');
   await writeFile(LEARN_OUT, JSON.stringify({ meta: { rom: data.meta.rom, generatedAt: data.meta.generatedAt }, sets: learnSets, species: learnOf }) + '\n');

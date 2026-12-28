@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { GAMES as GEN3 } from '../src/parser/gen3.js';
 import { NDS_GAMES } from '../src/parser/nds.js';
 import { EVENTOS } from '../src/uso/eventos.js';
+import { HACKS } from '../src/parser/expansion.js';
 import { onRequestPost } from '../functions/api/uso.js';
 
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -69,7 +70,7 @@ describe('no aparelho', () => {
 
 describe('lista', () => {
   it('tem todos os jogos que o savDex abre', () => {
-    const ids = ['quetzal', 'unbound', 'soulgold', ...[GEN3, NDS_GAMES].flatMap(g => Object.values(g).map(x => x.id))];
+    const ids = [...HACKS, ...[GEN3, NDS_GAMES].flatMap(g => Object.values(g).map(x => x.id))];
     expect(EVENTOS.filter(e => e.startsWith('jogo:')).sort()).toEqual(ids.map(i => `jogo:${i}`).sort());
   });
   it('tem tudo o que o app conta, e nada que ele não conte', () => {

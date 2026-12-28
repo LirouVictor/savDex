@@ -50,14 +50,14 @@ export function gameSpecies(T, game) {
     if (!stats || !types.length) return;
     out.push({ id, name, form: form || null, showdown, types, stats, abilities: abilities.filter(Boolean), bst: stats.reduce((a, b) => a + b, 0) });
   };
-  if (T.unbound || T.soulgold) {
-    const D = T.unbound || T.soulgold;
-    const only = T.soulgold ? new Set(D.johto) : null;
+  if (T.unbound || T.expansion) {
+    const D = T.unbound || T.expansion;
+    const only = T.expansion ? new Set(D.dex) : null;
     D.species.forEach((row, id) => {
       if (!row || (only && !only.has(row[2])) || SKIP_FORM.test(row[1] || '')) return;
       const [name, form0, , , , t1, t2, a1, a2, ha, , , ...base] = row;
       // SoulGold: a forma regional às vezes só aparece no nome do Showdown (Goodra-Hisui)
-      const sd = T.soulgold && D.showdown[id];
+      const sd = T.expansion && D.showdown[id];
       const form = form0 || (sd && sd.startsWith(name + '-') ? sd.slice(name.length + 1) : null);
       add(id, name, form, [t1, t2].filter(Boolean).map(typeName).filter(Boolean), base, [D.abilities[a1], D.abilities[a2], D.abilities[ha]], sd || null);
     });

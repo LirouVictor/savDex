@@ -19,6 +19,7 @@
     "quetzal": "node tools/build-quetzal.mjs",
     "quetzal-wild": "node tools/build-quetzal-wild.mjs",
     "soulgold": "node tools/build-soulgold.mjs",
+    "expansion": "node tools/build-expansion.mjs",
     "smogon": "node tools/build-smogon.mjs",
     "refteams": "node tools/build-refteams.mjs",
     "tourteams": "node tools/build-tourteams.mjs",

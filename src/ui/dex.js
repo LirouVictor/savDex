@@ -44,8 +44,8 @@ export function unboundLearnDex(L, U, version = 'Pokémon Unbound') {
  * soulgold-teach.json, os golpes por TM/HM e tutor (`tutor`, com o número do TM/HM de cada golpe em `tm`; no SoulGold o
  * TM é um item que o jogador precisa conseguir: `teach: 'item'`) e de ovo (da primeira da linha).
  */
-export function soulgoldLearnDex(L, SG, TC = null) {
-  const dex = unboundLearnDex(L, SG, 'Pokémon SoulGold');
+export function expansionLearnDex(L, SG, TC = null) {
+  const dex = unboundLearnDex(L, SG, SG.game.name);
   if (!TC) return dex;
   const app = v => (typeof SG.moves[v] === 'number' ? SG.moves[v] : -v);
   dex.teach = 'item';

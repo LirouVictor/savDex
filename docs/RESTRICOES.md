@@ -12,8 +12,9 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **Save editado é save válido**: com EVs mudados por fora, os stats salvos ficam antigos. `checkQuetzal` (`src/parser/load.js`) aceita qualquer valor entre EV 0 e EV 255; a conta exata recusava save real.
 - **Ruby/Sapphire × Emerald**: `0xAC` da seção 0 pode ter valor também no Ruby/Sapphire. Usar só ele mostra o dinheiro errado.
 - **Espécie "só de aparência" no Quetzal**: não filtre por essa marca direto; use `quetzalListed`. Sem ele somem Koraidon, Miraidon, Maushold, Squawkabilly, Tatsugiri e Dudunsparce.
-- **ID interno × Dex Nacional no SoulGold**: `johto` (`src/data/soulgold.json`) lista números da **Dex Nacional**, e a posição em `species` é o ID interno. Compare com `row[2]`, nunca com o ID, e busque a espécie com `soulgoldSpecies`, não com `makeResolver`: já tirou 80 espécies do montador e deixou outras sem sprite.
+- **ID interno × Dex Nacional nos hacks do expansion** (SoulGold, Emerald Imperium, Journey): `dex` (`src/data/<jogo>.json`) lista números da **Dex Nacional**, e a posição em `species` é o ID interno. Compare com `row[2]`, nunca com o ID, e busque a espécie com `expansionSpecies`, não com `makeResolver`: já tirou 80 espécies do montador e deixou outras sem sprite.
 - **Espécie do 899 em diante não tem ID igual ao da Dex Nacional no Quetzal**: só existe na tabela da ROM (`Q.species`). Um laço de 1 a 898 deixou 30 evoluções, como Meowscarada, fora do "Onde capturar"; use `natDe` (`src/dex/hunt.js`).
+- **A versão do expansion não diz o formato do Pokémon**: o Journey usa um registro próprio de 68 bytes, e o Imperium grava num slot só de 28 setores. Hack novo da família precisa ser conferido campo a campo no jogo ([formatos/expansion.md](formatos/expansion.md)).
 - **IVs todos 31 são comuns** no Quetzal (item IV Max), e a assinatura de dois Pokémon pode coincidir. Pareie com `evolutionCheck`: sem ele, um Golisopod "evoluiu" para Goodra.
 
 ## Interface

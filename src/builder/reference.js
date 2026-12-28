@@ -20,17 +20,18 @@ import { gameSpecies } from './threats.js';
 import { normId, speciesIds } from './species-id.js';
 export { normId, speciesIds };
 import { WEATHER } from '../ai/strategy.js';
+import { EXPANSION_GAMES } from '../parser/expansion.js';
 
 /**
  * Formatos de referência de cada jogo (só Singles) e a geração das mecânicas de cada jogo. Cada jogo só recebe equipes da
- * geração dele (decisão do autor: equipe de outra geração usa golpes, habilidades e regras que o jogo não tem). Quetzal e
- * SoulGold são do pokeemerald-expansion, com as mecânicas da Gen 9 (Fairy, golpes e espécies até a Gen 9): Gen 9. Os
+ * geração dele (decisão do autor: equipe de outra geração usa golpes, habilidades e regras que o jogo não tem). Quetzal,
+ * SoulGold, Emerald Imperium e Journey são do pokeemerald-expansion, com as mecânicas da Gen 9 (Fairy, golpes e espécies até a Gen 9): Gen 9. Os
  * oficiais e o Unbound entram quando as tabelas da geração deles forem importadas (Gen 3: Emerald, FR/LG, R/S; Gen 4:
  * D/P, Pt, HG/SS; Gen 5: B/W, B2/W2; Unbound: Gen 8 National Dex).
  */
 const GEN9 = ['gen9nationaldex', 'gen9nationaldexubers', 'gen9ou', 'gen9uu', 'gen9ru', 'gen9nu', 'gen9pu'];
-const FORMATS = { quetzal: GEN9, soulgold: GEN9 };
-export const GAME_GEN = { quetzal: 9, soulgold: 9 };
+const FORMATS = { quetzal: GEN9, ...Object.fromEntries(Object.keys(EXPANSION_GAMES).map(id => [id, GEN9])) };
+export const GAME_GEN = Object.fromEntries(Object.keys(FORMATS).map(id => [id, 9]));
 export const refFormats = game => (game && FORMATS[game.id]) || [];
 
 // Pacotes à parte, carregados só ao montar equipes: as equipes de exemplo (refteams, `npm run refteams`) e as de finais de

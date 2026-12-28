@@ -4,21 +4,23 @@
 //     npm run texts-pt); em inglês, o do pokeemerald-expansion (move-text.json, ability-text.json), a base da hack; em espanhol, que
 //     nenhum dos dois tem, o do Showdown, com a nota de que a hack pode ter mudado o efeito;
 //   - os outros: o do Pokémon Showdown na geração do jogo (data/textos/, o mesmo da Dex geral). Nas hacks a nota avisa que
-//     o jogo pode ter mudado o efeito. As habilidades próprias do SoulGold vêm da ROM (soulgold-ability-text.json);
+//     o jogo pode ter mudado o efeito. As habilidades próprias dos hacks do expansion vêm da ROM (<jogo>-ability-text.json);
 //   - o que o Showdown não descreve cai no texto do Quetzal ou do expansion, com a nota.
 // Os nomes continuam em inglês.
 // Um elemento vira gatilho com data-tip="m:<id ou nome do golpe>" ou data-tip="a:<nome da habilidade>".
 
 import { t, getLang } from '../i18n.js';
 import { moveInfo } from '../parser/describe.js';
+import { HACKS } from '../parser/expansion.js';
+import { EXPANSION_PACKS } from '../data/expansion-pacotes.js';
 import { h } from 'preact';
 import { Balao } from '../pecas/Balao.jsx';
 import { montar } from '../pecas/montar.js';
 
 // O Unbound segue as regras da geração 8, a mesma das estatísticas dele (FORMATS em src/builder/smogon.js)
-const GERACAO = { emerald: 3, rs: 3, frlg: 3, dp: 4, pt: 4, hgss: 4, bw: 5, b2w2: 5, unbound: 8, soulgold: 9 };
-const HACKS = ['unbound', 'soulgold'];
-const podeTerMudado = game => HACKS.includes(game) || game === 'quetzal'; // o expansion, sim, é a base do Quetzal
+const GERACAO = { emerald: 3, rs: 3, frlg: 3, dp: 4, pt: 4, hgss: 4, bw: 5, b2w2: 5, unbound: 8 }; // os hacks do expansion seguem a 9, o padrão
+const SEM_TEXTO = HACKS.filter(h => h !== 'quetzal'); // hacks sem texto próprio dos golpes
+const podeTerMudado = game => HACKS.includes(game); // o expansion, sim, é a base do Quetzal
 /** O Quetzal tem texto próprio, menos em espanhol. */
 const usaShowdown = game => game !== 'quetzal' || getLang() === 'es';
 export const normName = s => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
@@ -30,7 +32,7 @@ const load = (key, imp) => {
 };
 const moveTexts = () => load('moves', () => import('../data/move-text.json'));
 const abilityTexts = () => load('abilities', () => import('../data/ability-text.json'));
-const soulgoldAbilities = () => load('sg', () => import('../data/soulgold-ability-text.json'));
+const romAbilities = game => load(`rom-${game}`, EXPANSION_PACKS[game].abilities);
 const movePt = () => load('moves-pt', () => import('../data/move-text-pt.json'));
 const abilityPt = () => load('abilities-pt', () => import('../data/ability-text-pt.json'));
 /** Último golpe da tradução que tem o mesmo ID no app (o 848 do Quetzal é o Nihil Light, próprio dele). */
@@ -67,13 +69,13 @@ export async function moveText(id, { game, T }) {
     if (text) return { text, note: game === 'quetzal' ? null : t('Texto do Pokémon Quetzal; neste jogo o golpe pode ser diferente.') };
   }
   const text = id > 0 && (game !== 'quetzal' || id <= PT_SAME_ID) ? (await moveTexts())[id] || null : null;
-  return { text, note: text && HACKS.includes(game) ? t('Texto do pokeemerald-expansion; este jogo pode ter mudado o golpe.') : null };
+  return { text, note: text && SEM_TEXTO.includes(game) ? t('Texto do pokeemerald-expansion; este jogo pode ter mudado o golpe.') : null };
 }
 
 /** Descrição de uma habilidade no jogo do save: { text, note, curto } (`curto` = a frase das listas). */
 export async function abilityText(name, { game }) {
   const k = normName(name), em = getLang();
-  const propria = game === 'soulgold' ? (await soulgoldAbilities())[k] : null;
+  const propria = EXPANSION_PACKS[game] ? (await romAbilities(game))[k] : null;
   if (propria && em === 'en') return { text: propria, note: null, curto: propria };
   if (usaShowdown(game)) {
     const x = await doShowdown('habilidades', name, game);
@@ -86,7 +88,7 @@ export async function abilityText(name, { game }) {
   if (pt) return { text: pt, note: game === 'quetzal' ? null : t('Texto do Pokémon Quetzal; neste jogo a habilidade pode ser diferente.'), curto: pt };
   if (propria) return { text: propria, note: null, curto: propria };
   const text = (await abilityTexts())[k] || null;
-  return { text, note: text && HACKS.includes(game) ? t('Texto do pokeemerald-expansion; este jogo pode ter mudado a habilidade.') : null, curto: text };
+  return { text, note: text && SEM_TEXTO.includes(game) ? t('Texto do pokeemerald-expansion; este jogo pode ter mudado a habilidade.') : null, curto: text };
 }
 
 const CATEGORY = ['Físico', 'Especial', 'Status'];

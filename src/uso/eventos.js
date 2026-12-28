@@ -1,7 +1,7 @@
 // O que a contagem de uso aceita. A mesma lista vale no aparelho (contar.js) e na função que recebe (functions/api/uso.js):
 // fora dela, nada é contado. Mudou a lista? Mude docs/USO.md e a Privacidade.
 
-const JOGOS = ['quetzal', 'unbound', 'soulgold', 'emerald', 'rs', 'frlg', 'dp', 'pt', 'hgss', 'bw', 'b2w2'];
+const JOGOS = ['quetzal', 'unbound', 'soulgold', 'imperium', 'journey', 'emerald', 'rs', 'frlg', 'dp', 'pt', 'hgss', 'bw', 'b2w2'];
 const FUNCOES = ['detalhe', 'pc', 'dex-pokemon', 'dex-golpes', 'dex-habilidades', 'falta', 'montar', 'ia', 'historico', 'salvar-equipe', 'imagem',
   'copiar-equipe', 'baixar-csv', 'baixar-txt', 'baixar-json', 'exemplo', 'funciona', 'conquistas', 'imagem-conquistas'];
 

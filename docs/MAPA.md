@@ -17,6 +17,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Tirar o embrulho de `.sps` e `.duc` | `src/parser/container.js` |
 | Ler o Quetzal | `src/parser/save.js` (cru), `src/parser/describe.js` (nomes) |
 | Ler Unbound / SoulGold | `src/parser/unbound.js` / `src/parser/soulgold.js` |
+| Ler Emerald Imperium e Journey; nomes e espécies de todo hack do expansion | `src/parser/expansion.js`; tabelas sob demanda, `src/data/expansion-pacotes.js` |
 | Ler Gen 3 oficial / DS | `src/parser/gen3.js` / `src/parser/nds.js` |
 | Stats, natureza, Hidden Power | `src/parser/stats.js`, `src/parser/natures.js` |
 | Texto dos jogos de GBA | `src/parser/charset.js` |

@@ -18,8 +18,8 @@ Site estático (só duas partes rodam num servidor: a que recebe os pedidos de j
 ## Fluxo típico: abrir um save
 
 1. `openBytes` em `src/main.js` recebe os bytes (seletor, arrastar, compartilhar ou cópia guardada) e chama `openSave` de `src/app.js`.
-2. `extraTables` descobre se é DS, Quetzal, Unbound ou SoulGold e carrega só a tabela daquele jogo.
-3. `loadSave` (`src/parser/load.js`) tira o embrulho do arquivo (`container.js`), identifica o formato e **confere a coerência antes de mostrar qualquer coisa**. A ordem de teste é: save state do DeSmuME (erro explicativo), DS, Quetzal, Unbound, Gen 3 oficial, SoulGold. Se nada bate, lança `SaveError`; nunca devolve dado parcial.
+2. `extraTables` descobre se é DS, Quetzal, Unbound ou hack do expansion (SoulGold, Emerald Imperium, Journey) e carrega só a tabela daquele jogo.
+3. `loadSave` (`src/parser/load.js`) tira o embrulho do arquivo (`container.js`), identifica o formato e **confere a coerência antes de mostrar qualquer coisa**. A ordem de teste é: save state do DeSmuME (erro explicativo), DS, Quetzal, Unbound, Emerald Imperium e Journey, Gen 3 oficial, SoulGold. Se nada bate, lança `SaveError`; nunca devolve dado parcial.
 4. O leitor do jogo lê os números crus e a função `describe*` dele os transforma no contrato abaixo.
 5. `render()` monta os blocos `#grp-summary`, `#grp-party`, `#grp-pc` e `#grp-dex`. O PC desenha uma caixa por vez.
 6. Se não for o exemplo, o save vai para o IndexedDB, é comparado com a versão anterior (`src/history/diff.js`) e as equipes salvas são localizadas nele.
@@ -28,20 +28,20 @@ O app só lê: nenhum caminho grava no arquivo do usuário.
 
 ## Contratos
 
-**Resultado de `loadSave`**: `{ data, T }`. `T` são as tabelas daquele jogo. `T.quetzal`, `T.unbound`, `T.soulgold` ou `T.nds` existe só no jogo correspondente, e é por eles que o resto do código decide o que muda.
+**Resultado de `loadSave`**: `{ data, T }`. `T` são as tabelas daquele jogo. `T.quetzal`, `T.unbound`, `T.expansion` ou `T.nds` existe só no jogo correspondente, e é por eles que o resto do código decide o que muda.
 
 **`data`**: `{ trainer, warnings, summary, party, pc: { currentBox, boxCount, capacity, boxes }, game }`.
 
 - `game.id` identifica o jogo (`quetzal`, `unbound`, `soulgold`…).
 - `summary` pode ter `playTime`, `money`, `badges` e `dex`. **Campo não lido não existe**: não preencha com zero.
 
-**Pokémon** (igual nos cinco leitores; a referência é `describe` em `src/parser/describe.js`): `location`, `boxIndex`, `slot`, `speciesId`, `species` (`name`, `form`, `showdown`, `types`, `baseStats`, `abilities`, `spriteId`…), `nickname`, `level`, `exp`, `nature`, `ability`, `item`, `ball`, `shiny`, `gender`, `moves`, `ivs`, `evs`, `stats`, `statsCalculated`, `hp`, `ot`, `pid`. O que o formato não guarda vem `null` (no PC do Quetzal não há PID nem OT).
+**Pokémon** (igual em todos os leitores; a referência é `describe` em `src/parser/describe.js`): `location`, `boxIndex`, `slot`, `speciesId`, `species` (`name`, `form`, `showdown`, `types`, `baseStats`, `abilities`, `spriteId`…), `nickname`, `level`, `exp`, `nature`, `ability`, `item`, `ball`, `shiny`, `gender`, `moves`, `ivs`, `evs`, `stats`, `statsCalculated`, `hp`, `ot`, `pid`. O que o formato não guarda vem `null` (no PC do Quetzal não há PID nem OT).
 
 **Confiança**: `CONFIRMED`, `PROBABLE` e `UNKNOWN`, exportadas por `describe.js`. A tela e as exportações mostram o que não é confirmado.
 
-**IDs**: `speciesId` é a numeração do jogo, não a Dex Nacional. Golpes usam os IDs do pokeemerald-expansion (`src/data/moves.json`); golpe próprio do Unbound ou do SoulGold tem ID negativo. Dados de um golpe saem sempre de `moveInfo`, que aplica os valores do jogo.
+**IDs**: `speciesId` é a numeração do jogo, não a Dex Nacional. Golpes usam os IDs do pokeemerald-expansion (`src/data/moves.json`); golpe próprio do Unbound ou dos hacks do expansion tem ID negativo. Dados de um golpe saem sempre de `moveInfo`, que aplica os valores do jogo.
 
-**Golpes que aprende e evoluções**: `loadDex` em `src/app.js` devolve o mesmo formato para todos os jogos. No Quetzal, no Unbound e no SoulGold vem da ROM; nos oficiais, do `dex.json`, e a tela marca como "provável".
+**Golpes que aprende e evoluções**: `loadDex` em `src/app.js` devolve o mesmo formato para todos os jogos. Nos hacks vem da ROM; nos oficiais, do `dex.json`, e a tela marca como "provável".
 
 **O mesmo Pokémon em dois saves**: `matchMons` em `src/history/diff.js`, usado pelo histórico e pelas equipes salvas. PID + OT onde existem; no Quetzal, uma assinatura (IVs, natureza, habilidade, bola, shiny, gênero).
 

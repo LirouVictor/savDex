@@ -6,6 +6,7 @@ import { provider } from './providers.js';
 import { refOf, freeAbilityMode, systemPrompt, localizedSchema, ANALYSIS_SCHEMA, BUILD_SCHEMA, REFINE_SCHEMA, analysisPrompt, buildPrompt, refinePrompt, buildPool, strategyLines, checkAnalysis, checkBuild, checkRefine } from './prompt.js';
 import { repairTeam } from './repair.js';
 import { t } from '../i18n.js';
+import { HACKS } from '../parser/expansion.js';
 
 export { Resposta, desenharConfirmacao } from './Telas.jsx';
 
@@ -34,7 +35,7 @@ export function prepareAi(kind, { all, T, game = null, note = '', dex = null, fr
   });
   // dex fica no preparo para o app conferir os golpes citados na resposta (na montagem, não vai no pedido)
   // Montagem do Quetzal/Unbound: a segunda etapa leva os golpes por nível dos 6 escolhidos
-  counts.learn2 = kind === 'build' && !!dex && !!game && ['quetzal', 'unbound', 'soulgold'].includes(game.id);
+  counts.learn2 = kind === 'build' && !!dex && !!game && HACKS.includes(game.id);
   const schema = kind === 'analyze' ? ANALYSIS_SCHEMA : BUILD_SCHEMA;
   return { kind, P, system, prompt, schema: localizedSchema(schema), all, T, dex, game, note: note.trim(), counts, free: mode };
 }

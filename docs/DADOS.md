@@ -19,6 +19,7 @@ Os JSON de `src/data/` são gerados por `tools/` e versionados; o build não ace
 | `python3 -I tools/quetzal-legend-rules.py` | `quetzal-legend-rules.json` | ROM do Quetzal Alpha 9 v1 |
 | `npm run unbound` | `unbound.json`, `unbound-learn.json` | ROM do Unbound e rede |
 | `npm run soulgold` | `soulgold.json`, `soulgold-learn.json`, `soulgold-teach.json`, `soulgold-ability-text.json` | ROM do SoulGold e rede |
+| `npm run expansion -- imperium` ou `journey` | `<jogo>.json`, `<jogo>-learn.json`, `<jogo>-teach.json`, `<jogo>-ability-text.json`; os números das formas ficam em `tools/expansion-forms.json` | ROM do jogo e rede |
 | `npm run smogon` | `smogon/` | rede (`www.smogon.com`) |
 | `node tools/build-spreads.mjs` | só `natures` e `spreads` nas tabelas de `smogon/`; reserva, com outro nível de corte | rede (GitHub) |
 | `npm run refteams` | `refteams/` | rede |
@@ -77,6 +78,7 @@ Ficam em `fixtures/`, só na máquina local. Sem o arquivo, o teste é pulado, e
 | `quetzal-cmp-old.sav`, `quetzal-cmp-new.sav` | duas versões do mesmo save, para o histórico |
 | `unbound-a.sav`, `unbound-b.sav`, `unbound-c.sav` | Unbound 2.1.1 (dois, valores no máximo) e 2.1.0 (11h48m) |
 | `soulgold-a.sav`, `soulgold-b.sav` | SoulGold 1.0.5, começo do jogo |
+| `imperium-a.sav`, `journey-b.sav` | Emerald Imperium 1.3.1 e Journey 1.0.5, gravados pelo jogo no emulador; no segundo, os Pokémon do PC foram postos por nós |
 | `emerald.sav`, `firered.sav`, `rs-a.sps`, `rs-b.sps` | Gen 3 oficial (`rs-a` é Sapphire, `rs-b` é Ruby) |
 | `dp.duc`, `dppt.duc`, `hgss.duc`, `bw.duc`, `b2w2.duc` | DS; `dppt` é Platinum, `b2w2` é Black 2 |
 

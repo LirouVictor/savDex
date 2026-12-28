@@ -5,7 +5,7 @@
 
 import { makeResolver, quetzalListed } from '../parser/describe.js';
 import { unboundSpecies } from '../parser/unbound.js';
-import { soulgoldSpecies } from '../parser/soulgold.js';
+import { expansionSpecies } from '../parser/expansion.js';
 import { gen3Species } from '../parser/gen3.js';
 import { ndsSpecies } from '../parser/nds.js';
 
@@ -32,11 +32,11 @@ export function pokedexEntries(T, game) {
     out.push({ id, form, nat: nat ?? null, species: sp });
   };
 
-  if (T.unbound || T.soulgold) {
-    const D = T.unbound || T.soulgold;
-    const of = T.unbound ? unboundSpecies : soulgoldSpecies;
+  if (T.unbound || T.expansion) {
+    const D = T.unbound || T.expansion;
+    const of = T.unbound ? unboundSpecies : expansionSpecies;
     // SoulGold: só as espécies da Pokédex de Johto do hack (lista de números da Dex Nacional) e as formas delas
-    const johto = T.soulgold ? new Set(D.johto) : null;
+    const johto = T.expansion ? new Set(D.dex) : null;
     // SoulGold: forma regional às vezes só no nome do Showdown (Raticate-Alola)
     const spOf = (row, id) => {
       const sp = of(id, D, T);

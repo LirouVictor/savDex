@@ -92,19 +92,32 @@ export function gen3Slots(dv) {
   });
 }
 
-/** Descriptografa um Pokémon (80 bytes) e confere o checksum. Devolve null se o espaço estiver vazio. */
-export function decodeBoxMon(u8, o) {
+/**
+ * Descriptografa os 48 bytes de um Pokémon de 80 bytes e põe os 4 blocos na ordem Growth (0), Attacks (12), EVs (24),
+ * Misc (36). Devolve null se o espaço estiver vazio. Serve também aos hacks que mantêm o registro (expansion.js).
+ */
+export function unpackMon(u8, o) {
   const dv = new DataView(u8.buffer, u8.byteOffset + o, 80);
   const pid = dv.getUint32(0, true), otId = dv.getUint32(4, true);
   if (!pid && !otId && !dv.getUint32(32, true)) return null;
   const key = (pid ^ otId) >>> 0;
-  const data = new DataView(new ArrayBuffer(48));
-  for (let k = 0; k < 48; k += 4) data.setUint32(k, (dv.getUint32(32 + k, true) ^ key) >>> 0, true);
-  let sum = 0;
-  for (let k = 0; k < 48; k += 2) sum = (sum + data.getUint16(k, true)) & 0xFFFF;
   const order = ORDERS[pid % 24];
-  const at = c => order.indexOf(c) * 12;
-  const G = at('G'), A = at('A'), E = at('E'), M = at('M');
+  const data = new DataView(new ArrayBuffer(48));
+  let sum = 0;
+  for (let k = 0; k < 48; k += 4) {
+    const v = (dv.getUint32(32 + k, true) ^ key) >>> 0;
+    sum = (sum + (v & 0xFFFF) + (v >>> 16)) & 0xFFFF;
+    data.setUint32('GAEM'.indexOf(order[Math.floor(k / 12)]) * 12 + (k % 12), v, true);
+  }
+  return { pid, otId, dv, data, checksumOk: sum === dv.getUint16(28, true) };
+}
+
+/** Descriptografa um Pokémon (80 bytes) e confere o checksum. Devolve null se o espaço estiver vazio. */
+export function decodeBoxMon(u8, o) {
+  const p = unpackMon(u8, o);
+  if (!p) return null;
+  const { pid, otId, data } = p;
+  const G = 0, A = 12, E = 24, M = 36;
   const speciesId = data.getUint16(G, true);
   if (!speciesId) return null;
   const origins = data.getUint16(M + 2, true);
@@ -113,7 +126,7 @@ export function decodeBoxMon(u8, o) {
   STAT_ORDER.forEach((k, j) => { evs[k] = data.getUint8(E + j); ivs[k] = (ivWord >>> (5 * j)) & 31; });
   return {
     pid, otId,
-    checksumOk: sum === dv.getUint16(28, true),
+    checksumOk: p.checksumOk,
     nickname: decodeText(u8, o + 8, 10),
     otName: decodeText(u8, o + 20, 7),
     flags: u8[o + 19],
