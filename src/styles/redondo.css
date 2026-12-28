@@ -147,4 +147,4 @@
 }
 @media (min-width: 768px) { :root[data-estilo="redondo"] .dia { border-radius: 34px; } }
 @media (min-width: 760px) and (max-width: 999px) { :root[data-estilo="redondo"] .dex-main .mon-hero.dex-palco { border-radius: 34px; } }
-@media (min-width: 900px) { :root[data-estilo="redondo"] .vs-foto { width: 172px; height: 172px; } }
+@container vs (min-width: 1060px) { :root[data-estilo="redondo"] .vs-foto { width: 172px; height: 172px; } }
