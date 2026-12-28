@@ -205,6 +205,7 @@ No Pixelado, cantos "mordidos" em degrau em tudo que se toca ou agrupa: janela, 
 - **Pokémon do save**: a mesma página do Pokémon da Dex. O anterior e o próximo são os da equipe, da caixa ou da busca de onde ele foi aberto, e as barras de stats têm IV e EV ao lado.
 - **Card da equipe** (`.ptile`): a faixa com a cor do tipo começa no pé do sprite, e nome, nível, tipos e HP ficam dentro dela.
 - **Equipe**: a do save, as salvas, as do montador e as da IA usam o mesmo card (`EquipeEmBlocos`, em `src/save/pecas.jsx`), três por linha no celular, com a função embaixo quando há. Tocar num membro abre a página do Pokémon, com os vizinhos da equipe dos lados.
+- **Imagem da equipe** (`src/ui/team-image.js`): para compartilhar, lida no celular. Um Pokémon por linha: sprite sobre a cor clara do tipo, dados no meio e golpes numa coluna, com o nome inteiro. Segue o estilo escolhido, sempre no tema claro.
 - **Lista de Pokémon do save** (O que mudou, trocas): a mesma linha do PC (`LinhaDoSave`).
 - **Apagar**: botão comum com o texto na cor de perigo. Equipe e histórico pedem confirmação antes.
 - **Janela** (`.win`): fundo `win`, borda em degrau, título sem enfeite. A variante `.solta` não tem fundo, para conteúdo que já é cartão.

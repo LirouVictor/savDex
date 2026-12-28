@@ -100,7 +100,7 @@ export async function imagemDasConquistas(d, c) {
     ctx.globalAlpha = 1;
   });
 
-  const fim = ALTURA - RODAPE / 2 - 4, frase = t('Feito com savDex · savdex.pages.dev');
+  const fim = ALTURA - RODAPE / 2 - 4, frase = `${t('Feito com')} savDex · savdex.pages.dev`;
   ctx.font = E.sub; ctx.fillStyle = COR.apagado; ctx.textBaseline = 'middle';
   ctx.fillText(frase, W / 2 + 30, fim);
   if (logo) { ctx.imageSmoothingEnabled = true; ctx.drawImage(logo, W / 2 + 30 - ctx.measureText(frase).width / 2 - 66, fim - 26, 52, 52); }
