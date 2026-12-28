@@ -79,10 +79,11 @@ export function obtainable(Q, spOf) {
   return out;
 }
 
-/** O mapa de uma região: o endereço da imagem, o tamanho e onde fica cada lugar nela (índices de W.places), em %. */
+/** O mapa de uma região: o endereço da imagem, o tamanho e onde fica cada lugar nela (índices de W.places), em %.
+ * Lugar em 0,0 não tem posição na tabela do jogo (Marine Cave, Terra Cave e as ilhas de evento): pino null. */
 export function mapaDe(region, places) {
   const [w, h] = W.meta.maps[region], { x: ox, y: oy, cell } = W.meta.grid, por = (v, total) => `${(v * cell / total * 100).toFixed(2)}%`;
-  return { src: MAP_URL[region], w, h, pinos: places.map(p => { const [, , , x, y, pw, ph] = W.places[p]; return { left: por(x + ox, w), top: por(y + oy, h), width: por(pw, w), height: por(ph, h) }; }) };
+  return { src: MAP_URL[region], w, h, pinos: places.map(p => { const [, , , x, y, pw, ph] = W.places[p]; return !x && !y ? null : { left: por(x + ox, w), top: por(y + oy, h), width: por(pw, w), height: por(ph, h) }; }) };
 }
 
 /** Chave de uma entrada da Pokédex para `obtainable` (a mesma em view.js). */

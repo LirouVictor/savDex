@@ -783,6 +783,7 @@ img.ico { object-view-box: inset(12px 4px 0 4px); }
 .wild-pin { position: absolute; box-shadow: inset 0 0 0 2px #ff2d75, 0 0 0 1px #fff; background: rgb(255 45 117 / .25); pointer-events: none; }
 .wild-region.focus .wild-pin:not(.on) { opacity: .25; }
 .wild-pin.on { background: rgb(255 45 117 / .55); box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #ff2d75; }
+.wild-fora { position: absolute; inset: auto 0 0; margin: 0; padding: 6px 10px; text-align: center; font-size: .82rem; color: var(--ink); background: var(--win); }
 .wild-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
 .wild-place { display: grid; gap: 1px; width: 100%; min-height: 44px; padding: 5px 10px; text-align: left; font: inherit; color: var(--ink); background: var(--win-2); border: 0; box-shadow: inset 4px 0 0 #ff2d75; cursor: pointer; }
 .wild-place b { font-size: .9rem; }
@@ -1058,18 +1059,6 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 
 /* Pokédex: o que falta (janela aberta pelo bloco da Pokédex) */
 .sum-falta { width: calc(100% - 6px); margin-top: 16px; }
-.dex-sheet { --hi: var(--minus); }
-.dex-sheet .sheet-bar { justify-content: space-between; }
-.dex-sheet .sheet-bar h2 { font-size: 1rem; margin: 0; }
-.dex-count { margin: 10px 0 4px; color: var(--muted); }
-.dex-count b { font-family: var(--pixel); color: var(--ink); }
-.dex-done { font: 700 1rem var(--pixel); color: var(--ok-t); }
-.dex-filters, .dex-gens { display: flex; gap: 6px; margin: 10px 0 0; }
-.dex-filters { flex-wrap: wrap; }
-/* Gerações numa linha só, rolando para o lado */
-.dex-gens { overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-.dex-filters .btn, .dex-gens .btn { flex: none; width: auto; min-height: 40px; padding: 4px 10px; font-size: .69rem; white-space: nowrap; }
-.dex-filters small, .dex-gens small { opacity: .75; }
 /* As equipes do montador numa lista, uma por linha (sem rolar para o lado): colocação, plano · formato e a nota */
 .builder-head { margin: 4px 0 8px; }
 .builder-head .btn { margin-left: 4px; }
@@ -1120,34 +1109,8 @@ select option { background: var(--win); color: var(--ink); font: 1rem var(--body
 .builder-more .btn { line-height: 1.5; }
 .ai-fold { margin-top: 14px; }
 .ai-fold > summary small { margin-left: auto; font: .69rem var(--pixel); opacity: .8; text-transform: none; }
-.dex-grid { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
-.dex-grid > li { display: flex; min-width: 0; }
-.dex-mon { width: 100%; border: 0; color: var(--ink); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 4px 4px 6px; text-align: center; background: var(--win-2); clip-path: var(--degrau-p); }
-.dex-mon img { width: 68px; height: 44px; object-fit: contain; }
-.dex-mon img.ico { object-view-box: inset(12px 4px 0 4px); }
-.dex-no { font: .69rem var(--pixel); color: var(--muted); }
-.dex-name { font-size: .8rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.dex-tag { margin-top: 2px; padding: 0 5px; font-size: .69rem; line-height: 1.5; overflow-wrap: anywhere; }
-.dex-seen { color: var(--muted); box-shadow: inset 0 0 0 1px var(--muted); }
-.dex-evo { color: var(--accent-ink); background: var(--accent); }
-.dex-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 12px; }
-.dex-modes .btn { min-height: 40px; font-size: .72rem; }
-.dex-modes .btn[aria-pressed="true"] { --b: var(--accent); color: var(--accent-ink); }
-.hunt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.hunt-region .wild-map { position: sticky; top: 38px; z-index: 1; width: min(100%, 44dvh); }
-.hunt-list { margin-top: 8px; }
-.hunt-place > summary { grid-template-columns: 1fr auto; align-items: baseline; list-style: none; }
-.hunt-place > summary::-webkit-details-marker { display: none; }
-.hunt-place > summary b::before, .cmp-same > summary::before { content: ""; flex: none; display: inline-block; width: 8px; height: 12px; margin-right: 8px; background: currentColor; clip-path: var(--seta); vertical-align: -1px; }
-.hunt-place[open] > summary b::before, .cmp-same[open] > summary::before { transform: rotate(90deg); }
-.hunt-mons { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
-.hunt-mon { width: 100%; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 0; text-align: left; font: inherit; color: var(--ink); background: var(--win-2); box-shadow: inset 0 0 0 2px var(--hi); cursor: pointer; }
-.hunt-mon img { flex: none; width: 56px; height: 44px; object-fit: contain; }
-.hunt-mon img.ico { object-view-box: inset(12px 4px 0 4px); }
-.hunt-txt { display: grid; gap: 1px; min-width: 0; }
-.hunt-txt b { font-size: .88rem; overflow-wrap: anywhere; }
-.hunt-via { font-size: .78rem; font-weight: 700; }
-.hunt-txt .dex-tag { justify-self: start; }
+.cmp-same > summary::before { content: ""; flex: none; display: inline-block; width: 8px; height: 12px; margin-right: 8px; background: currentColor; clip-path: var(--seta); vertical-align: -1px; }
+.cmp-same[open] > summary::before { transform: rotate(90deg); }
 /* Montador: as contas detalhadas da equipe, recolhidas no fim */
 
 /* Golpedex e Dex de habilidades: o mesmo visual da Pokédex (lista densa, detalhe com chips e abas) */
@@ -1494,7 +1457,7 @@ body.dex-mode #out > .grp:not(#grp-dex), body.dex-mode #saved-note { display: no
 .search-form select.pdx-qchip { flex: none; width: auto; min-height: 44px; font: .69rem var(--pixel); background-color: var(--ctl); box-shadow: none; }
 :is(.search-form input, .search-form select, .box-nav select, #ai-key, .ai-input):focus-visible { outline-offset: -4px; } /* o recorte esconde o contorno de fora */
 .sp-chip { clip-path: var(--degrau-p); }
-:is(.dex-mon, .pdx-qchip, .sp-chip):focus-visible { outline-offset: -5px; }
+:is(.pdx-qchip, .sp-chip):focus-visible { outline-offset: -5px; }
 /* O recorte do cartão de dentro cobriria o contorno do link: o foco vai por cima dos dois */
 .evo-node:focus-visible { position: relative; outline: 0; }
 .evo-node:focus-visible::after { content: ''; position: absolute; inset: 5px; border: 3px solid var(--accent-t); border-radius: inherit; }
@@ -1664,3 +1627,67 @@ html { -webkit-tap-highlight-color: transparent; }
 .off { display: grid; justify-items: start; gap: 10px; }
 .off > * { margin: 0; }
 .off-barra { width: 100%; height: 14px; accent-color: var(--accent); }
+
+/* O que falta (`#dex-falta`): tela da área Dex, sem as abas dela */
+#grp-dex:has(#falta-win[open]) .dex-head { display: none; }
+.falta { display: grid; gap: 12px; }
+.falta > * { min-width: 0; margin: 0; }
+.falta-barra { display: flex; align-items: center; gap: 12px; }
+.falta-barra h2 { margin: 0; font: 1.15rem/1.2 var(--pixel); text-transform: uppercase; }
+.falta-barra .btn { --b: var(--win); background: var(--win); }
+.falta-fim { font: 700 1rem var(--pixel); color: var(--ok-t); }
+.falta-prog { display: grid; gap: 10px; padding: 14px 16px; background: var(--win); clip-path: var(--degrau); }
+.falta-tot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.falta-tot p { margin: 0; color: var(--muted); }
+.falta-tot b { font: 1.6rem/1 var(--pixel); color: var(--ink); }
+.falta-prog .sum-bar { --c: var(--accent-t); flex: none; width: 100%; height: 12px; }
+.falta-gens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.falta-gens button {
+  min-height: 48px; padding: 7px 9px 8px; border: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 4px; align-items: baseline; text-align: left;
+  background: var(--win-2); color: var(--ink); clip-path: var(--degrau-p); cursor: pointer; font: .69rem/1 var(--pixel); text-transform: uppercase;
+}
+.falta-gens span { white-space: nowrap; }
+@media (max-width: 380px) { .falta-gens button { padding-inline: 6px; gap: 6px 2px; letter-spacing: 0; } }
+.falta-gens small { font: .78rem/1 var(--body); color: var(--muted); }
+.falta-gens button > i { grid-column: 1 / -1; height: 6px; background: var(--bar); overflow: hidden; }
+.falta-gens i > i { display: block; height: 100%; background: var(--accent-t); }
+.falta-gens [aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.falta-gens [aria-pressed="true"] small { color: inherit; }
+.falta-gens [aria-pressed="true"] > i { background: color-mix(in srgb, var(--accent-ink) 30%, transparent); }
+.falta-gens [aria-pressed="true"] > i > i { background: var(--accent-ink); }
+.falta-gens button:focus-visible, .falta-lug:focus-visible { outline: 3px solid var(--accent-t); outline-offset: -5px; }
+.falta .bt-tabs.pdx-tabs { position: static; margin: 0; }
+.falta .pdx-pane:not([hidden]) { display: grid; gap: 12px; }
+.falta .pdx-pane > *, .falta .results { min-width: 0; margin: 0; }
+.falta-grupo { display: grid; gap: 8px; }
+.falta-grupo h3 { margin: 4px 0 0; font: .85rem var(--pixel); text-transform: uppercase; }
+.falta-grupo .hint { margin: 0; }
+.falta-card .r-main { display: grid; gap: 4px; overflow: visible; }
+.falta-topo { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.falta-card .falta-topo .pdx-sub { margin: 0; }
+.falta-card .r-main b { line-height: 1.1; }
+.falta-como { display: flex; align-items: center; gap: 6px; font-size: .86rem; line-height: 1.2; }
+.falta-como > span { min-width: 0; }
+.falta-como img { flex: none; width: 32px; height: 32px; }
+.falta-como img.ico { object-view-box: inset(24px 18px 0 18px); }
+.falta-onde { display: grid; font-size: .86rem; line-height: 1.25; }
+.falta .wild-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+.falta .wild-tabs .btn { flex: none; min-height: 44px; }
+.falta-lugar { display: grid; gap: 12px; }
+.falta-lugar .wild-map { position: sticky; top: calc(var(--dex-top) + 4px); z-index: 1; width: min(100%, 44dvh); margin: 0 auto; }
+.falta-lugares { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.falta-lugares .results { margin-top: 6px; }
+.falta-lug {
+  width: 100%; min-height: 44px; padding: 6px 14px; border: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--win); color: var(--ink); font: inherit; text-align: left; clip-path: var(--degrau); cursor: pointer;
+}
+.falta-lug > span { font: .75rem var(--pixel); color: var(--muted); }
+.falta-lug[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); }
+.falta-lug[aria-expanded="true"] > span { color: inherit; }
+@media (min-width: 1000px) {
+  .falta-gens { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .falta .bt-tabs.pdx-tabs { width: 480px; }
+  .falta .wild-tabs { flex-wrap: wrap; margin-right: 0; padding-right: 0; }
+  .falta-lugar { grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
+  .falta-lugar .wild-map { width: 100%; top: calc(var(--dex-top) + 12px); }
+}

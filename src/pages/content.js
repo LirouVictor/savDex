@@ -6,6 +6,18 @@ export const UPDATED = '2026-12-27';
 /** Novidades, da mais nova para a mais antiga. A data da primeira fica também em latest.js. */
 export const NEWS = [
   {
+    date: '2026-12-28',
+    pt: [
+      'O que falta, na Pokédex do save: agora é uma tela própria. Mostra o progresso de cada geração, quem do seu save já pode evoluir e quantos níveis faltam aos outros, e, no Quetzal, o melhor lugar para capturar cada um, com busca e filtros. Trinta evoluções, como Meowscarada, Kingambit e Tinkaton, apareciam como se não existissem no Quetzal; foi corrigido.',
+    ],
+    en: [
+      'What’s missing, in the save’s Pokédex: it now has its own screen. It shows the progress of each generation, who in your save can already evolve and how many levels the others need, and, in Quetzal, the best place to catch each one, with search and filters. Thirty evolutions, such as Meowscarada, Kingambit and Tinkaton, were shown as if they weren’t in Quetzal; that is fixed.',
+    ],
+    es: [
+      'Lo que falta, en la Pokédex de la partida: ahora tiene su propia pantalla. Muestra el progreso de cada generación, quién de tu partida ya puede evolucionar y cuántos niveles les faltan a los demás, y, en Quetzal, el mejor lugar para capturar a cada uno, con búsqueda y filtros. Treinta evoluciones, como Meowscarada, Kingambit y Tinkaton, aparecían como si no existieran en Quetzal; está corregido.',
+    ],
+  },
+  {
     date: '2026-12-27',
     pt: [
       'Imagem da equipe: desenho novo, com um Pokémon por linha na cor do tipo, letras maiores, nomes de golpe inteiros e as insígnias do jogo. Sai no estilo que você usa no site, Pixelado ou Arredondado, e com o dobro da resolução.',
