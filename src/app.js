@@ -1,6 +1,7 @@
 // Carregado sob demanda quando o usuário abre um save (parser + tabelas + renderização).
 
-import { loadSave, isQuetzal, isUnbound, isNds, isSoulGold } from './parser/index.js';
+import { loadSave, isQuetzal, isUnbound, isNds, expansionId, HACKS } from './parser/index.js';
+import { EXPANSION_PACKS } from './data/expansion-pacotes.js';
 import { h } from 'preact';
 import BASE from './data/tables.js';
 import G3 from './data/gen3.json';
@@ -46,7 +47,7 @@ export async function openSave(buffer, fileName, opts = {}) {
   const all = [...data.party, ...data.pc.boxes.flatMap(b => b.slots)];
   // persist = save do usuário (não o de exemplo): guarda o histórico e permite salvar equipes
   state = { data, fileName, all, persist: !!opts.history, key: saveKey(data), buffer, original: data, mudancas: null, arquivo: opts.arquivo || null };
-  state.podeEditar = isQuetzal(buffer) && !unwrap(buffer).container;
+  state.podeEditar = data.game.id === 'quetzal' && !unwrap(buffer).container;
   render();
   if (opts.history) {
     setupHistory(buffer).catch(e => console.error(e));
@@ -99,11 +100,11 @@ export async function esquecer() {
 export async function conferirSave(buffer) {
   const { data } = loadSave(buffer, BASE, G3, ...(await extraTables(buffer)));
   // Save de hack com o formato de um jogo oficial abre como ele: a tela não pode garantir que os nomes batem
-  return { jogo: data.game.name, equipe: data.party.length, hack: ['quetzal', 'unbound', 'soulgold'].includes(data.game.id) };
+  return { jogo: data.game.name, equipe: data.party.length, hack: HACKS.includes(data.game.id) };
 }
 
-/** Tabelas de jogos que só alguns saves usam, carregadas sob demanda: [Unbound, DS, Quetzal, SoulGold]. */
-let unboundTables = null, ndsTables = null, quetzalTables = null, soulgoldTables = null;
+/** Tabelas de jogos que só alguns saves usam, carregadas sob demanda: [Unbound, DS, Quetzal, hack do expansion]. */
+let unboundTables = null, ndsTables = null, quetzalTables = null;
 async function extraTables(buffer) {
   if (isUnbound(buffer)) {
     if (!unboundTables) unboundTables = (await import('./data/unbound.json')).default;
@@ -118,10 +119,8 @@ async function extraTables(buffer) {
     if (!quetzalTables) quetzalTables = (await import('./data/quetzal.json')).default;
     return [null, null, quetzalTables];
   }
-  if (isSoulGold(buffer)) {
-    if (!soulgoldTables) soulgoldTables = (await import('./data/soulgold.json')).default;
-    return [null, null, null, soulgoldTables];
-  }
+  const hack = expansionId(buffer);
+  if (hack) return [null, null, null, (await EXPANSION_PACKS[hack].tables()).default];
   return [null, null, null];
 }
 
@@ -300,7 +299,7 @@ const DEX_LISTS = {
   [FALTA]: {
     fail: () => t('Não consegui abrir o que falta na Pokédex.'),
     draw: async () => {
-      const { data } = state, tabelas = T, oficial = !T.quetzal && !T.unbound && !T.soulgold;
+      const { data } = state, tabelas = T, oficial = !T.quetzal && !T.unbound && !T.expansion;
       // Nos jogos oficiais, também o dex.json, pelas evoluções
       const [F, pd, dex] = await Promise.all([import('./dex/Falta.jsx'), pokedexState(), oficial ? import('./data/dex.json').then(m => m.default) : null]);
       return el => F.desenharFalta(el, {
@@ -348,7 +347,7 @@ function showSheet(dlg, opener) {
 
 /** A entrada da Pokédex de um estágio da linha evolutiva (`nums` = números do jogo, ou da PokeAPI nos oficiais). */
 function evoEntry(pd, nums) {
-  const rom = !!(T.quetzal || T.unbound || T.soulgold);
+  const rom = !!(T.quetzal || T.unbound || T.expansion);
   for (const n of nums) {
     const e = rom ? pd.entries.find(x => x.id === n) : pd.entries.find(x => (x.species.dexId || (!x.species.form && x.nat)) === n);
     if (e) return e;
@@ -698,23 +697,23 @@ function openDetail(m, opener, vizinhos = []) {
 }
 
 // Linha evolutiva e golpes por nível: dados carregados na primeira vez que um detalhe é aberto
-// Quetzal, Unbound e SoulGold: golpes por nível da ROM (quetzal-learn.json / unbound-learn.json /
-// soulgold-learn.json) no lugar do dex.json; a evolução vem de T.quetzal / T.unbound / T.soulgold.
-// No Quetzal, também os golpes por tutor e de ovo (quetzal-teach.json); no SoulGold, por TM/HM, tutor e ovo (soulgold-teach.json)
+// Quetzal, Unbound e hacks do expansion: golpes por nível da ROM (quetzal-learn.json / unbound-learn.json /
+// EXPANSION_PACKS) no lugar do dex.json; a evolução vem de T.quetzal / T.unbound / T.expansion.
+// No Quetzal, também os golpes por tutor e de ovo (quetzal-teach.json); nos do expansion, por TM/HM, tutor e ovo
 const dexCache = {};
-const ROM_LEARN = ['quetzal', 'unbound', 'soulgold']; // jogos com golpes por nível da ROM (também usados pela IA)
-const dexKey = () => (T.quetzal ? 'quetzal' : T.unbound ? 'unbound' : T.soulgold ? 'soulgold' : 'dex');
+const ROM_LEARN = HACKS; // jogos com golpes por nível da ROM (também usados pela IA)
+const dexKey = () => (T.quetzal ? 'quetzal' : T.unbound ? 'unbound' : T.expansion ? T.expansion.game.id : 'dex');
 function loadDex() {
-  const key = dexKey();
+  const key = dexKey(), pack = EXPANSION_PACKS[key];
   if (!dexCache[key]) {
     const data = key === 'quetzal' ? import('./data/quetzal-learn.json') : key === 'unbound' ? import('./data/unbound-learn.json')
-      : key === 'soulgold' ? import('./data/soulgold-learn.json') : import('./data/dex.json');
-    // Quetzal: também os golpes por tutor (menu NOVO MOV. do jogo) e de ovo (quetzal-teach.json); SoulGold: TM/HM, tutor e ovo
-    const teach = key === 'quetzal' ? import('./data/quetzal-teach.json') : key === 'soulgold' ? import('./data/soulgold-teach.json') : null;
+      : pack ? pack.learn() : import('./data/dex.json');
+    // Quetzal: também os golpes por tutor (menu NOVO MOV. do jogo) e de ovo (quetzal-teach.json); expansion: TM/HM, tutor e ovo
+    const teach = key === 'quetzal' ? import('./data/quetzal-teach.json') : pack ? pack.teach() : null;
     dexCache[key] = Promise.all([data, import('./pokedex/Aprende.jsx'), teach]).then(([d, ui, tc]) => ({
       ...ui, // as peças que desenham (Evolucao, GolpesQueAprende)
       dex: key === 'quetzal' ? ui.quetzalLearnDex(d.default, tc && tc.default) : key === 'unbound' ? ui.unboundLearnDex(d.default, T.unbound)
-        : key === 'soulgold' ? ui.soulgoldLearnDex(d.default, T.soulgold, tc && tc.default) : d.default,
+        : pack ? ui.expansionLearnDex(d.default, T.expansion, tc && tc.default) : d.default,
     })).catch(e => { delete dexCache[key]; throw e; });
   }
   return dexCache[key];

@@ -2,7 +2,7 @@ import { describe as suite, it, expect, beforeAll } from 'vitest';
 import { h } from 'preact';
 import desenhar from 'preact-render-to-string';
 import { existsSync, readFileSync } from 'node:fs';
-import { loadSave, isSoulGold } from '../src/parser/load.js';
+import { loadSave, expansionId } from '../src/parser/load.js';
 import { calcStats } from '../src/parser/stats.js';
 import { moveInfo } from '../src/parser/describe.js';
 import { makeSoulGoldSave } from './helpers/make-soulgold.js';
@@ -13,11 +13,11 @@ import SG from '../src/data/soulgold.json';
 import SGL from '../src/data/soulgold-learn.json';
 import SGT from '../src/data/soulgold-teach.json';
 import { prepareBuild, movesetMode } from '../src/builder/build.js';
-import { soulgoldChain, soulgoldEvoMethod } from '../src/ui/evo-rom.js';
-import { soulgoldLearnDex } from '../src/ui/dex.js';
+import { expansionChain, expansionEvoMethod } from '../src/ui/evo-rom.js';
+import { expansionLearnDex } from '../src/ui/dex.js';
 import { Evolucao, GolpesQueAprende } from '../src/pokedex/Aprende.jsx';
 import { learnLines, levelMoveNames } from '../src/ai/prompt.js';
-import { soulgoldSpecies } from '../src/parser/soulgold.js';
+import { EXPANSION_GAMES, expansionSpecies } from '../src/parser/expansion.js';
 
 const evolutionHtml = (m, dex, T) => desenhar(h(Evolucao, { m, dex, T }));
 const learnsetHtml = (m, dex, T, abrir) => desenhar(h(GolpesQueAprende, { m, dex, T, abrir }));
@@ -43,9 +43,9 @@ suite('SoulGold: tabelas da ROM', () => {
     expect(SG.items[1]).toBe('Poké Ball');
   });
   it('Pokédex de Johto: 702 espécies, Froakie é o 473', () => {
-    expect(SG.johto).toHaveLength(702);
-    expect(SG.johto[472]).toBe(656);
-    expect(SG.johto[15]).toBe(16); // Pidgey
+    expect(SG.dex).toHaveLength(702);
+    expect(SG.dex[472]).toBe(656);
+    expect(SG.dex[15]).toBe(16); // Pidgey
   });
 });
 
@@ -53,10 +53,10 @@ suite('SoulGold: tabelas da ROM', () => {
 // macho, Froakie 16/36) e o "Relearn" do resumo de um Froakie levado ao Nv. 100 numa cópia do save (os golpes por
 // nível da tabela, menos os 4 que ele já sabe).
 suite('SoulGold: evoluções e golpes por nível da ROM', () => {
-  const TS = { ...T, soulgold: SG };
-  const how = (from, to) => soulgoldChain(sid(from), TS).filter(n => soulgoldSpecies(n[0], SG, TS).name === to).map(n => n[2]).join(' | ');
+  const TS = { ...T, expansion: { ...SG, game: EXPANSION_GAMES.soulgold } };
+  const how = (from, to) => expansionChain(sid(from), TS).filter(n => expansionSpecies(n[0], SG, TS).name === to).map(n => n[2]).join(' | ');
   it('linha evolutiva com os métodos e as condições do jogo', () => {
-    expect(soulgoldChain(sid('Pidgey'), TS).map(n => SG.species[n[0]][0])).toEqual(['Pidgey', 'Pidgeotto', 'Pidgeot']);
+    expect(expansionChain(sid('Pidgey'), TS).map(n => SG.species[n[0]][0])).toEqual(['Pidgey', 'Pidgeotto', 'Pidgeot']);
     expect(how('Pidgey', 'Pidgeot')).toBe('Nv. 32');
     expect(how('Hoppip', 'Jumpluff')).toBe('Nv. 27');
     expect(how('Froakie', 'Greninja')).toBe('Nv. 36');
@@ -68,11 +68,11 @@ suite('SoulGold: evoluções e golpes por nível da ROM', () => {
   });
   it('espécie que o hack tirou aparece pelo número, sem inventar o nome', () => {
     const [evo] = SG.evolutions[sid('Mantyke')];
-    expect(soulgoldEvoMethod(evo, TS)).toBe('Subir de nível, com uma espécie que não existe no SoulGold (nº 223) na equipe');
+    expect(expansionEvoMethod(evo, TS)).toBe('Subir de nível, com uma espécie que não existe no SoulGold (nº 223) na equipe');
   });
   it('no detalhe: evolução e golpes do jogo, sem o "provável"', () => {
-    const dex = soulgoldLearnDex(SGL, SG);
-    const m = { speciesId: sid('Froakie'), level: 9, species: soulgoldSpecies(sid('Froakie'), SG, TS), moves: [] };
+    const dex = expansionLearnDex(SGL, TS.expansion);
+    const m = { speciesId: sid('Froakie'), level: 9, species: expansionSpecies(sid('Froakie'), SG, TS), moves: [] };
     expect(levelMoveNames(m, dex, TS).slice(0, 7)).toEqual(['Pound', 'Growl', 'Bubble', 'Water Gun', 'Quick Attack', 'Lick', 'Water Pulse']);
     const html = evolutionHtml(m, dex, TS) + learnsetHtml(m, dex, TS);
     expect(html).toContain('Métodos do próprio SoulGold');
@@ -82,7 +82,7 @@ suite('SoulGold: evoluções e golpes por nível da ROM', () => {
     expect(lines[1]).toBe('Aprende por nível (tabela do próprio jogo):');
   });
   it('golpes de TM/HM, tutor e ovo da ROM: no detalhe, com o número do TM', () => {
-    const dex = soulgoldLearnDex(SGL, SG, SGT);
+    const dex = expansionLearnDex(SGL, TS.expansion, SGT);
     expect(dex.teach).toBe('item');
     const app = name => { const id = sgMove(name); return typeof SG.moves[id] === 'number' ? SG.moves[id] : -id; };
     const id = sid('Froakie');
@@ -91,7 +91,7 @@ suite('SoulGold: evoluções e golpes por nível da ROM', () => {
     expect(dex.tm[app('Work Up')]).toBe('TM01');
     expect(dex.tm[app('Hydro Pump')]).toBeUndefined(); // só tutor
     expect(dex.egg[sid('Greninja')]).toEqual(dex.egg[id]); // a evolução herda a lista da primeira da linha
-    const m = { speciesId: id, level: 9, species: soulgoldSpecies(id, SG, TS), moves: [] };
+    const m = { speciesId: id, level: 9, species: expansionSpecies(id, SG, TS), moves: [] };
     const html = learnsetHtml(m, dex, TS);
     const tm = html.slice(html.indexOf('Golpes por TM/HM'), html.indexOf('Golpes por tutor'));
     expect(tm).toContain('Ice Beam');
@@ -102,11 +102,11 @@ suite('SoulGold: evoluções e golpes por nível da ROM', () => {
     expect(html).not.toContain('NOVO MOV.');
   });
   it('montador: moveset com os golpes de TM (é preciso o item: custam mais que os do menu do Quetzal)', () => {
-    const dex = soulgoldLearnDex(SGL, SG, SGT);
+    const dex = expansionLearnDex(SGL, TS.expansion, SGT);
     expect(movesetMode(dex)).toBe(true);
-    expect(movesetMode(soulgoldLearnDex(SGL, SG))).toBe(false);
+    expect(movesetMode(expansionLearnDex(SGL, TS.expansion))).toBe(false);
     const id = sid('Greninja');
-    const m = { speciesId: id, level: 40, exp: 0, species: soulgoldSpecies(id, SG, TS), moves: [{ name: 'Water Gun', type: 'water', power: 40, category: 'special', accuracy: 100 }],
+    const m = { speciesId: id, level: 40, exp: 0, species: expansionSpecies(id, SG, TS), moves: [{ name: 'Water Gun', type: 'water', power: 40, category: 'special', accuracy: 100 }],
       ability: { name: 'Torrent', num: 0 }, ivs: [31, 31, 31, 31, 31, 31], evs: [0, 0, 0, 0, 0, 0], nature: { name: 'Timid' }, location: 'party', slot: 1 };
     const [e] = prepareBuild([m], TS, { dex }).pool;
     expect(e.set).toHaveLength(4);
@@ -132,8 +132,8 @@ suite('SoulGold: leitura', () => {
   });
 
   it('identifica o SoulGold (e o Emerald continua Emerald)', () => {
-    expect(isSoulGold(save)).toBe(true);
-    expect(isSoulGold(makeGen3Save({ trainer, game: 'emerald', party: [] }))).toBe(false);
+    expect(expansionId(save)).toBe('soulgold');
+    expect(expansionId(makeGen3Save({ trainer, game: 'emerald', party: [] }))).toBe(null);
   });
 
   it('treinador, resumo e equipe sem criptografia', () => {

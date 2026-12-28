@@ -287,7 +287,7 @@ const itemCache = new WeakMap();
 function gameItems(T) {
   if (itemCache.has(T)) return itemCache.get(T);
   const out = new Map();
-  for (const it of (T.quetzal && T.quetzal.items) || (T.soulgold && T.soulgold.items) || []) { const n = Array.isArray(it) ? it[0] : it; if (typeof n === 'string') out.set(toId(n), n); }
+  for (const it of (T.quetzal && T.quetzal.items) || (T.expansion && T.expansion.items) || []) { const n = Array.isArray(it) ? it[0] : it; if (typeof n === 'string') out.set(toId(n), n); }
   itemCache.set(T, out);
   return out;
 }

@@ -5,6 +5,7 @@ import G3 from '../src/data/gen3.json';
 import Q from '../src/data/quetzal.json';
 import U from '../src/data/unbound.json';
 import SG from '../src/data/soulgold.json';
+import { EXPANSION_GAMES } from '../src/parser/expansion.js';
 import N from '../src/data/nds.json';
 import QL from '../src/data/quetzal-learn.json';
 import QT from '../src/data/quetzal-teach.json';
@@ -74,8 +75,8 @@ suite('Pokédex: espécies de cada jogo', () => {
   });
 
   it('SoulGold: só a Pokédex de Johto (pela Dex Nacional) e as formas dela', () => {
-    const e = pokedexEntries({ ...BASE, soulgold: SG }, { id: 'soulgold' });
-    expect(new Set(e.map(x => x.nat)).size).toBe(new Set(SG.johto).size);
+    const e = pokedexEntries({ ...BASE, expansion: { ...SG, game: EXPANSION_GAMES.soulgold } }, { id: 'soulgold' });
+    expect(new Set(e.map(x => x.nat)).size).toBe(new Set(SG.dex).size);
     expect(names(e)).toContain('Pecharunt');
   });
 

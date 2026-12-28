@@ -9,7 +9,8 @@ import { unwrap } from './container.js';
 import { detectGen3, parseGen3, describeGen3, gen3Tables } from './gen3.js';
 import { unboundSignature, parseUnbound, describeUnbound } from './unbound.js';
 import { detectNds, parseNds, describeNds, ndsTables } from './nds.js';
-import { isSoulGoldSave, parseSoulGold, describeSoulGold } from './soulgold.js';
+import { isSoulGoldSave, parseSoulGold } from './soulgold.js';
+import { EXPANSION_GAMES, expansionGame, parseExpansion, describeExpansion, plausible } from './expansion.js';
 
 export const QUETZAL = { id: 'quetzal', name: 'Pokémon Quetzal', short: 'Quetzal', note: 'testado na Alpha 9 (PT-BR e inglês)' };
 
@@ -21,6 +22,8 @@ export const SUPPORTED = [
   'Pokémon Ruby / Sapphire',
   'Pokémon Unbound (2.1)',
   'Pokémon SoulGold (hack de Emerald; conferido no próprio jogo)',
+  'Pokémon Emerald Imperium (1.3)',
+  'Pokémon Journey (1.0)',
   'Pokémon Diamond / Pearl',
   'Pokémon Platinum',
   'Pokémon HeartGold / SoulSilver',
@@ -34,10 +37,12 @@ export function isQuetzal(input) {
   return bytes.length >= SAVE_SIZE && isQuetzalLayout(bytes);
 }
 
-/** O save é do SoulGold? (as tabelas dele são carregadas à parte, só quando precisa) */
-export function isSoulGold(input) {
+/** Qual hack do pokeemerald-expansion gravou o save (id de EXPANSION_GAMES), ou null; as tabelas de cada um são carregadas à parte. */
+export function expansionId(input) {
   const { bytes } = unwrap(input);
-  return bytes.length >= SAVE_SIZE && !isQuetzalLayout(bytes) && unboundSignature(bytes) === null && !detectGen3(bytes) && isSoulGoldSave(bytes);
+  if (bytes.length < SAVE_SIZE || isQuetzalLayout(bytes) || unboundSignature(bytes) !== null) return null;
+  // Antes da Gen 3 oficial: o registro do Pokémon é o mesmo, e o save do Imperium pode passar por um de Emerald
+  return expansionGame(bytes) ?? (!detectGen3(bytes) && isSoulGoldSave(bytes) ? 'soulgold' : null);
 }
 
 /** O save é do Unbound? (as tabelas dele são carregadas à parte, só quando precisa) */
@@ -96,10 +101,10 @@ function checkQuetzal(data) {
  * @param {object} [U] tabelas do Unbound (src/data/unbound.json), só para saves do Unbound
  * @param {object} [N] tabelas dos jogos de DS (src/data/nds.json), só para saves de DS
  * @param {object} [Q] tabelas da ROM do Quetzal (src/data/quetzal.json): itens, golpes e espécies > 898
- * @param {object} [SG] tabelas da ROM do SoulGold (src/data/soulgold.json), só para saves do SoulGold
+ * @param {object} [X] tabelas do hack do expansion (soulgold.json, imperium.json ou journey.json, conforme expansionId)
  * @returns {{ data: object, T: object }} dados descritos e as tabelas que valem para esse jogo
  */
-export function loadSave(input, T, G, U = null, N = null, Q = null, SG = null) {
+export function loadSave(input, T, G, U = null, N = null, Q = null, X = null) {
   const box = unwrap(input);
   const { bytes } = box;
   if (isSaveState(bytes)) throw new SaveError(t('Este arquivo é um save state do DeSmuME (.dst), não o save do jogo. No DeSmuME, use o arquivo .dsv da pasta Battery ou exporte o save em Arquivo › Export Backup Memory.'));
@@ -125,15 +130,19 @@ export function loadSave(input, T, G, U = null, N = null, Q = null, SG = null) {
     const TU = { ...T, unbound: U }; // evolução, golpes por nível e dados dos golpes da ROM (ui/dex.js, moveInfo)
     return { data: describeUnbound(parseUnbound(bytes), TU, U), T: TU };
   }
+  const hack = expansionId(bytes);
+  if (hack) {
+    const game = EXPANSION_GAMES[hack];
+    if (!X) throw new Error(`Tabelas do ${game.short} não carregadas`);
+    const TX = { ...T, expansion: { ...X, game } }; // dados dos golpes da ROM (moveInfo), evoluções e Pokédex
+    const data = describeExpansion(hack === 'soulgold' ? parseSoulGold(bytes) : parseExpansion(bytes, hack), TX, TX.expansion);
+    if (game.save && !plausible(data)) data.warnings.push(t('Os stats da equipe não batem com a conta do {game}. Pode ser uma regra do próprio jogo ou outra versão dele: confira os dados.', { game: game.short }));
+    return { data, T: TX };
+  }
   const g3 = detectGen3(bytes);
   if (g3) {
     const T3 = gen3Tables(T, G);
     return { data: describeGen3(parseGen3(bytes, g3), T3, g3.game), T: T3 };
-  }
-  if (isSoulGoldSave(bytes)) {
-    if (!SG) throw new Error('Tabelas do SoulGold não carregadas');
-    const TS = { ...T, soulgold: SG }; // dados dos golpes da ROM (moveInfo)
-    return { data: describeSoulGold(parseSoulGold(bytes), TS, SG), T: TS };
   }
   throw Object.assign(new SaveError(unsupported()), { desconhecido: true }); // a aba "Seu save funciona?" troca a lista de jogos por uma frase curta
 }

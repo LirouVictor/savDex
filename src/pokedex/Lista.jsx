@@ -60,7 +60,7 @@ export function ListaDoSave({ pd, T, jogo, abrir, comparar, baixarGolpes, baixar
   const filtrando = Object.keys(VAZIO).some(k => k !== 'sort' && k !== 'stat' && f[k]);
   const nota = listNote(jogo), info = nota ? <Info titulo={t('Pokédex')} texto={nota} /> : null;
   const tipos = tiposDoJogo(T), opcoesTipo = tipos.map(k => [k, maiuscula(k)]);
-  const hack = !!(T.quetzal || T.unbound || T.soulgold);
+  const hack = !!(T.quetzal || T.unbound || T.expansion);
   const stats = SHOWDOWN_ORDER.map(k => [k, STAT_LABEL[k]]);
   const tocar = (e, i, botao) => (par ? comparar(par, e, botao) : abrir(e, botao));
 

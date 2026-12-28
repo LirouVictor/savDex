@@ -19,7 +19,7 @@ const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
 export function gameMoves(T, game) {
   const ids = [];
   if (T.quetzal && T.quetzal.moveData) T.quetzal.moveData.forEach((md, id) => { if (id && md) ids.push(id); });
-  else if (T.unbound || T.soulgold) (T.unbound || T.soulgold).moves.forEach((v, u) => { if (u && v != null) ids.push(typeof v === 'number' ? v : -u); });
+  else if (T.unbound || T.expansion) (T.unbound || T.expansion).moves.forEach((v, u) => { if (u && v != null) ids.push(typeof v === 'number' ? v : -u); });
   else if (T.gen3) T.gen3.moves.forEach((mv, id) => { if (id && mv) ids.push(id); });
   else if (T.nds) (T.nds.moves[game && game.gen >= 5 ? 5 : 4] || []).forEach((row, id) => { if (id && row) ids.push(id); });
   else T.moves.forEach((row, id) => { if (id && row) ids.push(id); });

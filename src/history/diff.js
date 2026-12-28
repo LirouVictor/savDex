@@ -21,7 +21,7 @@ const allMons = d => [...d.party, ...d.pc.boxes.flatMap(b => b.slots)];
  * null sem a tabela (jogos oficiais: lá o PID já diz quem é quem).
  */
 export function evolutionCheck(T) {
-  const R = T && (T.quetzal || T.unbound || T.soulgold);
+  const R = T && (T.quetzal || T.unbound || T.expansion);
   if (!R || !R.evolutions) return null;
   const memo = new Map();
   const reach = id => {

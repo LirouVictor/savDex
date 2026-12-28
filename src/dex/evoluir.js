@@ -2,7 +2,7 @@
 // próprio jogo (ROM no Quetzal, Unbound e SoulGold); nos jogos oficiais, os do dex.json, que são dos jogos mais recentes.
 
 import { fraseDe } from '../i18n.js';
-import { evoMethod, soulgoldEvoMethod, unboundEvoMethod } from '../ui/evo-rom.js';
+import { evoMethod, expansionEvoMethod, unboundEvoMethod } from '../ui/evo-rom.js';
 import { makeResolver } from '../parser/describe.js';
 import { donos, evolutionWalker } from './missing.js';
 
@@ -27,9 +27,9 @@ export function lerEvolucao(e, T, R = null) {
     const sexo = m === 21 || m === 38 || (dawn && x === 254) ? '♀' : m === 20 || m === 37 || dawn ? '♂' : null;
     return { nivel: NIVEL_U.has(m) ? p : null, item: ITEM_U.has(m), sexo, como: unboundEvoMethod(m, p, x, T) };
   }
-  if (T.soulgold) {
+  if (T.expansion) {
     const [m, p, , conds = []] = e, s = conds.find(c => c[0] === 0);
-    return { nivel: (m === 1 || m === 6) && p ? p : null, item: m === 3, sexo: s ? (s[1] === 254 ? '♀' : '♂') : null, como: soulgoldEvoMethod(e, T) };
+    return { nivel: (m === 1 || m === 6) && p ? p : null, item: m === 3, sexo: s ? (s[1] === 254 ? '♀' : '♂') : null, como: expansionEvoMethod(e, T) };
   }
   // Jogos oficiais: só o texto. Com mais de um jeito ("Nv. 40 ou Usar Ice Stone"), não dá para dizer o que falta
   const [, , pt, en] = e, so = !pt.includes(' ou '), nv = so && pt.match(/^Nv\. (\d+)/);

@@ -14,11 +14,11 @@ export const genOf = n => GEN_END.findIndex(end => n <= end) + 1;
 /**
  * Como andar pelas evoluções no jogo do save: a partir do ID da espécie no save, as evoluções (cada uma do jeito que a
  * tabela do jogo guarda; quem lê é evoluir.js), o ID para onde cada uma leva e o número da Dex Nacional de um ID.
- * @param {object} T tabelas do jogo (T.quetzal / T.unbound / T.soulgold)
+ * @param {object} T tabelas do jogo (T.quetzal / T.unbound / T.expansion)
  * @param {object|null} official dex.json (jogos oficiais)
  */
 export function evolutionWalker(T, official) {
-  const R = T.quetzal || T.unbound || T.soulgold;
+  const R = T.quetzal || T.unbound || T.expansion;
   if (R) {
     const nat = T.quetzal ? id => (id <= LAST_GEN8_ICON ? id : R.species[id]?.[5] ?? null) : id => R.species[id]?.[2] ?? null;
     return { start: m => m.speciesId, evos: id => (R.evolutions[id] || []).filter(e => e[2]), to: e => e[2], nat };
@@ -84,7 +84,7 @@ export function dexNamer(T, official = null) {
   // Primeiro a forma padrão; espécie que só aparece com forma (ex.: Palafin) fica com o nome da primeira
   for (const pass of [false, true]) {
     if (T.quetzal) for (const row of Object.values(T.quetzal.species)) if (pass || !row[9]) add(row[5], row[0]);
-    for (const R of [T.soulgold, T.unbound]) if (R) for (const row of Object.values(R.species)) if (row && (pass || !row[1])) add(row[2], row[0]);
+    for (const R of [T.expansion, T.unbound]) if (R) for (const row of Object.values(R.species)) if (row && (pass || !row[1])) add(row[2], row[0]);
   }
   if (official) for (const [id, name] of Object.entries(official.names || {})) add(+id, name);
   return n => (T.species[n] && T.species[n][0]) || extra.get(n) || `#${n}`;

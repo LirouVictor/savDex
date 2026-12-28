@@ -6,6 +6,7 @@ import { analyzeTeam } from '../analysis.js';
 import { moveInfo } from '../parser/describe.js';
 import { t } from '../i18n.js';
 import { strategyOf as fieldsOf, strategyReport, rolesOf, synergyWarnings, halvedTypes, benefits, MEGA_FIELD } from './strategy.js';
+import { HACKS } from '../parser/expansion.js';
 
 const CATEGORY = ['Físico', 'Especial', 'Status'];
 /** Limite de candidatos enviados (ver buildPool e analysisPool para quem entra). */
@@ -98,6 +99,18 @@ const GAME_CONTEXT = {
     'Pokémon SoulGold, uma ROM hack de Pokémon Emerald com engine expandida, ambientada em Johto',
     '(tipo Fairy, divisão físico/especial por golpe, megaevoluções, Pokémon até a geração 9 e formas regionais).',
     '- O SoulGold pode ter mudado espécies, habilidades e golpes; confie nos tipos e dados enviados, não na sua memória.',
+    '- Só uma megaevolução pode ser usada por batalha.',
+  ],
+  imperium: [
+    'Pokémon Emerald Imperium, uma ROM hack de Pokémon Emerald com engine expandida, ambientada em Hoenn',
+    '(tipo Fairy, divisão físico/especial por golpe, megaevoluções, Pokémon até a geração 9 e formas regionais).',
+    '- O Emerald Imperium mudou tipos, stats e habilidades de várias espécies e tem megaevoluções e habilidades próprias; confie nos dados enviados, não na sua memória.',
+    '- Só uma megaevolução pode ser usada por batalha.',
+  ],
+  journey: [
+    'Pokémon Journey, uma ROM hack de Pokémon FireRed com engine expandida, ambientada em Kanto',
+    '(tipo Fairy, divisão físico/especial por golpe, megaevoluções, Pokémon até a geração 9 e formas regionais).',
+    '- O Journey tem golpes próprios e pode ter mudado espécies; confie nos tipos e dados enviados, não na sua memória.',
     '- Só uma megaevolução pode ser usada por batalha.',
   ],
   unbound: [
@@ -407,10 +420,10 @@ export function levelGap(team) {
 
 /**
  * Golpes por nível dos membros da equipe que eles ainda não têm (lista dos jogos oficiais recentes, src/data/dex.json).
- * Só faz sentido em jogos com os golpes atuais (Quetzal, Unbound, SoulGold); nos oficiais antigos, nada.
+ * Só faz sentido em jogos com os golpes atuais (os hacks); nos oficiais antigos, nada.
  */
 export function learnLines(party, dex, T, game) {
-  if (!dex || !game || !['quetzal', 'unbound', 'soulgold'].includes(game.id)) return [];
+  if (!dex || !game || !HACKS.includes(game.id)) return [];
   const out = [];
   for (const m of party) {
     const all = levelMoveNames(m, dex, T);

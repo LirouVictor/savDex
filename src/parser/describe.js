@@ -29,7 +29,7 @@ export const mediumSlow = n => (
  * 0 = variável ou não se aplica). `known` = o golpe tem nome conhecido.
  */
 export function moveInfo(id, T) {
-  const Q = T.quetzal, Ub = T.unbound || T.soulgold; // SoulGold: mesmo formato de tabela de golpes do Unbound
+  const Q = T.quetzal, Ub = T.unbound || T.expansion; // SoulGold: mesmo formato de tabela de golpes do Unbound
   let md = null, own = null;
   if (Q) { md = Q.moveData ? Q.moveData[id] : null; own = Q.moveNames[id] || null; }
   else if (Ub) {

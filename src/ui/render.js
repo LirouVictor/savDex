@@ -2,6 +2,7 @@
 // e o que o leitor de tela diz de um Pokémon.
 
 import { t } from '../i18n.js';
+import { HACKS } from '../parser/expansion.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -16,4 +17,4 @@ export function monLabel(m) {
 }
 
 // Jogos com a tabela de megas da ROM (o montador conta com as megapedras que o Pokémon ainda não segura)
-export const MEGA_GAMES = ['quetzal', 'unbound', 'soulgold'];
+export const MEGA_GAMES = HACKS;

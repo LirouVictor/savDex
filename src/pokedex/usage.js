@@ -14,7 +14,7 @@ const top = (map, n) => (map ? [...map].sort((a, b) => b[1] - a[1]).slice(0, n) 
 function namer(T) {
   const moves = new Map(), items = new Map(), abilities = new Map();
   for (const row of T.moves || []) if (row) moves.set(toId(row[0]), row[0]);
-  for (const it of (T.quetzal && T.quetzal.items) || (T.soulgold && T.soulgold.items) || T.items || []) {
+  for (const it of (T.quetzal && T.quetzal.items) || (T.expansion && T.expansion.items) || T.items || []) {
     const n = Array.isArray(it) ? it[0] : it;
     if (typeof n === 'string' && !items.has(toId(n))) items.set(toId(n), n);
   }

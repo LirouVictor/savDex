@@ -40,11 +40,15 @@ export default {
   'Esquecer este save': 'Olvidar esta partida',
   'Projeto de fã, sem vínculo com Nintendo, Game Freak, The Pokémon Company ou com os autores dos hacks (como o Quetzal). Sprites do repositório <a href="https://github.com/PokeAPI/sprites" rel="noopener">PokeAPI/sprites</a>.':
     'Proyecto de fans, sin relación con Nintendo, Game Freak, The Pokémon Company ni con los autores de los hacks (como Quetzal). Sprites del repositorio <a href="https://github.com/PokeAPI/sprites" rel="noopener">PokeAPI/sprites</a>.',
-  'savDex: veja a equipe e o PC do seu save de Pokémon (Quetzal, Unbound, SoulGold, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) e exporte em CSV, Showdown ou JSON. Tudo roda no navegador.':
-    'savDex: mira el equipo y el PC de tu partida guardada de Pokémon (Quetzal, Unbound, SoulGold, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) y exporta en CSV, Showdown o JSON. Todo funciona en el navegador.',
+  'savDex: veja a equipe e o PC do seu save de Pokémon (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) e exporte em CSV, Showdown ou JSON. Tudo roda no navegador.':
+    'savDex: mira el equipo y el PC de tu partida guardada de Pokémon (Quetzal, Unbound, SoulGold, Emerald Imperium, Journey, Emerald, FireRed/LeafGreen, Ruby/Sapphire, Diamond/Pearl, Platinum, HeartGold/SoulSilver, Black/White, Black 2/White 2) y exporta en CSV, Showdown o JSON. Todo funciona en el navegador.',
   'Pokémon Unbound <small>(versão 2.1 em diante)</small>': 'Pokémon Unbound <small>(versión 2.1 en adelante)</small>',
   'Pokémon SoulGold <small>(hack de Emerald; conferido no próprio jogo)</small>':
     'Pokémon SoulGold <small>(hack de Emerald; comprobado en el propio juego)</small>',
+  'Pokémon Emerald Imperium <small>(hack de Emerald; conferido na versão 1.3.1)</small>':
+    'Pokémon Emerald Imperium <small>(hack de Emerald; comprobado en la versión 1.3.1)</small>',
+  'Pokémon Journey <small>(hack de FireRed; conferido na versão 1.0.5)</small>':
+    'Pokémon Journey <small>(hack de FireRed; comprobado en la versión 1.0.5)</small>',
   'Configurações': 'Ajustes',
   'Save guardado': 'Partida guardada',
   'Sobre o savDex': 'Sobre savDex',
@@ -333,8 +337,6 @@ export default {
   'Métodos do próprio Quetzal (tabela do jogo).': 'Métodos del propio Quetzal (tabla del juego).',
   'Aprende por nível (tabela do próprio jogo):': 'Aprende por nivel (tabla del propio juego):',
   '{move}: {ref} aprende por nível (tabela do jogo).': '{move}: {ref} lo aprende por nivel (tabla del juego).',
-  'Os golpes que cada membro da equipe aprende por nível (tabela do próprio Quetzal).':
-    'Los movimientos que cada miembro del equipo aprende por nivel (tabla del propio Quetzal).',
   'Amizade': 'Amistad',
   'Amizade, de dia': 'Amistad, de día',
   'Amizade, à noite': 'Amistad, de noche',
@@ -372,11 +374,11 @@ export default {
   'Nv. {n}, com neblina': 'Nv. {n}, con niebla',
   'Método próprio do Quetzal (nº {m}, valor {n})': 'Método propio de Quetzal (n.º {m}, valor {n})',
   // Evoluções do Unbound (ui/evo-rom.js)
-  'Não evolui no SoulGold.': 'No evoluciona en SoulGold.',
-  'Métodos do próprio SoulGold (tabela do jogo).': 'Métodos del propio SoulGold (tabla del juego).',
-  'Os golpes que cada membro da equipe aprende por nível (tabela do próprio SoulGold).':
-    'Los movimientos que cada miembro del equipo aprende por nivel (tabla del propio SoulGold).',
-  'uma espécie que não existe no SoulGold (nº {n})': 'una especie que no existe en SoulGold (n.º {n})',
+  'Não evolui no {game}.': 'No evoluciona en {game}.',
+  'Métodos do próprio {game} (tabela do jogo).': 'Métodos del propio {game} (tabla del juego).',
+  'Os golpes que cada membro da equipe aprende por nível (tabela do próprio {game}).':
+    'Los movimientos que cada miembro del equipo aprende por nivel (tabla del propio {game}).',
+  'uma espécie que não existe no {game} (nº {n})': 'una especie que no existe en {game} (n.º {n})',
   'de manhã': 'por la mañana',
   'de dia': 'de día',
   'ao entardecer': 'al atardecer',
@@ -387,7 +389,9 @@ export default {
   'Nv. {n}, em batalha': 'Nv. {n}, en combate',
   'No fim de uma batalha': 'Al final de un combate',
   'Girando no mapa': 'Girando en el mapa',
-  'Método próprio do SoulGold (nº {m}, valor {n})': 'Método propio de SoulGold (n.º {m}, valor {n})',
+  'Método próprio do {game} (nº {m}, valor {n})': 'Método propio de {game} (n.º {m}, valor {n})',
+  'com neblina': 'con niebla',
+  'depois de derrotar {n}× {mon} segurando {item}': 'tras derrotar a {n}× {mon} con {item}',
   'exceto {time}': 'excepto {time}',
   'amizade {n}+': 'amistad {n}+',
   'Ataque > Defesa': 'Ataque > Defensa',
@@ -416,8 +420,6 @@ export default {
   'condição nº {m}': 'condición n.º {m}',
   'Não evolui no Unbound.': 'No evoluciona en Unbound.',
   'Métodos do próprio Unbound (tabela do jogo).': 'Métodos del propio Unbound (tabla del juego).',
-  'Os golpes que cada membro da equipe aprende por nível (tabela do próprio Unbound).':
-    'Los movimientos que cada miembro del equipo aprende por nivel (tabla del propio Unbound).',
   'Nv. {n}, com chuva ou neblina': 'Nv. {n}, con lluvia o niebla',
   'Subir de nível sabendo um golpe {type}': 'Subir de nivel sabiendo un movimiento {type}',
   'Nv. {n}, com um Pokémon {type} na equipe': 'Nv. {n}, con un Pokémon {type} en el equipo',
@@ -851,6 +853,20 @@ export default {
     '(tipo Fairy, división físico/especial por movimiento, megaevoluciones, Pokémon hasta la generación 9 y formas regionales).',
   '- O SoulGold pode ter mudado espécies, habilidades e golpes; confie nos tipos e dados enviados, não na sua memória.':
     '- SoulGold puede haber cambiado especies, habilidades y movimientos; fíate de los tipos y datos enviados, no de tu memoria.',
+  // Emerald Imperium e Journey (parser/expansion.js)
+  'Pokémon Emerald Imperium, uma ROM hack de Pokémon Emerald com engine expandida, ambientada em Hoenn':
+    'Pokémon Emerald Imperium, un ROM hack de Pokémon Emerald con motor ampliado, ambientado en Hoenn',
+  '- O Emerald Imperium mudou tipos, stats e habilidades de várias espécies e tem megaevoluções e habilidades próprias; confie nos dados enviados, não na sua memória.':
+    '- Emerald Imperium cambió tipos, estadísticas y habilidades de varias especies y tiene megaevoluciones y habilidades propias; confía en los datos enviados, no en tu memoria.',
+  'Pokémon Journey, uma ROM hack de Pokémon FireRed com engine expandida, ambientada em Kanto':
+    'Pokémon Journey, un ROM hack de Pokémon FireRed con motor ampliado, ambientado en Kanto',
+  '- O Journey tem golpes próprios e pode ter mudado espécies; confie nos tipos e dados enviados, não na sua memória.':
+    '- Journey tiene movimientos propios y puede haber cambiado especies; confía en los tipos y datos enviados, no en tu memoria.',
+  'Este save parece ser do {game}, mas a equipe não faz sentido. Pode ser de outra versão do jogo.':
+    'Esta partida parece ser de {game}, pero el equipo no tiene sentido. Puede ser de otra versión del juego.',
+  'Os stats da equipe não batem com a conta do {game}. Pode ser uma regra do próprio jogo ou outra versão dele: confira os dados.':
+    'Las estadísticas del equipo no coinciden con la fórmula de {game}. Puede ser una regla del propio juego u otra versión: revisa los datos.',
+  'Não deu para ler as últimas caixas do PC (da {n} em diante).': 'No se pudieron leer las últimas cajas del PC (de la {n} en adelante).',
   'Save de uma versão do Unbound mais nova que a 2.1: espécies, golpes e itens novos podem aparecer como não mapeados.':
     'Partida de una versión de Unbound más nueva que la 2.1: especies, movimientos y objetos nuevos pueden aparecer sin identificar.',
   'Pokémon Unbound, uma ROM hack de Pokémon FireRed com o motor CFRU': 'Pokémon Unbound, una ROM hack de Pokémon FireRed con el motor CFRU',
@@ -1452,7 +1468,7 @@ export default {
   'Capturado na Pokédex do save': 'Capturado en la Pokédex de la partida',
   'Ainda não capturado na Pokédex do save': 'Aún no capturado en la Pokédex de la partida',
   'Espécies da Pokédex de Johto do SoulGold e as formas delas.': 'Especies de la Pokédex de Johto de SoulGold y sus formas.',
-  'Espécies e formas da ROM do Unbound.': 'Especies y formas de la ROM de Unbound.',
+  'Espécies e formas da ROM do {game}.': 'Especies y formas de la ROM de {game}.',
   'Tipos e stats da época; habilidades e golpes por nível dos jogos mais recentes.':
     'Tipos y características de la época; habilidades y movimientos por nivel de los juegos más recientes.',
   'Pokédex': 'Pokédex',
