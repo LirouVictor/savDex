@@ -6,7 +6,7 @@ import { h } from 'preact';
 import BASE from './data/tables.js';
 import G3 from './data/gen3.json';
 import { toCSV, toShowdown, showdownTeam, toJSON, fileBase } from './export.js';
-import { t, locale } from './i18n.js';
+import { locale, pouparApelidos, t } from './i18n.js';
 import { download, downloadBlob, copyText } from './ui/io.js';
 import { MEGA_GAMES } from './ui/render.js';
 import { DEX_TABS, FALTA, desenharPagina } from './save/Pagina.jsx';
@@ -140,6 +140,8 @@ export async function demoBytes() {
 
 function render() {
   const { data, fileName, all, persist, key } = state;
+  // O que a pessoa escreveu não é nome do jogo, mesmo quando é igual a um
+  pouparApelidos([data.trainer.name, ...all.filter(m => m.hasNickname).map(m => m.nickname), ...data.pc.boxes.map(b => b.name)].filter(Boolean));
   state.trofeus = conquistas(data, { T, antes: persist ? trofeusGuardados(key) : {} });
   if (persist && !state.mudancas) guardarTrofeus(key, state.trofeus.todas);
   const out = document.getElementById('out');

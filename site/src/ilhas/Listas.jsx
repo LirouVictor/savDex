@@ -6,7 +6,7 @@ import { tiposEm } from '../dados/dano.js';
 import { guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
 import { nomeDaCategoria } from '../../../src/pecas/base.jsx';
 import { LinhaGolpe, LinhaHabilidade } from '../../../src/pecas/Linhas.jsx';
-import { t } from '../../../src/i18n.js';
+import { emOrdem, nomesDaBusca, t } from '../../../src/i18n.js';
 import { FiltroGeracao, MenuDaFila, maiuscula, Atalho, Busca, Contagem, Falha, MostrarMais, Nada, IconeItem, useAosPoucos, useFiltros, semAcento, link } from './pecas.jsx';
 
 /** O que as três têm em comum: geração, busca, contagem e lista aos poucos. */
@@ -43,14 +43,15 @@ function Lista({ tipo, titulo, unidade, busca, inicio, total, vazio, passa, nasc
   );
 }
 
+const alfabetica = l => emOrdem(l, x => x[1]);
 const alterna = (f, mudar, k, v) => mudar({ [k]: f[k] === v ? '' : v });
 const Fora = ({ sim, g }) => (sim ? <span class="dex-m">{t('Fora da ger. {g}', { g })}</span> : null);
 const NOME_K = { z: 'Z-Move', max: 'Max Move', gmax: 'G-Max' };
 
 export const ListaGolpes = p => (
   <Lista {...p} tipo="golpes" titulo={t('Golpes')} unidade={t('golpes')} busca={t('Nome do golpe')} vazio={{ q: '', tipo: '', cat: '', k: '', min: '', ordem: 'nome' }} nasceu={l => l[10]}
-    passa={([, nome, tipo, cat, poder, , , , k], f, q) => (!q || semAcento(nome).includes(q)) && (!f.tipo || tipo === f.tipo) && (!f.cat || String(cat) === f.cat) && (!(+f.min) || (!k && poder >= +f.min)) && (!f.k || (f.k === 'z' ? k === 'z' : k === 'max' || k === 'gmax'))}
-    ordenar={(l, f) => (f.ordem === 'nome' ? l : [...l].sort((a, b) => b[+f.ordem] - a[+f.ordem]))}
+    passa={([, nome, tipo, cat, poder, , , , k], f, q) => (!q || semAcento(nomesDaBusca(nome)).includes(q)) && (!f.tipo || tipo === f.tipo) && (!f.cat || String(cat) === f.cat) && (!(+f.min) || (!k && poder >= +f.min)) && (!f.k || (f.k === 'z' ? k === 'z' : k === 'max' || k === 'gmax'))}
+    ordenar={(l, f) => (f.ordem === 'nome' ? alfabetica(l) : [...l].sort((a, b) => b[+f.ordem] - a[+f.ordem]))}
     filtros={(f, mudar, so) => <>
       <MenuDaFila aria-label={t('Tipo')} valor={f.tipo} mudar={tipo => mudar({ tipo })} opcoes={[['', t('Tipos')], ...tiposEm(so ?? 9).map(k => [k, maiuscula(k)])]} />
       <MenuDaFila id="ordem" aria-label={t('Ordem')} neutro="nome" valor={f.ordem} mudar={ordem => mudar({ ordem })}
@@ -68,8 +69,8 @@ export const ListaGolpes = p => (
 export const ListaHabilidades = p => (
   <Lista {...p} tipo="habilidades" titulo={t('Habilidades')} unidade={t('habilidades')} busca={t('Nome ou efeito')} vazio={{ q: '', so: '', tipo: '', ordem: 'nome' }} nasceu={l => l[5]}
     aviso={g => (g < COM_HABILIDADE ? t('Habilidades só existem a partir da geração 3.') : null)}
-    passa={([, nome, , texto, mudou, , oculta], f, q) => (!q || semAcento(nome).includes(q) || semAcento(texto).includes(q)) && (!f.so || mudou) && (!f.tipo || (f.tipo === 'oculta') === !!oculta)}
-    ordenar={(l, f) => (f.ordem === 'nome' ? l : [...l].sort((a, b) => b[2] - a[2]))}
+    passa={([, nome, , texto, mudou, , oculta], f, q) => (!q || semAcento(nomesDaBusca(nome)).includes(q) || semAcento(texto).includes(q)) && (!f.so || mudou) && (!f.tipo || (f.tipo === 'oculta') === !!oculta)}
+    ordenar={(l, f) => (f.ordem === 'nome' ? alfabetica(l) : [...l].sort((a, b) => b[2] - a[2]))}
     filtros={(f, mudar) => <>
         <MenuDaFila id="ordem" aria-label={t('Ordem')} neutro="nome" valor={f.ordem} mudar={ordem => mudar({ ordem })} opcoes={[['nome', t('Ordem: nome')], ['n', t('Ordem: quantos têm')]]} />
         <Atalho ligado={f.so === 'mudou'} onClick={() => alterna(f, mudar, 'so', 'mudou')}>{t('Mudaram de efeito')}</Atalho>
@@ -82,7 +83,8 @@ export const ListaHabilidades = p => (
 
 export const ListaItens = ({ grupos, ...p }) => (
   <Lista {...p} tipo="itens" titulo={t('Itens')} unidade={t('itens')} busca={t('Nome ou efeito')} vazio={{ q: '', grupo: '' }} nasceu={l => l[6]}
-    passa={([, nome, grupo, texto], f, q) => (!q || semAcento(nome).includes(q) || semAcento(texto).includes(q)) && (!f.grupo || String(grupo) === f.grupo)}
+    ordenar={alfabetica}
+    passa={([, nome, grupo, texto], f, q) => (!q || semAcento(nomesDaBusca(nome)).includes(q) || semAcento(texto).includes(q)) && (!f.grupo || String(grupo) === f.grupo)}
     filtros={(f, mudar) => grupos.map((n, i) => <Atalho key={n} ligado={f.grupo === String(i)} onClick={() => alterna(f, mudar, 'grupo', String(i))}>{n}</Atalho>)}
     linha={([url, nome, , texto, sprite, fora], g) => (
       <a class="result dex-item" href={link('itens', url)}>

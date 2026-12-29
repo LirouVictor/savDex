@@ -2,7 +2,7 @@
 // "Equipes salvas" chegam depois (dependem do que está guardado no aparelho): app.js desenha nos elementos vazios daqui.
 
 import { useState } from 'preact/hooks';
-import { num, t } from '../i18n.js';
+import { nome, num, t } from '../i18n.js';
 import { analyzeTeam } from '../analysis.js';
 import { Desenho, Tipo } from '../pecas/base.jsx';
 import { montar } from '../pecas/montar.js';
@@ -105,7 +105,7 @@ export function Analise({ equipe, T, aberto = null }) {
           const g = grupos(r), algum = g.some(([, , l]) => l.length), ligado = r.type === tipo;
           return (
             <button key={r.type} type="button" class={`tcell${r.alert ? ' alert' : ''}`} disabled={!algum} aria-expanded={algum ? String(ligado) : undefined} aria-controls={algum ? 'tt-panel' : undefined}
-              aria-label={`${r.type}: ${g.map(([, nome, l]) => `${l.length} ${nome.toLowerCase()}`).join(', ')}`} onClick={() => setTipo(ligado ? null : r.type)}>
+              aria-label={`${nome(r.type)}: ${g.map(([, nome, l]) => `${l.length} ${nome.toLowerCase()}`).join(', ')}`} onClick={() => setTipo(ligado ? null : r.type)}>
               <Tipo t={r.type} /><span class="tc-n">{g.map(([k, , l]) => <i key={k} class={`${k}${l.length ? '' : ' zero'}`}>{l.length || '·'}</i>)}</span></button>
           );
         })}</div>

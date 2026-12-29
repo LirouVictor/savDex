@@ -2,7 +2,7 @@
 
 import { NATURES, natureFromId } from './parser/natures.js';
 import { raiz } from './ui/raiz.js';
-import { getLang } from './i18n.js';
+import { getLang, nome, nomeForma } from './i18n.js';
 
 /** O nome em português primeiro; depois, outras palavras que valem para o mesmo tipo. */
 const TIPO_PT = {
@@ -14,8 +14,8 @@ const TIPO_ES = {
   normal: 'Normal', fire: 'Fuego', water: 'Agua', electric: 'Eléctrico', grass: 'Planta', ice: 'Hielo', fighting: 'Lucha', poison: 'Veneno', ground: 'Tierra',
   flying: 'Volador', psychic: 'Psíquico', bug: 'Bicho', rock: 'Roca', ghost: 'Fantasma', dragon: 'Dragón', dark: 'Siniestro', steel: 'Acero', fairy: 'Hada',
 };
-/** O que não vem do arquivo de nomes, porque já está no app: [endereço, nome, detalhe]. O detalhe é o nome no idioma da tela; a busca acha em todos. */
-const tipos = () => Object.keys(TIPO_PT).map(t => [t, t[0].toUpperCase() + t.slice(1), { pt: TIPO_PT[t][0], es: TIPO_ES[t] }[getLang()]]);
+/** O que não vem do arquivo de nomes, porque já está no app: [endereço, nome, detalhe]. O detalhe é o nome em português; em espanhol, o próprio nome já aparece traduzido. */
+const tipos = () => Object.keys(TIPO_PT).map(t => [t, t[0].toUpperCase() + t.slice(1), getLang() === 'pt' ? TIPO_PT[t][0] : null]);
 const STAT = { atk: 'Atk', def: 'Def', spe: 'Spe', spa: 'SpA', spd: 'SpD' };
 const NATUREZAS = NATURES.map((n, i) => { const { plus, minus } = natureFromId(i); return plus ? [`?mais=${plus}&menos=${minus}`, n, `+${STAT[plus]} −${STAT[minus]}`] : ['', n]; });
 
@@ -37,17 +37,17 @@ function nota(nome, q) {
 export function achar(indice, texto) {
   const q = limpo(texto);
   if (!q) return [];
-  const grupo = (tipo, linhas = [], nomes = x => [x[1]], pior = 3) => {
+  const grupo = (tipo, linhas = [], nomes = x => [x[1], nome(x[1])], pior = 3) => {
     const achados = [];
     for (const x of linhas) {
-      const n = Math.min(...nomes(x).map(nome => nota(nome, q)));
+      const n = Math.min(...nomes(x).map(n => nota(n, q)));
       if (n <= pior) achados.push([n, x]);
     }
     achados.sort((a, b) => a[0] - b[0]); // é estável: no empate fica a ordem da lista
     return { tipo, melhor: achados[0]?.[0], lista: achados.map(([, [url, nome, forma, sprite, icone]]) => ({ tipo, url, nome, forma, sprite, icone })) };
   };
   return [
-    grupo('pokemon', indice.pokemon, x => [x[2] ? `${x[1]} ${x[2]}` : x[1]]),
+    grupo('pokemon', indice.pokemon, x => (x[2] ? [`${x[1]} ${x[2]}`, `${nome(x[1])} ${nomeForma(x[2])}`] : [x[1], nome(x[1])])),
     // Tipos, naturezas e jogadores só pelo começo da palavra: "ar" não quer dizer Dark
     grupo('tipos', tipos(), x => [x[1], ...TIPO_PT[x[0]], TIPO_ES[x[0]]], 2),
     grupo('golpes', indice.golpes), grupo('habilidades', indice.habilidades), grupo('itens', indice.itens),

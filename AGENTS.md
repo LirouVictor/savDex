@@ -50,7 +50,7 @@ Para ver o app com dados, toque em "Ver um save de exemplo" (`#demo`). No Playwr
 
 - Telas são componentes em Preact, que já escapa o texto. A mesma coisa no save e na Dex geral é uma peça só, em `src/pecas/`.
 - Todo texto da interface passa por `t()` e ganha tradução em `src/i18n/en.js` e `src/i18n/es.js`; `npm test` falha se faltar.
-- Nomes de espécies, golpes, itens e habilidades ficam em inglês; as descrições, no idioma da tela.
+- Nomes de espécies, golpes, itens e habilidades ficam em inglês em português e em inglês; em espanhol, aparecem com o nome oficial em espanhol. Nos dados e nas contas, sempre em inglês. As descrições, no idioma da tela.
 - Comentário explica o motivo, não o que a linha faz.
 
 ## Testes

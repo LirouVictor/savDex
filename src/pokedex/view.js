@@ -1,7 +1,7 @@
 // Pokédex do jogo do save: os filtros e as contas da lista e do detalhe; as telas estão em Lista.jsx e pecas.jsx.
 // Filtro por golpe: os golpes por nível, tutor/TM e ovo do mesmo `dex` do detalhe.
 
-import { t } from '../i18n.js';
+import { porNome, t } from '../i18n.js';
 import { BASE_ORDER } from '../parser/stats.js';
 import { porcentagem } from '../ui/stats-barra.js';
 import { moveInfo } from '../parser/describe.js';
@@ -119,7 +119,7 @@ export const evoNeedsDex = T => !(T.quetzal || T.unbound || T.expansion);
 const statSort = i => (a, b) => b.species.baseStats[i] - a.species.baseStats[i];
 const SORTS = {
   dex: null, // a ordem da lista
-  name: (a, b) => a.species.name.localeCompare(b.species.name),
+  name: (a, b) => porNome(a.species.name, b.species.name),
   bst: (a, b) => bst(b.species) - bst(a.species),
   ...Object.fromEntries(BASE_ORDER.map((k, i) => [k, statSort(i)])),
 };

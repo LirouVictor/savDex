@@ -7,12 +7,12 @@ import '../estilo.css';
 import '../../../src/styles/redondo.css';
 import Icones from '../pecas/Icones.astro';
 import { raiz } from '../../../src/ui/raiz.js';
-import { scriptDosTextos } from '../idioma.js';
-import { getLang, setLang, t } from '../../../src/i18n.js';
+import { NOMES_ES, scriptDosTextos } from '../idioma.js';
+import { getLang, nomesEm, setLang, t } from '../../../src/i18n.js';
 
 /** `lado` = "save" ou "dex"; `tipo` pinta o cabeçalho com a cor do tipo do Pokémon. */
-const { titulo, descricao, lado, tipo, indexar = true } = Astro.props;
-const save = lado === 'save';
+const { lado, tipo, indexar = true } = Astro.props;
+const save = lado === 'save', titulo = nomesEm(Astro.props.titulo), descricao = nomesEm(Astro.props.descricao);
 // A página do save sai em português, e src/main.js troca os textos (data-i18n); as da Dex saem prontas em cada idioma
 if (save) setLang('pt');
 const textos = scriptDosTextos();
@@ -63,6 +63,7 @@ const inicio = save ? '#inicio' : '/#inicio';
     } catch {}
   </script>}
   {textos ? <script is:inline src={`/assets/${textos}.js`}></script> : null}
+  {getLang() === 'es' ? <script is:inline src={`/assets/${NOMES_ES}.js`}></script> : null}
 </head>
 <body>
   <a class="skip" href="#main" data-i18n>{t('Pular para o conteúdo')}</a>

@@ -36,7 +36,7 @@ function serviceWorker(dist, pacotes) {
   const base = essencial(pacotes);
   // A página que diz que não há internet precisa do script do cabeçalho
   const avisos = RAIZES.map(r => `${r}sem-internet/`);
-  for (const p of avisos) for (const [f] of readFileSync(`${dist}${p}index.html`, 'utf8').matchAll(/assets\/[\w.-]+\.js/g)) { base.add(f); pacotes[f]?.importa.forEach(i => base.add(i)); }
+  for (const p of avisos) for (const [f] of readFileSync(`${dist}${p}index.html`, 'utf8').matchAll(/assets\/[\w.-]+\.js/g)) if (!f.includes('nomes-es')) { base.add(f); pacotes[f]?.importa.forEach(i => base.add(i)); }
   const arquivos = readdirSync(dist, { recursive: true, withFileTypes: true }).filter(e => e.isFile())
     .map(e => `${e.parentPath}/${e.name}`.replaceAll('//', '/').slice(dist.length));
   // .woff só é usado em navegadores muito antigos

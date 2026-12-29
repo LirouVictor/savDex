@@ -1,7 +1,7 @@
 // As peças de um Pokémon do save, usadas na página, no PC, no detalhe e nas listas da Dex.
 
 import { useState } from 'preact/hooks';
-import { t } from '../i18n.js';
+import { nome, t } from '../i18n.js';
 import { formName } from '../export.js';
 import { Abre, Desenho, Sinal, Sprite, comSinais } from '../pecas/base.jsx';
 import { TYPE_ABBR, monLabel } from '../ui/render.js';
@@ -11,7 +11,9 @@ import { iconSrc, spriteSrc } from '../ui/sprites.js';
 export const spriteDe = m => ({ src: spriteSrc(m.species, m.shiny), 'data-next': m.shiny && m.species.spriteId ? spriteSrc(m.species) : undefined });
 export const Icone = ({ sp, ...resto }) => <Sprite src={iconSrc(sp)} class={sp.hasIcon ? 'ico' : undefined} {...resto} />;
 export const nomeDe = m => (m.hasNickname ? m.nickname : m.species.name);
-export const especieDe = sp => sp.name + (sp.form ? ` (${sp.form === '?' ? t('forma ?') : formName(sp.form)})` : '');
+/** O tipo em três letras, para o cartão pequeno. */
+const abreviado = k => (nome(k) === k ? TYPE_ABBR[k] || k.slice(0, 3) : nome(k).slice(0, 3));
+export const especieDe = sp => nome(sp.name) + (sp.form ? ` (${sp.form === '?' ? t('forma ?') : formName(sp.form)})` : '');
 export const ondeEsta = m => (m.location === 'party' ? `${t('Equipe')} ${m.slot}` : `${m.where} · ${m.slot}`);
 
 export function Genero({ g }) {
@@ -35,7 +37,7 @@ export function CartaoDaEquipe({ m, abrir }) {
       <span class="ptile-marks">{m.shiny ? <span class="shiny" aria-hidden="true"><Sinal id="star" /></span> : null}<Genero g={m.gender} /></span>
       <span class={`ptile-name${nomeDe(m).length > 10 ? ' ptile-long' : ''}`}>{nomeDe(m)}</span>
       {m.level ? <span class="ptile-lv">{t('Nv.')} {m.level}</span> : null}
-      {sp.types.length ? <span class="ptile-types" aria-hidden="true">{sp.types.map(k => <i key={k} class={`t-${k}`} title={k}>{TYPE_ABBR[k] || k.slice(0, 3)}</i>)}</span> : null}
+      {sp.types.length ? <span class="ptile-types" aria-hidden="true">{sp.types.map(k => <i key={k} class={`t-${k}`} title={k}>{abreviado(k)}</i>)}</span> : null}
       {ferido ? <span class={`ptile-hp${r < 0.2 ? ' low' : r < 0.5 ? ' mid' : ''}`} title={`${t('HP atual / máximo')}: ${m.hp}/${max}`}><i style={`width:${Math.round(r * 100)}%`} /></span> : null}
     </Caixa>
   );

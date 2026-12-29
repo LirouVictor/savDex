@@ -3,7 +3,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { danoRecebido, tiposEm } from '../dados/dano.js';
 import { guardarOrdem, useGeracaoDaLista, useLista } from './estado.js';
 import { LinhaPokemon } from '../../../src/pecas/Linhas.jsx';
-import { t } from '../../../src/i18n.js';
+import { nome, nomeForma, nomesDaBusca, porNome, t } from '../../../src/i18n.js';
 import { FiltroGeracao, GradeTipos, Menu, MenuDaFila, BotaoFiltros, Busca, Contagem, Atalho, Falha, MostrarMais, Nada, maiuscula, tocarTipo, useAosPoucos, useFiltros, semAcento, link, soma, srcDe, BotaoVersus } from './pecas.jsx';
 import { vizinhoDaLista } from '../chave.js';
 import { MARCA } from '../geracoes.js';
@@ -21,8 +21,8 @@ function quemAprende(texto, aprende) {
   const partes = semAcento(texto).split(',').map(x => x.trim()).filter(Boolean);
   if (!partes.length || !aprende) return null;
   return partes.map(p => {
-    const exato = aprende.filter(x => semAcento(x[0]) === p);
-    return new Set((exato.length ? exato : aprende.filter(x => semAcento(x[0]).includes(p))).flatMap(x => x[1].split(' ').map(n => parseInt(n, 36))));
+    const exato = aprende.filter(x => semAcento(x[0]) === p || semAcento(nome(x[0])) === p);
+    return new Set((exato.length ? exato : aprende.filter(x => semAcento(nomesDaBusca(x[0])).includes(p))).flatMap(x => x[1].split(' ').map(n => parseInt(n, 36))));
   });
 }
 
@@ -67,12 +67,12 @@ export default function ListaPokemon({ inicio, total }) {
       if (so && f.so === 'mega' && marcas & MARCA.fora) return false;
       if (f.so && !(f.so === 'jogos' ? !(marcas & MARCA.fora) : marcas & MARCA[f.so])) return false;
       if (termos.length) {
-        const texto = semAcento([nome, forma, nat, ...habs.map(h => base.habs[h])].join(' '));
+        const texto = semAcento([nomesDaBusca(nome), forma, nomeForma(forma), nat, ...habs.map(h => nomesDaBusca(base.habs[h]))].join(' '));
         if (!termos.every(x => texto.includes(x))) return false;
       }
       return true;
     });
-    if (f.ordem === 'nome') out.sort((a, b) => a[1].localeCompare(b[1]));
+    if (f.ordem === 'nome') out.sort((a, b) => porNome(a[1], b[1]));
     else if (f.ordem === 'bst') out.sort((a, b) => soma(b[7], g) - soma(a[7], g));
     else if (f.ordem !== 'dex') out.sort((a, b) => b[7][+f.ordem] - a[7][+f.ordem]);
     else if (soDela) out.sort((a, b) => antigo(a) - antigo(b));
@@ -96,7 +96,7 @@ export default function ListaPokemon({ inicio, total }) {
           <FiltroGeracao so={so} />
           <MenuDaFila aria-label={t('Tipo')} valor={f.tipo} mudar={tipo => mudar({ tipo, tipo2: '' })} opcoes={[['', t('Tipos')], ...tiposEm(g).map(k => [k, maiuscula(k)])]} />
           <MenuDaFila id="ordem" aria-label={t('Ordem')} neutro="dex" valor={f.ordem} mudar={ordem => mudar({ ordem })}
-            opcoes={[['dex', t('Ordem: nº')], ['nome', t('Ordem: nome')], ['bst', t('Ordem: total')], ...STATS.map(([k, nome]) => [k, t('Ordem: {s}', { s: nome })])]} />
+            opcoes={[['dex', t('Ordem: nº')], ['nome', t('Ordem: nome')], ['bst', t('Ordem: total')], ...STATS.map(([k, stat]) => [k, t('Ordem: {s}', { s: stat })])]} />
           {ATALHOS.filter(([k, , gs]) => (k === 'jogos' ? !so : !so || !gs || gs.includes(so))).map(([k, nome]) => <Atalho key={k} ligado={f.so === k} onClick={() => mudar({ so: f.so === k ? '' : k })}>{k === 'jogos' ? t('Disponível na geração {g}', { g }) : t(nome)}</Atalho>)}
         </div>
         <div class="dex-gaveta" id="filtros" hidden={!aberto}>

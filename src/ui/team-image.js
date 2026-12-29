@@ -3,7 +3,7 @@
 // PokeAPI/sprites (CORS liberado); sem internet, quem não estiver no cache vira silhueta, e a insígnia, losango.
 
 import { spriteSrc, badgeUrl, fitWindow, SILHOUETTE } from './sprites.js';
-import { t } from '../i18n.js';
+import { nome, t } from '../i18n.js';
 
 // Medidas numa folha de 1080 de largura, desenhada no dobro (ESCALA): assim cada pixel do sprite, ampliado 2,5 vezes,
 // ocupa 5 pixels inteiros. Com 2,5 na imagem final, eles sairiam de larguras diferentes.
@@ -180,7 +180,7 @@ function card(ctx, L, E, m, img, icones, y) {
   ctx.restore();
 
   const tx = x + FOTO + 22, tw = x + GOLPE_X - 12 - tx;
-  L.texto(L.maius(m.hasNickname ? m.nickname : sp.name), tx, y + 36, { papel: 'titulo', px: E.px.mon, peso: E.pesos.titulo, max: tw });
+  L.texto(L.maius(m.hasNickname ? m.nickname : nome(sp.name)), tx, y + 36, { papel: 'titulo', px: E.px.mon, peso: E.pesos.titulo, max: tw });
   // Nível, gênero, shiny e, com apelido, a espécie
   let lx = tx;
   const ly = y + 79;
@@ -188,18 +188,18 @@ function card(ctx, L, E, m, img, icones, y) {
   const marca = ico => { if (ico) { ctx.drawImage(ico, nitido(lx), ly - 13, 26, 26); lx += 36; } };
   if (m.gender?.symbol) marca(m.gender.symbol === '♀' ? icones.female : icones.male);
   if (m.shiny) marca(icones.star);
-  if (m.hasNickname) L.texto(sp.name, lx, ly, { px: E.px.dado, peso: E.pesos.corpo, max: tx + tw - lx });
+  if (m.hasNickname) L.texto(nome(sp.name), lx, ly, { px: E.px.dado, peso: E.pesos.corpo, max: tx + tw - lx });
   let ex = tx;
-  for (const type of sp.types) ex += L.etiqueta(type, ex, y + 101, 32, typeColors(type)) + 6;
+  for (const type of sp.types) ex += L.etiqueta(nome(type), ex, y + 101, 32, typeColors(type)) + 6;
   [m.item, m.ability, m.nature].filter(Boolean).forEach((f, i) =>
-    L.texto(f.name, tx, y + 157 + i * 34, { px: E.px.dado, peso: E.pesos.corpo, max: tw }));
+    L.texto(nome(f.name), tx, y + 157 + i * 34, { px: E.px.dado, peso: E.pesos.corpo, max: tw }));
 
   m.moves.slice(0, 4).forEach((mv, i) => {
     const gx = x + GOLPE_X, gy = y + 16 + i * 61, col = typeColors(mv.type), lado = L.redondo ? 22 : 16;
     ctx.fillStyle = col.bg;
     L.contorno(gx, gy, GOLPE_W, 53, 4, 26.5, 1);
     ctx.fill();
-    L.texto(mv.name, gx + lado, gy + 26.5, { px: E.px.golpe, peso: E.pesos.golpe, cor: col.ink, max: GOLPE_W - 2 * lado });
+    L.texto(nome(mv.name), gx + lado, gy + 26.5, { px: E.px.golpe, peso: E.pesos.golpe, cor: col.ink, max: GOLPE_W - 2 * lado });
   });
 }
 

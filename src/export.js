@@ -1,14 +1,15 @@
 // Exportações: CSV (planilha), texto Showdown e JSON. Funções puras sobre o resultado de describe().
-// Cabeçalhos e valores do CSV saem no idioma da interface; nomes do jogo (espécies, golpes…) ficam em inglês.
+// Cabeçalhos e valores do CSV saem no idioma da interface; nomes do jogo (espécies, golpes…) ficam em inglês em qualquer idioma,
+// porque o arquivo costuma ir para outro programa.
 
-import { t } from './i18n.js';
+import { nomeForma, t } from './i18n.js';
 
 export const SHOWDOWN_ORDER = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 export const STAT_LABEL = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
 
 /** Nome da forma para mostrar: só as escritas em português passam pela tradução (as demais são nomes próprios). */
 const PT_FORMS = new Set(['ovo', 'estilo Red']);
-export const formName = f => (PT_FORMS.has(f) ? t(f) : f);
+export const formName = f => (PT_FORMS.has(f) ? t(f) : nomeForma(f));
 
 export const allMons = d => [...d.party, ...d.pc.boxes.flatMap(b => b.slots)];
 

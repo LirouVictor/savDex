@@ -6,6 +6,18 @@ export const UPDATED = '2026-12-28';
 /** Novidades, da mais nova para a mais antiga. A data da primeira fica também em latest.js. */
 export const NEWS = [
   {
+    date: '2026-12-29',
+    pt: [
+      'Site em espanhol: golpes, habilidades, itens, naturezas, tipos e formas agora aparecem com o nome oficial em espanhol, no save e na Dex geral. A busca aceita o nome nos dois idiomas, e o que vai para o Showdown continua em inglês. Nomes criados por uma hack não têm versão oficial e ficam em inglês. Em português e em inglês, nada muda.',
+    ],
+    en: [
+      'Site in Spanish: moves, abilities, items, natures, types and forms now show their official Spanish names, in the save and in the general Dex. Search accepts the name in both languages, and what goes to Showdown stays in English. Names created by a hack have no official version and stay in English. Nothing changes in Portuguese and English.',
+    ],
+    es: [
+      'Sitio en español: movimientos, habilidades, objetos, naturalezas, tipos y formas ahora aparecen con su nombre oficial en español, en la partida y en la Dex general. La búsqueda acepta el nombre en los dos idiomas, y lo que va a Showdown sigue en inglés. Los nombres creados por una hack no tienen versión oficial y se quedan en inglés.',
+    ],
+  },
+  {
     date: '2026-12-28',
     pt: [
       'Tela inicial: “Onde fica o save” agora vem logo depois de “Tem um save?”, e não mais no fim da lista de jogos.',

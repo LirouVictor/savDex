@@ -4,10 +4,10 @@ import { ListaGolpes } from '../../../../ilhas/Listas.jsx';
 import { linhasGolpes } from '../../../../dados/dex.js';
 import { ATUAL } from '../../../../geracoes.js';
 import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
-import { t } from '../../../../../../src/i18n.js';
+import { emOrdem, t } from '../../../../../../src/i18n.js';
 export const getStaticPaths = () => nosIdiomas();
 usarIdioma(Astro.params);
-const linhas = linhasGolpes(ATUAL);
+const linhas = emOrdem(linhasGolpes(ATUAL), x => x[1]);
 ---
 <Dex titulo={t('Golpes')} descricao={t('Todos os golpes de Pokémon em cada geração, com Z-Moves e Max Moves: tipo, poder, precisão, efeito e quem aprende.')} aba="golpes/">
   <ListaGolpes client:load inicio={{ g: ATUAL, linhas: linhas.slice(0, 40) }} total={linhas.length} />

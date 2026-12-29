@@ -2,7 +2,7 @@
 // mudancas.js; a ordem dos passos, em controle.jsx.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { locale, num, t } from '../i18n.js';
+import { locale, nomesDaBusca, num, porNome, t } from '../i18n.js';
 import { NATURES } from '../parser/natures.js';
 import { BASE_ORDER } from '../parser/stats.js';
 import { moveInfo } from '../parser/describe.js';
@@ -55,9 +55,9 @@ function EscolherGolpe({ m, T, tem, baixarDex, escolher, tirar }) {
   editorDe(T).golpes(T).forEach(id => {
     if (id === STRUGGLE || tem.includes(id)) return;
     const info = moveInfo(id, T);
-    if (info.known && semAcento(info.name).includes(q)) todos.push({ id, ...info });
+    if (info.known && semAcento(nomesDaBusca(info.name)).includes(q)) todos.push({ id, ...info });
   });
-  todos.sort((a, b) => a.name.localeCompare(b.name));
+  todos.sort((a, b) => porNome(a.name, b.name));
   const dele = dex.dados ? golpesDaEspecie(m.speciesId, dex.dados.dex, T) : null;
   const seus = dele ? todos.filter(g => dele.has(g.id)) : [], outros = q ? todos.filter(g => !dele || !dele.has(g.id)) : [];
   const [nSeus, maisSeus] = useAosPoucos(seus.length, q, 30), [nOutros, maisOutros] = useAosPoucos(outros.length, q, 30);
@@ -119,7 +119,7 @@ export function EditarPokemon({ original, atual, T, janela, baixarDex, pronto, f
     <div class="ed-corpo">
       <div class="ed-topo">
         <label><span>{t('Nível')}</span><Numero valor={c.level} mudar={level => mudar({ level })} min={1} max={LIMITS.level} /></label>
-        <label><span>{t('Natureza')}</span><Menu opcoes={[...NATURES].sort().map(x => [x, nomeDaNatureza(x)])} valor={c.nature} mudar={nature => mudar({ nature })} /></label>
+        <label><span>{t('Natureza')}</span><Menu opcoes={[...NATURES].sort(porNome).map(x => [x, nomeDaNatureza(x)])} valor={c.nature} mudar={nature => mudar({ nature })} /></label>
         <label class="ed-larga"><span>{t('Habilidade')}</span><Menu opcoes={habilidadesDe(original)} valor={c.ability} mudar={v => mudar({ ability: Number(v) })} /></label>
       </div>
       <section class="dsec"><h3>Stats</h3>

@@ -2,7 +2,7 @@
 // espécies do jogo do save (as mesmas entradas da Pokédex), com a descrição, quem do save tem e quem pode ter (a espécie
 // tem a habilidade em outro espaço: Ability Capsule ou Patch, nos jogos que têm) e todas as espécies que a têm.
 
-import { t } from '../i18n.js';
+import { nomesDaBusca, porNome, t } from '../i18n.js';
 import { normName } from '../ui/tips.js';
 
 // Formas que só existem na batalha repetiriam a espécie (a mega tem outra habilidade, mas conta pela forma comum no save)
@@ -17,7 +17,7 @@ export function abilityRows(entries, all, entryOf) {
   const rows = new Map();
   const at = name => {
     const k = normName(name);
-    return rows.get(k) || rows.set(k, { name, key: k, search: norm(name), normal: [], hidden: [], mine: [], could: [] }).get(k);
+    return rows.get(k) || rows.set(k, { name, key: k, search: norm(nomesDaBusca(name)), normal: [], hidden: [], mine: [], could: [] }).get(k);
   };
   for (const e of entries) {
     if (BATTLE_FORM.test(e.species.form || '')) continue;
@@ -43,8 +43,8 @@ export function abilityRows(entries, all, entryOf) {
 }
 
 const SORTS = {
-  name: (a, b) => a.name.localeCompare(b.name),
-  species: (a, b) => b.species - a.species || a.name.localeCompare(b.name),
+  name: (a, b) => porNome(a.name, b.name),
+  species: (a, b) => b.species - a.species || porNome(a.name, b.name),
 };
 
 /**

@@ -1,6 +1,6 @@
 // As linhas das listas (Pokémon, golpe e habilidade), iguais na Dex geral e na do save. `abre` = { href } ou { onClick }.
 
-import { t } from '../i18n.js';
+import { nomeForma, t } from '../i18n.js';
 import { Abre, Categoria, Sinal, Sprite, Tipo } from './base.jsx';
 
 export const numero = n => `#${String(n).padStart(4, '0')}`;
@@ -14,7 +14,7 @@ export const LinhaPokemon = ({ abre, src, nome, forma, num: n, sub, tipos, bst, 
   <Abre {...abre} class={`result pdx-row${sub ? ' pdx-form' : ''}${tipos[0] ? ` t-${tipos[0]}` : ''}`} aria-current={atual ? 'true' : undefined}>
     <Sprite src={src} data-fit="" />
     <span class="r-main">{!sub && n != null ? <span class="pdx-no">{numero(n)}</span> : null}
-      <b>{sub ? <><span class="sr">{nome} </span>{forma}</> : nome}</b>{!sub && forma ? <span class="form"> ({forma})</span> : null}{marca}
+      <b>{sub ? <><span class="sr">{nome} </span>{nomeForma(forma)}</> : nome}</b>{!sub && forma ? <span class="form"> ({nomeForma(forma)})</span> : null}{marca}
       <span class="r-sub pdx-sub">{tipos.map(k => <Tipo key={k} t={k} />)}{etiqueta}</span></span>
     <span class="pdx-bst" title={t('Total dos stats base')}>{bst}<small>BST</small></span>
   </Abre>
@@ -42,7 +42,7 @@ export const LinhaHabilidade = ({ abre, nome, texto, quantos, marca }) => (
 
 /** Pokémon numa grade (quem aprende, quem tem). `nivel` 0 = ao evoluir; `meu` = há um no save. */
 export const MiniPokemon = ({ abre, src, icone, nome, forma, nivel, meu, children }) => {
-  const sub = [forma, nivel != null ? (nivel === 0 ? t('Evo.') : `${t('Nv.')} ${nivel}`) : null].filter(Boolean).join(' · ');
+  const sub = [nomeForma(forma), nivel != null ? (nivel === 0 ? t('Evo.') : `${t('Nv.')} ${nivel}`) : null].filter(Boolean).join(' · ');
   return (
     <Abre {...abre} class={`sp-chip${meu ? ' own' : ''}`}><Sprite src={src} class={icone ? 'ico' : undefined} />
       <span><b>{nome}{meu ? <> <span class="sp-own" title={t('Você tem')}><Sinal id="check" /><span class="sr"> {t('Você tem')}</span></span></> : null}</b>{sub ? <small>{sub}</small> : null}{children}</span></Abre>

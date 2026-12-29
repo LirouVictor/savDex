@@ -6,22 +6,22 @@ import { endereco } from '../chave.js';
 import { ATUAL, GERACOES, na } from '../geracoes.js';
 import { useGeracao, useLista } from './estado.js';
 import { Comparacao, TopoDoVersus } from '../../../src/pecas/Comparacao.jsx';
-import { t } from '../../../src/i18n.js';
+import { nome, nomeForma, nomesDaBusca, t } from '../../../src/i18n.js';
 import { spriteUrl } from '../../../src/ui/sprites.js';
 import { EscolhaGeracao, Falha, Icone, MostrarMais, link, semAcento, soma, useAosPoucos } from './pecas.jsx';
 
 const STATS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 const RESULTADOS = 30;
-const nomeDe = x => (x.forma ? `${x.nome} (${x.forma})` : x.nome);
+const nomeDe = x => (x.forma ? `${nome(x.nome)} (${nomeForma(x.forma)})` : nome(x.nome));
 const ler = ([k, nome, forma, sprite, icone, gs, v]) => ({ k, nome, forma, sprite, icone, gs, v });
 
 function Escolher({ todos, fora, formas, pegar, rotulo, desistir }) {
   const [q, setQ] = useState('');
   const partes = semAcento(q).split(/\s+/).filter(Boolean);
-  const achados = useMemo(() => todos.filter(x => x.k !== fora && partes.every(y => semAcento(`${x.nome} ${x.forma || ''}`).includes(y))), [q, todos, fora]);
+  const achados = useMemo(() => todos.filter(x => x.k !== fora && partes.every(y => semAcento(`${nomesDaBusca(x.nome)} ${x.forma || ''} ${nomeForma(x.forma) || ''}`).includes(y))), [q, todos, fora]);
   const [n, mais] = useAosPoucos(achados.length, q, RESULTADOS);
   const Lista = ({ l }) => <ul class="sp-chips">{l.map(x => (
-    <li key={x.k}><button type="button" class="sp-chip" onClick={() => { setQ(''); pegar(x.k); }}><Icone sprite={x.sprite} icone={x.icone} /><span><b>{x.nome}</b>{x.forma ? <small>{x.forma}</small> : null}</span></button></li>
+    <li key={x.k}><button type="button" class="sp-chip" onClick={() => { setQ(''); pegar(x.k); }}><Icone sprite={x.sprite} icone={x.icone} /><span><b>{x.nome}</b>{x.forma ? <small>{nomeForma(x.forma)}</small> : null}</span></button></li>
   ))}</ul>;
   return (
     <section class="dsec dex-vs-busca">

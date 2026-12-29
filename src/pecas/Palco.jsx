@@ -1,6 +1,6 @@
 // O topo da página de um Pokémon: o sprite grande na cor do tipo, com os vizinhos da lista dos lados.
 
-import { t, getLang } from '../i18n.js';
+import { getLang, nomeForma, t } from '../i18n.js';
 import { Abre, Sinal, Sprite, Tipo } from './base.jsx';
 import { numero } from './Linhas.jsx';
 
@@ -26,7 +26,7 @@ export const Palco = ({ tipos, foto, reserva, alt, num, nome, marca, forma, mega
       <Lado item={proximo} />
     </nav>
     <div class="dex-nome">{num != null ? <span class="mon-sub">{numero(num)}</span> : null}<H id={id} class={`mon-name${mega ? ' mega' : ''}`}>{nome}{marca}</H></div>
-    {forma ? <p class="dex-forma">{forma}</p> : null}
+    {forma ? <p class="dex-forma">{nomeForma(forma)}</p> : null}
     <div class="types">{tipos.map(k => <Tipo key={k} t={k} />)}</div>
     {children}
   </div>

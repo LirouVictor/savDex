@@ -4,7 +4,7 @@
 // de espécies (Todos).
 
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { t, num } from '../i18n.js';
+import { nomesDaBusca, num, porNome, t } from '../i18n.js';
 import { spriteSrc } from '../ui/sprites.js';
 import { Abas, Atalho, Busca, Desenho, MenuDaFila, MostrarMais, Parte, Sinal, Sprite, Tipo, maiuscula, semAcento, useAosPoucos } from '../pecas/base.jsx';
 import { Info } from '../pecas/Dica.jsx';
@@ -52,7 +52,7 @@ function ComoEvolui({ x, entrada }) {
   );
 }
 
-const porNome = (a, b) => a.e.species.name.localeCompare(b.e.species.name);
+const peloNome = (a, b) => porNome(a.e.species.name, b.e.species.name);
 const VAZIO = { gen: 0, tipo: '', q: '', regiao: '', direto: false, lend: false, visto: false, ordemEvo: '', ordem: '' };
 
 /**
@@ -83,7 +83,7 @@ export function OQueFalta({ data, info, T, official = null, entradas, nome, jogo
 
   const termo = semAcento(f.q.trim());
   /** Os filtros que valem em todas as abas; a busca, só onde há campo. */
-  const passa = (e, comBusca = true) => (!f.gen || genOf(e.nat) === f.gen) && (!f.tipo || e.species.types.includes(f.tipo)) && (!comBusca || !termo || semAcento(e.species.name).includes(termo));
+  const passa = (e, comBusca = true) => (!f.gen || genOf(e.nat) === f.gen) && (!f.tipo || e.species.types.includes(f.tipo)) && (!comBusca || !termo || semAcento(nomesDaBusca(e.species.name)).includes(termo));
   const lendario = e => !f.lend || isLegendary(e.species);
 
   const evoLista = evo.filter(x => passa(x.e, false));
@@ -94,11 +94,11 @@ export function OQueFalta({ data, info, T, official = null, entradas, nome, jogo
     return info.missing.filter(n => onde.has(n) && !naEvo.has(n)).map(n => { const x = onde.get(n); return { nat: n, ...x, e: entrada(n, x.mon.id) }; });
   }, [hunt, f.regiao]);
   const capLista = capturar && capturar.filter(x => passa(x.e) && lendario(x.e) && (!f.direto || x.mon.via == null));
-  if (capLista && f.ordem === 'nome') capLista.sort(porNome);
+  if (capLista && f.ordem === 'nome') capLista.sort(peloNome);
   if (capLista && f.ordem === 'chance') capLista.sort((a, b) => (b.row[3] || 0) - (a.row[3] || 0) || a.nat - b.nat);
   const semLugar = hunt && !f.regiao && !f.direto ? hunt.none.filter(n => !naEvo.has(n)).map(n => entrada(n)).filter(e => passa(e) && lendario(e)) : [];
   const todos = baixarLugares ? null : info.missing.map(n => ({ nat: n, e: entrada(n) })).filter(x => passa(x.e) && lendario(x.e) && (!f.visto || info.seen.has(x.nat)));
-  if (todos && f.ordem === 'nome') todos.sort(porNome);
+  if (todos && f.ordem === 'nome') todos.sort(peloNome);
 
   const abas = [['evoluir', t('Evoluir'), num(evoLista.length)], ...(baixarLugares ? [['capturar', t('Capturar'), capLista ? num(capLista.length) : null], ['lugar', t('Por lugar')]] : [['todos', t('Todos'), num(todos.length)]])];
   const [nCap, maisCap] = useAosPoucos((capLista || todos || []).length, JSON.stringify([f, aba]));
@@ -129,7 +129,7 @@ export function OQueFalta({ data, info, T, official = null, entradas, nome, jogo
         {GRUPOS.map(g => {
           const l = evoLista.filter(x => x.grupo === g);
           if (!l.length) return null;
-          if (f.ordemEvo) l.sort(f.ordemEvo === 'nome' ? porNome : (a, b) => a.nat - b.nat);
+          if (f.ordemEvo) l.sort(f.ordemEvo === 'nome' ? peloNome : (a, b) => a.nat - b.nat);
           return <Grupo key={g} titulo={nomes[g][0]} nota={nomes[g][1]} n={l.length}>{l.map(x => <li key={x.nat}><Cartao e={x.e} abrir={abrir}><ComoEvolui x={x} entrada={entrada} /></Cartao></li>)}</Grupo>;
         })}
         {evoLista.length ? (T.quetzal || T.unbound || T.expansion ? null : <p class="hint">{t('Os jeitos de evoluir são os dos jogos oficiais mais recentes; o jogo do save pode ser diferente.')}</p>)
