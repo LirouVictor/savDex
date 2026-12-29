@@ -1,6 +1,6 @@
 // Centralização dos sprites (src/ui/sprites.js): a janela que mostra o desenho dentro da moldura.
 import { describe, it, expect } from 'vitest';
-import { fitWindow } from '../src/ui/sprites.js';
+import { criarRepetidor, fitWindow, SILHOUETTE } from '../src/ui/sprites.js';
 
 const W = 96, H = 96;
 /** Imagem com retângulos opacos [x0, y0, x1, y1). */
@@ -33,5 +33,71 @@ describe('fitWindow', () => {
   it('Pokémon pequeno não é ampliado além do mínimo, e imagem vazia não tem janela', () => {
     expect(janela(desenho([40, 40, 50, 50]))[2]).toBeGreaterThanOrEqual(50);
     expect(janela(desenho())).toBeNull();
+  });
+});
+
+describe('criarRepetidor', () => {
+  const foto = () => ({ isConnected: true, src: SILHOUETTE });
+  /** `respostas[url]` = os status que o site devolve, em ordem (o último se repete); 0 = sem internet. */
+  function cena(respostas) {
+    const pedidos = [], esperas = [];
+    let proximo = null;
+    const repetir = criarRepetidor({
+      buscar: async (url, op) => {
+        pedidos.push(url);
+        expect(op.cache).toBe('reload');
+        const r = respostas[url], status = r.length > 1 ? r.shift() : r[0];
+        if (!status) throw new TypeError('Failed to fetch');
+        return { status };
+      },
+      esperar: (f, ms) => { esperas.push(ms); proximo = f; },
+    });
+    const rodada = async () => { const f = proximo; proximo = null; if (f) await f(); return !!f; };
+    return { repetir, pedidos, esperas, rodada };
+  }
+
+  it('recusado (429) ou sem internet: espera cada vez mais e mostra o sprite quando ele vem', async () => {
+    const c = cena({ a: [429, 0, 200] }), img = foto();
+    c.repetir(img, 'a');
+    await c.rodada(); await c.rodada();
+    expect(img.src).toBe(SILHOUETTE);
+    await c.rodada();
+    expect(img.src).toBe('a');
+    expect(c.esperas).toEqual([4000, 8000, 15000]);
+    expect(await c.rodada()).toBe(false);
+  });
+  it('arquivo que não existe (404) não é pedido de novo', async () => {
+    const c = cena({ a: [404] });
+    c.repetir(foto(), 'a');
+    await c.rodada();
+    c.repetir(foto(), 'a');
+    expect(await c.rodada()).toBe(false);
+    expect(c.pedidos).toEqual(['a']);
+  });
+  it('para a rodada em 3 recusas, e os outros têm a vez na seguinte', async () => {
+    const c = cena({ a: [429], b: [429], c: [429], d: [200] }), d = foto(), outras = [foto(), foto(), foto()];
+    ['a', 'b', 'c'].forEach((u, i) => c.repetir(outras[i], u));
+    c.repetir(d, 'd');
+    await c.rodada();
+    expect(c.pedidos).toEqual(['a', 'b', 'c']);
+    await c.rodada();
+    expect(c.pedidos[3]).toBe('d');
+    expect(d.src).toBe('d');
+  });
+  it('não insiste para sempre', async () => {
+    const c = cena({ a: [429] });
+    c.repetir(foto(), 'a');
+    let n = 0;
+    while (await c.rodada()) if (++n > 50) break;
+    expect(c.pedidos).toHaveLength(8);
+  });
+  it('imagem que saiu da tela ou virou a de outro Pokémon não é mexida', async () => {
+    const c = cena({ a: [200], b: [200] }), saiu = foto(), trocada = foto();
+    c.repetir(saiu, 'a'); c.repetir(trocada, 'a');
+    saiu.isConnected = false;
+    c.repetir(trocada, 'b');
+    await c.rodada();
+    expect(c.pedidos).toEqual(['b']);
+    expect(trocada.src).toBe('b');
   });
 });

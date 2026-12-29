@@ -30,8 +30,57 @@ export function iconSrc(sp) {
   return sp.hasIcon ? iconUrl(sp.spriteId) : spriteUrl(sp.spriteId);
 }
 
-/** Se uma imagem de sprite falhar (offline, 404), troca pela silhueta; a de uma insígnia, por um losango. */
+const ESPERAS = [4, 8, 15, 30, 60, 60, 60, 60];
+const RECUSAS = 3;
+/**
+ * Pede de novo os sprites que falharam. O GitHub, de onde eles vêm, recusa pedidos por um tempo (429) quando são muitos,
+ * e a falha passa sozinha: sem isto, a silhueta ficava até recarregar a página. Um pedido por vez, com espera
+ * crescente e parada depois de algumas recusas, para não prolongar o bloqueio.
+ * @param {{ buscar?: typeof fetch, esperar?: (f: () => void, ms: number) => unknown }} [ambiente] trocado nos testes
+ * @returns {(img: HTMLImageElement, url: string) => void} chame depois de pôr a silhueta em `img`
+ */
+export function criarRepetidor({ buscar = (...a) => fetch(...a), esperar = (f, ms) => setTimeout(f, ms) } = {}) {
+  const fila = new Map(); // url → { imgs, vezes }
+  const desistiu = new Set();
+  const dono = new WeakMap(); // o Preact reaproveita a <img> para outro Pokémon: vale só o último pedido dela
+  let marcado = false, rodada = 0;
+  const vivas = (url, { imgs }) => [...imgs].filter(i => i.isConnected && dono.get(i) === url && i.src === SILHOUETTE);
+  const marcar = () => {
+    if (marcado || !fila.size) return;
+    marcado = true;
+    esperar(rodar, ESPERAS[Math.min(rodada, ESPERAS.length - 1)] * 1000);
+  };
+  async function rodar() {
+    let recusas = 0, veio = false;
+    for (const [url, item] of [...fila]) {
+      if (recusas >= RECUSAS) break;
+      if (!vivas(url, item).length) { fila.delete(url); continue; }
+      let status = 0;
+      // `reload`: o navegador pode ter guardado a recusa, que vem com validade de 5 minutos
+      try { status = (await buscar(url, { cache: 'reload' })).status; } catch { /* sem internet */ }
+      fila.delete(url);
+      if (status === 200) { veio = true; desistiu.add(url); for (const i of vivas(url, item)) i.src = url; }
+      else if (status === 404 || ++item.vezes >= ESPERAS.length) desistiu.add(url); // não existe, ou já se tentou bastante
+      else { recusas++; fila.set(url, item); } // vai para o fim: na próxima, os outros têm a vez
+    }
+    rodada = veio ? 0 : rodada + 1;
+    marcado = false;
+    marcar();
+  }
+  return (img, url) => {
+    dono.set(img, url);
+    if (desistiu.has(url)) return;
+    const item = fila.get(url) || { imgs: new Set(), vezes: 0 };
+    item.imgs.add(img);
+    fila.set(url, item);
+    if (fila.size === 1 && !marcado) rodada = 0;
+    marcar();
+  };
+}
+
+/** Se uma imagem de sprite falhar (offline, 404), troca pela silhueta e tenta de novo depois; a de uma insígnia, por um losango. */
 export function installImageFallback(root = document) {
+  const repetir = criarRepetidor();
   root.addEventListener('error', e => {
     const img = e.target;
     if (img instanceof HTMLImageElement && img.classList.contains('bdg')) {
@@ -44,8 +93,10 @@ export function installImageFallback(root = document) {
     // Ícone que falta: tenta o sprite grande da mesma forma antes da silhueta (vale para todas as telas).
     const icon = !img.dataset.next && ICON_RE.exec(img.src);
     const next = img.dataset.next || (icon ? spriteUrl(icon[1]) : '');
+    const falhou = img.src;
     if (next && next !== img.src) { img.dataset.next = icon ? SILHOUETTE : ''; img.classList.remove('ico'); img.src = next; }
     else if (img.src !== SILHOUETTE) img.src = SILHOUETTE;
+    if (img.src === SILHOUETTE && falhou.startsWith('http')) repetir(img, falhou);
   }, true);
 }
 
