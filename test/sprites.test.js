@@ -1,6 +1,7 @@
 // Centralização dos sprites (src/ui/sprites.js): a janela que mostra o desenho dentro da moldura.
 import { describe, it, expect } from 'vitest';
-import { criarRepetidor, fitWindow, SILHOUETTE } from '../src/ui/sprites.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { criarRepetidor, fitWindow, naReserva, SILHOUETTE, SPRITE_GITHUB, spriteSrc, spriteUrl } from '../src/ui/sprites.js';
 
 const W = 96, H = 96;
 /** Imagem com retângulos opacos [x0, y0, x1, y1). */
@@ -99,5 +100,23 @@ describe('criarRepetidor', () => {
     await c.rodada();
     expect(c.pedidos).toEqual(['b']);
     expect(trocada.src).toBe('b');
+  });
+});
+
+describe('sprites do próprio site', () => {
+  it('o que falhar no site é buscado no GitHub, com o mesmo nome', () => {
+    expect(naReserva(spriteUrl(491))).toBe(`${SPRITE_GITHUB}/491.png`);
+    expect(naReserva('https://savdex.pages.dev' + spriteSrc({ spriteId: '773-dark' }, true))).toBe(`${SPRITE_GITHUB}/shiny/773-dark.png`);
+    for (const outra of [SILHOUETTE, `${SPRITE_GITHUB}/491.png`, '/icons/icon-192.png']) expect(naReserva(outra)).toBeNull();
+  });
+  it('todo Pokémon das tabelas tem o sprite normal no site', async () => {
+    const { imagens } = await import('../site/src/dados/pacotes.js');
+    const ids = new Set(imagens().filter(u => naReserva(u)).map(u => /([\w-]+)\.png$/.exec(u)[1]));
+    const ler = jogo => Object.values(JSON.parse(readFileSync(`src/data/${jogo}.json`, 'utf8')).species);
+    for (const jogo of ['unbound', 'soulgold', 'imperium', 'journey', 'heartsoul', 'gen3evolved', 'superemerald']) for (const r of ler(jogo)) if (r?.[3]) ids.add(String(r[3]));
+    for (const r of ler('quetzal')) if (r?.[7]) ids.add(String(r[7]));
+    for (const n of [493, 773]) for (const t of ['fire', 'water', 'grass', 'electric', 'ice', 'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy']) ids.add(`${n}-${t}`);
+    expect(ids.size).toBeGreaterThan(1200);
+    expect([...ids].filter(id => !existsSync(`public/sprites/pokemon/${id}.png`))).toEqual([]);
   });
 });

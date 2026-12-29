@@ -2,7 +2,7 @@
 // Configurações e sempre no tema claro. Carregada só quando o usuário toca em "Imagem da equipe". Sprites e insígnias do
 // PokeAPI/sprites (CORS liberado); sem internet, quem não estiver no cache vira silhueta, e a insígnia, losango.
 
-import { spriteSrc, badgeUrl, fitWindow, SILHOUETTE } from './sprites.js';
+import { spriteSrc, badgeUrl, fitWindow, naReserva, SILHOUETTE } from './sprites.js';
 import { nome, t } from '../i18n.js';
 
 // Medidas numa folha de 1080 de largura, desenhada no dobro (ESCALA): assim cada pixel do sprite, ampliado 2,5 vezes,
@@ -63,7 +63,7 @@ function loadImage(src) {
 async function sprite(m) {
   const sp = m.species;
   for (const src of [spriteSrc(sp, m.shiny), spriteSrc(sp), SILHOUETTE]) {
-    const img = await loadImage(src);
+    const reserva = naReserva(src), img = await loadImage(src) || (reserva && await loadImage(reserva));
     if (img) return img;
   }
   return null;

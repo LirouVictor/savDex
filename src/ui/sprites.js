@@ -1,6 +1,12 @@
-// URLs de sprites (repositório PokeAPI/sprites) e fallback para silhueta.
+// URLs de sprites e o que mostrar quando faltam. Os normais e os brilhantes ficam no próprio site (public/sprites, copiados
+// do PokeAPI/sprites por tools/copiar-sprites.mjs), porque o GitHub recusa pedidos quando são muitos. Ele é a reserva deles,
+// e a fonte dos ícones de menu, das insígnias e dos itens.
 
-export const SPRITE_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+export const SPRITE_BASE = '/sprites/pokemon';
+export const SPRITE_GITHUB = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+const NOSSO_RE = /^(?:https?:\/\/[^/]+)?\/sprites\/pokemon\/((?:shiny\/)?[\w-]+\.png)$/;
+/** O mesmo sprite no GitHub, para quando o do site falhar; `null` se a imagem não é um sprite do site. */
+export const naReserva = url => { const m = NOSSO_RE.exec(url); return m ? `${SPRITE_GITHUB}/${m[1]}` : null; };
 
 // Silhueta genérica original (pixel art 16×16), usada quando não há sprite correspondente.
 export const SILHOUETTE = 'data:image/svg+xml,' + encodeURIComponent(
@@ -9,13 +15,13 @@ export const SILHOUETTE = 'data:image/svg+xml,' + encodeURIComponent(
   '<path fill="#fffaf0" d="M7 5h2v1h1v2H9v1H8V8h1V6H7v1H6V6h1zM8 10h1v1H8z"/></svg>');
 
 export const spriteUrl = id => `${SPRITE_BASE}/${id}.png`;
-/** Imagem de uma insígnia (sprites/badges/N.png do mesmo repositório; números em parser/summary.js). */
-export const badgeUrl = id => `${SPRITE_BASE.replace(/\/pokemon$/, '')}/badges/${id}.png`;
+/** Imagem de uma insígnia (sprites/badges/N.png no PokeAPI/sprites; números em parser/summary.js). */
+export const badgeUrl = id => `${SPRITE_GITHUB.replace(/\/pokemon$/, '')}/badges/${id}.png`;
 // Ícones de menu da Gen 8. O PokeAPI/sprites apagou a pasta generation-viii/icons em 2026-10-16 (commit 6e7928d,
 // "remove stale sprites"; a nova sword-shield/icons não tem as espécies fora do Sword/Shield nem as megas): os ícones
 // vêm do último commit que ainda tinha a pasta. Ícone que falhar cai no sprite grande (installImageFallback).
 export const ICON_COMMIT = 'ba403973fdf9d0ac59175813861e6a1f8ed5020c';
-export const iconUrl = id => `${SPRITE_BASE.replace('/master/', `/${ICON_COMMIT}/`)}/versions/generation-viii/icons/${id}.png`;
+export const iconUrl = id => `${SPRITE_GITHUB.replace('/master/', `/${ICON_COMMIT}/`)}/versions/generation-viii/icons/${id}.png`;
 const ICON_RE = /\/versions\/generation-viii\/icons\/(\d+)\.png$/;
 
 /** Sprite grande (96×96) para a espécie; silhueta se não houver correspondência. */
@@ -90,6 +96,8 @@ export function installImageFallback(root = document) {
       return;
     }
     if (!(img instanceof HTMLImageElement) || !img.dataset.sprite) return;
+    const reserva = naReserva(img.src);
+    if (reserva) { img.src = reserva; return; }
     // Ícone que falta: tenta o sprite grande da mesma forma antes da silhueta (vale para todas as telas).
     const icon = !img.dataset.next && ICON_RE.exec(img.src);
     const next = img.dataset.next || (icon ? spriteUrl(icon[1]) : '');

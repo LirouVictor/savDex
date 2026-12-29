@@ -2,7 +2,7 @@
 // - App: na instalação, só o essencial (PRECACHE); navegação responde do cache e atualiza em segundo plano.
 // - Pacotes sob demanda (LAZY: tabelas de cada jogo, IA, outros idiomas…): guardados na primeira vez que forem usados,
 //   num cache que passa de uma versão para a outra (os nomes têm hash) e perde o que saiu do build.
-// - Sprites (PokeAPI/sprites): cache-first, guardando os que já foram vistos para uso offline.
+// - Sprites (public/sprites e, de reserva, PokeAPI/sprites): cache-first, guardando os que já foram vistos para uso offline.
 // - Dex geral (/dex/): a página vem da internet e fica guardada; sem internet, abre a que já foi vista. Quem toca em
 //   "Guardar a Dex" (src/pecas/DexOffline.jsx) baixa os dados de todas num pacote, e aí qualquer página abre.
 // - Compartilhar (share_target do manifest): recebe o .sav enviado por outro app, guarda e abre a página.
@@ -26,6 +26,7 @@ const idiomaDe = pathname => Object.keys(DEX_LISTAS).find(l => DEX_LISTAS[l] ===
 // Sprites e ícones da Dex guardada. À parte de SPRITE_CACHE, que descarta os mais antigos
 const DEX_IMAGENS = 'qsv-dex-imagens-v1';
 const ESPERA = 4000;
+const SPRITES_DAQUI = '/sprites/';
 const SPRITE_PREFIX = 'https://raw.githubusercontent.com/PokeAPI/sprites/';
 // Mesmos nomes de src/main.js
 const SHARE_CACHE = 'qsv-share';
@@ -53,12 +54,15 @@ async function aparar(cache, max) {
   for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
 }
 
+// Para um arquivo que não existe, o Cloudflare pode responder a página inicial com 200: ela não pode ficar guardada como sprite
+const ehImagem = res => (res.headers.get('content-type') || '').startsWith('image/');
+
 async function spriteFirst(request) {
   const cache = await caches.open(SPRITE_CACHE);
   const hit = await cache.match(request) || await caches.match(request.url, { cacheName: DEX_IMAGENS });
   if (hit) return hit;
   const res = await fetch(request);
-  if (res.ok) {
+  if (res.ok && ehImagem(res)) {
     await cache.put(request, res.clone());
     aparar(cache, MAX_SPRITES);
   }
@@ -146,9 +150,9 @@ async function guardarDados(lang, avisar) {
   await cache.put(lista, new Response(JSON.stringify(nova), { headers: { 'content-type': 'application/json' } }));
   for (const req of await cache.keys()) { const p = new URL(req.url).pathname; if (!Object.values(DEX_LISTAS).includes(p) && !nova.arquivos[p] && !temNoutra(p)) await cache.delete(req); }
 }
-/** Os sprites são de outro site: os que falharem ficam para a próxima, sem perder a Dex. */
+/** Parte das imagens é de outro site: as que falharem ficam para a próxima, sem perder a Dex. */
 async function guardarImagens(avisar) {
-  const urls = await (await caches.match('/dex/dados/imagens.json', { cacheName: DEX_CACHE })).json();
+  const urls = (await (await caches.match('/dex/dados/imagens.json', { cacheName: DEX_CACHE })).json()).map(u => new URL(u, self.location.origin).href);
   const cache = await caches.open(DEX_IMAGENS), tenho = new Set((await cache.keys()).map(r => r.url));
   const falta = urls.filter(u => !tenho.has(u)).reverse(), total = falta.length;
   let feito = 0, seguidas = 0;
@@ -160,6 +164,7 @@ async function guardarImagens(avisar) {
         const res = await fetch(u);
         // 404 também fica guardado: há ícone que o PokeAPI não tem, e a tela usa o sprite grande no lugar
         if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
+        if (res.ok && !ehImagem(res)) throw new Error('não é imagem');
         await cache.put(u, res);
         seguidas = 0;
       } catch { seguidas++; }
@@ -210,6 +215,7 @@ self.addEventListener('fetch', event => {
   if (request.url.startsWith(SPRITE_PREFIX)) { event.respondWith(spriteFirst(request)); return; }
   const { origin, pathname } = new URL(request.url);
   if (origin !== location.origin) return;
+  if (pathname.startsWith(SPRITES_DAQUI)) { event.respondWith(spriteFirst(request)); return; }
   // A Dex geral são páginas de verdade: responder com a página inicial as esconderia
   if (pathname.startsWith('/dex/')) {
     if (Object.values(DEX_LISTAS).includes(pathname)) return;

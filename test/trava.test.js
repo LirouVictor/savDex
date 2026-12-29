@@ -17,6 +17,12 @@ suite('o que pode entrar no repositório', () => {
   it('recusa um save escrito em base64 dentro de um arquivo de texto', () => {
     expect(motivo('src/x.js', Buffer.from(`export default '${save.toString('base64')}'`))).toBeTruthy();
   });
+  it('na pasta dos sprites, só aceita PNG com nome de sprite', () => {
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0]);
+    for (const c of ['25.png', 'shiny/25.png', '493-dark.png']) expect(motivo(`public/sprites/pokemon/${c}`, png), c).toBe(null);
+    for (const c of ['tela.png', 'outra/25.png']) expect(motivo(`public/sprites/pokemon/${c}`, png), c).toBeTruthy();
+    expect(motivo('public/sprites/pokemon/25.png', save)).toBeTruthy();
+  });
   it('aceita código e texto com acento', () => { expect(motivo('src/x.js', Buffer.from('// edição'))).toBe(null); });
 });
 
