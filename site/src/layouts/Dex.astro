@@ -5,15 +5,15 @@ import BuscaGeral from '../../../src/pecas/BuscaGeral.jsx';
 import { raiz } from '../../../src/ui/raiz.js';
 import { t } from '../../../src/i18n.js';
 
-const { titulo, descricao, aba, voltar, tipo } = Astro.props;
+const { titulo, descricao, aba, voltar, tipo, guia } = Astro.props;
+// No celular só cabem cinco: as marcadas com "largo" ficam dentro de "Mais"
 const abas = [
-  ['', 'Pokémon', 'dex-ico'], ['golpes/', t('Golpes'), 'bolt'], ['tipos/', t('Tipos'), 'tipos'], ['times/', t('Times'), 'trofeu'],
-  // No celular só cabem cinco: estas ficam dentro de "Mais"
+  ['', 'Pokémon', 'dex-ico'], ['golpes/', t('Golpes'), 'bolt'], ['tipos/', t('Tipos'), 'tipos'], ['times/', t('Times'), 'trofeu'], ['estrategias/', t('Estratégias'), 'plano', 'largo'],
   ['habilidades/', t('Habilidades'), 'spark', 'largo'], ['naturezas/', t('Naturezas'), 'folha', 'largo'], ['itens/', t('Itens'), 'bolsa', 'largo'], ['mais/', t('Mais'), 'mais', 'estreito'],
 ];
 const emMais = abas.some(([url, , , onde]) => onde && url === aba);
 ---
-<Base titulo={`${titulo} · savDex`} descricao={descricao} lado="dex" tipo={tipo} indexar={false}>
+<Base titulo={`${titulo} · savDex`} descricao={descricao} lado="dex" tipo={tipo} guia={guia} indexar={false}>
   <BuscaGeral slot="acoes" client:load />
   <nav slot="partes" class="dex-nav" aria-label={t('Partes da Dex')}><div class="dex-tabs dex-tabs-n">
     {abas.map(([url, nome, ico, onde]) => <a href={raiz() + url} class={onde && `so-${onde}`} aria-current={aba === url ? (voltar ? 'true' : 'page') : onde === 'estreito' && emMais ? 'true' : undefined}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href={`#${ico}`}/></svg><span>{nome}</span></a>)}

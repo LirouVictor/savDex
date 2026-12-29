@@ -37,13 +37,13 @@ export const BotaoVersus = ({ de }) => <a class="btn btn-ghost dex-vs-bt" href={
 
 const geracao = n => t('Geração {n}', { n });
 
-/** Geração dos valores numa página. `gs` = as que têm dados nela. */
-export function EscolhaGeracao({ g, pedida, gs, oque, children }) {
+/** Geração dos valores numa página. `gs` = as que têm dados nela; `aviso` = a frase inteira, quando "não existe na geração" não serve. */
+export function EscolhaGeracao({ g, pedida, gs, oque, aviso, children }) {
   return (
     <div class="dex-jogo search-form">
       <label for="geracao">{t('Ver como na')}</label>
       <Menu id="geracao" valor={g} mudar={v => escolherGeracao(Number(v))} opcoes={gs.map(x => [x, geracao(x)])} />{children}
-      {pedida ? <p class="hint">{t('{oque} não existe na geração {pedida}. Mostrando a {g}.', { oque, pedida, g })}</p> : null}
+      {pedida ? <p class="hint">{aviso || t('{oque} não existe na geração {pedida}. Mostrando a {g}.', { oque, pedida, g })}</p> : null}
     </div>
   );
 }

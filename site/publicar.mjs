@@ -68,6 +68,8 @@ function dexInteira(dist, pacotes, raiz) {
   writeFileSync(avulsa, html.replace('</head>', () => `${[...precisa].map(f => `<link rel="modulepreload" href="/${f}">`).join('')}</head>`));
 
   const paginas = readdirSync(dist + raiz, { withFileTypes: true }).filter(e => e.isDirectory() && !RAIZES.includes(`${raiz}${e.name}/`) && existsSync(`${dist}${raiz}${e.name}/index.html`)).map(e => `${raiz}${e.name}/`).concat(raiz);
+  // O guia são poucas páginas, e a avulsa não o desenha: elas vão prontas
+  paginas.push(...readdirSync(`${dist}${raiz}estrategias`, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => `${raiz}estrategias/${e.name}/`));
   // As listas sem frases são as mesmas em todos os idiomas
   const listas = readdirSync(`${dist}dex/dados`).map(f => `${COM_TEXTO.test(f) ? raiz : 'dex/'}dados/${f}`);
   const nomes = new Set([...paginas, ...listas]);

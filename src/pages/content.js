@@ -9,12 +9,15 @@ export const NEWS = [
     date: '2026-12-29',
     pt: [
       'Site em espanhol: golpes, habilidades, itens, naturezas, tipos e formas agora aparecem com o nome oficial em espanhol, no save e na Dex geral. A busca aceita o nome nos dois idiomas, e o que vai para o Showdown continua em inglês. Nomes criados por uma hack não têm versão oficial e ficam em inglês. Em português e em inglês, nada muda.',
+      'Estratégias, na Dex geral: 19 guias, como times de sol, chuva, Trick Room, telas e armadilhas. Cada um mostra como jogar, quem combina, como se defender e um exemplo de time, tudo na geração que você escolher. Os exemplos foram montados pelo savDex, com golpes, habilidades e itens que existem naquela geração; não são times de torneio.',
     ],
     en: [
       'Site in Spanish: moves, abilities, items, natures, types and forms now show their official Spanish names, in the save and in the general Dex. Search accepts the name in both languages, and what goes to Showdown stays in English. Names created by a hack have no official version and stay in English. Nothing changes in Portuguese and English.',
+      'Strategies, in the general Dex: 19 guides, such as sun, rain, Trick Room, screens and hazards teams. Each one shows how to play it, who fits, how to counter it and an example team, all in the generation you pick. The examples were built by savDex, with moves, abilities and items that exist in that generation; they are not tournament teams.',
     ],
     es: [
       'Sitio en español: movimientos, habilidades, objetos, naturalezas, tipos y formas ahora aparecen con su nombre oficial en español, en la partida y en la Dex general. La búsqueda acepta el nombre en los dos idiomas, y lo que va a Showdown sigue en inglés. Los nombres creados por una hack no tienen versión oficial y se quedan en inglés.',
+      'Estrategias, en la Dex general: 19 guías, como equipos de sol, lluvia, Trick Room, pantallas y trampas. Cada una muestra cómo se juega, quién encaja, cómo defenderse y un ejemplo de equipo, todo en la generación que elijas. Los ejemplos los hizo savDex, con movimientos, habilidades y objetos que existen en esa generación; no son equipos de torneo.',
     ],
   },
   {

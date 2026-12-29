@@ -1,7 +1,10 @@
 ---
 // Os ícones do site inteiro, usados com <use href="#nome">. O logo e o nome (logo, logo-nome) são escritos por
 // tools/make-icons.mjs; os demais vêm de icones.js, com um desenho para cada estilo.
-import { icones } from './icones.js';
+import { icones, SO_DO_GUIA } from './icones.js';
+/** `guia` = também os do guia de estratégias. */
+const { guia } = Astro.props;
+const usados = icones().filter(([id]) => guia || !SO_DO_GUIA.includes(id));
 ---
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="logo" viewBox="0 0 32 24">
@@ -21,7 +24,7 @@ import { icones } from './icones.js';
       <path style="fill:var(--lg-c)" d="M3 1h10v1h-10zM17 1h8v1h-8zM29 1h4v1h-4zM37 1h4v1h-4zM3 2h10v1h-10zM17 2h8v1h-8zM29 2h4v1h-4zM37 2h4v1h-4zM1 3h4v1h-4zM15 3h4v1h-4zM23 3h4v1h-4zM29 3h4v1h-4zM37 3h4v1h-4zM1 4h4v1h-4zM15 4h4v1h-4zM23 4h4v1h-4zM29 4h4v1h-4zM37 4h4v1h-4zM3 5h8v1h-8zM15 5h12v1h-12zM29 5h4v1h-4zM37 5h4v1h-4zM3 6h8v1h-8zM15 6h12v1h-12zM29 6h4v1h-4zM37 6h4v1h-4zM9 7h4v1h-4zM15 7h4v1h-4zM23 7h4v1h-4zM31 7h8v1h-8zM9 8h4v1h-4zM15 8h4v1h-4zM23 8h4v1h-4zM31 8h8v1h-8zM1 9h10v1h-10zM15 9h4v1h-4zM23 9h4v1h-4zM33 9h4v1h-4zM1 10h10v1h-10zM15 10h4v1h-4zM23 10h4v1h-4zM33 10h4v1h-4z"/>
       <path style="fill:var(--top-name)" d="M43 1h10v1h-10zM57 1h12v1h-12zM71 1h4v1h-4zM79 1h4v1h-4zM43 2h10v1h-10zM57 2h12v1h-12zM71 2h4v1h-4zM79 2h4v1h-4zM43 3h4v1h-4zM51 3h4v1h-4zM57 3h4v1h-4zM73 3h8v1h-8zM43 4h4v1h-4zM51 4h4v1h-4zM57 4h4v1h-4zM73 4h8v1h-8zM43 5h4v1h-4zM51 5h4v1h-4zM57 5h10v1h-10zM75 5h4v1h-4zM43 6h4v1h-4zM51 6h4v1h-4zM57 6h10v1h-10zM75 6h4v1h-4zM43 7h4v1h-4zM51 7h4v1h-4zM57 7h4v1h-4zM73 7h8v1h-8zM43 8h4v1h-4zM51 8h4v1h-4zM57 8h4v1h-4zM73 8h8v1h-8zM43 9h10v1h-10zM57 9h12v1h-12zM71 9h4v1h-4zM79 9h4v1h-4zM43 10h10v1h-10zM57 10h12v1h-12zM71 10h4v1h-4zM79 10h4v1h-4z"/>
     </symbol>
-    {icones().map(([id, n, px, rd]) => (
+    {usados.map(([id, n, px, rd]) => (
       <symbol id={id} viewBox={`0 0 ${n} ${n}`}>
         <path style="display:var(--ico-px,inline)" shape-rendering="crispEdges" fill="currentColor" d={px}/>
         <g style="display:var(--ico-rd,none)" shape-rendering="geometricPrecision" transform={n === 16 ? undefined : `scale(${n / 16})`} set:html={rd}/>
