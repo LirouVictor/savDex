@@ -7,9 +7,9 @@ import { raiz } from '../ui/raiz.js';
 import { spriteUrl } from '../ui/sprites.js';
 import { Desenho, MostrarMais, Sprite, Tipo, useAosPoucos } from './base.jsx';
 
-const ICONE = { tipos: 'tipos', golpes: 'bolt', habilidades: 'spark', itens: 'bolsa', naturezas: 'folha', times: 'trofeu' };
+const ICONE = { tipos: 'tipos', golpes: 'bolt', habilidades: 'spark', itens: 'bolsa', naturezas: 'folha', times: 'trofeu', estrategias: 'plano' };
 const POUCOS = 3, PASSO = 24;
-const titulo = tipo => ({ pokemon: 'Pokémon', tipos: t('Tipos'), golpes: t('Golpes'), habilidades: t('Habilidades'), itens: t('Itens'), naturezas: t('Naturezas'), times: t('Times') })[tipo];
+const titulo = tipo => ({ pokemon: 'Pokémon', tipos: t('Tipos'), golpes: t('Golpes'), habilidades: t('Habilidades'), itens: t('Itens'), naturezas: t('Naturezas'), times: t('Times'), estrategias: t('Estratégias') })[tipo];
 
 const detalhe = x => (x.tipo === 'times' ? (x.url.includes('de=smogon') ? t('Smogon (individual)') : t('Mundial (duplas)')) : nomeForma(x.forma));
 const Linha = ({ href, icone, nome, sub }) => <li><a href={href}>{icone}<span><b>{nome}</b>{sub ? <> <small>{sub}</small></> : null}</span><i class="seta" aria-hidden="true" /></a></li>;
@@ -119,7 +119,7 @@ export default function BuscaGeral() {
         <label class="busca-campo"><Desenho id="lupa" /><input type="search" aria-label={t('Buscar em toda a Dex')} placeholder={t('Buscar em toda a Dex')} autocomplete="off" enterkeyhint="go" autofocus value={b.q} onInput={e => b.setQ(e.currentTarget.value)} /></label>
         <button type="button" class="btn btn-small btn-ghost btn-icon" aria-label={t('Fechar')} onClick={() => janela.current.close()}><Desenho id="x" /></button>
       </form>
-      <div class="busca-painel"><Achados busca={b} vazio={<p class="hint busca-dica">{t('Pokémon, tipos, golpes, habilidades, itens, naturezas e times, pelo nome.')}</p>} /></div>
+      <div class="busca-painel"><Achados busca={b} vazio={<p class="hint busca-dica">{t('Pokémon, tipos, golpes, habilidades, itens, naturezas, times e estratégias, pelo nome.')}</p>} /></div>
     </dialog>
   </>);
 }

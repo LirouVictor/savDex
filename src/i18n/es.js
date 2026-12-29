@@ -1703,8 +1703,8 @@ export default {
 
   // Busca geral (src/pecas/BuscaGeral.jsx)
   'Buscar em toda a Dex': 'Buscar en toda la Dex',
-  'Pokémon, tipos, golpes, habilidades, itens, naturezas e times, pelo nome.':
-    'Pokémon, tipos, movimientos, habilidades, objetos, naturalezas y equipos, por el nombre.',
+  'Pokémon, tipos, golpes, habilidades, itens, naturezas, times e estratégias, pelo nome.':
+    'Pokémon, tipos, movimientos, habilidades, objetos, naturalezas, equipos y estrategias, por el nombre.',
   'Ver os {n}': 'Ver los {n}',
   'Ver os {n} de {nome}': 'Ver los {n} de {nome}',
   'Pokémon do tipo {tipo}': 'Pokémon de tipo {tipo}',
@@ -1950,7 +1950,7 @@ export default {
   'O stat que sobe e o que cai.': 'La característica que sube y la que baja.',
   'Efeito de cada um, geração por geração.': 'Efecto de cada uno, generación por generación.',
   'Dois Pokémon lado a lado.': 'Dos Pokémon frente a frente.',
-  'As outras partes da Dex: habilidades, naturezas, itens e versus.': 'Las otras partes de la Dex: habilidades, naturalezas, objetos y versus.',
+  'As outras partes da Dex: estratégias, habilidades, naturezas, itens e versus.': 'Las otras partes de la Dex: estrategias, habilidades, naturalezas, objetos y versus.',
   'Sem internet': 'Sin internet',
   'As 25 naturezas de Pokémon: qual stat cada uma aumenta e qual reduz.':
     'Las 25 naturalezas de Pokémon: qué característica aumenta cada una y cuál reduce.',
@@ -2115,4 +2115,21 @@ export default {
   'Capture todos os lendários e míticos': 'Captura todos los legendarios y singulares',
   'A Pokédex deste jogo tem {n} espécies. Para completar, pode ser preciso trocar com outro jogo ou pegar em evento.': 'La Pokédex de este juego tiene {n} especies. Para completarla, puede que haga falta intercambiar con otro juego o un evento.',
   'A Pokédex deste jogo tem {n} lendários e míticos. Para ter todos, pode ser preciso trocar com outro jogo ou pegar em evento.': 'La Pokédex de este juego tiene {n} legendarios y singulares. Para tenerlos todos, puede que haga falta intercambiar con otro juego o un evento.',
+  'Estratégias': 'Estrategias',
+  '{n} estratégias': '{n} estrategias',
+  'Como funcionam os times de sol, Trick Room e outros.': 'Cómo funcionan los equipos de sol, Trick Room y otros.',
+  'Escolha uma para ver como funciona, quem combina com ela e um exemplo de time.': 'Elige una para ver cómo funciona, quién encaja con ella y un ejemplo de equipo.',
+  'Este guia começa na geração {de}. Mostrando a {g}.': 'Esta guía empieza en la generación {de}. Mostrando la {g}.',
+  'Como jogar': 'Cómo se juega',
+  'O que faz': 'Qué hace',
+  'Sem a habilidade, este golpe faz o mesmo, mas gasta um turno:': 'Sin la habilidad, este movimiento hace lo mismo, pero gasta un turno:',
+  'Nesta geração, só com o golpe:': 'En esta generación, solo con el movimiento:',
+  'Habilidades que combinam': 'Habilidades que encajan',
+  'Golpes que combinam': 'Movimientos que encajan',
+  'Itens que ajudam': 'Objetos que ayudan',
+  'Exemplo de time': 'Ejemplo de equipo',
+  'Duplas': 'Dobles',
+  'Individual': 'Individual',
+  'Montado pelo savDex para mostrar a ideia. Não é um time de torneio.': 'Hecho por savDex para mostrar la idea. No es un equipo de torneo.',
+  'Como se defender': 'Cómo defenderse',
 };

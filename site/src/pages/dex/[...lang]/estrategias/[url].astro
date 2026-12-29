@@ -1,0 +1,12 @@
+---
+import Dex from '../../../../layouts/Dex.astro';
+import { Estrategia } from '../../../../ilhas/Estrategias.jsx';
+import { ESTRATEGIAS, paginaEstrategia } from '../../../../dados/estrategias.js';
+import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
+export const getStaticPaths = () => nosIdiomas(ESTRATEGIAS.map(x => ({ params: { url: x.id } })));
+usarIdioma(Astro.params);
+const dados = paginaEstrategia(ESTRATEGIAS.find(x => x.id === Astro.params.url));
+---
+<Dex titulo={dados.nome} descricao={dados.curto} aba="estrategias/" voltar guia>
+  <Estrategia client:load json={JSON.stringify(dados)} />
+</Dex>

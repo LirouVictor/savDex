@@ -1,0 +1,12 @@
+---
+import Dex from '../../../../layouts/Dex.astro';
+import { Lista } from '../../../../ilhas/Estrategias.jsx';
+import { ESTRATEGIAS, listaDeEstrategias } from '../../../../dados/estrategias.js';
+import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
+import { t } from '../../../../../../src/i18n.js';
+export const getStaticPaths = () => nosIdiomas();
+usarIdioma(Astro.params);
+---
+<Dex titulo={t('Estratégias')} descricao={t('Como funcionam os times de sol, Trick Room e outros.')} aba="estrategias/" guia>
+  <Lista grupos={listaDeEstrategias()} total={ESTRATEGIAS.length} />
+</Dex>

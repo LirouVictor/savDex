@@ -10,8 +10,8 @@ import { raiz } from '../../../src/ui/raiz.js';
 import { NOMES_ES, scriptDosTextos } from '../idioma.js';
 import { getLang, nomesEm, setLang, t } from '../../../src/i18n.js';
 
-/** `lado` = "save" ou "dex"; `tipo` pinta o cabeçalho com a cor do tipo do Pokémon. */
-const { lado, tipo, indexar = true } = Astro.props;
+/** `lado` = "save" ou "dex"; `tipo` pinta o cabeçalho com a cor do tipo do Pokémon; `guia` põe na página os ícones do guia de estratégias. */
+const { lado, tipo, guia, indexar = true } = Astro.props;
 const save = lado === 'save', titulo = nomesEm(Astro.props.titulo), descricao = nomesEm(Astro.props.descricao);
 // A página do save sai em português, e src/main.js troca os textos (data-i18n); as da Dex saem prontas em cada idioma
 if (save) setLang('pt');
@@ -67,7 +67,7 @@ const inicio = save ? '#inicio' : '/#inicio';
 </head>
 <body>
   <a class="skip" href="#main" data-i18n>{t('Pular para o conteúdo')}</a>
-  <Icones />
+  <Icones guia={guia} />
   <header class={`topbar${tipo ? ` top-tipo t-${tipo}` : ''}`}>
     <a class="brand dex-marca" id="marca" href={inicio} aria-label={t('savDex, tela inicial')} data-i18n-attr="aria-label">
       <svg class="brand-mark" viewBox="0 0 32 24" width="32" height="24" aria-hidden="true" shape-rendering="crispEdges"><use href="#logo"/></svg>
