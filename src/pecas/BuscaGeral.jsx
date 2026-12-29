@@ -1,7 +1,7 @@
 // Busca geral da Dex: a lupa no topo de toda página da Dex geral e o campo da tela inicial. As contas ficam em src/busca.js.
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { t } from '../i18n.js';
+import { nomeForma, t } from '../i18n.js';
 import { achar, enderecoDe, passo } from '../busca.js';
 import { raiz } from '../ui/raiz.js';
 import { spriteUrl } from '../ui/sprites.js';
@@ -11,7 +11,7 @@ const ICONE = { tipos: 'tipos', golpes: 'bolt', habilidades: 'spark', itens: 'bo
 const POUCOS = 3, PASSO = 24;
 const titulo = tipo => ({ pokemon: 'Pokémon', tipos: t('Tipos'), golpes: t('Golpes'), habilidades: t('Habilidades'), itens: t('Itens'), naturezas: t('Naturezas'), times: t('Times') })[tipo];
 
-const detalhe = x => (x.tipo === 'times' ? (x.url.includes('de=smogon') ? t('Smogon (individual)') : t('Mundial (duplas)')) : x.forma);
+const detalhe = x => (x.tipo === 'times' ? (x.url.includes('de=smogon') ? t('Smogon (individual)') : t('Mundial (duplas)')) : nomeForma(x.forma));
 const Linha = ({ href, icone, nome, sub }) => <li><a href={href}>{icone}<span><b>{nome}</b>{sub ? <> <small>{sub}</small></> : null}</span><i class="seta" aria-hidden="true" /></a></li>;
 const iconeDe = x => (x.tipo === 'pokemon' ? <Sprite src={spriteUrl(x.sprite)} loading={undefined} /> : <Desenho id={ICONE[x.tipo]} />);
 

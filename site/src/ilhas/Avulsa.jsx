@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { nome, nomeForma } from '../../../src/i18n.js';
 import { raiz } from '../../../src/ui/raiz.js';
 import { parteDe } from '../chave.js';
 import { Espera } from '../pecas/Espera.jsx';
@@ -20,7 +21,7 @@ export default function Avulsa() {
   useEffect(abrir, []);
   useEffect(() => {
     if (!d) return;
-    document.title = `${d.forma ? `${d.nome} (${d.forma})` : d.nome} · savDex`;
+    document.title = `${d.forma ? `${nome(d.nome)} (${nomeForma(d.forma)})` : nome(d.nome)} · savDex`;
     if (tipo === 'pokemon') document.querySelector('.topbar').classList.add('top-tipo', `t-${d.v.at(-1)[1][0][0]}`);
   }, [d]);
   if (erro) return <Falha repetir={abrir} />;

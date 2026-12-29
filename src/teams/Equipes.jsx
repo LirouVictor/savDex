@@ -40,7 +40,7 @@ export const EquipesSalvas = ({ equipes, membros, T, aberta, aoAbrir, abrir, cop
       const origem = eq.source === 'ai' ? t('montada pela IA') : eq.source === 'app' ? t('montada pelo app') : t('equipe do save');
       return (
         <li key={eq.id}><details class="fold team" open={eq.id === aberta} onToggle={e => aoAbrir(eq.id, e.currentTarget.open)}>
-          <summary><span class="team-head"><b>{eq.name}</b><small>{quando(eq.createdAt)} · {origem}{fora ? ` · ${t(fora === 1 ? '1 fora do save' : '{n} fora do save', { n: fora })}` : ''}</small></span>
+          <summary><span class="team-head"><b translate="no">{eq.name}</b><small>{quando(eq.createdAt)} · {origem}{fora ? ` · ${t(fora === 1 ? '1 fora do save' : '{n} fora do save', { n: fora })}` : ''}</small></span>
             <span class="team-icons" aria-hidden="true">{xs.map((x, i) => <Icone key={i} sp={(x.now || x.saved).species} class={[(x.now || x.saved).species.hasIcon ? 'ico' : '', x.now ? '' : 'gone'].filter(Boolean).join(' ') || undefined} />)}</span></summary>
           <EquipeEmBlocos membros={xs.map(x => ({ m: x.now || x.saved, diz: lugar(x), fora: !x.now, parado: !x.now }))} abrir={(i, b) => abrir(xs[i].now, b, noSave)} />
           {noSave.length ? <Contas equipe={noSave} T={T} /> : null}

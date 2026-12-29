@@ -461,7 +461,7 @@ describe('Dex nacional', () => {
       expect([abre('fogo'), abre('agua'), abre('Dragão'), abre('fairy')]).toEqual(['fire', 'water', 'dragon', 'fairy'].map(x => `/dex/tipos/?tipo=${x}`));
       expect([abre('fuego'), abre('siniestro'), abre('bicho')]).toEqual(['fire', 'dark', 'bug'].map(x => `/dex/tipos/?tipo=${x}`));
       setLang('es');
-      expect(busca('fogo')).toEqual([['tipos', 'Fire (Fuego)']]);
+      expect(busca('fogo')).toEqual([['tipos', 'Fire']]); // sem o detalhe: em espanhol, o próprio nome aparece como "Fuego"
       setLang('pt');
       expect(busca('ark').some(g => g[0] === 'tipos')).toBe(false);
       for (const tipo of tiposEm(9)) expect(abre(tipo)).toBe(`/dex/tipos/?tipo=${tipo}`);

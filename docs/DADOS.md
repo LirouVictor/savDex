@@ -53,6 +53,8 @@ Os textos de golpes e habilidades são os do Pokémon Showdown em todos os idiom
 
 **Espanhol**: é traduzido do português, e não do inglês, para os idiomas dizerem a mesma coisa. A tradução é por molde (`src/i18n/moldes.js`): números e nomes do jogo viram `#`, e uma frase vale para todos os textos iguais a ela. As descrições ficam em `site/src/dados/textos-es.json`; evolução e encontros únicos do Quetzal, em `src/i18n/es-dados.js`. Mudou uma frase em português? Mude o molde dela: `npm test` diz qual falta. Depois, `npm run textos`. Os nomes dos lugares do Quetzal vêm da ROM: `npm run quetzal-wild` grava `src/i18n/es-lugares.json`.
 
+**Nomes do jogo em espanhol**: `npm run nomes-es` baixa os oficiais do PokeAPI (o commit de `site/src/nacional/fonte.json`) e grava `src/i18n/es-nomes.json`. O que a fonte não tem está em `A_MAIS`, no gerador, com o nome da WikiDex. Ele para se um nome tiver duas traduções. O que a hack criou não tem nome oficial e fica em inglês. As formas ("Heat", "Origin") estão em `src/i18n/nomes.js`.
+
 - **`@pkmn/dex`** (dados do Pokémon Showdown, MIT): tipos, stats, habilidades, valores e efeito dos golpes, itens de batalha, Mega, Z-Move e Dynamax, em cada geração.
 - **PokeAPI** (CSV num commit fixo, no topo do gerador): sprites, golpes aprendidos em cada jogo, número dos TMs e itens fora de batalha.
 - **Mega nova**: o `@pkmn/dex` marca todas como futuras. A lista de liberados do Showdown (commit fixo, `SHOWDOWN` no gerador) diz quais já se usam em batalha: essas são confirmadas, e a habilidade tem de ser a mesma no PokeAPI. As outras ficam com `novo` e aparecem como "provável". Saiu mega nova? Atualize o commit e rode de novo.

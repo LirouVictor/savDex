@@ -4,10 +4,10 @@ import { ListaHabilidades } from '../../../../ilhas/Listas.jsx';
 import { linhasHabilidades } from '../../../../dados/dex.js';
 import { ATUAL } from '../../../../geracoes.js';
 import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
-import { t } from '../../../../../../src/i18n.js';
+import { emOrdem, t } from '../../../../../../src/i18n.js';
 export const getStaticPaths = () => nosIdiomas();
 usarIdioma(Astro.params);
-const linhas = linhasHabilidades(ATUAL);
+const linhas = emOrdem(linhasHabilidades(ATUAL), x => x[1]);
 ---
 <Dex titulo={t('Habilidades')} descricao={t('Todas as habilidades de Pokémon: o efeito em cada geração e quem tem.')} aba="habilidades/">
   <ListaHabilidades client:load inicio={{ g: ATUAL, linhas: linhas.slice(0, 40) }} total={linhas.length} />

@@ -2,7 +2,7 @@
 // SoulGold usam as tabelas da ROM (src/ui/evo-rom.js e *-learn.json); os demais, os dados dos jogos oficiais
 // (src/data/dex.json), marcados como "provável". Pacote carregado ao abrir o primeiro detalhe.
 
-import { t, fraseDe } from '../i18n.js';
+import { fraseDe, porNome, t } from '../i18n.js';
 import { moveInfo } from '../parser/describe.js';
 import { DicaGolpe, Info } from '../pecas/Dica.jsx';
 import { CartaoEvo, LinhaEvolutiva } from '../pecas/Evolucao.jsx';
@@ -70,7 +70,7 @@ function linhaDo(mv, T, conhece, abrir) {
 }
 /** Golpes sem nível (TM, tutor, ovo), em ordem alfabética. */
 const semNivel = (ids, T, conhece, abrir, sub = () => '') => (ids || []).filter(id => moveInfo(id, T)?.name)
-  .map(id => ({ ...linhaDo(id, T, conhece, abrir), sub: sub(id) })).sort((a, b) => a.texto.localeCompare(b.texto));
+  .map(id => ({ ...linhaDo(id, T, conhece, abrir), sub: sub(id) })).sort((a, b) => porNome(a.texto, b.texto));
 
 /**
  * As listas de golpes que o Pokémon aprende: por nível, por TM e tutor e de ovo.

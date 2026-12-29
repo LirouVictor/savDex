@@ -100,7 +100,7 @@ Se aceptan `.sav`, `.dsv` (DeSmuME), `.sps` (GameShark) y `.duc` (Action Replay 
 <img src="docs/img/es/estilos.png" alt="La página de Gengar en los estilos Pixelado y Redondeado, cada uno en el tema claro y en el oscuro">
 
 - **Dos estilos**, Pixelado y Redondeado, con tema claro y oscuro.
-- **Portugués, inglés y español**. Los nombres de Pokémon, movimientos, objetos y habilidades están en inglés en todos.
+- **Portugués, inglés y español**. Los nombres de Pokémon, movimientos, objetos y habilidades aparecen en español en el sitio en español, y en inglés en los otros dos idiomas.
 - **Móvil y ordenador**. Se puede instalar como app desde el navegador.
 - **Sin internet**: las páginas que ya has visto siguen abriéndose, y en Ajustes puedes guardar toda la Dex general en el dispositivo.
 

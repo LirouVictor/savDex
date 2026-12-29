@@ -100,7 +100,7 @@ Sem um save à mão? Toque em **Ver um save de exemplo**.
 <img src="docs/img/pt/estilos.png" alt="A página do Gengar nos estilos Pixelado e Arredondado, cada um no tema claro e no escuro">
 
 - **Dois estilos**, Pixelado e Arredondado, com tema claro e escuro.
-- **Português, inglês e espanhol**. Os nomes de Pokémon, golpes, itens e habilidades ficam em inglês em todos.
+- **Português, inglês e espanhol**. Os nomes de Pokémon, golpes, itens e habilidades ficam em inglês em português e em inglês, e em espanhol no site em espanhol.
 - **Celular e computador**. Dá para instalar como app pelo navegador.
 - **Sem internet**: as páginas que você já viu continuam abrindo, e em Configurações dá para guardar a Dex geral inteira no aparelho.
 

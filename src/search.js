@@ -1,12 +1,14 @@
 // Busca e filtros sobre equipe + PC (funções puras).
 
+import { nome, nomeForma, nomesDaBusca } from './i18n.js';
+
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Texto pesquisável de um Pokémon: apelido, espécie, forma, golpes, habilidade e item. */
 function haystack(m) {
   return norm([
-    m.nickname, m.species.name, m.species.form, m.species.showdown,
-    ...m.moves.map(mv => mv.name), m.ability && m.ability.name, m.item && m.item.name,
+    m.nickname, nomesDaBusca(m.species.name), m.species.form, nomeForma(m.species.form), m.species.showdown,
+    ...m.moves.map(mv => nomesDaBusca(mv.name)), m.ability && nomesDaBusca(m.ability.name), m.item && nomesDaBusca(m.item.name),
   ].filter(Boolean).join(' | '));
 }
 
@@ -21,7 +23,7 @@ const FLAGS = {
 const SORTS = {
   pos: () => 0, // mantém a ordem natural (equipe, depois caixas)
   level: (a, b) => (b.level ?? 0) - (a.level ?? 0),
-  name: (a, b) => norm(a.hasNickname ? a.nickname : a.species.name).localeCompare(norm(b.hasNickname ? b.nickname : b.species.name)),
+  name: (a, b) => norm(a.hasNickname ? a.nickname : nome(a.species.name)).localeCompare(norm(b.hasNickname ? b.nickname : nome(b.species.name))),
   dex: (a, b) => (a.dexNo ?? a.speciesId) - (b.dexNo ?? b.speciesId),
 };
 

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { useDados, useLista } from './estado.js';
 import { endereco } from '../chave.js';
-import { t } from '../../../src/i18n.js';
+import { nomesDaBusca, t } from '../../../src/i18n.js';
 import { Falha, Icone, Menu, MostrarMais, Tipo, link, semAcento, useAosPoucos, useFiltros } from './pecas.jsx';
 
 const PASSO = 20, ACHADOS = 6;
@@ -57,7 +57,7 @@ function Escolha({ times, atual, escolher }) {
     return <div class="time-escolhido">{e ? <Icone sprite={e[3]} /> : null}<b>{e ? e[1] : atual}</b><button type="button" class="pdx-qchip" onClick={() => escolher('')}>{t('Limpar')}</button></div>;
   }
   const termo = semAcento(q).trim();
-  const achados = todos.filter(x => !termo || semAcento(nomeDe(x.e)).includes(termo)).slice(0, ACHADOS);
+  const achados = todos.filter(x => !termo || semAcento(nomesDaBusca(nomeDe(x.e))).includes(termo)).slice(0, ACHADOS);
   return <>
     <label class="sr" for="busca">{t('Pokémon no time')}</label>
     <input id="busca" type="search" placeholder={t('Pokémon no time')} autocomplete="off" enterkeyhint="search" value={q} onInput={e => setQ(e.currentTarget.value)} />

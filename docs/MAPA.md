@@ -125,6 +125,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 |---|---|
 | Português, inglês e espanhol | `src/i18n.js`, `src/i18n/en.js`, `src/i18n/es.js` |
 | Espanhol dos textos que vêm das tabelas | descrições: `site/src/dados/textos-es.json`; evolução e encontros únicos do Quetzal: `src/i18n/es-dados.js`; lugares do Quetzal, da ROM: `src/i18n/es-lugares.json`; como funciona: [DADOS.md](DADOS.md) |
+| Nomes do jogo em espanhol (golpes, itens, habilidades, naturezas, tipos, formas) | tradução: `src/i18n/nomes.js`; tabela: `src/i18n/es-nomes.json` (`tools/build-nomes-es.mjs`); troca em tudo o que o Preact desenha: `src/pecas/nomes-na-tela.js`; na Dex geral, a tabela chega por `site/src/pages/assets/[nomes].js.js` |
 | Descrição de golpe e habilidade no save: qual texto vale em cada jogo | `src/ui/tips.js`; as tabelas, `src/data/textos/` (`site/tools/gerar-textos-do-save.mjs`) |
 | Sprites, ícones e o que mostrar quando faltam | `src/ui/sprites.js` |
 | Estilo Pixelado (base), claro e escuro | `src/styles/main.css` |

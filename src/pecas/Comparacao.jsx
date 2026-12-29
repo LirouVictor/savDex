@@ -1,7 +1,7 @@
 // Dois Pokémon lado a lado: o Versus da Dex geral e o "VS" da Dex do save.
 
 import { useState } from 'preact/hooks';
-import { t } from '../i18n.js';
+import { nome, nomeForma, t } from '../i18n.js';
 import { muLabel } from '../ui/multiplicador.js';
 import { larguraDaBarra } from '../ui/stats-barra.js';
 import { Abre, Menu, Sinal, Sprite, Tipo } from './base.jsx';
@@ -13,7 +13,7 @@ const Metade = ({ x, vazio, aceso }) => (x ? (
   <div class={`vs-lado${cor(x)}`} data-aceso={aceso ? '' : undefined}>
     <Abre {...x.abre} class="vs-abre">
       <span class="vs-foto"><Sprite key={x.src} src={x.src} data-centro="" loading={undefined} width="112" height="112" /></span>
-      <span class="vs-quem"><b>{x.nome}</b>{x.forma ? <small>{x.forma}</small> : null}<span class="vs-tipos">{x.tipos.map(k => <Tipo key={k} t={k} />)}</span></span>
+      <span class="vs-quem"><b>{x.nome}</b>{x.forma ? <small>{nomeForma(x.forma)}</small> : null}<span class="vs-tipos">{x.tipos.map(k => <Tipo key={k} t={k} />)}</span></span>
     </Abre>
     {x.acao}
   </div>
@@ -25,7 +25,7 @@ export const TopoDoVersus = ({ a, b, vazio, aceso }) => (
 );
 
 /** O nome mais curto que separa um do outro: duas formas do mesmo Pokémon ficam com o nome da forma. */
-const curto = (x, outro) => (x.nome === outro.nome && x.forma ? x.forma : x.nome);
+const curto = (x, outro) => (x.nome === outro.nome && x.forma ? nomeForma(x.forma) : nome(x.nome));
 
 const Vezes = ({ x }) => <span class={`mu-x ${x > 1 ? 'weak' : x === 1 ? 'igual' : x > 0 ? 'resist' : 'immune'}`}>{muLabel(x)}</span>;
 const porTipo = dano => { const m = new Map(dano.flatMap(([x, l]) => l.map(k => [k, x]))); return k => m.get(k) ?? 1; };

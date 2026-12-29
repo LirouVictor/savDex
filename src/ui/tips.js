@@ -6,7 +6,7 @@
 //   - os outros: o do Pokémon Showdown na geração do jogo (data/textos/, o mesmo da Dex geral). Nas hacks a nota avisa que
 //     o jogo pode ter mudado o efeito. As habilidades próprias dos hacks do expansion vêm da ROM (<jogo>-ability-text.json);
 //   - o que o Showdown não descreve cai no texto do Quetzal ou do expansion, com a nota.
-// Os nomes continuam em inglês.
+// Os nomes continuam em inglês nos textos; em espanhol, são trocados ao desenhar (src/pecas/nomes-na-tela.js).
 // Um elemento vira gatilho com data-tip="m:<id ou nome do golpe>" ou data-tip="a:<nome da habilidade>".
 
 import { t, getLang } from '../i18n.js';

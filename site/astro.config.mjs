@@ -13,6 +13,7 @@ export default defineConfig({
   integrations: [preact(), publicar()],
   vite: {
     server: { fs: { allow: ['..'] } },
+    json: { namedExports: false }, // com eles, cada chave de uma tabela vira uma variável, e o arquivo dobra de tamanho
     build: { target: 'es2020', assetsInlineLimit: 0, modulePreload: { polyfill: false } },
   },
 });

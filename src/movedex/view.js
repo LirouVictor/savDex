@@ -2,7 +2,7 @@
 // tipo, categoria, poder, precisão e PP, e o detalhe de cada um: a descrição, quem do save sabe ou pode aprender e todas
 // as espécies que aprendem (por nível, tutor/TM e ovo), pelos mesmos golpes do detalhe da Pokédex (o `dex` de app.js).
 
-import { t } from '../i18n.js';
+import { nomesDaBusca, porNome, t } from '../i18n.js';
 import { moveInfo } from '../parser/describe.js';
 import { dexIds } from '../ui/dex.js';
 import { speciesMon } from '../pokedex/view.js';
@@ -60,7 +60,7 @@ export function moveRows(T, game, learners, mine) {
     const L = learners.get(id);
     const species = L ? new Set([...L.lv.map(x => x[0]), ...L.tutor, ...L.egg]).size : 0;
     const m = mine.get(id);
-    return { id, info, key: norm(info.name), species, know: m ? m.know : 0, can: m ? m.can : 0 };
+    return { id, info, key: norm(nomesDaBusca(info.name)), species, know: m ? m.know : 0, can: m ? m.can : 0 };
   }).filter(r => r.info && r.info.known);
 }
 
@@ -85,11 +85,11 @@ export function mineIndex(all, learners, entryOf) {
 }
 
 const SORTS = {
-  name: (a, b) => a.info.name.localeCompare(b.info.name),
-  power: (a, b) => (b.info.power || 0) - (a.info.power || 0) || a.info.name.localeCompare(b.info.name),
-  accuracy: (a, b) => (b.info.accuracy || 0) - (a.info.accuracy || 0) || a.info.name.localeCompare(b.info.name),
-  pp: (a, b) => (b.info.pp || 0) - (a.info.pp || 0) || a.info.name.localeCompare(b.info.name),
-  species: (a, b) => b.species - a.species || a.info.name.localeCompare(b.info.name),
+  name: (a, b) => porNome(a.info.name, b.info.name),
+  power: (a, b) => (b.info.power || 0) - (a.info.power || 0) || porNome(a.info.name, b.info.name),
+  accuracy: (a, b) => (b.info.accuracy || 0) - (a.info.accuracy || 0) || porNome(a.info.name, b.info.name),
+  pp: (a, b) => (b.info.pp || 0) - (a.info.pp || 0) || porNome(a.info.name, b.info.name),
+  species: (a, b) => b.species - a.species || porNome(a.info.name, b.info.name),
 };
 
 /**

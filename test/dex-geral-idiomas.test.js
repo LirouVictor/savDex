@@ -39,6 +39,8 @@ const DE_FORA = {
   es: /[ãõçêô]|(?<![\wÀ-ÿ])([Nn]ão|[Qq]uando|nível|uma|pela|em|[Qq]uem|você|[Oo]u|seu|sua|também|mais|itens|alvo|oponentes?|[Ee]quipe|batalha|[Tt]his|[Ww]ith|[Ww]hen|user|holder|foes?)(?![\wÀ-ÿ])| com /,
 };
 const DICS = { en: EN, es: ES };
+// Nomes oficiais em espanhol iguais a uma palavra do português: a forma "Completa" do Zygarde e o Crêpe Luminalia
+const OFICIAIS = new Set(['Completa', 'Crêpe Luminalia']);
 
 describe('Dex geral em inglês', () => {
   beforeAll(() => { usarIdioma({ lang: 'en' }); missing.clear(); });
@@ -95,8 +97,8 @@ describe.each(['en', 'es'])('Dex geral em outro idioma: %s', lang => {
   it('todas as páginas se desenham sem texto em português', () => {
     const erros = [];
     // Um rótulo inteiro igual a uma frase do dicionário também é português, mesmo sem acento ("muda", "supera")
-    const rotulo = html => html.split(/<[^>]+>/).map(x => x.trim()).find(x => Object.hasOwn(DIC, x) && DIC[x] !== x && !DELE.has(x) && x !== 'Abra'); // Abra é o Pokémon
-    const ver = (nome, html) => { const p = sobra(html) || rotulo(html); if (p) erros.push(`${nome}: ${p}`); };
+    const rotulo = html => html.split(/<[^>]+>/).map(x => x.trim()).find(x => Object.hasOwn(DIC, x) && DIC[x] !== x && !DELE.has(x) && x !== 'Abra' && !OFICIAIS.has(x)); // Abra é o Pokémon
+    const ver = (nome, html) => { const p = sobra(html.replaceAll('Crêpe Luminalia', '')) || rotulo(html); if (p) erros.push(`${nome}: ${p}`); };
     for (const e of ESPECIES) ver(e.url, tela(Especie, dadosDaEspecie(e)));
     for (const m of MEGAS) ver(m.url, tela(Mega, paginaMega(m)));
     for (const [l, pagina, Peca] of [[GOLPES, paginaGolpe, Golpe], [HABILIDADES, paginaHabilidade, Habilidade], [ITENS, paginaItem, Item]]) for (const x of l) ver(x.url, tela(Peca, pagina(x)));

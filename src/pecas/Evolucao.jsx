@@ -1,7 +1,7 @@
 // A linha evolutiva, na Dex geral e no save: um estágio embaixo do outro, com o método entre eles; quem se divide mostra
 // os ramos numa grade.
 
-import { t } from '../i18n.js';
+import { nomeForma, t } from '../i18n.js';
 import { numero } from './Linhas.jsx';
 
 const Como = ({ children }) => <p class="evo-como"><i aria-hidden="true" /><span>{children}</span></p>;
@@ -12,7 +12,7 @@ export function CartaoEvo({ abre, aqui, tipo, src, num, nome, forma, como }) {
   return (
     <Tag {...abre} type={Tag === 'button' ? 'button' : undefined} class={`evo-node${tipo ? ` t-${tipo}` : ''}${aqui ? ' here' : ''}`} aria-current={aqui ? (abre ? 'page' : 'true') : undefined}>
       <span class="evo-in">
-        <span class="evo-t">{num ? <small class="evo-no">{numero(num)}</small> : null}<b>{nome}</b>{forma ? <small>{forma}</small> : null}{como ? <small>{como}</small> : null}</span>
+        <span class="evo-t">{num ? <small class="evo-no">{numero(num)}</small> : null}<b>{nome}</b>{forma ? <small>{nomeForma(forma)}</small> : null}{como ? <small>{como}</small> : null}</span>
         <span class="evo-f"><img data-sprite="1" src={src} alt="" width="76" height="76" decoding="async" loading="lazy" crossorigin="anonymous" /></span>
       </span>
     </Tag>
