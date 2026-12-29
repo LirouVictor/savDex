@@ -40,7 +40,8 @@ function serviceWorker(dist, pacotes) {
   const arquivos = readdirSync(dist, { recursive: true, withFileTypes: true }).filter(e => e.isFile())
     .map(e => `${e.parentPath}/${e.name}`.replaceAll('//', '/').slice(dist.length));
   // .woff só é usado em navegadores muito antigos
-  const fora = arquivos.filter(f => !f.startsWith('dex/') && !/\.(html|woff|map)$/.test(f) && f !== '_headers' && f !== 'sw.js');
+  // Os sprites (public/sprites) são guardados um a um, quando aparecem
+  const fora = arquivos.filter(f => !f.startsWith('dex/') && !f.startsWith('sprites/') && !/\.(html|woff|map)$/.test(f) && f !== '_headers' && f !== 'sw.js');
   // O que não é JS é pequeno e entra sempre; as imagens do pacote (mapas das regiões do Quetzal) e a fonte do estilo
   // Arredondado, só quando forem usadas
   const ja = f => (f.endsWith('.js') ? base.has(f) : !(f.startsWith('assets/') && (f.endsWith('.png') || /fredoka/.test(f))));

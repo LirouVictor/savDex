@@ -53,14 +53,14 @@ Só a edição (`src/editor/`, carregada sob demanda) grava no arquivo da pessoa
 - **Detalhes**: um único `<dialog id="detail">` serve ao Pokémon do save, à espécie, ao golpe, à habilidade e aos cards do montador. A partir de 1100 px, o detalhe da Pokédex abre como painel ao lado (`openSide`).
 - **Descrições ao tocar**: as peças de `src/pecas/Dica.jsx` marcam o que se toca e `src/ui/tips.js` mostra o balão. Explicação longa vai num `Info` (ⓘ).
 - **Estilo**: tudo em `src/styles/main.css`, com variáveis de cor para claro e escuro. `var(--pixel)` em botões, abas, títulos, rótulos e números; fonte do sistema no texto corrido. O estilo Arredondado é `src/styles/redondo.css`, que só vale com `data-estilo="redondo"` no `<html>` e troca fonte, cantos e barras. Um script no `<head>` aplica estilo e tema salvos antes da primeira pintura; `src/ui/config.js` cuida das trocas. O significado de cada cor está no [DESIGN.md](../DESIGN.md).
-- **Imagens**: sprites por URL do repositório PokeAPI/sprites (`src/ui/sprites.js`), com silhueta quando falta.
+- **Imagens**: os sprites normais e brilhantes ficam em `public/sprites/`, com o GitHub (PokeAPI/sprites) de reserva; ícones de menu, insígnias e itens vêm do GitHub por URL. Sem nenhum dos dois, silhueta (`src/ui/sprites.js`).
 - **Texto**: todo texto passa por `t('texto em português')`. A chave é o próprio texto; a tradução fica em `src/i18n/en.js` e `src/i18n/es.js`, com as mesmas chaves na mesma ordem. No texto fixo da página inicial, `data-i18n` e `data-i18n-attr`. As páginas da Dex geral saem prontas em cada idioma (`site/src/idioma.js`): as descrições em inglês são as frases originais da fonte, e as em espanhol saem das em português ([DADOS.md](DADOS.md)). Os dados do parser ficam em português e são traduzidos ao mostrar. Os nomes do jogo ficam em inglês em todos os dados e contas; em espanhol, `src/pecas/nomes-na-tela.js` troca o nome na hora de desenhar. Busca e ordem alfabética usam `nomesDaBusca` e `porNome`, de `src/i18n.js`.
 
 ## Dex geral sem internet
 
 - Página da Dex vem da internet; sem ela, ou se passar de 4 segundos, abre a cópia da que já foi vista (até 80, só da versão atual do site).
 - "Guardar a Dex" (Configurações e página Mais) pede ao service worker os arquivos de `dist/dex/offline.json`, feito por `site/publicar.mjs`: listas, dados e códigos. São cerca de 150 arquivos, e não as mais de 4 mil páginas: a página de um Pokémon, golpe, habilidade ou item é montada na hora por `/dex/avulsa/`, com os dados dos pacotes de `site/src/dados/pacotes.js`.
-- Quem guardou recebe só o que mudou quando o site muda. Os sprites e ícones (`imagens.json`) vêm depois, do PokeAPI: os que falharem não impedem o uso e são tentados de novo. Brilhantes e imagens de itens ficam de fora.
+- Quem guardou recebe só o que mudou quando o site muda. Os sprites e ícones (`imagens.json`) vêm depois: os que falharem não impedem o uso e são tentados de novo. Brilhantes e imagens de itens ficam de fora.
 - Sem nenhuma das duas, abre `/dex/sem-internet/`.
 
 ## Peças em Preact

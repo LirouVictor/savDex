@@ -3,7 +3,7 @@
 
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { iconUrl, spriteUrl, SPRITE_BASE, SILHOUETTE } from '../../../src/ui/sprites.js';
+import { iconUrl, spriteUrl, SPRITE_GITHUB, SILHOUETTE } from '../../../src/ui/sprites.js';
 import { t } from '../../../src/i18n.js';
 import { raiz } from '../../../src/ui/raiz.js';
 import { TIPOS, Desenho, GradeTipos as Grade, Menu, MenuDaFila, Sprite, Tipo } from '../../../src/pecas/base.jsx';
@@ -22,7 +22,7 @@ export const link = (tipo, url) => `${raiz()}${tipo}/${url}/`;
 
 export const srcDe = (sprite, icone) => (!sprite ? SILHOUETTE : icone ? iconUrl(sprite) : spriteUrl(sprite));
 export const Icone = ({ sprite, icone }) => <Sprite src={srcDe(sprite, icone)} class={icone ? 'ico' : undefined} />;
-const ITENS_BASE = SPRITE_BASE.replace(/\/pokemon$/, '/items');
+const ITENS_BASE = SPRITE_GITHUB.replace(/\/pokemon$/, '/items');
 /** Imagem do item. A que não existir no PokeAPI some (Dex.astro). */
 export const IconeItem = ({ id }) => (id ? <img class="dex-ii" data-item="1" src={`${ITENS_BASE}/${id.replace(/--held$/, '')}.png`} width="30" height="30" alt="" decoding="async" loading="lazy" /> : <span class="dex-ii" />);
 /** [endereço, nome] vira link; sem endereço, só o nome. */

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const TEXTO = /\.(js|jsx|mjs|cjs|json|md|astro|css|html|svg|txt|yml|webmanifest|sql|sh|py|cmd|c)$/;
 const SEM_TIPO = /(^|\/)(\.gitignore|\.gitkeep|\.node-version|_headers|LICENSE|VERSION)$|^\.githooks\/[a-z-]+$|^\.claude\/skills\/impeccable\/scripts\/impeccable$/;
 // Imagem só onde o site e os documentos usam: captura de tela esquecida em outra pasta é recusada
-const IMAGEM = /^(docs\/img|public\/icons|src\/data\/maps)\/.+\.png$/;
+const IMAGEM = /^(docs\/img|public\/icons|src\/data\/maps)\/.+\.png$|^public\/sprites\/pokemon\/(shiny\/)?\d+(-[a-z]+)?\.png$/;
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 const LETRAS_SEGUIDAS = 20000; // um save em base64 tem mais de 40 mil
 

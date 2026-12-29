@@ -67,6 +67,10 @@ Os textos de golpes e habilidades são os do Pokémon Showdown em todos os idiom
 - O site não cita os jogos, só as gerações (pedido do autor): dentro da mesma geração, o nível de um golpe pode ser outro em outro jogo.
 - Os métodos de evolução são só os dos jogos mais recentes: a fonte não guarda os antigos.
 
+## Sprites
+
+`public/sprites/pokemon/` tem os normais e os brilhantes do PokeAPI/sprites: 2.760 arquivos, 3,2 MB. Pokémon ou forma nova: clone o repositório e rode `npm run sprites -- <pasta>` (os comandos estão no topo de `tools/copiar-sprites.mjs`). `test/sprites.test.js` acusa espécie sem sprite.
+
 ## Saves reais nos testes
 
 Ficam em `fixtures/`, só na máquina local. Sem o arquivo, o teste é pulado, e a saída do `npm test` diz quantos foram.

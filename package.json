@@ -30,6 +30,7 @@
     "textos": "node site/tools/gerar-textos.mjs && node site/tools/gerar-textos-do-save.mjs",
     "do-dia": "node site/tools/gerar-do-dia.mjs",
     "nomes-es": "node tools/build-nomes-es.mjs",
+    "sprites": "node tools/copiar-sprites.mjs",
     "mundiais": "node site/tools/gerar-mundiais.mjs"
   },
   "dependencies": {
