@@ -26,10 +26,12 @@ const emMais = abas.some(([url, , , onde]) => onde && url === aba);
     import { installImageFallback, installIconFit, spriteUrl } from '../../../src/ui/sprites.js';
     import { ligarConfig } from '../../../src/pecas/Config.jsx';
     import { saveLang } from '../../../src/i18n.js';
+    import { inicioDepoisDeFora } from '../../../src/ui/abertura.js';
     // iPhone: a página ocupa a tela inteira e o CSS desconta as bordas (igual a src/main.js)
     if (CSS.supports('-webkit-touch-callout', 'none')) document.querySelector<HTMLMetaElement>('meta[name="viewport"]').content += ', viewport-fit=cover';
     installImageFallback();
     installIconFit();
+    inicioDepoisDeFora(() => { location.href = '/#inicio'; });
     // Para o "Dex geral" do save voltar à página em que a pessoa estava (src/main.js)
     addEventListener('pagehide', () => { try { sessionStorage.setItem('dex-ultima', location.pathname + location.search); } catch { /* sem armazenamento */ } });
     // De onde a pessoa veio para relatar um bug (origem, em src/main.js). O document.referrer vem vazio: public/_headers o desliga

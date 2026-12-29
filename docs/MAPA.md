@@ -10,6 +10,7 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 | Jogos suportados, com busca | `src/pecas/ListaDeJogos.jsx`; a lista e a conta, em `src/jogos.js` |
 | Cabeçalho, `<head>` e ícones, iguais no save e na Dex geral | `site/src/layouts/Base.astro`, `site/src/pecas/Icones.astro`; os desenhos, um por estilo, em `site/src/pecas/icones.js` (os de `SO_DO_GUIA` só entram nas páginas de Estratégias) |
 | Alternador Save / Dex geral (ida e volta) | `site/src/layouts/Base.astro` (`.troca`), `src/main.js` (`voltaDaDex`) |
+| Começar na tela inicial ao abrir o site ou o app instalado | `src/ui/abertura.js`, usado em `src/main.js` e nos layouts `Base.astro` e `Dex.astro` |
 | Voltar à tela inicial pelo logo (`#inicio`), com o save aberto por trás | `site/src/layouts/Base.astro` (`.brand`), `src/main.js` (`mostrarInicio`) |
 | Pokémon do dia | `src/Inicio.jsx`; a escolha pela data, em `src/inicio.js`; a lista, em `src/data/do-dia.json` |
 | Busca geral da Dex (lupa no topo da Dex geral e campo da tela inicial) | `src/pecas/BuscaGeral.jsx`; as contas, em `src/busca.js`; os nomes, em `nomesDeTudo` (`site/src/dados/dex.js`), `jogadores` (`site/src/dados/times.js`) e `nomesDasEstrategias` (`site/src/dados/estrategias.js`) |

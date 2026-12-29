@@ -12,6 +12,7 @@ import { Erro, Pagina } from './Janelas.jsx';
 import { NEWS_LATEST } from './pages/latest.js';
 import { desenharInicio } from './Inicio.jsx';
 import { contar, contarJogo, ligarContagem } from './uso/contar.js';
+import { comecaNoInicio, inicioDepoisDeFora, reaberta } from './ui/abertura.js';
 
 const $ = s => document.querySelector(s);
 const loadApp = () => import('./app.js');
@@ -141,7 +142,7 @@ async function openBytes(buf, name, opts = {}) {
   if (opts.fromCopy) showSavedNote(name, opts.fromCopy);
   else if (opts.demo) showDemoNote();
   else $('#saved-note').classList.add('hidden');
-  if (!opts.fica) scrollTo(0, 0);
+  if (!opts.fica && !(opts.sozinho && inicio)) scrollTo(0, 0); // aberto por trás da tela inicial, não tira a pessoa do lugar
 }
 
 /**
@@ -337,7 +338,13 @@ function mostrarInicio(e) {
 // Na volta (popstate), antes de a Dex do jogo medir a rolagem; na ida, depois de ela ter fechado
 addEventListener('popstate', () => { if (inicio) mostrarInicio(); });
 addEventListener('hashchange', mostrarInicio);
+if (comecaNoInicio({ tipo: performance.getEntriesByType('navigation')[0]?.type, reaberta: reaberta(), hash: location.hash, busca: location.search })) {
+  // "Save" ainda leva à aba da Dex do jogo em que a pessoa estava
+  try { sessionStorage.setItem(LUGAR, JSON.stringify({ hash: location.hash.startsWith('#dex') ? location.hash : '', y: 0 })); } catch { /* sem armazenamento */ }
+  history.replaceState(null, '', location.pathname + INICIO);
+}
 mostrarInicio();
+inicioDepoisDeFora(() => { if (!ehTela(location.hash)) location.hash = INICIO; });
 $('#marca').addEventListener('click', () => { if (location.hash === INICIO) scrollTo(0, 0); });
 for (const s of ['#ir-save', '#voltar-save']) $(s).addEventListener('click', e => {
   e.preventDefault();

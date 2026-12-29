@@ -7,6 +7,7 @@ import '../estilo.css';
 import '../../../src/styles/redondo.css';
 import Icones from '../pecas/Icones.astro';
 import { raiz } from '../../../src/ui/raiz.js';
+import { reaberta } from '../../../src/ui/abertura.js';
 import { NOMES_ES, scriptDosTextos } from '../idioma.js';
 import { getLang, nomesEm, setLang, t } from '../../../src/i18n.js';
 
@@ -16,13 +17,16 @@ const save = lado === 'save', titulo = nomesEm(Astro.props.titulo), descricao = 
 // A página do save sai em português, e src/main.js troca os textos (data-i18n); as da Dex saem prontas em cada idioma
 if (save) setLang('pt');
 const textos = scriptDosTextos();
-// "#inicio" e não só "/": com um save guardado, "/" abre o save em vez da tela inicial (src/main.js)
+// "#inicio" e não só "/": na página do save, só ele mostra a tela inicial com um save aberto por trás (src/main.js)
 const inicio = save ? '#inicio' : '/#inicio';
+// Aba da Dex reaberta pelo navegador: vai à tela inicial antes de a página aparecer, e "Dex geral" volta a ela
+const aoReabrir = `try { if ((${reaberta})()) { sessionStorage.setItem('dex-ultima', location.pathname + location.search); location.replace('/#inicio'); } } catch {}`;
 ---
 <!doctype html>
 <html lang={getLang() === 'pt' ? 'pt-BR' : getLang()} data-idioma={save ? undefined : getLang()}>
 <head>
   <meta charset="utf-8">
+  {save ? null : <script is:inline set:html={aoReabrir}></script>}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{titulo}</title>
   <meta name="description" data-i18n-attr={save ? 'content' : undefined} content={descricao}>
