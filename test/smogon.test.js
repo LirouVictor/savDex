@@ -81,4 +81,11 @@ suite('Referência competitiva (Smogon)', () => {
     const odd = pairSynergy([sp('Pelipper'), sp('Browt')], idx);
     expect(odd).toMatchObject({ known: 1, withData: 0, mean: null });
   });
+
+  it('a posição é a do Smogon, também entre dois com o mesmo uso arredondado', () => {
+    // Do arquivo do Smogon de 2022-10: Jirachi em 65º e Venusaur-Mega em 66º, os dois com 2,28%
+    const g8 = smogonIndex([G8]);
+    expect(['jirachi', 'venusaurmega'].map(id => g8.usage(id).rank)).toEqual([65, 66]);
+    expect(new Set(G8.ids.map(id => g8.usage(id).rank)).size).toBe(G8.ids.length);
+  });
 });

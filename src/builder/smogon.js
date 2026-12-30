@@ -131,8 +131,8 @@ export function smogonIndex(tables) {
       for (const p of parts) {
         const i = p.t.ids.indexOf(id);
         if (i < 0 || !p.t.usage) continue;
-        const u = p.t.usage[i];
-        return { rate: u, rank: 1 + p.t.usage.filter(x => x > u).length, format: FORMAT_NAME[p.t.format] || p.t.format, month: p.t.month };
+        // `ids` já vem do mais usado ao menos; o uso é arredondado, e contar por ele empataria vizinhos
+        return { rate: p.t.usage[i], rank: i + 1, format: FORMAT_NAME[p.t.format] || p.t.format, month: p.t.month };
       }
       return null;
     },
