@@ -8,12 +8,12 @@ Os caminhos são o ponto de entrada; siga os imports. Nomes entre parênteses s�
 |---|---|
 | Tela inicial, textos fixos | `site/src/pages/index.astro` |
 | Jogos suportados, com busca | `src/pecas/ListaDeJogos.jsx`; a lista e a conta, em `src/jogos.js` |
-| Cabeçalho, `<head>` e ícones, iguais no save e na Dex geral | `site/src/layouts/Base.astro`, `site/src/pecas/Icones.astro`; os desenhos, um por estilo, em `site/src/pecas/icones.js` (os de `SO_DO_GUIA` só entram nas páginas de Estratégias) |
+| Cabeçalho, `<head>` e ícones, iguais no save e na Dex geral | `site/src/layouts/Base.astro`, `site/src/pecas/Icones.astro`; os desenhos, um por estilo, em `site/src/pecas/icones.js` (os de `SO_DO_GUIA` só entram nas páginas de Estratégias e de Funções; destes, os de `DAS_FUNCOES` entram também na página de cada Pokémon) |
 | Alternador Save / Dex geral (ida e volta) | `site/src/layouts/Base.astro` (`.troca`), `src/main.js` (`voltaDaDex`) |
 | Começar na tela inicial ao abrir o site ou o app instalado | `src/ui/abertura.js`, usado em `src/main.js` e nos layouts `Base.astro` e `Dex.astro` |
 | Voltar à tela inicial pelo logo (`#inicio`), com o save aberto por trás | `site/src/layouts/Base.astro` (`.brand`), `src/main.js` (`mostrarInicio`) |
 | Pokémon do dia | `src/Inicio.jsx`; a escolha pela data, em `src/inicio.js`; a lista, em `src/data/do-dia.json` |
-| Busca geral da Dex (lupa no topo da Dex geral e campo da tela inicial) | `src/pecas/BuscaGeral.jsx`; as contas, em `src/busca.js`; os nomes, em `nomesDeTudo` (`site/src/dados/dex.js`), `jogadores` (`site/src/dados/times.js`) e `nomesDasEstrategias` (`site/src/dados/estrategias.js`) |
+| Busca geral da Dex (lupa no topo da Dex geral e campo da tela inicial) | `src/pecas/BuscaGeral.jsx`; as contas, em `src/busca.js`; os nomes, em `nomesDeTudo` (`site/src/dados/dex.js`), `jogadores` (`site/src/dados/times.js`) e `nomesDasEstrategias` (`site/src/dados/estrategias.js`) e `nomesDasFuncoes` (`site/src/dados/funcoes.js`) |
 | Escolher, arrastar, reabrir e "Atualizar" o save | `src/main.js` (`pickFile`, `refreshSave`) |
 | Receber o save pelo Compartilhar do Android | `public/manifest.webmanifest`, `src/sw-template.js`, `src/main.js` |
 | Identificar o jogo e recusar arquivo inválido | `src/parser/load.js` |
@@ -86,6 +86,7 @@ Todos os Pokémon, golpes, tipos, habilidades, naturezas e itens dos jogos ofici
 | Tipos, um ou dois combinados | `site/src/ilhas/Tipos.jsx`, `site/src/dados/tipos-combinados.js` |
 | Times (Mundial e finais do Smogon) | `site/src/ilhas/Times.jsx`, `site/src/dados/times.js` |
 | Estratégias (guia de times de clima, terreno, Trick Room…) | `site/src/ilhas/Estrategias.jsx`; os textos em `site/src/dados/estrategias-dados.js`, os times de exemplo em `estrategias-times.js` e o inglês e o espanhol em `estrategias-textos.json`; `estrategias.js` junta tudo e confere os times por geração |
+| Funções dos Pokémon (guia de sweeper, wall, pivô…; etiquetas no topo da página do Pokémon e cartão na aba Competitivo) | `site/src/ilhas/Funcoes.jsx`; a regra que decide as de cada um pelo uso no Smogon, em `site/src/dados/funcoes-regras.js`; os textos do guia em `funcoes-dados.js`, o inglês e o espanhol em `funcoes-textos.json`; `funcoes.js` junta tudo |
 | Gerador dos times do Mundial (`npm run mundiais`) | `site/tools/gerar-mundiais.mjs` |
 | Partes da Dex geral (no computador, dentro do cabeçalho; no celular, numa barra embaixo); no celular, as que não cabem ficam em "Mais" | `site/src/layouts/Dex.astro`, `site/src/pages/dex/[...lang]/mais/` |
 | Dano recebido em cada geração | `site/src/dados/dano.js` |

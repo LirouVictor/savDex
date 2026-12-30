@@ -51,7 +51,7 @@ export function achar(indice, texto) {
     // Tipos, naturezas e jogadores só pelo começo da palavra: "ar" não quer dizer Dark
     grupo('tipos', tipos(), x => [x[1], ...TIPO_PT[x[0]], TIPO_ES[x[0]]], 2),
     grupo('golpes', indice.golpes), grupo('habilidades', indice.habilidades), grupo('itens', indice.itens),
-    grupo('estrategias', (indice.estrategias || []).map(([url, ...n]) => [url, n[['pt', 'en', 'es'].indexOf(getLang())], null, null, null, n]), x => [...x[5], nome(x[1])]),
+    ...['estrategias', 'funcoes'].map(tipo => grupo(tipo, (indice[tipo] || []).map(([url, ...n]) => [url, n[['pt', 'en', 'es'].indexOf(getLang())], null, null, null, n]), x => [...x[5], nome(x[1])])),
     grupo('naturezas', NATUREZAS, undefined, 2), grupo('times', indice.times, undefined, 2),
   ].filter(g => g.lista.length).sort((a, b) => a.melhor - b.melhor).map(({ tipo, lista }) => ({ tipo, lista }));
 }

@@ -72,7 +72,7 @@ export function criarNomes(tabela) {
         if (!/^[A-Z\d]/.test(p[i + n - 1].s) ) continue;
         if (poupar?.has(s) || JOGOS.has(s)) return { n, s, es: s };
         const es = achar(s) || (/^(TM|HM|TR)\d+$/.test(s) ? nome(s) : null);
-        if (es && !(s === 'Flash' && p[i - 1]?.s === 'Gemini')) return { n, s, es };
+        if (es && !(s === 'Flash' && p[i - 1]?.s === 'Gemini') && !(s === 'Revenge' && p[i + 1]?.s === 'killer')) return { n, s, es };
       }
       return null;
     };

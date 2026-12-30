@@ -18,6 +18,7 @@ import { comoEvolui } from './evolucao.js';
 import { danoRecebido } from './dano.js';
 import { nomeDaCategoria } from '../../../src/pecas/base.jsx';
 import { montarUso } from './uso.js';
+import { montarFuncoes } from './funcoes.js';
 import { getLang, t as traduzir } from '../../../src/i18n.js';
 import { porcentagem } from '../../../src/ui/stats-barra.js';
 
@@ -255,6 +256,8 @@ export function posicaoDosStats(e, g) {
 }
 
 export const usoDe = montarUso({ especies: ESPECIES, golpes: GOLPES, itens: ITENS, habilidades: HABILIDADES, etiqueta });
+/** O guia de funções e as funções de cada Pokémon (funcoes.js). */
+export const funcoes = montarFuncoes({ especies: ESPECIES, megas: MEGAS, golpes: GOLPES, itens: ITENS, habilidades: HABILIDADES, etiqueta, etiquetaMega, transformacaoEm });
 
 /** Todos os Pokémon, com as megas, para o versus: [chave, nome, forma, sprite, ícone, gerações, versões]. */
 export function linhasVersus() {
@@ -281,7 +284,7 @@ export function paginaEspecie(e) {
       return { k: x.k, url: m.url, nome: nomeDaMega(m), curto: NOME_X[x.n], sp: x.sp, gs, tipos, bst: soMudancas(x.v.map(([g, [, stats]]) => [g, somaStats(stats, g)])) };
     }),
     dano: soMudancas(desde(g => { const [t, , hs] = na(e.v, g); return danoRecebido(t, nomesHabs(hs), g); }, e.g)),
-    mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por, uso: usoDe(e), viz: vizinhosDe(e.url), pos: soMudancas(desde(g => posicaoDosStats(e, g), e.g)),
+    mudou: mudancasEspecie(e), evo: linhaEvolutiva(e), dic, golpes: por, uso: usoDe(e), funcoes: funcoes.doPokemon(e.url), viz: vizinhosDe(e.url), pos: soMudancas(desde(g => posicaoDosStats(e, g), e.g)),
     formas: ESPECIES.filter(o => o !== e && o.num === e.num).map(o => ({ url: o.url, nome: o.f || o.n, sp: o.sp, g: o.g, tipos: soMudancas(o.v.map(([g, v]) => [g, v[0]])), bst: soMudancas(o.v.map(([g, v]) => [g, somaStats(v[1], g)])) })),
   };
 }
@@ -295,7 +298,7 @@ export function paginaMega(m) {
     de: [e.url, e.f ? `${e.n} (${e.f})` : e.n],
     v: nesta(g => { const [tipos, stats, hs] = na(x.v, g); return [tipos, stats, habsDaPagina(hs)[0]]; }), base: nesta(g => na(e.v, g)[1]),
     dano: nesta(g => { const [t, , hs] = na(x.v, g); return danoRecebido(t, nomesHabs(hs), g); }),
-    item: x.item ? ligacao(itemPorNome.get(chave(x.item)), x.item) : null, golpe: x.golpe ? ligacao(golpePorNome.get(chave(x.golpe)), x.golpe) : null, viz: vizinhosDe(m.url),
+    item: x.item ? ligacao(itemPorNome.get(chave(x.item)), x.item) : null, golpe: x.golpe ? ligacao(golpePorNome.get(chave(x.golpe)), x.golpe) : null, funcoes: funcoes.doPokemon(m.url), viz: vizinhosDe(m.url),
   };
 }
 

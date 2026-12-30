@@ -6,6 +6,24 @@ export const UPDATED = '2026-12-29';
 /** Novidades, da mais nova para a mais antiga. A data da primeira fica também em latest.js. */
 export const NEWS = [
   {
+    date: '2026-12-30',
+    pt: [
+      'Funções dos Pokémon, na Dex geral: 9 guias, como revenge killer, sweeper, wall e pivô. A lista começa pelo problema do seu time, e cada página mostra a jogada em 3 passos, os sinais de que falta um e quem cumpre a função na geração que você escolher. Fica ao lado de Estratégias e em Mais.',
+      'Página do Pokémon na Dex geral: o topo agora mostra as principais funções dele. Toque numa para ver por que ele a tem; todas ficam na aba Competitivo. Elas saem do uso no Smogon, então só aparecem nas gerações 3, 4, 5, 8 e 9, e só para quem tem dados.',
+      'Competitivo: a posição no ranking de uso às vezes saía de 1 a 7 lugares acima da real em Pokémon pouco usados. Agora é a mesma do Smogon.',
+    ],
+    en: [
+      'Pokémon roles, in the general Dex: 9 guides, such as revenge killer, sweeper, wall and pivot. The list starts from your team’s problem, and each page shows the play in 3 steps, the signs that you need one and who fills the role in the generation you pick. It is next to Strategies and in More.',
+      'Pokémon page in the general Dex: the top now shows its main roles. Tap one to see why it has it; all of them are in the Competitive tab. They come from Smogon usage, so they only appear in Generations 3, 4, 5, 8 and 9, and only for Pokémon with data.',
+      'Competitive: the usage rank was sometimes 1 to 7 places too high for less used Pokémon. It now matches Smogon.',
+    ],
+    es: [
+      'Funciones de los Pokémon, en la Dex general: 9 guías, como revenge killer, sweeper, wall y pivote. La lista empieza por el problema de tu equipo, y cada página muestra la jugada en 3 pasos, las señales de que te falta uno y quién cumple la función en la generación que elijas. Está junto a Estrategias y en Más.',
+      'Página del Pokémon en la Dex general: arriba ahora aparecen sus funciones principales. Toca una para ver por qué la tiene; todas están en la pestaña Competitivo. Salen del uso en Smogon, así que solo aparecen en las generaciones 3, 4, 5, 8 y 9, y solo para quienes tienen datos.',
+      'Competitivo: el puesto en el ranking de uso a veces salía de 1 a 7 lugares por encima del real en Pokémon poco usados. Ahora es el mismo de Smogon.',
+    ],
+  },
+  {
     date: '2026-12-29',
     pt: [
       'Site em espanhol: golpes, habilidades, itens, naturezas, tipos e formas agora aparecem com o nome oficial em espanhol, no save e na Dex geral. A busca aceita o nome nos dois idiomas, e o que vai para o Showdown continua em inglês. Nomes criados por uma hack não têm versão oficial e ficam em inglês. Em português e em inglês, nada muda.',
