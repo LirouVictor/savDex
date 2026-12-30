@@ -89,7 +89,7 @@ La pantalla de inicio tiene un buscador para esta lista. ¿Tu juego no está en 
 
 1. Busca el archivo en tu emulador. En Android, suele estar en la carpeta de partidas de My Boy!, Pizza Boy o RetroArch.
 2. Entra en <https://savdex.pages.dev/> y toca **Abrir mi partida**. En el ordenador, puedes arrastrar el archivo hasta la página.
-3. En la próxima visita, la última partida se abre sola.
+3. En la próxima visita, la última partida ya está abierta: toca **Partida**, arriba.
 
 Se aceptan `.sav`, `.dsv` (DeSmuME), `.sps` (GameShark) y `.duc` (Action Replay DS).
 

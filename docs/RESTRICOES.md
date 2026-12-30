@@ -30,7 +30,8 @@ Só o que já aconteceu ou foi decidido. Cada linha diz o que evitar e por quê.
 - **`:is(input, textarea)` pesa mais no site gerado**: a geração acrescenta uma cópia com `:-webkit-any`, que vale como classe, e ela vence a regra seguinte de um dos elementos (`.f-campo textarea` ficava sem o espaço interno). Se uma regra depois muda só um dos elementos da lista, escreva os seletores separados por vírgula.
 - **`display` no CSS vence o atributo `hidden`**: elemento com `display: grid` ou `flex` que se esconde precisa de uma regra `[hidden] { display: none; }`.
 - **`.win` define `position: relative`**: o diálogo `.sheet` precisa manter `position: fixed`, senão a página rola até ele.
-- **Link para a tela inicial é `/#inicio`**, não `/`: com um save guardado, `/` abre o save sozinho.
+- **Link para a tela inicial é `/#inicio`**, não `/`: abrir o site em `/` leva a ela, mas recarregar ou voltar a `/` mostra o save (`src/ui/abertura.js`).
+- **Aba reaberta pelo navegador chega como `back_forward`**, igual ao botão Voltar. O que separa as duas é `navigation.activation.from`, vazio na reaberta (conferido no Chromium do computador; em Android, não).
 - **`location.hash = ''` rola a página ao topo** depois do `popstate`. Para voltar a um lugar da página sem `#`, use `history.pushState` e chame quem mostra a tela.
 - **Seletor de arquivo sem `accept`**: no Android, filtrar por `.sav` deixa o arquivo cinza.
 - **A referência guardada do arquivo pode morrer**: num Android real (Soul Browser), o savDex gravou o save e, depois de o jogo ser aberto num emulador, não achou mais o arquivo. A causa exata não foi confirmada. Quem lê ou grava pela referência precisa de um caminho para a pessoa escolher o arquivo de novo.

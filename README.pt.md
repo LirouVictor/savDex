@@ -89,7 +89,7 @@ A tela inicial tem uma busca nessa lista. Seu jogo não está nela? Em **Pedir u
 
 1. Ache o arquivo no seu emulador. No Android, ele costuma ficar na pasta de saves do My Boy!, do Pizza Boy ou do RetroArch.
 2. Entre em <https://savdex.pages.dev/> e toque em **Abrir meu save**. No computador, dá para arrastar o arquivo até a página.
-3. Na próxima visita, o último save abre sozinho.
+3. Na próxima visita, o último save já está aberto: toque em **Save**, no topo.
 
 São aceitos `.sav`, `.dsv` (DeSmuME), `.sps` (GameShark) e `.duc` (Action Replay DS).
 
