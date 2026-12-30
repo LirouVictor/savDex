@@ -1,7 +1,7 @@
 // Monta o guia de funções (/dex/funcoes/) e a parte de funções da página de cada Pokémon: junta os textos
 // (funcoes-dados.js) e o que as estatísticas dizem (funcoes-regras.js). Só roda na geração das páginas.
 
-import LISTA from './funcoes-dados.js';
+import LISTA, { GRUPOS } from './funcoes-dados.js';
 import TEXTOS from './funcoes-textos.json';
 import { COM_FUNCAO, NOTAS, PRINCIPAL, idsDaTabela, lerUso } from './funcoes-regras.js';
 import { tradutor } from './textos-do-guia.js';
@@ -69,11 +69,12 @@ export function montarFuncoes({ especies, megas, golpes, itens, habilidades, eti
 
   return {
     doPokemon, achar, ler,
-    lista: () => LISTA.map(x => ({ ...cartao(x), problema: traduzido(x.problema), tipo: na(achar(x.mostra[0]).v, 9)[0][0], mostra: x.mostra.map(n => achar(n).etq) })),
+    /** [grupo, nome, funções], como listaDeEstrategias. */
+    lista: () => GRUPOS.map(([k, nome]) => [k, traduzido(nome), LISTA.filter(x => x.grupo === k).map(x => ({ ...cartao(x), curto: traduzido(x.curto) }))]),
     pagina(x) {
       const i = LISTA.indexOf(x);
       return {
-        ...cartao(x), resumo: traduzido(x.resumo), problema: traduzido(x.problema), gs: geracoesDe(x), viz: [LISTA[i - 1]?.id || null, LISTA[i + 1]?.id || null, i + 1, LISTA.length],
+        ...cartao(x), resumo: traduzido(x.resumo), gs: geracoesDe(x), viz: [LISTA[i - 1]?.id || null, LISTA[i + 1]?.id || null, i + 1, LISTA.length],
         cena: porGeracao(x, g => x.cena.find(([de, ate]) => g >= de && g <= ate)[2].map(passo(g))),
         jeitos: porGeracao(x, g => x.jeitos.filter(([, , , de = 0]) => g >= de).map(([titulo, frase, opcoes]) => [TEXTOS[titulo] ? traduzido(titulo) : titulo, traduzido(frase), exemplos(x.id, opcoes, g)]).filter(j => j[2].length)),
         sinais: porGeracao(x, g => frases(x.sinais, g)), cuidado: porGeracao(x, g => frases(x.cuidado, g)),
@@ -84,7 +85,7 @@ export function montarFuncoes({ especies, megas, golpes, itens, habilidades, eti
 }
 
 /** Tudo o que precisa de tradução, para o teste. `eDoJogo` = o texto é nome de golpe ou item, que fica igual. */
-export const todosOsTextos = eDoJogo => [...new Set([...NOTAS, ...LISTA.flatMap(x => [
-  ...(TERMOS.includes(x.nome) ? [] : [x.nome]), x.problema, x.resumo, ...[...x.sinais, ...x.cuidado].map(c => [].concat(c)[0]),
+export const todosOsTextos = eDoJogo => [...new Set([...NOTAS, ...GRUPOS.map(([, nome]) => nome), ...LISTA.flatMap(x => [
+  ...(TERMOS.includes(x.nome) ? [] : [x.nome]), x.curto, x.resumo, ...[...x.sinais, ...x.cuidado].map(c => [].concat(c)[0]),
   ...x.cena.flatMap(([, , l]) => l.flatMap(([, titulo, frase]) => [titulo, frase])), ...x.jeitos.flatMap(([titulo, frase]) => (eDoJogo(titulo) ? [frase] : [titulo, frase])),
 ])])];

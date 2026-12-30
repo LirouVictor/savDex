@@ -1945,7 +1945,7 @@ export default {
   'Guias': 'Guides',
   'Funções': 'Roles',
   '{n} funções': '{n} roles',
-  'O que está faltando no seu time? Ache o problema e veja quem resolve.': 'What is your team missing? Find the problem and see who solves it.',
+  'O trabalho de cada Pokémon no time. Um mesmo Pokémon pode ter mais de um.': 'What each Pokémon does on a team. One Pokémon can do more than one thing.',
   '{n}% usam': '{n}% use it',
   'Quantos usam cada opção no formato {formato}. Estatísticas do Smogon, {mes}.': 'How many use each option in the {formato} format. Smogon statistics, {mes}.',
   'Não temos dados desta função na geração {pedida}. Mostrando a {g}.': 'We have no data for this role in Generation {pedida}. Showing {g}.',

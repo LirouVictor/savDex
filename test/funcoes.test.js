@@ -77,8 +77,9 @@ describe('páginas do guia', () => {
     expect(DAS_FUNCOES.filter(x => !ids.includes(x) || !SO_DO_GUIA.includes(x))).toEqual([]);
   });
 
-  it('os três Pokémon da lista têm mesmo a função', () => {
-    expect(FUNCOES.flatMap(x => x.mostra.filter(n => !principais(funcoes.achar(n).etq[0], 9).includes(x.id)).map(n => `${x.id}: ${n}`))).toEqual([]);
+  it('cada função está num grupo da lista', () => {
+    expect(funcoes.lista().flatMap(([, , l]) => l.map(x => x.url))).toEqual(FUNCOES.map(x => x.id));
+    expect(funcoes.lista().filter(([, , l]) => !l.length)).toEqual([]);
   });
 
   it('toda geração tem a jogada, exemplos em cada jeito, sinais e a fonte', () => {
@@ -118,7 +119,7 @@ describe.each(['en', 'es'])('em outro idioma: %s', lang => {
 
   it('as telas saem sem nada em português', () => {
     const cartoes = ['scizor', 'blissey', 'dragapult', 'corviknight'].flatMap(u => Object.values(funcoes.doPokemon(u)).flatMap(f => [h(CartaoDeFuncoes, { f }), h(Etiquetas, { f })]));
-    const html = texto([h(Lista, { funcoes: funcoes.lista() }), ...FUNCOES.map(x => h(Funcao, { json: JSON.stringify(funcoes.pagina(x)) })), ...cartoes].map(x => desenhar(x)).join(' '));
+    const html = texto([h(Lista, { grupos: funcoes.lista(), total: FUNCOES.length }), ...FUNCOES.map(x => h(Funcao, { json: JSON.stringify(funcoes.pagina(x)) })), ...cartoes].map(x => desenhar(x)).join(' '));
     expect([...missing]).toEqual([]);
     expect(html.match(/[ãõ]|\b(não|geração|golpes que|quem|usam)\b/i)?.[0]).toBeUndefined();
     if (lang === 'es') {
