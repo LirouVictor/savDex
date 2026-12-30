@@ -9,7 +9,7 @@ import { t } from '../../../../../../src/i18n.js';
 export const getStaticPaths = () => nosIdiomas();
 usarIdioma(Astro.params);
 ---
-<Dex titulo={t('Dex geral')} descricao={t('Página da Dex geral guardada neste aparelho.')} aba="" voltar>
+<Dex titulo={t('Dex geral')} descricao={t('Página da Dex geral guardada neste aparelho.')} aba="" voltar funcoes>
   <Avulsa client:only="preact">
     <div slot="fallback" id="espera"><Espera />
       <p class="error" role="alert" hidden>{t('Esta página não abriu.')} <button type="button" class="btn btn-ghost btn-small">{t('Tentar de novo')}</button></p></div>

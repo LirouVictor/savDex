@@ -8,13 +8,14 @@ export const getStaticPaths = () => nosIdiomas();
 usarIdioma(Astro.params);
 const partes = [
   ['estrategias/', t('Estratégias'), 'plano', t('Como funcionam os times de sol, Trick Room e outros.')],
+  ['funcoes/', t('Funções'), 'alvo', t('O trabalho de cada Pokémon no time, e o que falta no seu.')],
   ['habilidades/', t('Habilidades'), 'spark', t('O que cada uma faz e quem tem.')],
   ['naturezas/', t('Naturezas'), 'folha', t('O stat que sobe e o que cai.')],
   ['itens/', t('Itens'), 'bolsa', t('Efeito de cada um, geração por geração.')],
   ['versus/', 'Versus', 'versus', t('Dois Pokémon lado a lado.')],
 ];
 ---
-<Dex titulo={t('Mais')} descricao={t('As outras partes da Dex: estratégias, habilidades, naturezas, itens e versus.')} aba="mais/">
+<Dex titulo={t('Mais')} descricao={t('As outras partes da Dex: estratégias, funções, habilidades, naturezas, itens e versus.')} aba="mais/">
   <section class="win" aria-labelledby="mais-h">
     <div class="win-title"><h1 id="mais-h">{t('Mais')}</h1></div>
     <ul class="dex-partes">{partes.map(([url, nome, ico, texto]) => <li><a href={raiz() + url}><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><use href={`#${ico}`}/></svg><span><b>{nome}</b><small>{texto}</small></span></a></li>)}</ul>

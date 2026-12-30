@@ -8,20 +8,14 @@ import { ESPECIES, GOLPES, HABILIDADES, ITENS, MEGAS, aprende, etiqueta, etiquet
 import { ATUAL, COM_HABILIDADE, GERACOES, na } from '../geracoes.js';
 import { chave } from '../chave.js';
 import { TIPOS } from '../../../src/pecas/base.jsx';
-import { getLang } from '../../../src/i18n.js';
+import { tradutor } from './textos-do-guia.js';
 
 export const ESTRATEGIAS = LISTA;
 const porNome = (l, nome = x => x.n) => new Map(l.map(x => [chave(nome(x)), x]));
 const GOLPE = porNome(GOLPES), HABILIDADE = porNome(HABILIDADES), ITEM = porNome(ITENS), ESPECIE = porNome(ESPECIES, e => e.n + (e.f || ''));
 const TIPO = new Map(TIPOS.map(k => [k, k]));
 
-/** Os textos do guia são só dele, e por isso ficam fora do dicionário que vai para o aparelho. */
-export const traduzido = pt => {
-  const i = ['en', 'es'].indexOf(getLang());
-  if (i < 0 || !pt) return pt;
-  if (!TEXTOS[pt]) throw new Error(`estrategias-textos.json: falta "${pt}"`);
-  return TEXTOS[pt][i];
-};
+export const traduzido = tradutor(TEXTOS, 'estrategias-textos.json');
 export const geracoesDe = x => GERACOES.map(y => y.g).filter(g => g >= x.g);
 
 // ---------- O que cada Pokémon tem e aprende ----------

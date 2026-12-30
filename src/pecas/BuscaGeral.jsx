@@ -7,9 +7,9 @@ import { raiz } from '../ui/raiz.js';
 import { spriteUrl } from '../ui/sprites.js';
 import { Desenho, MostrarMais, Sprite, Tipo, useAosPoucos } from './base.jsx';
 
-const ICONE = { tipos: 'tipos', golpes: 'bolt', habilidades: 'spark', itens: 'bolsa', naturezas: 'folha', times: 'trofeu', estrategias: 'plano' };
+const ICONE = { tipos: 'tipos', golpes: 'bolt', habilidades: 'spark', itens: 'bolsa', naturezas: 'folha', times: 'trofeu', estrategias: 'plano', funcoes: 'card' };
 const POUCOS = 3, PASSO = 24;
-const titulo = tipo => ({ pokemon: 'Pokémon', tipos: t('Tipos'), golpes: t('Golpes'), habilidades: t('Habilidades'), itens: t('Itens'), naturezas: t('Naturezas'), times: t('Times'), estrategias: t('Estratégias') })[tipo];
+const titulo = tipo => ({ pokemon: 'Pokémon', tipos: t('Tipos'), golpes: t('Golpes'), habilidades: t('Habilidades'), itens: t('Itens'), naturezas: t('Naturezas'), times: t('Times'), estrategias: t('Estratégias'), funcoes: t('Funções') })[tipo];
 
 const detalhe = x => (x.tipo === 'times' ? (x.url.includes('de=smogon') ? t('Smogon (individual)') : t('Mundial (duplas)')) : nomeForma(x.forma));
 const Linha = ({ href, icone, nome, sub }) => <li><a href={href}>{icone}<span><b>{nome}</b>{sub ? <> <small>{sub}</small></> : null}</span><i class="seta" aria-hidden="true" /></a></li>;

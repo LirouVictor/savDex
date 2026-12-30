@@ -13,6 +13,6 @@ const dados = mega || dadosDaEspecie(ESPECIES[Astro.props.i]);
 const nome = dados.forma ? `${dados.nome} (${dados.forma})` : dados.nome;
 const oque = t(mega ? '{nome}: tipos, stats, habilidade, fraquezas e como transformar.' : '{nome}: tipos, stats, habilidades, evolução, fraquezas, golpes e o que mudou em cada geração.', { nome });
 ---
-<Dex titulo={nome} descricao={oque} aba="" voltar tipo={dados.v.at(-1)[1][0][0]}>
+<Dex titulo={nome} descricao={oque} aba="" voltar tipo={dados.v.at(-1)[1][0][0]} funcoes>
   {mega ? <Mega client:load json={JSON.stringify(dados)} /> : <Especie client:load json={JSON.stringify(dados)} />}
 </Dex>

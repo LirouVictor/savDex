@@ -1,0 +1,13 @@
+---
+import Dex from '../../../../layouts/Dex.astro';
+import { AbasDoGuia, Lista } from '../../../../ilhas/Funcoes.jsx';
+import { funcoes } from '../../../../dados/dex.js';
+import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
+import { t } from '../../../../../../src/i18n.js';
+export const getStaticPaths = () => nosIdiomas();
+usarIdioma(Astro.params);
+---
+<Dex titulo={t('Funções')} descricao={t('O trabalho de cada Pokémon no time: sweeper, wall, pivô e outras funções.')} aba="estrategias/" guia>
+  <AbasDoGuia atual="funcoes" />
+  <Lista funcoes={funcoes.lista()} />
+</Dex>

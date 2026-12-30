@@ -10,7 +10,7 @@ import { ESTRATEGIAS, geracoesDe, listaDeEstrategias, nomesDasEstrategias, pagin
 import { GOLPES, HABILIDADES, ITENS } from '../site/src/dados/dex.js';
 import { na } from '../site/src/geracoes.js';
 import { usarIdioma } from '../site/src/idioma.js';
-import { SO_DO_GUIA, icones } from '../site/src/pecas/icones.js';
+import { DAS_FUNCOES, SO_DO_GUIA, icones } from '../site/src/pecas/icones.js';
 import { Estrategia, Lista } from '../site/src/ilhas/Estrategias.jsx';
 import { achar, enderecoDe } from '../src/busca.js';
 import { missing, setLang } from '../src/i18n.js';
@@ -53,7 +53,7 @@ describe('páginas do guia', () => {
     const ids = icones().map(([id]) => id);
     expect(listaDeEstrategias().flatMap(([, , l]) => l).length).toBe(ESTRATEGIAS.length);
     expect(ESTRATEGIAS.filter(x => !GRUPOS.some(([k]) => k === x.grupo) || !ids.includes(x.icone)).map(x => x.id)).toEqual([]);
-    expect(SO_DO_GUIA.filter(k => !ESTRATEGIAS.some(x => x.icone === k))).toEqual([]);
+    expect(SO_DO_GUIA.filter(k => !DAS_FUNCOES.includes(k) && !ESTRATEGIAS.some(x => x.icone === k))).toEqual([]);
   });
 
   it('todo golpe, habilidade e item citado existe', () => {

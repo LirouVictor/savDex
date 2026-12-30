@@ -1,10 +1,10 @@
 ---
 // Os ícones do site inteiro, usados com <use href="#nome">. O logo e o nome (logo, logo-nome) são escritos por
 // tools/make-icons.mjs; os demais vêm de icones.js, com um desenho para cada estilo.
-import { icones, SO_DO_GUIA } from './icones.js';
-/** `guia` = também os do guia de estratégias. */
-const { guia } = Astro.props;
-const usados = icones().filter(([id]) => guia || !SO_DO_GUIA.includes(id));
+import { DAS_FUNCOES, icones, SO_DO_GUIA } from './icones.js';
+/** `guia` = também os dos guias de estratégias e de funções; `funcoes` = só os das funções. */
+const { guia, funcoes } = Astro.props;
+const usados = icones().filter(([id]) => guia || !SO_DO_GUIA.includes(id) || (funcoes && DAS_FUNCOES.includes(id)));
 ---
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="logo" viewBox="0 0 32 24">

@@ -63,6 +63,7 @@ Os textos de golpes e habilidades são os do Pokémon Showdown em todos os idiom
 - Golpes no mesmo nível seguem a coluna `order` do PokeAPI, que é a ordem do jogo (`site/tools/ordem-golpes.mjs`). A ordem das linhas do CSV não serve. O `dex.json` do save, usado só nos jogos oficiais, continua pelo número do golpe: o autor quis a mudança só na Dex geral.
 - Golpes aprendidos vêm de um jogo por geração (`JOGOS`, no gerador); o seguinte da lista só vale para quem não está no primeiro.
 - O competitivo usa as tabelas de `src/data/smogon/`, que existem para as gerações 3, 4, 5, 8 e 9; nas outras a aba não aparece. Na 9, o formato oficial de duplas vem primeiro e o National Dex é a segunda opção; o montador usa só o National Dex, porque os hacks misturam gerações.
+- As funções (sweeper, wall…) saem das mesmas tabelas: principal com 50% ou mais de uso do golpe, item ou habilidade que a define, e "às vezes" de 25% a 50%. As tabelas dão a parte de cada opção em separado, e não sets inteiros: dois golpes comuns podem não andar juntos. Na 9, vale o National Dex e, para quem não está nele, Ubers e o oficial de duplas. Regra em `site/src/dados/funcoes-regras.js`.
 - O formato oficial muda de nome a cada regulamento: troque em `tools/build-smogon.mjs` e em `site/src/dados/uso.js`. Nele os EVs são pontos, de 0 a 32 por stat e até 66 no total.
 - O site não cita os jogos, só as gerações (pedido do autor): dentro da mesma geração, o nível de um golpe pode ser outro em outro jogo.
 - Os métodos de evolução são só os dos jogos mais recentes: a fonte não guarda os antigos.

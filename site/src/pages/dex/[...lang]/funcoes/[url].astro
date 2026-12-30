@@ -1,0 +1,13 @@
+---
+import Dex from '../../../../layouts/Dex.astro';
+import { Funcao } from '../../../../ilhas/Funcoes.jsx';
+import { funcoes } from '../../../../dados/dex.js';
+import { FUNCOES } from '../../../../dados/funcoes.js';
+import { nosIdiomas, usarIdioma } from '../../../../idioma.js';
+export const getStaticPaths = () => nosIdiomas(FUNCOES.map(x => ({ params: { url: x.id } })));
+usarIdioma(Astro.params);
+const dados = funcoes.pagina(FUNCOES.find(x => x.id === Astro.params.url));
+---
+<Dex titulo={dados.nome} descricao={dados.resumo} aba="estrategias/" voltar guia>
+  <Funcao client:load json={JSON.stringify(dados)} />
+</Dex>

@@ -6,6 +6,7 @@ import { GERACOES, na } from '../geracoes.js';
 import { useDados, useGeracao } from './estado.js';
 import { Brilhante, Palco, decimal, genero } from './palco.jsx';
 import Uso from './Uso.jsx';
+import { CartaoDeFuncoes, Etiquetas, JanelaDaFuncao } from './Funcoes.jsx';
 import { CartaoEvo, LinhaEvolutiva } from '../../../src/pecas/Evolucao.jsx';
 import { LinhaPokemon } from '../../../src/pecas/Linhas.jsx';
 import { ListaDeGolpes } from '../../../src/pecas/ListaDeGolpes.jsx';
@@ -96,10 +97,14 @@ export default function Especie({ json }) {
   const [tipos, stats, habs] = na(d.v, g), f = d.fem;
   // Sem estatística de uso nem time do Mundial na geração, a aba não aparece. Os Mundiais que temos são da geração 9.
   const uso = d.uso[g], times = g === 9 ? d.times : 0, temUso = !!(uso || times), abas = ABAS.filter(([k]) => k !== 'uso' || temUso).map(([k, nome]) => [k, t(nome)]), atual = abas.some(([k]) => k === aba) ? aba : 'resumo';
+  const funcoes = d.funcoes[g], [funcao, setFuncao] = useState(null);
+  /** O cartão está em outra aba: ele só existe na tela depois que ela abre. */
+  const verFuncoes = () => { mudar('uso'); requestAnimationFrame(() => { const c = document.getElementById('funcoes'); c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'center' }); }); };
   const formas = d.formas.filter(x => x.g <= g);
   return (<>
     <article class="win solta mon pdx-detail">
       <Palco d={d} tipos={tipos} brilhante={brilhante}>
+        <Etiquetas f={funcoes} abrir={setFuncao} resto={verFuncoes} />
         <ul class="dex-fatos">
           {d.m ? <li>{decimal(d.m)} m · {decimal(d.kg)} kg</li> : null}
           {g > 1 ? <li>{genero(f)}</li> : null}
@@ -131,9 +136,11 @@ export default function Especie({ json }) {
       <Parte k="golpes" atual={atual}><Golpes golpes={d.golpes} dic={d.dic} g={g} /></Parte>
       <Parte k="mudou" atual={atual}><Mudancas mudou={d.mudou} g={g} vazio={t('Tipos, stats e habilidades são os mesmos desde que ele surgiu.')} /></Parte>
       {temUso ? <Parte k="uso" atual={atual}>
+        <CartaoDeFuncoes f={funcoes} />
         {times ? <section class="dsec"><h2>{t('No Mundial')}</h2><p class="hint">{t(times === 1 ? 'Aparece em 1 time da fase final, com golpes, item e habilidade.' : 'Aparece em {n} times da fase final, com golpes, item e habilidade.', { n: times })}</p><a class="btn btn-ghost btn-small dex-ver-times" href={`${raiz()}times/?pokemon=${d.url}`}>{t('Ver os times')}</a></section> : null}
         {uso ? <Uso usos={uso} /> : null}
       </Parte> : null}
-    </article></>
+    </article>
+    <JanelaDaFuncao x={funcao} f={funcoes} nome={d.nome} fechar={() => setFuncao(null)} /></>
   );
 }

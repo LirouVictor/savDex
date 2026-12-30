@@ -8,6 +8,7 @@ import { DanoRecebido } from '../../../src/pecas/DanoRecebido.jsx';
 import { Barras } from '../../../src/pecas/StatsBase.jsx';
 import { t } from '../../../src/i18n.js';
 import { BotaoVersus, EscolhaGeracao, link, soma } from './pecas.jsx';
+import { CartaoDeFuncoes, Etiquetas, JanelaDaFuncao } from './Funcoes.jsx';
 import { Brilhante, Palco, decimal } from './palco.jsx';
 
 const Bloco = ({ titulo, r, tipo }) => <div><dt>{titulo}</dt><dd>{r[0] ? <a href={link(tipo, r[0])}><b>{r[1]}</b></a> : <b>{r[1]}</b>}</dd></div>;
@@ -17,9 +18,11 @@ export default function Mega({ json }) {
   const { g, pedida } = useGeracao(d.gs);
   const [brilhante, setBrilhante] = useState(false);
   const [tipos, stats, hab] = na(d.v, g), base = na(d.base, g);
-  return (
+  const funcoes = d.funcoes[g], [funcao, setFuncao] = useState(null);
+  return (<>
     <article class="win solta mon pdx-detail">
       <Palco d={d} tipos={tipos} brilhante={brilhante} mega>
+        <Etiquetas f={funcoes} abrir={setFuncao} resto={() => document.getElementById('funcoes').scrollIntoView({ block: 'center' })} />
         <ul class="dex-fatos"><li>{decimal(d.m)} m · {decimal(d.kg)} kg</li><li>BST {soma(stats, g)}</li><li>{t('Surgiu na geração {g}', { g: d.g })}</li>{d.lend ? <li>{t('Lendário ou mítico')}</li> : null}</ul>
       </Palco>
       <EscolhaGeracao g={g} pedida={pedida} gs={d.gs} oque={d.nome}><Brilhante ligado={brilhante} tocar={() => setBrilhante(!brilhante)} /><BotaoVersus de={d.vs} /></EscolhaGeracao>
@@ -44,7 +47,9 @@ export default function Mega({ json }) {
           </section>
         </div>
       </div>
+      <CartaoDeFuncoes f={funcoes} />
       <section class="dsec"><h2>{t('Golpes')}</h2><p class="hint">{t('Os mesmos de {nome}.', { nome: d.de[1] })}</p><a class="btn btn-ghost btn-small dex-ver-times" href={`${link('pokemon', d.de[0])}#golpes`}>{t('Ver os golpes')}</a></section>
     </article>
+    <JanelaDaFuncao x={funcao} f={funcoes} nome={d.nome} fechar={() => setFuncao(null)} /></>
   );
 }
