@@ -1,4 +1,4 @@
-// Funções dos Pokémon no time: o guia (lista por problema e página de cada uma) e, na página de um Pokémon, as etiquetas do
+// Funções dos Pokémon no time: o guia (lista e página de cada uma) e, na página de um Pokémon, as etiquetas do
 // topo, a janela delas e o cartão da aba Competitivo. Os textos já chegam no idioma da página (src/dados/funcoes.js).
 
 import { useEffect, useRef } from 'preact/hooks';
@@ -14,14 +14,16 @@ export const AbasDoGuia = ({ atual }) => (
     <a key={k} class="btn btn-ghost" href={`${raiz()}${k}/`} aria-current={k === atual ? 'page' : undefined}><Desenho id={ico} /> {nome}</a>))}</nav>
 );
 
-export function Lista({ funcoes }) {
-  return (<>
+/** O mesmo desenho da lista de Estratégias, sem a cor de tipo, que aqui não diria nada. */
+export function Lista({ grupos, total }) {
+  return (
     <section class="win" aria-labelledby="fn-h">
-      <div class="win-title"><h1 id="fn-h">{t('Funções')}</h1><small>{t('{n} funções', { n: funcoes.length })}</small></div>
-      <p class="hint">{t('O que está faltando no seu time? Ache o problema e veja quem resolve.')}</p>
+      <div class="win-title"><h1 id="fn-h">{t('Funções')}</h1><small>{t('{n} funções', { n: total })}</small></div>
+      <p class="hint">{t('O trabalho de cada Pokémon no time. Um mesmo Pokémon pode ter mais de um.')}</p>
+      {grupos.map(([k, nome, l]) => <section key={k} class="es-grupo" aria-labelledby={`fn-${k}`}><h2 id={`fn-${k}`}>{nome}</h2>
+        <ul class="es-cartoes fn-lista">{l.map(x => <li key={x.url}><a href={`${raiz()}funcoes/${x.url}/`}><i><Desenho id={x.icone} px={32} /></i><span><b>{x.nome}</b><small>{x.curto}</small></span></a></li>)}</ul></section>)}
     </section>
-    <ul class="fn-lista">{funcoes.map(x => <li key={x.url}><a class={`t-${x.tipo}`} href={`${raiz()}funcoes/${x.url}/`}>
-      <p>“{x.problema}”</p><span class="fn-resolve"><b>{x.nome}</b>{x.mostra.map(e => <Icone key={e[0]} sprite={e[3]} />)}</span></a></li>)}</ul></>);
+  );
 }
 
 const nomeCurto = e => (e[2] ? `${e[1]} (${nomeForma(e[2])})` : e[1]);

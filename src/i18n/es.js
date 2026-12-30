@@ -2135,7 +2135,7 @@ export default {
   'Guias': 'Guías',
   'Funções': 'Funciones',
   '{n} funções': '{n} funciones',
-  'O que está faltando no seu time? Ache o problema e veja quem resolve.': '¿Qué le falta a tu equipo? Busca el problema y mira quién lo resuelve.',
+  'O trabalho de cada Pokémon no time. Um mesmo Pokémon pode ter mais de um.': 'El trabajo de cada Pokémon en el equipo. Un mismo Pokémon puede tener más de uno.',
   '{n}% usam': 'lo usa el {n}%',
   'Quantos usam cada opção no formato {formato}. Estatísticas do Smogon, {mes}.': 'Cuántos usan cada opción en el formato {formato}. Estadísticas de Smogon, {mes}.',
   'Não temos dados desta função na geração {pedida}. Mostrando a {g}.': 'No tenemos datos de esta función en la generación {pedida}. Mostrando la {g}.',
